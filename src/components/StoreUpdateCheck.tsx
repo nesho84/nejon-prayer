@@ -78,7 +78,7 @@ export default function StoreUpdateCheck() {
         style={[styles.wideButton, { backgroundColor: theme.primary + "20" }]}
         onPress={runCheck}
         disabled={status === "checking"}
-        activeOpacity={0.8}
+        activeOpacity={0.6}
       >
         {status === "checking" ? (
           <ActivityIndicator size="small" color={theme.textSecondary} />

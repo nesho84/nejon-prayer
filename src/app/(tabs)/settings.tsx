@@ -439,6 +439,7 @@ export default function SettingsScreen() {
                         style={[styles.wideButton, { backgroundColor: theme.overlay }]}
                         onPress={updateLocation}
                         disabled={localLoading}
+                        activeOpacity={0.6}
                     >
                         <Ionicons name="navigate-circle-outline" size={18} color={theme.accent} />
                         <Text style={[styles.wideButtonText, { color: theme.accent }]}>
@@ -752,11 +753,12 @@ export default function SettingsScreen() {
                         {/* Divider */}
                         <View style={[styles.divider, { borderColor: theme.divider2 }]}></View>
                         <TouchableOpacity
-                            style={[styles.wideButton, { backgroundColor: theme.secondary + '20' }]}
+                            style={[styles.wideButton, { backgroundColor: theme.info + '20' }]}
                             onPress={handleAdPrivacy}
+                            activeOpacity={0.6}
                         >
-                            <MaterialDesignIcons name="shield-account-outline" size={18} color={theme.secondary + '90'} />
-                            <Text style={[styles.wideButtonText, { color: theme.secondary + '90' }]}>
+                            <MaterialDesignIcons name="shield-account-outline" size={18} color={theme.info} />
+                            <Text style={[styles.wideButtonText, { color: theme.info }]}>
                                 {tr.labels.adPrivacyButton}
                             </Text>
                         </TouchableOpacity>
@@ -787,6 +789,7 @@ export default function SettingsScreen() {
                         style={[styles.wideButton, { backgroundColor: theme.danger + '20' }]}
                         onPress={handleResetApp}
                         disabled={localLoading}
+                        activeOpacity={0.6}
                     >
                         <MaterialDesignIcons name="delete-restore" size={17} color={theme.danger + '90'} />
                         <Text style={[styles.wideButtonText, { color: theme.danger + '90' }]}>
