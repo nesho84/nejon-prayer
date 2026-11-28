@@ -374,7 +374,7 @@ export default function SettingsScreen() {
                     <View style={[styles.divider, { borderColor: theme.divider2 }]}></View>
 
                     {/* ------ Surface Color ------ */}
-                    <View style={[styles.statusRow, { marginTop: 2, marginHorizontal: 5 }]}>
+                    <View style={[styles.statusRow, { marginTop: 2, marginHorizontal: 2 }]}>
                         <Text style={[styles.statusText, styles.surfaceLabel, { color: theme.text2, opacity: 0.8 }]}>
                             {tr.labels.surfaceColor}:
                         </Text>
@@ -449,7 +449,7 @@ export default function SettingsScreen() {
 
                     {/* fullAddress */}
                     {fullAddress && (
-                        <Text style={[styles.infoText, { color: theme.placeholder }]}>
+                        <Text style={[styles.infoText, { color: theme.placeholder, marginHorizontal: 2 }]}>
                             {fullAddress || (tr.labels.loading)}
                         </Text>
                     )}
@@ -475,7 +475,7 @@ export default function SettingsScreen() {
                     {/* Divider */}
                     <View style={[styles.divider, { borderColor: theme.divider2 }]}></View>
 
-                    <View style={[styles.statusRow, { marginRight: -8 }]}>
+                    <View style={styles.statusRow}>
                         {/* Prayers Status */}
                         <Text style={[styles.statusText, { color: theme.text2 }]}>
                             {prayerTimes ? (tr.labels.loaded) : (tr.labels.notLoaded)}
@@ -488,9 +488,9 @@ export default function SettingsScreen() {
                         )}
                         {/* Prayers loading icon */}
                         {(prayersLoading || localLoading)
-                            ? (<ActivityIndicator size="small" color={theme.accent} style={globalStyles.iconButton} />)
+                            ? (<ActivityIndicator size="small" color={theme.accent} style={[globalStyles.iconButton, styles.refreshButton]} />)
                             : (<Pressable
-                                style={({ pressed }) => [globalStyles.iconButton, pressed && { backgroundColor: theme.pressed }]}
+                                style={({ pressed }) => [globalStyles.iconButton, styles.refreshButton, pressed && { backgroundColor: theme.pressed }]}
                                 hitSlop={HIT_SLOP_8}
                                 onPress={handlePrayersRefresh}
                             >
@@ -611,6 +611,8 @@ export default function SettingsScreen() {
                                     );
                                 })}
                             </View>
+                            {/* Divider */}
+                            <View style={[styles.divider, { borderColor: theme.divider2 }]}></View>
                             {/* Note left, link right — same row as Battery / Alarms */}
                             <View style={[styles.statusRow, styles.noteRow]}>
                                 <Text style={[styles.statusSubText, styles.noteText, { color: theme.text2 }]}>
@@ -835,7 +837,6 @@ const styles = StyleSheet.create({
     },
     noteRow: {
         alignItems: 'flex-start',
-        marginTop: 8,
         gap: 12,
     },
     noteText: {
@@ -884,6 +885,11 @@ const styles = StyleSheet.create({
     },
     fetchedDateText: {
         fontSize: 12,
+    },
+    // 32px pressed circle, clear of the divider above; negative margin keeps the row height
+    refreshButton: {
+        padding: 4,
+        margin: -4,
     },
 
     // Surface picker
