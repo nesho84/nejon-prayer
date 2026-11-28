@@ -611,12 +611,15 @@ export default function SettingsScreen() {
                                     );
                                 })}
                             </View>
-                            <Text style={[styles.statusSubText, { color: theme.text2, marginTop: 8, marginBottom: 0 }]}>
-                                {tr.labels.vibrationNote}{' '}
-                                <Text onPress={openNotificationSettings} disabled={localLoading}>
-                                    <Text style={{ color: theme.primary }}> {tr.buttons.openSettings}</Text>
+                            {/* Note left, link right — same row as Battery / Alarms */}
+                            <View style={[styles.statusRow, styles.noteRow]}>
+                                <Text style={[styles.statusSubText, styles.noteText, { color: theme.text2 }]}>
+                                    {tr.labels.vibrationNote}
                                 </Text>
-                            </Text>
+                                <Pressable style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]} onPress={openNotificationSettings} disabled={localLoading}>
+                                    <Text style={{ color: theme.primary }}>{tr.buttons.openSettings}</Text>
+                                </Pressable>
+                            </View>
                         </View>
 
                         {/* ------ Snooze/Reminder Timeout ------ */}
@@ -714,7 +717,7 @@ export default function SettingsScreen() {
                                     <Text style={[styles.statusText, { color: theme.text }]}>
                                         {tr.labels.batteryOptTitle} {batteryOptimization ? "" : " ✅"}
                                     </Text>
-                                    <Pressable onPress={openBatteryOptimizationSettings} disabled={localLoading}>
+                                    <Pressable style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]} onPress={openBatteryOptimizationSettings} disabled={localLoading}>
                                         <Text style={{ color: theme.primary }}>{tr.buttons.openSettings}</Text>
                                     </Pressable>
                                 </View>
@@ -730,7 +733,7 @@ export default function SettingsScreen() {
                                     <Text style={[styles.statusText, { color: theme.text }]}>
                                         {tr.labels.alarmAccessTitle} {!alarmPermission ? "" : " ✅"}
                                     </Text>
-                                    <Pressable onPress={openAlarmPermissionSettings} disabled={localLoading}>
+                                    <Pressable style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]} onPress={openAlarmPermissionSettings} disabled={localLoading}>
                                         <Text style={{ color: theme.primary }}>{tr.buttons.openSettings}</Text>
                                     </Pressable>
                                 </View>
@@ -829,6 +832,15 @@ const styles = StyleSheet.create({
     statusSubText: {
         fontSize: 14,
         marginBottom: 20,
+    },
+    noteRow: {
+        alignItems: 'flex-start',
+        marginTop: 8,
+        gap: 12,
+    },
+    noteText: {
+        flex: 1,
+        marginBottom: 0,
     },
     selectPicker: {
         width: '100%',
