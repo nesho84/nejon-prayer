@@ -6,6 +6,7 @@ import {
   PurchasesResult,
   StartPurchaseResult,
 } from "@/types/billing.types";
+import NetInfo from "@react-native-community/netinfo";
 import * as Sentry from "@sentry/react-native";
 import {
   ErrorCode,
@@ -81,7 +82,9 @@ async function connect(): Promise<boolean> {
 // Product details with Play's localized prices
 // ------------------------------------------------------------
 export async function getProducts(ids: string[]): Promise<ProductsResult> {
-  if (!(await connectPlay())) {
+  // Play may answer from its cache offline, showing a price that can't be bought
+  const { isConnected } = await NetInfo.fetch();
+  if (!isConnected || !(await connectPlay())) {
     return { error: "unavailable" };
   }
 
@@ -105,7 +108,9 @@ export async function getProducts(ids: string[]): Promise<ProductsResult> {
 // Open Play's purchase sheet — the outcome arrives through the purchase listeners
 // ------------------------------------------------------------
 export async function startPurchase(id: string): Promise<StartPurchaseResult> {
-  if (!(await connectPlay())) {
+  // Offline, Play's sheet hangs on its own error screen — don't open it
+  const { isConnected } = await NetInfo.fetch();
+  if (!isConnected || !(await connectPlay())) {
     return { error: "unavailable" };
   }
 

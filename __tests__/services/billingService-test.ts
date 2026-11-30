@@ -28,6 +28,7 @@ jest.mock('expo-iap', () => ({
 }));
 
 jest.mock('@sentry/react-native', () => ({ captureException: jest.fn() }));
+jest.mock('@react-native-community/netinfo', () => ({ fetch: jest.fn() }));
 
 // The service is product-agnostic — any one-time product ids
 const IDS = ['supporter_unlock', 'gift_small', 'gift_medium', 'gift_large'];
@@ -36,12 +37,15 @@ const IDS = ['supporter_unlock', 'gift_small', 'gift_medium', 'gift_large'];
 let service: typeof BillingServiceModule;
 let iap: Record<string, jest.Mock>;
 let Sentry: { captureException: jest.Mock };
+let netInfoFetch: jest.Mock;
 
 beforeEach(() => {
   jest.resetModules();
   service = require('@/services/billingService');
   iap = require('expo-iap');
   Sentry = require('@sentry/react-native');
+  netInfoFetch = require('@react-native-community/netinfo').fetch;
+  netInfoFetch.mockResolvedValue({ isConnected: true });
   jest.spyOn(console, 'warn').mockImplementation(() => undefined);
   jest.spyOn(console, 'error').mockImplementation(() => undefined);
   iap.initConnection.mockResolvedValue(true);
@@ -130,6 +134,12 @@ describe('billingService — getProducts', () => {
     expect(Sentry.captureException).not.toHaveBeenCalled();
   });
 
+  it('returns unavailable offline without asking Play', async () => {
+    netInfoFetch.mockResolvedValue({ isConnected: false });
+    expect(await service.getProducts(IDS)).toEqual({ error: 'unavailable' });
+    expect(iap.fetchProducts).not.toHaveBeenCalled();
+  });
+
   it('reports unexpected errors to Sentry', async () => {
     const err = { code: 'developer-error' };
     iap.fetchProducts.mockRejectedValueOnce(err);
@@ -146,6 +156,12 @@ describe('billingService — startPurchase', () => {
       request: { google: { skus: ['gift_medium'] } },
       type: 'in-app',
     });
+  });
+
+  it('returns unavailable offline without opening the sheet', async () => {
+    netInfoFetch.mockResolvedValue({ isConnected: false });
+    expect(await service.startPurchase('supporter_unlock')).toEqual({ error: 'unavailable' });
+    expect(iap.requestPurchase).not.toHaveBeenCalled();
   });
 
   it('maps a cancel to cancelled without Sentry', async () => {
