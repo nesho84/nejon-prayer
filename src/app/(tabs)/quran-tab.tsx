@@ -4,7 +4,7 @@ import AppLayout from "@/components/AppLayout";
 import AppLoading from "@/components/AppLoading";
 import QuranReadingCard from "@/components/QuranReadingCard";
 import QuranSurahRow from "@/components/QuranSurahRow";
-import { globalStyles, HIT_SLOP_8 } from "@/constants/styles";
+import { globalStyles, HIT_SLOP_8, LINE_1PX } from "@/constants/styles";
 import { getQuranPlayer, isSurahLoaded, pausePlayback, playSurah, replayFromStart, resumePlayback, stopPlayback } from "@/services/quranAudioService";
 import { useLanguageStore } from "@/store/languageStore";
 import { useQuranAudioStore } from "@/store/quranAudioStore";
@@ -16,7 +16,7 @@ import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-
 import { useAudioPlayerStatus } from "expo-audio";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FlatList, PixelRatio, Pressable, StyleSheet, Text, TextInput, TextInputInstance, TouchableOpacity, useWindowDimensions, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, TextInput, TextInputInstance, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function QuranTabScreen() {
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
     gap: 6
   },
   divider: {
-    height: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
+    height: LINE_1PX,
   },
 
   // Search

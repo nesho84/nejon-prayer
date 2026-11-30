@@ -1,7 +1,7 @@
 import AppCard from "@/components/AppCard";
 import AppLayout from "@/components/AppLayout";
 import HolidaysCard from "@/components/HolidaysCard";
-import { globalStyles } from "@/constants/styles";
+import { globalStyles, LINE_1PX } from "@/constants/styles";
 import { HOLIDAYS_TR } from "@/constants/translations/holidays.tr";
 import { useHolidaysStore } from "@/store/holidaysStore";
 import { useLanguageStore } from "@/store/languageStore";
@@ -10,7 +10,7 @@ import { ALL_HOLIDAYS, HolidayName } from "@/types/holiday.types";
 import { toDateKey } from "@/utils/datetime";
 import { FlashList } from "@shopify/flash-list";
 import { useCallback, useMemo, useState } from "react";
-import { PixelRatio, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     // Header divider (between subtitle and year badges)
     headerDivider: {
         alignSelf: "stretch",
-        height: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
+        height: LINE_1PX,
         marginTop: 12,
     },
 

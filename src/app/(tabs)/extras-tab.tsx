@@ -1,7 +1,7 @@
 import AppCard from "@/components/AppCard";
 import AppLayout from "@/components/AppLayout";
 import SupporterBanner from "@/components/SupporterBanner";
-import { globalStyles } from "@/constants/styles";
+import { globalStyles, LINE_1PX } from "@/constants/styles";
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
 import { openExternalUrl } from "@/utils/system";
@@ -9,7 +9,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { Href, router } from "expo-router";
 import React, { useState } from "react";
-import { PixelRatio, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface SubMenuItem {
@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
         includeFontPadding: false,
     },
     itemDivider: {
-        height: PixelRatio.roundToNearestPixel(1), // whole physical px, so every row's line rounds the same
+        height: LINE_1PX,
         marginHorizontal: 18,
     },
     subContainer: {

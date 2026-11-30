@@ -1,11 +1,11 @@
 import { getQuranFont, QuranFontKey } from "@/constants/fonts";
-import { globalStyles, HIT_SLOP_8 } from "@/constants/styles";
+import { globalStyles, HIT_SLOP_8, LINE_1PX } from "@/constants/styles";
 import { Verse } from '@/types/quran.types';
 import { ThemeColors } from "@/types/theme.types";
 import { copyText, shareText } from "@/utils/system";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import React from "react";
-import { PixelRatio, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 interface Props {
   surahId: number;
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     textAlign: "justify",
   },
   divider: {
-    height: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
+    height: LINE_1PX,
     marginHorizontal: 16,
   },
 });

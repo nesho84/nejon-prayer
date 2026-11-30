@@ -3,7 +3,7 @@ import AppLayout from "@/components/AppLayout";
 import AppLoading from "@/components/AppLoading";
 import CustomPicker from "@/components/CustomPicker";
 import StoreUpdateCheck from "@/components/StoreUpdateCheck";
-import { globalStyles, HIT_SLOP_8 } from "@/constants/styles";
+import { globalStyles, HIT_SLOP_8, LINE_1PX } from "@/constants/styles";
 import { useDebugStore } from "@/debug/debugStore";
 import { restoreDefaults } from "@/services/resetAppService";
 import { useAdsStore } from "@/store/adsStore";
@@ -26,7 +26,6 @@ import { useRef, useState } from "react";
 import {
     ActivityIndicator,
     Alert,
-    PixelRatio,
     Platform,
     Pressable,
     ScrollView,
@@ -854,7 +853,7 @@ const styles = StyleSheet.create({
     },
 
     divider: {
-        height: PixelRatio.roundToNearestPixel(1), // whole physical px, so every card's line rounds the same
+        height: LINE_1PX,
         marginVertical: 8,
     },
 

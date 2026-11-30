@@ -1,12 +1,12 @@
 import AppCard from "@/components/AppCard";
 import AppLayout from "@/components/AppLayout";
-import { globalStyles } from "@/constants/styles";
+import { globalStyles, LINE_1PX } from "@/constants/styles";
 import { NAMAZI_SURAHS } from "@/constants/translations/namazi-guide.tr";
 import { NAMAZI_TABLE_TR } from "@/constants/translations/namazi-table.tr";
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
 import { useMemo } from "react";
-import { PixelRatio, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface TableType {
@@ -107,7 +107,7 @@ export default function NamaziTableScreen() {
     }, [namaziTr, tr]);
 
     // Reusable styles
-    const borderLeft = { borderLeftWidth: PixelRatio.roundToNearestPixel(1), borderLeftColor: theme.divider2 };
+    const borderLeft = { borderLeftWidth: LINE_1PX, borderLeftColor: theme.divider2 };
     const farzColumn = { ...borderLeft, backgroundColor: theme.overlay };
 
     // Main Content
@@ -131,7 +131,7 @@ export default function NamaziTableScreen() {
                 {/* --- Rekate Table --- */}
                 <AppCard style={[styles.tableCard, { backgroundColor: theme.card }]}>
                     {/* Header Row */}
-                    <View style={[styles.tableRow, { borderBottomWidth: PixelRatio.roundToNearestPixel(2), borderBottomColor: theme.divider2 }]}>
+                    <View style={[styles.tableRow, { borderBottomWidth: LINE_1PX * 2, borderBottomColor: theme.divider2 }]}>
                         <View style={[styles.tableCell, styles.nameColumn, styles.cornerCell]}>
                             <Text style={[styles.cornerTopText, { color: theme.text2 }]}>
                                 {namaziTr.tableRekatetLabel}
@@ -163,7 +163,7 @@ export default function NamaziTableScreen() {
                     </View>
                     {/* Data Rows */}
                     {prayerTableData.map((prayer, idx) => (
-                        <View key={idx} style={[styles.tableRow, { borderTopWidth: PixelRatio.roundToNearestPixel(1), borderTopColor: theme.divider2 }]}>
+                        <View key={idx} style={[styles.tableRow, { borderTopWidth: LINE_1PX, borderTopColor: theme.divider2 }]}>
                             <View style={[styles.tableCell, styles.nameColumn, { backgroundColor: theme.overlay }]}>
                                 <Text style={[styles.tableCellText, { color: theme.text2, fontStyle: 'italic' }]}>
                                     {prayer.name}
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
     prayerDivider: {
         marginTop: 14,
         paddingTop: 14,
-        borderTopWidth: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
+        borderTopWidth: LINE_1PX,
     },
     prayerHeader: {
         flexDirection: "row",

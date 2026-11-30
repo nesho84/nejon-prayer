@@ -1,7 +1,7 @@
 import AppCard from "@/components/AppCard";
 import AppLayout from "@/components/AppLayout";
 import ImageViewer from "@/components/ImageViewer";
-import { globalStyles } from "@/constants/styles";
+import { globalStyles, LINE_1PX } from "@/constants/styles";
 import { NAMAZI_GUIDE_TR, NAMAZI_SURAHS } from "@/constants/translations/namazi-guide.tr";
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
@@ -9,7 +9,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { FlashList } from "@shopify/flash-list";
 import { Image } from "expo-image";
 import { useCallback, useMemo, useState } from "react";
-import { ImageRequireSource, PixelRatio, Pressable, StyleSheet, Text, View } from "react-native";
+import { ImageRequireSource, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface StepType {
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
     surahsBlock: {
         paddingTop: 8,
         marginHorizontal: 8,
-        borderTopWidth: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
+        borderTopWidth: LINE_1PX,
         gap: 6,
     },
     surahsToggleRow: {

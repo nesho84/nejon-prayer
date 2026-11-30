@@ -1,4 +1,4 @@
-import { globalStyles, HIT_SLOP_8 } from "@/constants/styles";
+import { globalStyles, HIT_SLOP_8, LINE_1PX } from "@/constants/styles";
 import { useLanguageStore } from "@/store/languageStore";
 import { useQuranStore } from "@/store/quranStore";
 import { useThemeStore } from "@/store/themeStore";
@@ -6,7 +6,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialIcons } from "@react-native-vector-icons/material-icons/static";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Alert, PixelRatio, Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 
 type ReadingMode = "reading" | "khatam";
 
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
 
   // Khatam footer (inside card)
   cardDivider: {
-    height: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
+    height: LINE_1PX,
     marginHorizontal: 14,
   },
   khatamFooter: {

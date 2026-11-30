@@ -1,5 +1,5 @@
 import AppLayout from "@/components/AppLayout";
-import { globalStyles } from "@/constants/styles";
+import { globalStyles, LINE_1PX } from "@/constants/styles";
 import { GIFT_IDS, SUPPORTER_UNLOCK_ID } from "@/constants/supporter";
 import { SUPPORTER_TR, SupporterTranslations } from "@/constants/translations/supporter.tr";
 import { useDebugStore } from "@/debug/debugStore";
@@ -11,7 +11,7 @@ import { ThemeColors } from "@/types/theme.types";
 import { formatDate } from "@/utils/datetime";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, PixelRatio, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type RestoreResult = "done" | "nothing" | "failed";
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
 
     // Dividers
     divider: {
-        height: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
+        height: LINE_1PX,
         marginVertical: -6,
         marginHorizontal: 4,
     },
@@ -467,7 +467,7 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     unlockDivider: {
-        height: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
+        height: LINE_1PX,
         marginVertical: 12,
     },
     benefits: {
@@ -510,7 +510,7 @@ const styles = StyleSheet.create({
         minHeight: 60,
         flexDirection: "row",
         alignItems: "center",
-        borderWidth: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
+        borderWidth: LINE_1PX,
         borderRadius: 12,
         paddingHorizontal: 12,
         gap: 14,

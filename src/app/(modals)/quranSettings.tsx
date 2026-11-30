@@ -1,14 +1,14 @@
 import AppCard from "@/components/AppCard";
 import ModalSheet, { ModalSheetRef } from "@/components/ModalSheet";
 import { getQuranFont, QURAN_FONTS } from "@/constants/fonts";
-import { globalStyles } from "@/constants/styles";
+import { globalStyles, LINE_1PX } from "@/constants/styles";
 import { QURAN_TEXT_EDITIONS } from "@/services/quranService";
 import { useLanguageStore } from "@/store/languageStore";
 import { useQuranStore } from "@/store/quranStore";
 import { useThemeStore } from "@/store/themeStore";
 import Slider from '@react-native-community/slider';
 import { useRef, useState } from "react";
-import { PixelRatio, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 const ARABIC_MIN = 18;
 const ARABIC_MAX = 40;
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
     marginHorizontal: -8,
   },
   divider: {
-    height: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
+    height: LINE_1PX,
     marginVertical: 20,
     marginHorizontal: 4,
   },

@@ -1,9 +1,10 @@
+import { LINE_1PX } from "@/constants/styles";
 import { useLanguageStore } from "@/store/languageStore";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { router, useIsFocused } from 'expo-router';
 import { Accelerometer, Magnetometer } from 'expo-sensors';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, PixelRatio, StyleSheet, Text, TouchableOpacity, Vibration, View } from 'react-native';
+import { Animated, StyleSheet, Text, TouchableOpacity, Vibration, View } from 'react-native';
 
 interface Props {
     loading: boolean;
@@ -526,7 +527,7 @@ const styles = StyleSheet.create({
         paddingVertical: 6,
         paddingHorizontal: 10,
         borderRadius: 20,
-        borderWidth: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
+        borderWidth: LINE_1PX,
     },
     alignBadgeText: {
         fontSize: 14,

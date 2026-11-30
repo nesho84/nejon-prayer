@@ -1,6 +1,6 @@
 import AppCard from "@/components/AppCard";
 import AppLayout from "@/components/AppLayout";
-import { globalStyles } from "@/constants/styles";
+import { globalStyles, LINE_1PX } from "@/constants/styles";
 import { NAMAZI_PLUS_TR, NamaziPlusContent } from "@/constants/translations/namazi-plus.tr";
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
@@ -8,7 +8,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { FlashList } from "@shopify/flash-list";
 import { useCallback, useMemo, useState } from "react";
-import { PixelRatio, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface ItemType {
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   // Detail rows
   detailContainer: {
     backgroundColor: "rgba(0, 0, 0, 0.05)",
-    borderTopWidth: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
+    borderTopWidth: LINE_1PX,
     paddingHorizontal: 16,
     paddingVertical: 12,
     gap: 10,

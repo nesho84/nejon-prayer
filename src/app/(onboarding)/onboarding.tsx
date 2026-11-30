@@ -1,7 +1,7 @@
 import AppLayout from "@/components/AppLayout";
 import AppLoading from "@/components/AppLoading";
 import CustomPicker from "@/components/CustomPicker";
-import { globalStyles } from "@/constants/styles";
+import { globalStyles, LINE_1PX } from "@/constants/styles";
 import { getUserLocation } from "@/services/locationService";
 import { useDeviceSettingsStore } from "@/store/deviceSettingsStore";
 import { useLanguageStore } from "@/store/languageStore";
@@ -13,7 +13,7 @@ import { openAlarmPermissionSettings, openBatteryOptimizationSettings } from "@/
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { useRef, useState } from "react";
-import { Alert, PixelRatio, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import notifee, { AuthorizationStatus } from "react-native-notify-kit";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   permissionDivider: {
-    height: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
+    height: LINE_1PX,
     marginVertical: 8,
   },
   button: {

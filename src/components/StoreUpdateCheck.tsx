@@ -1,4 +1,5 @@
 import { showStoreUpdateModal } from "@/components/StoreUpdateModal";
+import { LINE_1PX } from "@/constants/styles";
 import { StoreUpdatePreview, useDebugStore } from "@/debug/debugStore";
 import { checkForStoreUpdate } from "@/services/storeUpdateService";
 import { useLanguageStore } from "@/store/languageStore";
@@ -8,7 +9,7 @@ import { ThemeColors } from "@/types/theme.types";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import Constants from "expo-constants";
 import { useState } from "react";
-import { ActivityIndicator, PixelRatio, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 type CheckStatus = "idle" | "checking" | "upToDate" | "error";
 
@@ -134,7 +135,7 @@ export default function StoreUpdateCheck() {
 const styles = StyleSheet.create({
   divider: {
     width: "100%",
-    height: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
+    height: LINE_1PX,
     marginVertical: 8,
   },
   wideButton: {
