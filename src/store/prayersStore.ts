@@ -15,7 +15,9 @@ interface PrayersState {
   prayerTimesDate: string | null;
   prayersError: string | null;
   prayersOutdated: boolean;
-  lastFetchedDate: string | null;
+  showOutdatedWarning: boolean;    // last fetch over 30 days ago — Settings shows its outdated warning
+  lastFetchedDate: string | null;  // display text, en-GB
+  lastFetchedAt: number | null;    // ms epoch of the last API fetch
   isLoading: boolean;
   isReady: boolean;
   yearlyPrayerTimes: YearlyPrayerTimes | null;
@@ -29,6 +31,9 @@ interface PrayersState {
 // Offline/timeout or the API server down (5xx): expected, not a bug
 const EXPECTED_FETCH_ERROR = /fetch failed:|HTTP error! status: 5\d\d/;
 
+// Last fetch older than this → Settings asks to reload (the API sometimes corrects its times)
+const OUTDATED_WARNING_MS = 30 * 24 * 60 * 60 * 1000;
+
 export const usePrayersStore = create<PrayersState>()(
   persist(
     (set, get) => ({
@@ -36,7 +41,9 @@ export const usePrayersStore = create<PrayersState>()(
       prayerTimesDate: null,
       prayersError: null,
       prayersOutdated: false,
+      showOutdatedWarning: false,
       lastFetchedDate: null,
+      lastFetchedAt: null,
       isLoading: false,
       isReady: false,
       yearlyPrayerTimes: null,
@@ -44,7 +51,7 @@ export const usePrayersStore = create<PrayersState>()(
 
       // Load prayer times (uses existing location)
       loadPrayerTimes: async () => {
-        set({ prayersError: null, prayersOutdated: false });
+        set({ prayersError: null, prayersOutdated: false, showOutdatedWarning: false });
 
         try {
           const location = useLocationStore.getState().location;
@@ -63,7 +70,7 @@ export const usePrayersStore = create<PrayersState>()(
           const currentYear = now.getFullYear();
           const todayKey = toDateKey(now);
 
-          const { yearlyPrayerTimes, fetchedYear } = get();
+          const { yearlyPrayerTimes, fetchedYear, lastFetchedAt } = get();
 
           // Already have data for this year — derive today's times locally
           // @Edge Case (Dec 31): this early return never fetches next year, so "tomorrow" (Jan 1)
@@ -71,7 +78,12 @@ export const usePrayersStore = create<PrayersState>()(
           if (yearlyPrayerTimes && fetchedYear === currentYear) {
             const todaysTimes = yearlyPrayerTimes[todayKey] ?? null;
             if (todaysTimes) {
-              set({ prayerTimes: todaysTimes, prayerTimesDate: todayKey, prayersOutdated: false });
+              set({
+                prayerTimes: todaysTimes,
+                prayerTimesDate: todayKey,
+                prayersOutdated: false,
+                showOutdatedWarning: lastFetchedAt === null || Date.now() - lastFetchedAt > OUTDATED_WARNING_MS,
+              });
               console.log('💾 [prayersStore] Prayer times loaded from storage');
 
               if (internetConnection) await useLocationStore.getState().refreshAddress();
@@ -93,6 +105,7 @@ export const usePrayersStore = create<PrayersState>()(
                 prayerTimes: yearly[todayKey] ?? null,
                 prayerTimesDate: todayKey,
                 lastFetchedDate: new Date().toLocaleString('en-GB'),
+                lastFetchedAt: Date.now(),
                 prayersOutdated: false,
               });
 
@@ -198,6 +211,7 @@ export const usePrayersStore = create<PrayersState>()(
         prayerTimes: state.prayerTimes,
         prayerTimesDate: state.prayerTimesDate,
         lastFetchedDate: state.lastFetchedDate,
+        lastFetchedAt: state.lastFetchedAt,
         yearlyPrayerTimes: state.yearlyPrayerTimes,
         fetchedYear: state.fetchedYear,
       }),

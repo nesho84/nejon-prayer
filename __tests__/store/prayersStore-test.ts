@@ -64,7 +64,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   usePrayersStore.setState({
     prayerTimes: null, prayerTimesDate: null, prayersError: null,
-    prayersOutdated: false, lastFetchedDate: null, isLoading: false,
+    prayersOutdated: false, showOutdatedWarning: false, lastFetchedDate: null, lastFetchedAt: null, isLoading: false,
     isReady: false, yearlyPrayerTimes: null, fetchedYear: null,
   });
   mockLanguageGetState.mockReturnValue({ tr: TR_MOCK, language: 'en' });
@@ -86,6 +86,42 @@ describe('prayersStore — loadPrayerTimes', () => {
     await usePrayersStore.getState().loadPrayerTimes();
     expect(mockGetYearly).not.toHaveBeenCalled();
     expect(usePrayersStore.getState().prayerTimes).toEqual(PRAYER_TIMES);
+  });
+
+  it('marks saved times stale for Settings when the last fetch is over 30 days old', async () => {
+    mockLocationGetState.mockReturnValue({ location: { latitude: 48.2, longitude: 16.3 }, timeZone: { countryCode: 'AT' }, refreshAddress: jest.fn() });
+    mockDeviceGetState.mockReturnValue({ internetConnection: true });
+    usePrayersStore.setState({ yearlyPrayerTimes: YEARLY, fetchedYear: YEAR, lastFetchedAt: Date.now() - 31 * 24 * 60 * 60 * 1000 });
+    await usePrayersStore.getState().loadPrayerTimes();
+    expect(usePrayersStore.getState().showOutdatedWarning).toBe(true);
+    // Home's flag stays untouched
+    expect(usePrayersStore.getState().prayersOutdated).toBe(false);
+  });
+
+  it('keeps saved times fresh when the last fetch is recent', async () => {
+    mockLocationGetState.mockReturnValue({ location: { latitude: 48.2, longitude: 16.3 }, timeZone: { countryCode: 'AT' }, refreshAddress: jest.fn() });
+    mockDeviceGetState.mockReturnValue({ internetConnection: true });
+    usePrayersStore.setState({ yearlyPrayerTimes: YEARLY, fetchedYear: YEAR, lastFetchedAt: Date.now() });
+    await usePrayersStore.getState().loadPrayerTimes();
+    expect(usePrayersStore.getState().showOutdatedWarning).toBe(false);
+  });
+
+  it('marks saved times stale when no fetch time is saved yet', async () => {
+    mockLocationGetState.mockReturnValue({ location: { latitude: 48.2, longitude: 16.3 }, timeZone: { countryCode: 'AT' }, refreshAddress: jest.fn() });
+    mockDeviceGetState.mockReturnValue({ internetConnection: true });
+    usePrayersStore.setState({ yearlyPrayerTimes: YEARLY, fetchedYear: YEAR, lastFetchedAt: null });
+    await usePrayersStore.getState().loadPrayerTimes();
+    expect(usePrayersStore.getState().showOutdatedWarning).toBe(true);
+  });
+
+  it('saves the fetch time and clears stale after an API fetch', async () => {
+    mockLocationGetState.mockReturnValue({ location: { latitude: 48.2, longitude: 16.3 }, timeZone: { countryCode: 'AT' }, refreshAddress: jest.fn() });
+    mockDeviceGetState.mockReturnValue({ internetConnection: true });
+    mockGetYearly.mockResolvedValue(YEARLY);
+    usePrayersStore.setState({ showOutdatedWarning: true });
+    await usePrayersStore.getState().loadPrayerTimes();
+    expect(usePrayersStore.getState().lastFetchedAt).toEqual(expect.any(Number));
+    expect(usePrayersStore.getState().showOutdatedWarning).toBe(false);
   });
 
   it('fetches yearly data from API when online and no cache', async () => {

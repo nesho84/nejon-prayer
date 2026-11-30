@@ -83,6 +83,7 @@ export const GLOBAL_TR = {
             // Prayer Times
             prayerTimesStatus: "Prayer times status",
             prayerTimesOutdated: "⚠️ Prayer times are outdated. Tap the reload icon above to refresh.",
+            prayerTimesReloadHint: "ℹ️ The prayer times are more than a month old. Press the refresh icon above to update.",
             prayerTimesOutdatedShort: "Prayer times are outdated. Tap to open settings.",
             locationChanged: "⚠️ You seem to have moved from your saved location. Prayer times may be wrong. Tap 'Update Location' above to refresh them.",
             locationChangedShort: "You seem to have moved from your saved location. Prayer times may be wrong. Tap to open settings.",
@@ -340,6 +341,7 @@ export const GLOBAL_TR = {
             // Prayer Times
             prayerTimesStatus: "Status der Gebetszeiten",
             prayerTimesOutdated: "⚠️ Die Gebetszeiten sind nicht aktuell. Tippe auf das Reload-Symbol oben, um sie zu aktualisieren.",
+            prayerTimesReloadHint: "ℹ️ Die Gebetszeiten sind älter als ein Monat. Tippe auf das Reload-Symbol oben, um sie zu aktualisieren.",
             prayerTimesOutdatedShort: "Die Gebetszeiten sind nicht aktuell. Tippe, um die Einstellungen zu öffnen.",
             locationChanged: "⚠️ Du scheinst dich von deinem gespeicherten Standort entfernt zu haben. Die Gebetszeiten könnten falsch sein. Tippe oben auf 'Standort aktualisieren'.",
             locationChangedShort: "Du bist weit von deinem gespeicherten Standort entfernt. Gebetszeiten könnten falsch sein. Tippe, um die Einstellungen zu öffnen.",
@@ -597,6 +599,7 @@ export const GLOBAL_TR = {
             // Prayer Times
             prayerTimesStatus: "Statut des horaires de prière",
             prayerTimesOutdated: "⚠️ Les horaires de prière ne sont pas à jour. Appuyez sur l'icône de rechargement ci-dessus pour actualiser.",
+            prayerTimesReloadHint: "ℹ️ Les horaires de prière datent de plus d'un mois. Appuyez sur l'icône de rechargement ci-dessus pour les actualiser.",
             prayerTimesOutdatedShort: "Les horaires de prière ne sont pas à jour. Appuyez pour ouvrir les paramètres.",
             locationChanged: "⚠️ Vous semblez vous être éloigné de votre localisation enregistrée. Les horaires de prière peuvent être erronés. Appuyez sur 'Mettre à jour la localisation' ci-dessus.",
             locationChangedShort: "Vous semblez loin de votre localisation enregistrée. Les horaires peuvent être erronés. Appuyez pour ouvrir les paramètres.",
@@ -854,6 +857,7 @@ export const GLOBAL_TR = {
             // Prayer Times
             prayerTimesStatus: "Gjendja e kohëve të lutjeve",
             prayerTimesOutdated: "⚠️ Oraret e namazit nuk janë përditësuar. Shtyp ikonën e rifreskimit lart.",
+            prayerTimesReloadHint: "ℹ️ Oraret e namazit janë më të vjetra se një muaj. Shtypni ikonën e rifreskimit më lart për t'i përditësuar.",
             prayerTimesOutdatedShort: "Oraret e namazit nuk janë përditësuar. Shtyp për të hapur cilësimet.",
             locationChanged: "⚠️ Duket se je larguar nga lokacioni yt i ruajtur. Oraret e namazit mund të jenë të gabuara. Shtyp 'Përditëso Lokacionin' më lart.",
             locationChangedShort: "Duket se je larguar nga lokacioni yt i ruajtur. Oraret e namazit mund të jenë të gabuara. Shtyp për të hapur cilësimet.",
@@ -1105,6 +1109,7 @@ export const GLOBAL_TR = {
             compassWarning3: "Udaljite se od elektronike",
             prayerTimesStatus: "Status vremena namaza",
             prayerTimesOutdated: "⚠️ Vremena namaza nisu ažurna. Dodirnite ikonu za ponovno učitavanje iznad.",
+            prayerTimesReloadHint: "ℹ️ Vremena namaza su starija od mjesec dana. Dodirnite ikonu za ponovno učitavanje iznad da ih ažurirate.",
             prayerTimesOutdatedShort: "Vremena namaza nisu ažurna. Dodirnite za otvaranje postavki.",
             locationChanged: "⚠️ Izgleda da ste se udaljili od sačuvane lokacije. Vremena namaza mogu biti netačna. Dodirnite 'Ažuriraj lokaciju' iznad.",
             locationChangedShort: "Izgleda da ste se udaljili od sačuvane lokacije. Vremena namaza mogu biti netačna. Dodirnite za otvaranje postavki.",
@@ -1345,6 +1350,7 @@ export const GLOBAL_TR = {
             compassWarning3: "Оддалечете се од електроника",
             prayerTimesStatus: "Статус на времиња на намаз",
             prayerTimesOutdated: "⚠️ Времињата на намаз не се ажурирани. Допрете на иконата за повторно вчитување погоре.",
+            prayerTimesReloadHint: "ℹ️ Времињата на намаз се постари од еден месец. Допрете на иконата за повторно вчитување погоре за да ги ажурирате.",
             prayerTimesOutdatedShort: "Времињата на намаз не се ажурирани. Допрете за отворање поставки.",
             locationChanged: "⚠️ Изгледа дека сте се оддалечиле од зачуваната локација. Времињата на намаз може да се неточни. Допрете 'Ажурирај локација' погоре.",
             locationChangedShort: "Изгледа дека сте се оддалечиле од зачуваната локација. Времињата на намаз може да се неточни. Допрете за отворање поставки.",
@@ -1591,6 +1597,7 @@ export const GLOBAL_TR = {
             // Prayer Times
             prayerTimesStatus: "Namaz vakitleri durumu",
             prayerTimesOutdated: "⚠️ Namaz vakitleri güncel değil. Güncellemek için yukarıdaki yenileme simgesine basın.",
+            prayerTimesReloadHint: "ℹ️ Namaz vakitleri bir aydan daha eski. Güncellemek için yukarıdaki yenileme simgesine basın.",
             prayerTimesOutdatedShort: "Namaz vakitleri güncel değil. Ayarları açmak için basın.",
             locationChanged: "⚠️ Kayıtlı konumunuzdan uzaklaşmış görünüyorsunuz. Namaz vakitleri yanlış olabilir. Yukarıdaki 'Konumu Güncelle' düğmesine basın.",
             locationChangedShort: "Kayıtlı konumunuzdan uzaklaşmış görünüyorsunuz. Namaz vakitleri yanlış olabilir. Ayarları açmak için basın.",
@@ -1848,6 +1855,7 @@ export const GLOBAL_TR = {
             // Prayer Times
             prayerTimesStatus: "حالة أوقات الصلاة",
             prayerTimesOutdated: "⚠️ أوقات الصلاة غير محدَّثة. اضغط على أيقونة التحديث في الأعلى.",
+            prayerTimesReloadHint: "ℹ️ مضى على أوقات الصلاة أكثر من شهر. اضغط على أيقونة التحديث في الأعلى لتحديثها.",
             prayerTimesOutdatedShort: "أوقات الصلاة غير محدَّثة. اضغط لفتح الإعدادات.",
             locationChanged: "⚠️ يبدو أنك ابتعدت عن موقعك المحفوظ. قد تكون أوقات الصلاة غير صحيحة. اضغط على 'تحديث الموقع' في الأعلى.",
             locationChangedShort: "يبدو أنك ابتعدت عن موقعك المحفوظ. قد تكون أوقات الصلاة غير صحيحة. اضغط لفتح الإعدادات.",

@@ -59,6 +59,7 @@ export default function SettingsScreen() {
     const prayerTimes = usePrayersStore((state) => state.prayerTimes);
     const prayersError = usePrayersStore((state) => state.prayersError);
     const prayersOutdated = usePrayersStore((state) => state.prayersOutdated);
+    const showOutdatedWarning = usePrayersStore((state) => state.showOutdatedWarning);
     const lastFetchedDate = usePrayersStore((state) => state.lastFetchedDate);
     const prayersLoading = usePrayersStore((state) => state.isLoading);
     const notifSettings = useNotificationsStore((state) => state.notifSettings);
@@ -511,14 +512,14 @@ export default function SettingsScreen() {
                             </Text>
                         </>
                     }
-                    {/* prayersOutdated */}
-                    {(prayersOutdated || forcePrayersOutdated) &&
+                    {/* prayersOutdated, or fetched over 30 days ago */}
+                    {(prayersOutdated || showOutdatedWarning || forcePrayersOutdated) &&
                         <>
                             {/* Divider */}
                             <View style={[styles.divider, { borderColor: theme.divider2 }]}></View>
 
                             <Text style={[styles.statusSubText, { color: theme.text2, marginBottom: 0 }]}>
-                                {tr.labels.prayerTimesOutdated}
+                                {(prayersOutdated || forcePrayersOutdated) ? tr.labels.prayerTimesOutdated : tr.labels.prayerTimesReloadHint}
                             </Text>
                         </>
                     }
