@@ -4,7 +4,7 @@ import AppLoading from '@/components/AppLoading';
 import QuranAyahRow from '@/components/QuranAyahRow';
 import { showStoreReviewModal } from '@/components/StoreReviewModal';
 import { APPLE_STORE_URL, GOOGLE_PLAY_URL } from '@/constants/links';
-import { globalStyles, HIT_SLOP_8 } from '@/constants/styles';
+import { globalStyles, HIT_SLOP_8, LINE_1PX } from '@/constants/styles';
 import { canShowStoreReview } from '@/hooks/useAutoModalsSync';
 import { useLanguageStore } from '@/store/languageStore';
 import { useModalStore } from '@/store/modalStore';
@@ -17,7 +17,7 @@ import { FlashList, FlashListRef, ViewToken } from "@shopify/flash-list";
 import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // Reading position (ayah number within the surah) that triggers the store review request
@@ -198,51 +198,53 @@ export default function AyahsScreen() {
       if (mode !== "khatam") return null;
 
       return (
-        <TouchableOpacity
-          style={[styles.footerCard, { backgroundColor: `${theme.gold}18`, borderColor: theme.divider2 }]}
-          activeOpacity={0.6}
-          onPress={() => {
-            completeKhatam();
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        <View style={[styles.footerCard, { backgroundColor: `${theme.gold}18`, borderColor: theme.divider2 }]}>
+          <Pressable
+            style={({ pressed }) => [styles.footerCardContent, { opacity: pressed ? 0.7 : 1 }]}
+            android_ripple={{ color: theme.pressed, borderless: false }}
+            onPress={() => {
+              completeKhatam();
+              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
-            // Show Khatam celebration modal
-            useModalStore.getState().show({
-              type: 'alert',
-              component: (
-                <View style={globalStyles.bannerContainer}>
-                  <Text style={globalStyles.bannerEmoji}>📖</Text>
-                  <Text style={[globalStyles.bannerTitle, { color: theme.text }]}>{tr.labels.khatamCompleteTitle}</Text>
-                  <Text style={[globalStyles.bannerMessage, { color: theme.textMuted }]}>{tr.labels.khatamCompleteMessage}</Text>
-                </View>
-              ),
-              buttons: [
-                {
-                  label: 'OK',
-                  action: 'ok',
-                  onPress: () => router.back(),
-                  buttonStyle: { backgroundColor: theme.overlay },
-                  labelStyle: { fontSize: 16, fontWeight: '600', color: theme.text2 },
-                },
-                {
-                  label: tr.buttons.share,
-                  action: 'share',
-                  icon: <Ionicons name="share-social-outline" size={17} color={theme.islamicGreen} />,
-                  onPress: handleShare,
-                  buttonStyle: { backgroundColor: `${theme.islamicGreen}20`, borderWidth: 1, borderColor: `${theme.islamicGreen}40` },
-                  labelStyle: { fontSize: 16, fontWeight: '600', color: theme.islamicGreen },
-                }
-              ],
-              celebrationAnimation: true,
-            });
-          }}
-        >
-          <View style={[styles.footerIcon, { backgroundColor: `${theme.gold}25` }]}>
-            <Ionicons name="checkmark-circle-outline" size={22} color={theme.gold} />
-          </View>
-          <Text style={[styles.footerCardLabel, { color: theme.gold }]}>
-            {tr.labels.khatamFinish}
-          </Text>
-        </TouchableOpacity>
+              // Show Khatam celebration modal
+              useModalStore.getState().show({
+                type: 'alert',
+                component: (
+                  <View style={globalStyles.bannerContainer}>
+                    <Text style={globalStyles.bannerEmoji}>📖</Text>
+                    <Text style={[globalStyles.bannerTitle, { color: theme.text }]}>{tr.labels.khatamCompleteTitle}</Text>
+                    <Text style={[globalStyles.bannerMessage, { color: theme.textMuted }]}>{tr.labels.khatamCompleteMessage}</Text>
+                  </View>
+                ),
+                buttons: [
+                  {
+                    label: 'OK',
+                    action: 'ok',
+                    onPress: () => router.back(),
+                    buttonStyle: { backgroundColor: theme.overlay },
+                    labelStyle: { fontSize: 16, fontWeight: '600', color: theme.text2 },
+                  },
+                  {
+                    label: tr.buttons.share,
+                    action: 'share',
+                    icon: <Ionicons name="share-social-outline" size={17} color={theme.islamicGreen} />,
+                    onPress: handleShare,
+                    buttonStyle: { backgroundColor: `${theme.islamicGreen}20`, borderWidth: 1, borderColor: `${theme.islamicGreen}40` },
+                    labelStyle: { fontSize: 16, fontWeight: '600', color: theme.islamicGreen },
+                  }
+                ],
+                celebrationAnimation: true,
+              });
+            }}
+          >
+            <View style={[styles.footerIcon, { backgroundColor: `${theme.gold}25` }]}>
+              <Ionicons name="checkmark-circle-outline" size={22} color={theme.gold} />
+            </View>
+            <Text style={[styles.footerCardLabel, { color: theme.gold }]}>
+              {tr.labels.khatamFinish}
+            </Text>
+          </Pressable>
+        </View>
       );
     }
 
@@ -252,39 +254,41 @@ export default function AyahsScreen() {
 
     return (
       // "Next Surah" Button
-      <TouchableOpacity
-        style={[styles.footerCard, { backgroundColor: theme.overlayLight, borderColor: theme.divider2 }]}
-        activeOpacity={0.6}
-        onPress={() => {
-          if (mode === "khatam") {
-            const firstAyahId = nextSurah.verses?.[0]?.id ?? null;
-            if (firstAyahId !== null) {
-              setLastKhatam(nextSurah.id, nextSurah.transliteration, firstAyahId);
+      <View style={[styles.footerCard, { backgroundColor: theme.overlayLight, borderColor: theme.divider2 }]}>
+        <Pressable
+          style={({ pressed }) => [styles.footerCardContent, { opacity: pressed ? 0.7 : 1 }]}
+          android_ripple={{ color: theme.pressed, borderless: false }}
+          onPress={() => {
+            if (mode === "khatam") {
+              const firstAyahId = nextSurah.verses?.[0]?.id ?? null;
+              if (firstAyahId !== null) {
+                setLastKhatam(nextSurah.id, nextSurah.transliteration, firstAyahId);
+              }
             }
-          }
-          router.replace({
-            pathname: "/quran/ayahs",
-            params: {
-              surahId: nextSurah.id,
-              surahName: nextSurah.transliteration,
-              readingMode: mode,
-            },
-          });
-        }}
-      >
-        <View style={[styles.footerIcon, { backgroundColor: `${theme.gold}20` }]}>
-          <Ionicons name="arrow-forward-circle-outline" size={22} color={theme.gold} />
-        </View>
-        <View style={styles.footerCardText}>
-          <Text style={[styles.footerCardHint, { color: theme.text2 }]}>
-            {tr.labels.nextSurah}
-          </Text>
-          <Text style={[styles.footerCardLabel, { color: theme.text }]}>
-            {nextSurah.transliteration}
-          </Text>
-        </View>
-        <Ionicons name="chevron-forward" size={18} color={theme.gold} />
-      </TouchableOpacity>
+            router.replace({
+              pathname: "/quran/ayahs",
+              params: {
+                surahId: nextSurah.id,
+                surahName: nextSurah.transliteration,
+                readingMode: mode,
+              },
+            });
+          }}
+        >
+          <View style={[styles.footerIcon, { backgroundColor: `${theme.gold}20` }]}>
+            <Ionicons name="arrow-forward-circle-outline" size={22} color={theme.gold} />
+          </View>
+          <View style={styles.footerCardText}>
+            <Text style={[styles.footerCardHint, { color: theme.text2 }]}>
+              {tr.labels.nextSurah}
+            </Text>
+            <Text style={[styles.footerCardLabel, { color: theme.text }]}>
+              {nextSurah.transliteration}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={theme.gold} />
+        </Pressable>
+      </View>
     );
   }, [surahIdNum, mode, theme, tr, getSurahById, setLastKhatam, completeKhatam, handleShare]);
 
@@ -354,16 +358,19 @@ export default function AyahsScreen() {
 const styles = StyleSheet.create({
   // Footer Card
   footerCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
     marginHorizontal: 12,
     marginTop: 24,
     marginBottom: 32,
+    borderWidth: LINE_1PX,
+    borderRadius: 14,
+    overflow: "hidden", // clips the ripple to the rounded corners
+  },
+  footerCardContent: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderWidth: 1,
-    borderRadius: 14,
   },
   footerIcon: {
     width: 40,
