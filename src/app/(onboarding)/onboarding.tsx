@@ -13,7 +13,7 @@ import { openAlarmPermissionSettings, openBatteryOptimizationSettings } from "@/
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { useRef, useState } from "react";
-import { Alert, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, PixelRatio, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import notifee, { AuthorizationStatus } from "react-native-notify-kit";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -258,7 +258,7 @@ export default function OnboardingScreen() {
 
               {Platform.OS === "android" && (
                 <>
-                  <View style={[styles.permissionDivider, { borderColor: theme.divider2 }]} />
+                  <View style={[styles.permissionDivider, { backgroundColor: theme.divider2 }]} />
 
                   {/* Battery optimization */}
                   <TouchableOpacity style={styles.permissionRow} onPress={openBatteryOptimizationSettings} activeOpacity={0.7}>
@@ -284,7 +284,7 @@ export default function OnboardingScreen() {
                     />
                   </TouchableOpacity>
 
-                  <View style={[styles.permissionDivider, { borderColor: theme.divider2 }]} />
+                  <View style={[styles.permissionDivider, { backgroundColor: theme.divider2 }]} />
 
                   {/* Alarms & reminders */}
                   <TouchableOpacity style={styles.permissionRow} onPress={openAlarmPermissionSettings} activeOpacity={0.7}>
@@ -412,8 +412,7 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   permissionDivider: {
-    width: "100%",
-    borderWidth: 1,
+    height: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
     marginVertical: 8,
   },
   button: {

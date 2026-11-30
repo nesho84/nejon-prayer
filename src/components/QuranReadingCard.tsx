@@ -6,7 +6,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialIcons } from "@react-native-vector-icons/material-icons/static";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, PixelRatio, Pressable, StyleSheet, Text, View } from "react-native";
 
 type ReadingMode = "reading" | "khatam";
 
@@ -79,13 +79,13 @@ export default function QuranReadingCard() {
     <View style={styles.container}>
 
       {/* View Mode toggle Buttons */}
-      <View style={[styles.toggleRow, { backgroundColor: theme.overlayLight, borderColor: theme.border }]}>
+      <View style={[styles.toggleRow, { backgroundColor: theme.overlayLight, borderColor: theme.divider2 }]}>
         {(["reading", "khatam"] as ReadingMode[]).map((m) => (
           <Pressable
             key={m}
             style={({ pressed }) => [
               styles.toggleBtn,
-              mode === m && { backgroundColor: theme.card, borderColor: theme.borderCard, borderWidth: 0.4 },
+              mode === m && { backgroundColor: theme.card, borderColor: theme.divider2, borderWidth: 0.5 },
               pressed && mode !== m && { backgroundColor: theme.pressed },
             ]}
             onPress={() => setMode(m)}
@@ -98,7 +98,7 @@ export default function QuranReadingCard() {
       </View>
 
       {/* Reading mode Card */}
-      <View style={[styles.card, { backgroundColor: theme.overlayLight, borderColor: theme.border, borderLeftColor: theme.gold }]}>
+      <View style={[styles.card, { backgroundColor: theme.overlayLight, borderColor: theme.divider2, borderLeftColor: theme.gold }]}>
         <Pressable
           style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
           android_ripple={{ color: theme.pressed, borderless: false }}
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
 
   // Khatam footer (inside card)
   cardDivider: {
-    height: 1,
+    height: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
     marginHorizontal: 14,
   },
   khatamFooter: {

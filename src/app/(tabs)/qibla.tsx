@@ -38,6 +38,7 @@ export default function QiblaScreen() {
                     bgColor={theme.bg}
                     color={theme.primary}
                     textColor={theme.text}
+                    borderColor={theme.border}
                 />
 
             </ScrollView>

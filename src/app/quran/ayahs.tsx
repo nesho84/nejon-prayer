@@ -199,7 +199,7 @@ export default function AyahsScreen() {
 
       return (
         <TouchableOpacity
-          style={[styles.footerCard, { backgroundColor: `${theme.gold}18`, borderColor: theme.border }]}
+          style={[styles.footerCard, { backgroundColor: `${theme.gold}18`, borderColor: theme.divider2 }]}
           activeOpacity={0.6}
           onPress={() => {
             completeKhatam();
@@ -253,7 +253,7 @@ export default function AyahsScreen() {
     return (
       // "Next Surah" Button
       <TouchableOpacity
-        style={[styles.footerCard, { backgroundColor: theme.overlayLight, borderColor: theme.border }]}
+        style={[styles.footerCard, { backgroundColor: theme.overlayLight, borderColor: theme.divider2 }]}
         activeOpacity={0.6}
         onPress={() => {
           if (mode === "khatam") {

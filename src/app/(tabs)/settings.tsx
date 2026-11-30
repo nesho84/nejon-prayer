@@ -26,6 +26,7 @@ import { useRef, useState } from "react";
 import {
     ActivityIndicator,
     Alert,
+    PixelRatio,
     Platform,
     Pressable,
     ScrollView,
@@ -372,7 +373,7 @@ export default function SettingsScreen() {
                         modalBackgroundColor={theme.card}
                     />
 
-                    <View style={[styles.divider, { borderColor: theme.divider2 }]}></View>
+                    <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
 
                     {/* ------ Surface Color ------ */}
                     <View style={[styles.statusRow, { marginTop: 2, marginHorizontal: 2 }]}>
@@ -434,7 +435,7 @@ export default function SettingsScreen() {
                     </View>
 
                     {/* Divider */}
-                    <View style={[styles.divider, { borderColor: theme.divider2 }]}></View>
+                    <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
 
                     {/* Update Location Button */}
                     <TouchableOpacity
@@ -460,7 +461,7 @@ export default function SettingsScreen() {
                     {(locationChanged || forceLocationChange) &&
                         <>
                             {/* Divider */}
-                            <View style={[styles.divider, { borderColor: theme.divider2 }]}></View>
+                            <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
                             <Text style={[styles.statusSubText, { color: theme.text2, marginBottom: 0 }]}>
                                 {tr.labels.locationChanged}
                             </Text>
@@ -475,7 +476,7 @@ export default function SettingsScreen() {
                     </Text>
 
                     {/* Divider */}
-                    <View style={[styles.divider, { borderColor: theme.divider2 }]}></View>
+                    <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
 
                     <View style={styles.statusRow}>
                         {/* Prayers Status */}
@@ -505,7 +506,7 @@ export default function SettingsScreen() {
                     {prayersError &&
                         <>
                             {/* Divider */}
-                            <View style={[styles.divider, { borderColor: theme.divider2 }]}></View>
+                            <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
 
                             <Text style={[styles.statusSubText, { color: theme.text2 }]}>
                                 ⚠️ {tr.labels.prayersError}
@@ -516,7 +517,7 @@ export default function SettingsScreen() {
                     {(prayersOutdated || showOutdatedWarning || forcePrayersOutdated) &&
                         <>
                             {/* Divider */}
-                            <View style={[styles.divider, { borderColor: theme.divider2 }]}></View>
+                            <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
 
                             <Text style={[styles.statusSubText, { color: theme.text2, marginBottom: 0 }]}>
                                 {(prayersOutdated || forcePrayersOutdated) ? tr.labels.prayerTimesOutdated : tr.labels.prayerTimesReloadHint}
@@ -542,7 +543,7 @@ export default function SettingsScreen() {
                     </View>
 
                     {/* Divider */}
-                    <View style={[styles.divider, { borderColor: theme.divider2 }]}></View>
+                    <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
 
                     {/* ------ Notifications (Disabled overlay when notificationPermission=false) ------ */}
                     <View style={styles.subSections} pointerEvents={notificationPermission ? 'auto' : 'none'}>
@@ -616,7 +617,7 @@ export default function SettingsScreen() {
                                 })}
                             </View>
                             {/* Divider */}
-                            <View style={[styles.divider, { borderColor: theme.divider2 }]}></View>
+                            <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
                             {/* Note left, link right — same row as Battery / Alarms */}
                             <View style={[styles.statusRow, styles.noteRow]}>
                                 <Text style={[styles.statusSubText, styles.noteText, { color: theme.text2 }]}>
@@ -681,7 +682,7 @@ export default function SettingsScreen() {
                             </View>
 
                             {/* Divider */}
-                            <View style={[styles.divider, { borderColor: theme.divider2 }]}></View>
+                            <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
 
                             {/* Daily Quote Reminder */}
                             <View style={styles.statusRow}>
@@ -698,7 +699,7 @@ export default function SettingsScreen() {
                             </View>
 
                             {/* Divider */}
-                            <View style={[styles.divider, { borderColor: theme.divider2 }]}></View>
+                            <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
 
                             {/* Islamic Holidays Reminder */}
                             <View style={styles.statusRow}>
@@ -733,7 +734,7 @@ export default function SettingsScreen() {
                                     </Text>
                                 }
                                 {/* Divider */}
-                                <View style={[styles.divider, { borderColor: theme.divider2 }]}></View>
+                                <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
                                 {/* Alarm & reminders */}
                                 <View style={styles.statusRow}>
                                     <Text style={[styles.statusText, { color: theme.text }]}>
@@ -760,7 +761,7 @@ export default function SettingsScreen() {
                             {tr.labels.adPrivacyRow}
                         </Text>
                         {/* Divider */}
-                        <View style={[styles.divider, { borderColor: theme.divider2 }]}></View>
+                        <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
                         <TouchableOpacity
                             style={[styles.wideButton, { backgroundColor: theme.info + '20' }]}
                             onPress={handleAdPrivacy}
@@ -783,7 +784,7 @@ export default function SettingsScreen() {
                         {tr.labels.checkUpdateRow}
                     </Text>
                     {/* Divider */}
-                    <View style={[styles.divider, { borderColor: theme.divider2 }]}></View>
+                    <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
                     <StoreUpdateCheck />
                 </AppCard>
 
@@ -793,7 +794,7 @@ export default function SettingsScreen() {
                         {tr.labels.resetAppRow}
                     </Text>
                     {/* Divider */}
-                    <View style={[styles.divider, { borderColor: theme.divider2 }]}></View>
+                    <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
                     <TouchableOpacity
                         style={[styles.wideButton, { backgroundColor: theme.danger + '20' }]}
                         onPress={handleResetApp}
@@ -853,8 +854,7 @@ const styles = StyleSheet.create({
     },
 
     divider: {
-        width: "100%",
-        borderWidth: 0.6,
+        height: PixelRatio.roundToNearestPixel(1), // whole physical px, so every card's line rounds the same
         marginVertical: 8,
     },
 

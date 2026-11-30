@@ -3,7 +3,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { router, useIsFocused } from 'expo-router';
 import { Accelerometer, Magnetometer } from 'expo-sensors';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, StyleSheet, Text, TouchableOpacity, Vibration, View } from 'react-native';
+import { Animated, PixelRatio, StyleSheet, Text, TouchableOpacity, Vibration, View } from 'react-native';
 
 interface Props {
     loading: boolean;
@@ -13,6 +13,7 @@ interface Props {
     bgColor?: string;
     color?: string;
     textColor?: string;
+    borderColor?: string;
 }
 
 // Kaaba coordinates (Mecca)
@@ -27,7 +28,8 @@ export default function QiblaCompass({
     timeZone,
     bgColor = '#eee',
     color = '#2563eb',
-    textColor = '#333'
+    textColor = '#333',
+    borderColor = '#2e2b2bff'
 }: Props) {
     // Stores
     const tr = useLanguageStore((state) => state.tr);
@@ -342,7 +344,7 @@ export default function QiblaCompass({
                         </Text>
                     </View>
                 ) : (
-                    <View style={[styles.alignBadge, { borderColor: "#2e2b2bff" }]}>
+                    <View style={[styles.alignBadge, { borderColor }]}>
                         <Ionicons name="arrow-forward" size={18} color="#f44336" />
                         <Text style={[styles.instructionText, { color: textColor }]}>
                             {tr.labels.compasNotAligned}
@@ -524,7 +526,7 @@ const styles = StyleSheet.create({
         paddingVertical: 6,
         paddingHorizontal: 10,
         borderRadius: 20,
-        borderWidth: 1,
+        borderWidth: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
     },
     alignBadgeText: {
         fontSize: 14,

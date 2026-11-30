@@ -11,7 +11,7 @@ import { ThemeColors } from "@/types/theme.types";
 import { formatDate } from "@/utils/datetime";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, PixelRatio, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type RestoreResult = "done" | "nothing" | "failed";
@@ -306,9 +306,9 @@ export default function SupporterScreen() {
 
                 {/* Or support with a gift */}
                 <View style={styles.orRow}>
-                    <View style={[styles.divider, styles.orLine, { backgroundColor: theme.divider2 }]} />
+                    <View style={[styles.divider, styles.orLine, { backgroundColor: resolvedTheme === "dark" ? theme.bg3 : theme.bg4 }]} />
                     <Text style={[styles.orText, { color: theme.textMuted }]}>{supporterTr.giftDivider}</Text>
-                    <View style={[styles.divider, styles.orLine, { backgroundColor: theme.divider2 }]} />
+                    <View style={[styles.divider, styles.orLine, { backgroundColor: resolvedTheme === "dark" ? theme.bg3 : theme.bg4 }]} />
                 </View>
 
                 {/* One-time gifts */}
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
 
     // Dividers
     divider: {
-        height: 1,
+        height: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
         marginVertical: -6,
         marginHorizontal: 4,
     },
@@ -467,8 +467,8 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     unlockDivider: {
-        height: 1,
-        marginVertical: 16,
+        height: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
+        marginVertical: 12,
     },
     benefits: {
         gap: 8,
@@ -510,7 +510,7 @@ const styles = StyleSheet.create({
         minHeight: 60,
         flexDirection: "row",
         alignItems: "center",
-        borderWidth: 1,
+        borderWidth: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
         borderRadius: 12,
         paddingHorizontal: 12,
         gap: 14,

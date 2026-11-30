@@ -7,7 +7,7 @@ import { useThemeStore } from "@/store/themeStore";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import * as Haptics from "expo-haptics";
-import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, Vibration, View } from "react-native";
+import { PixelRatio, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, Vibration, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle } from "react-native-svg";
 
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
         paddingVertical: 6,
         paddingHorizontal: 12,
         marginVertical: 16,
-        borderWidth: 1,
+        borderWidth: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
         borderRadius: 20,
         gap: 6,
     },

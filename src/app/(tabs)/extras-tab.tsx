@@ -9,7 +9,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { Href, router } from "expo-router";
 import React, { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { PixelRatio, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface SubMenuItem {
@@ -212,27 +212,29 @@ export default function ExtrasTabScreen() {
                                             {renderItem(expandedId === item.id ? 'chevron-down' : 'chevron-forward')}
                                         </Pressable>
                                         {expandedId === item.id && (
-                                            <View style={[styles.subContainer, { opacity: 0.65 }]}>
+                                            <>
                                                 <View style={[styles.itemDivider, { backgroundColor: theme.divider2 }]} />
-                                                {item.subItems.map((sub, subIndex) => (
-                                                    <View key={subIndex}>
-                                                        {subIndex > 0 && <View style={[styles.subItemDivider, { backgroundColor: theme.divider2 }]} />}
-                                                        <Pressable
-                                                            style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
-                                                            android_ripple={{ color: theme.overlayLight, borderless: false }}
-                                                            onPress={() => router.navigate(sub.href)}
-                                                        >
-                                                            <View style={styles.subRow}>
-                                                                <Ionicons name="return-down-forward" size={14} color={theme.textSecondary} />
-                                                                <Text style={[styles.subLabel, { color: theme.text2 }]} numberOfLines={1}>
-                                                                    {sub.label}
-                                                                </Text>
-                                                                <Ionicons name="chevron-forward" size={18} color={theme.text2} />
-                                                            </View>
-                                                        </Pressable>
-                                                    </View>
-                                                ))}
-                                            </View>
+                                                <View style={[styles.subContainer, { opacity: 0.65 }]}>
+                                                    {item.subItems.map((sub, subIndex) => (
+                                                        <View key={subIndex}>
+                                                            {subIndex > 0 && <View style={[styles.subItemDivider, { backgroundColor: theme.divider2 }]} />}
+                                                            <Pressable
+                                                                style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
+                                                                android_ripple={{ color: theme.overlayLight, borderless: false }}
+                                                                onPress={() => router.navigate(sub.href)}
+                                                            >
+                                                                <View style={styles.subRow}>
+                                                                    <Ionicons name="return-down-forward" size={14} color={theme.textSecondary} />
+                                                                    <Text style={[styles.subLabel, { color: theme.text2 }]} numberOfLines={1}>
+                                                                        {sub.label}
+                                                                    </Text>
+                                                                    <Ionicons name="chevron-forward" size={18} color={theme.text2} />
+                                                                </View>
+                                                            </Pressable>
+                                                        </View>
+                                                    ))}
+                                                </View>
+                                            </>
                                         )}
                                     </>
                                 )}
@@ -316,14 +318,14 @@ const styles = StyleSheet.create({
         includeFontPadding: false,
     },
     itemDivider: {
-        height: 2,
+        height: PixelRatio.roundToNearestPixel(1), // whole physical px, so every row's line rounds the same
         marginHorizontal: 18,
     },
     subContainer: {
         overflow: 'hidden',
     },
     subItemDivider: {
-        height: 0.5,
+        height: StyleSheet.hairlineWidth,
         marginHorizontal: 16,
     },
     subRow: {

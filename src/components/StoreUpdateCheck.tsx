@@ -8,7 +8,7 @@ import { ThemeColors } from "@/types/theme.types";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import Constants from "expo-constants";
 import { useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, PixelRatio, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 type CheckStatus = "idle" | "checking" | "upToDate" | "error";
 
@@ -121,7 +121,7 @@ export default function StoreUpdateCheck() {
       {/* Dev-only: raw error text, so a failed check is debuggable without digging through logs */}
       {__DEV__ && shown === "error" && errorDetail && (
         <>
-          <View style={[styles.divider, { marginTop: 12, borderWidth: 0.3, borderColor: theme.divider2 }]} />
+          <View style={[styles.divider, { marginTop: 12, backgroundColor: theme.divider2 }]} />
           <Text style={[styles.devErrorText, { color: theme.placeholder }]}>
             {errorDetail}
           </Text>
@@ -134,7 +134,7 @@ export default function StoreUpdateCheck() {
 const styles = StyleSheet.create({
   divider: {
     width: "100%",
-    borderWidth: 1,
+    height: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
     marginVertical: 8,
   },
   wideButton: {

@@ -5,7 +5,7 @@ import { ThemeColors } from "@/types/theme.types";
 import { copyText, shareText } from "@/utils/system";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import React from "react";
-import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { PixelRatio, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 interface Props {
   surahId: number;
@@ -128,7 +128,7 @@ const QuranAyahRow = React.memo(({
       </View>
 
       {/* Divider */}
-      <View style={[styles.divider, { backgroundColor: theme.divider }]} />
+      <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
 
     </TouchableOpacity>
   );
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     textAlign: "justify",
   },
   divider: {
-    height: 1,
+    height: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
     marginHorizontal: 16,
   },
 });

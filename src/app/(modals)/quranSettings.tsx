@@ -8,7 +8,7 @@ import { useQuranStore } from "@/store/quranStore";
 import { useThemeStore } from "@/store/themeStore";
 import Slider from '@react-native-community/slider';
 import { useRef, useState } from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { PixelRatio, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 const ARABIC_MIN = 18;
 const ARABIC_MAX = 40;
@@ -137,7 +137,7 @@ export default function QuranSettingsScreen() {
                   <TouchableOpacity
                     key={key}
                     onPress={() => setTempSelectedEdition(value)}
-                    style={[styles.chip, { borderColor: isActive ? theme.accent : theme.divider, backgroundColor: isActive ? theme.overlayLight : 'transparent' }]}
+                    style={[styles.chip, { borderColor: isActive ? theme.accent : theme.divider2, backgroundColor: isActive ? theme.overlayLight : 'transparent' }]}
                   >
                     <Text style={[styles.chipText, { color: isActive ? theme.accent : theme.text2 }]}>
                       {/* capitalize the first letter after the dot: "sq.ahmeti" → "sq.Ahmeti" */}
@@ -164,7 +164,7 @@ export default function QuranSettingsScreen() {
                 <TouchableOpacity
                   key={font.key}
                   onPress={() => setTempArabicFontKey(font.key)}
-                  style={[styles.chip, { borderColor: isActive ? theme.accent : theme.divider, backgroundColor: isActive ? theme.overlayLight : 'transparent' }]}
+                  style={[styles.chip, { borderColor: isActive ? theme.accent : theme.divider2, backgroundColor: isActive ? theme.overlayLight : 'transparent' }]}
                 >
                   <Text style={[styles.chipText, { color: isActive ? theme.accent : theme.text2 }]}>
                     {tr.labels[font.labelKey]}
@@ -208,7 +208,7 @@ export default function QuranSettingsScreen() {
           </View>
 
           {/* Divider */}
-          <View style={[styles.divider, { borderColor: theme.divider }]}></View>
+          <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
 
           {/* ------ Translation Font Size ------ */}
           <View style={styles.statusRow}>
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
     marginHorizontal: -8,
   },
   divider: {
-    borderWidth: StyleSheet.hairlineWidth,
+    height: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
     marginVertical: 20,
     marginHorizontal: 4,
   },

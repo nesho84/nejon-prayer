@@ -10,7 +10,7 @@ import { ALL_HOLIDAYS, HolidayName } from "@/types/holiday.types";
 import { toDateKey } from "@/utils/datetime";
 import { FlashList } from "@shopify/flash-list";
 import { useCallback, useMemo, useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { PixelRatio, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     // Header divider (between subtitle and year badges)
     headerDivider: {
         alignSelf: "stretch",
-        height: 1,
+        height: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
         marginTop: 12,
     },
 

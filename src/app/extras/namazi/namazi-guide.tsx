@@ -9,7 +9,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { FlashList } from "@shopify/flash-list";
 import { Image } from "expo-image";
 import { useCallback, useMemo, useState } from "react";
-import { ImageRequireSource, Pressable, StyleSheet, Text, View } from "react-native";
+import { ImageRequireSource, PixelRatio, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface StepType {
@@ -90,7 +90,7 @@ export default function NamaziGuideScreen() {
         const uid = `${stepId}-${key}`;
         const expanded = expandedSurahs.has(uid);
         return (
-            <View key={uid} style={[styles.surahsBlock, { borderTopColor: theme.border }]}>
+            <View key={uid} style={[styles.surahsBlock, { borderTopColor: theme.divider2 }]}>
                 <Pressable
                     style={({ pressed }) => [styles.surahsToggleRow, { opacity: pressed ? 0.4 : 1 }]}
                     onPress={() => toggleSurah(stepId, key)}
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
     surahsBlock: {
         paddingTop: 8,
         marginHorizontal: 8,
-        borderTopWidth: StyleSheet.hairlineWidth,
+        borderTopWidth: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
         gap: 6,
     },
     surahsToggleRow: {

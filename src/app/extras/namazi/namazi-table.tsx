@@ -6,7 +6,7 @@ import { NAMAZI_TABLE_TR } from "@/constants/translations/namazi-table.tr";
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
 import { useMemo } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { PixelRatio, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface TableType {
@@ -107,7 +107,7 @@ export default function NamaziTableScreen() {
     }, [namaziTr, tr]);
 
     // Reusable styles
-    const borderLeft = { borderLeftWidth: 1, borderLeftColor: theme.border };
+    const borderLeft = { borderLeftWidth: PixelRatio.roundToNearestPixel(1), borderLeftColor: theme.divider2 };
     const farzColumn = { ...borderLeft, backgroundColor: theme.overlay };
 
     // Main Content
@@ -131,7 +131,7 @@ export default function NamaziTableScreen() {
                 {/* --- Rekate Table --- */}
                 <AppCard style={[styles.tableCard, { backgroundColor: theme.card }]}>
                     {/* Header Row */}
-                    <View style={[styles.tableRow, { borderBottomWidth: 2, borderBottomColor: theme.border }]}>
+                    <View style={[styles.tableRow, { borderBottomWidth: PixelRatio.roundToNearestPixel(2), borderBottomColor: theme.divider2 }]}>
                         <View style={[styles.tableCell, styles.nameColumn, styles.cornerCell]}>
                             <Text style={[styles.cornerTopText, { color: theme.text2 }]}>
                                 {namaziTr.tableRekatetLabel}
@@ -163,7 +163,7 @@ export default function NamaziTableScreen() {
                     </View>
                     {/* Data Rows */}
                     {prayerTableData.map((prayer, idx) => (
-                        <View key={idx} style={[styles.tableRow, { borderTopWidth: 1, borderTopColor: theme.border }]}>
+                        <View key={idx} style={[styles.tableRow, { borderTopWidth: PixelRatio.roundToNearestPixel(1), borderTopColor: theme.divider2 }]}>
                             <View style={[styles.tableCell, styles.nameColumn, { backgroundColor: theme.overlay }]}>
                                 <Text style={[styles.tableCellText, { color: theme.text2, fontStyle: 'italic' }]}>
                                     {prayer.name}
@@ -196,7 +196,7 @@ export default function NamaziTableScreen() {
                 {/* --- Surahs Per Rak'ah Card --- */}
                 <AppCard style={[styles.prayerSurahCard, { backgroundColor: theme.card }]}>
                     {prayerSurahsData.map((prayer, pIdx) => (
-                        <View key={pIdx} style={pIdx > 0 ? [styles.prayerDivider, { borderTopColor: theme.borderCard }] : undefined}>
+                        <View key={pIdx} style={pIdx > 0 ? [styles.prayerDivider, { borderTopColor: theme.divider2 }] : undefined}>
                             <View style={styles.prayerHeader}>
                                 <Text style={[styles.prayerSurahTitle, { color: theme.text2 }]}>{prayer.name}</Text>
                                 <Text style={[styles.prayerSummary, { color: theme.text2 }]}> — {prayer.summary}</Text>
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
     prayerDivider: {
         marginTop: 14,
         paddingTop: 14,
-        borderTopWidth: 1,
+        borderTopWidth: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
     },
     prayerHeader: {
         flexDirection: "row",

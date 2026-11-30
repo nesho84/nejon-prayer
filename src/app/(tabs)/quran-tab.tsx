@@ -16,7 +16,7 @@ import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-
 import { useAudioPlayerStatus } from "expo-audio";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, TextInput, TextInputInstance, TouchableOpacity, useWindowDimensions, View } from "react-native";
+import { FlatList, PixelRatio, Pressable, StyleSheet, Text, TextInput, TextInputInstance, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function QuranTabScreen() {
@@ -247,7 +247,7 @@ export default function QuranTabScreen() {
       <QuranReadingCard />
 
       {/* SEARCH bar */}
-      <View style={[styles.searchInputContainer, { backgroundColor: theme.overlayLight, borderColor: theme.border }]}>
+      <View style={[styles.searchInputContainer, { backgroundColor: theme.overlayLight, borderColor: theme.divider2 }]}>
         <Ionicons name="search-outline" size={20} color={theme.text2} />
         <TextInput
           style={[styles.searchInput, { color: theme.text }]}
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
     gap: 6
   },
   divider: {
-    height: 1,
+    height: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
   },
 
   // Search

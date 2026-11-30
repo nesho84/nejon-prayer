@@ -1,4 +1,4 @@
-import { Insets, StyleSheet } from 'react-native';
+import { Insets, PixelRatio, StyleSheet } from 'react-native';
 
 // Extra touch area for small icon buttons.
 export const HIT_SLOP_8: Insets = { top: 8, bottom: 8, left: 8, right: 8 };
@@ -28,7 +28,7 @@ export const globalStyles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: PixelRatio.roundToNearestPixel(1), // whole physical px, so every line rounds the same
   },
   progressTrack: {
     flex: 1,
