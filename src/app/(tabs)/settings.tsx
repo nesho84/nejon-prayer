@@ -428,6 +428,7 @@ export default function SettingsScreen() {
                         <MaterialIcons
                             name={locationPermission ? "location-on" : "location-off"}
                             size={24}
+                            style={{ marginVertical: -2 }} // keeps the title row as tall as a plain title
                             color={locationPermission ? theme.accent : theme.border} />
                     </View>
 
@@ -488,9 +489,10 @@ export default function SettingsScreen() {
                         )}
                         {/* Prayers loading icon */}
                         {(prayersLoading || localLoading)
-                            ? (<ActivityIndicator size="small" color={theme.accent} style={[globalStyles.iconButton, styles.refreshButton]} />)
+                            ? (<ActivityIndicator size="small" color={theme.accent} style={[globalStyles.iconButton, { padding: 4, margin: -4 }]} />)
                             : (<Pressable
-                                style={({ pressed }) => [globalStyles.iconButton, styles.refreshButton, pressed && { backgroundColor: theme.pressed }]}
+                                // 32px pressed circle, clear of the divider above; negative margin keeps the row height
+                                style={({ pressed }) => [globalStyles.iconButton, { padding: 4, margin: -4 }, pressed && { backgroundColor: theme.pressed }]}
                                 hitSlop={HIT_SLOP_8}
                                 onPress={handlePrayersRefresh}
                             >
@@ -530,6 +532,7 @@ export default function SettingsScreen() {
                         </Text>
                         <Switch
                             value={notificationPermission}
+                            style={{ marginVertical: -2 }} // keeps the title row as tall as a plain title
                             onValueChange={handleNotifications}
                             disabled={localLoading}
                             trackColor={{ false: theme.overlay, true: theme.accent }}
@@ -885,11 +888,6 @@ const styles = StyleSheet.create({
     },
     fetchedDateText: {
         fontSize: 12,
-    },
-    // 32px pressed circle, clear of the divider above; negative margin keeps the row height
-    refreshButton: {
-        padding: 4,
-        margin: -4,
     },
 
     // Surface picker
