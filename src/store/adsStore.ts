@@ -7,8 +7,6 @@ interface AdsState {
   privacyOptionsRequired: boolean;
   bannerLoaded: boolean;
   bannerDismissed: boolean;
-  // When the X was pressed (ms epoch), so AdBanner can bring the banner back later
-  bannerDismissedAt: number | null;
   initializeAds: () => Promise<void>;
   openPrivacyOptions: () => Promise<void>;
   markBannerLoaded: () => void;
@@ -26,7 +24,6 @@ export const useAdsStore = create<AdsState>((set) => ({
   privacyOptionsRequired: false,
   bannerLoaded: false,
   bannerDismissed: false,
-  bannerDismissedAt: null,
 
   // Runs once at launch (useAdsSync). Gates whether any ad component may render.
   initializeAds: async () => {
@@ -48,10 +45,10 @@ export const useAdsStore = create<AdsState>((set) => ({
   // the native view is still showing.
   markBannerLoaded: () => set({ bannerLoaded: true }),
 
-  // Per-session only — the store is never persisted, so this resets on relaunch.
-  dismissBanner: () => set({ bannerDismissed: true, bannerDismissedAt: Date.now() }),
+  // Until the next return to the app (AdBanner's resume handler ends it).
+  dismissBanner: () => set({ bannerDismissed: true }),
 
   // Ends a dismissal. bannerLoaded resets too: a fresh native view mounts, so the banner
   // collapses again until that view has an ad, instead of showing an empty box.
-  restoreBanner: () => set({ bannerDismissed: false, bannerDismissedAt: null, bannerLoaded: false }),
+  restoreBanner: () => set({ bannerDismissed: false, bannerLoaded: false }),
 }));

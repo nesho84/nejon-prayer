@@ -1,5 +1,5 @@
 import AdBanner from '@/components/AdBanner';
-import { BANNER_CLOSE_DELAY_MS, BANNER_DISMISS_RESET_MS, CONNECTIVITY_DEBOUNCE_MS } from '@/constants/ads';
+import { BANNER_CLOSE_DELAY_MS, CONNECTIVITY_DEBOUNCE_MS } from '@/constants/ads';
 import { useAdsStore } from '@/store/adsStore';
 import { useLanguageStore } from '@/store/languageStore';
 import { useSupporterStore } from '@/store/supporterStore';
@@ -94,7 +94,7 @@ beforeEach(() => {
     return mockUnsubscribe;
   });
   useThemeStore.setState({ theme: mockTheme });
-  useAdsStore.setState({ canRequestAds: true, bannerLoaded: false, bannerDismissed: false, bannerDismissedAt: null });
+  useAdsStore.setState({ canRequestAds: true, bannerLoaded: false, bannerDismissed: false });
   useSupporterStore.setState({ isSupporter: false });
 });
 
@@ -387,13 +387,10 @@ describe('AdBanner — dismissal reset', () => {
     fireEvent.press(screen.getByTestId('icon-close').parent!);
   }
 
-  it('brings the banner back on a resume after the reset window, collapsed until a fresh ad loads', () => {
+  it('brings the banner back on the next resume, collapsed until a fresh ad loads', () => {
     dismissLoadedBanner();
     expect(screen.queryByTestId('banner-ad')).toBeNull();
 
-    act(() => {
-      jest.advanceTimersByTime(BANNER_DISMISS_RESET_MS);
-    });
     act(() => mockForeground.current?.());
 
     expect(screen.getByTestId('banner-ad')).toBeTruthy();
@@ -403,9 +400,6 @@ describe('AdBanner — dismissal reset', () => {
 
   it('makes the close button wait its full delay again after the banner returns', () => {
     dismissLoadedBanner();
-    act(() => {
-      jest.advanceTimersByTime(BANNER_DISMISS_RESET_MS);
-    });
     act(() => mockForeground.current?.());
 
     fireEvent.press(screen.getByTestId('banner-ad'));
@@ -420,40 +414,13 @@ describe('AdBanner — dismissal reset', () => {
     expect(screen.getByTestId('icon-close')).toBeTruthy();
   });
 
-  it('keeps the banner dismissed on a resume inside the reset window', () => {
-    dismissLoadedBanner();
-
-    act(() => {
-      jest.advanceTimersByTime(BANNER_DISMISS_RESET_MS - 1);
-    });
-    act(() => mockForeground.current?.());
-
-    expect(screen.queryByTestId('banner-ad')).toBeNull();
-  });
-
   it('does not bring the banner back without a resume, however long it has been', () => {
     dismissLoadedBanner();
 
     act(() => {
-      jest.advanceTimersByTime(BANNER_DISMISS_RESET_MS * 2);
+      jest.advanceTimersByTime(60 * 60 * 1000);
     });
 
     expect(screen.queryByTestId('banner-ad')).toBeNull();
-  });
-
-  it('brings the banner back when the app is reopened in a surviving process', () => {
-    const { unmount } = render(<AdBanner />);
-    emitConnectivity(true);
-    loadAdAndRevealClose();
-    fireEvent.press(screen.getByTestId('icon-close').parent!);
-    unmount();
-
-    // Reopen: the store still holds the dismissal, the banner mounts again
-    render(<AdBanner />);
-    emitConnectivity(true);
-
-    expect(useAdsStore.getState().bannerDismissed).toBe(false);
-    expect(screen.getByTestId('banner-ad')).toBeTruthy();
-    expect(isCollapsed()).toBe(true);
   });
 });

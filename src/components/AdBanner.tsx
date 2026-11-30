@@ -1,6 +1,5 @@
 import {
   BANNER_CLOSE_DELAY_MS,
-  BANNER_DISMISS_RESET_MS,
   BANNER_UNIT_ID,
   CONNECTIVITY_DEBOUNCE_MS,
 } from "@/constants/ads";
@@ -41,7 +40,6 @@ export default function AdBanner() {
   // refresh never collapses a visible ad.
   const loaded = useAdsStore((state) => state.bannerLoaded);
   const dismissed = useAdsStore((state) => state.bannerDismissed);
-  const dismissedAt = useAdsStore((state) => state.bannerDismissedAt);
   const markBannerLoaded = useAdsStore((state) => state.markBannerLoaded);
   const dismissBanner = useAdsStore((state) => state.dismissBanner);
   const restoreBanner = useAdsStore((state) => state.restoreBanner);
@@ -63,9 +61,6 @@ export default function AdBanner() {
   // Track connectivity, debounced
   // ------------------------------------------------------------
   useEffect(() => {
-    // A reopened app recreates the banner, but its memory can survive a swipe — start without the dismissal
-    useAdsStore.getState().restoreBanner();
-
     const commit = (nowOnline: boolean) => {
       setOnline(nowOnline);
       // Mounting the native view issues the first request on its own. This never reverts —
@@ -117,11 +112,12 @@ export default function AdBanner() {
     if (prevOnline === false && wasMounted) bannerRef.current?.load();
   }, [online, loaded, shouldRenderBannerAd]);
 
-  // On resume: a dismissal older than BANNER_DISMISS_RESET_MS ends — the banner remounts and
-  // requests a fresh ad, and the close button waits its delay again. Otherwise reload, since
-  // the ad's WebView can be reclaimed while the app is suspended.
+  // On resume: a dismissal ends — the banner remounts and requests a fresh ad, and the close
+  // button waits its delay again. A swipe from recents can keep the process alive, and to JS
+  // that reopen is just another resume. Otherwise reload, since the ad's WebView can be
+  // reclaimed while the app is suspended.
   useForeground(() => {
-    if (dismissedAt !== null && Date.now() - dismissedAt >= BANNER_DISMISS_RESET_MS) {
+    if (dismissed) {
       setShowClose(false);
       restoreBanner();
       return;
@@ -129,9 +125,7 @@ export default function AdBanner() {
     bannerRef.current?.load();
   });
 
-  // ------------------------------------------------------------
   // Reveal the close button once the first ad has been on screen for a moment
-  // ------------------------------------------------------------
   useEffect(() => {
     if (!loaded) return;
     const timer = setTimeout(() => setShowClose(true), BANNER_CLOSE_DELAY_MS);

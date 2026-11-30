@@ -14,7 +14,6 @@ beforeEach(() => {
     privacyOptionsRequired: false,
     bannerLoaded: false,
     bannerDismissed: false,
-    bannerDismissedAt: null,
   });
 });
 
@@ -51,14 +50,6 @@ describe('adsStore — banner state', () => {
     expect(useAdsStore.getState().bannerLoaded).toBe(true);
   });
 
-  it('records when the banner was dismissed', () => {
-    jest.spyOn(Date, 'now').mockReturnValueOnce(1_000_000);
-
-    useAdsStore.getState().dismissBanner();
-
-    expect(useAdsStore.getState().bannerDismissedAt).toBe(1_000_000);
-  });
-
   it('restoreBanner ends the dismissal and resets the loaded latch for the fresh view', () => {
     useAdsStore.getState().markBannerLoaded();
     useAdsStore.getState().dismissBanner();
@@ -66,7 +57,6 @@ describe('adsStore — banner state', () => {
     useAdsStore.getState().restoreBanner();
 
     expect(useAdsStore.getState().bannerDismissed).toBe(false);
-    expect(useAdsStore.getState().bannerDismissedAt).toBeNull();
     expect(useAdsStore.getState().bannerLoaded).toBe(false);
   });
 });

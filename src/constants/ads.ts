@@ -18,8 +18,3 @@ export const CONNECTIVITY_DEBOUNCE_MS = 2500;
 
 // The banner's close button appears this long after the first ad renders, not together with it.
 export const BANNER_CLOSE_DELAY_MS = 5000;
-
-// A dismissed banner comes back on the first return to the app this long after the X — the
-// same 30 minutes analytics uses to start a new session. Without it, a process kept alive in
-// the background (e.g. Quran audio) would keep the banner hidden for days.
-export const BANNER_DISMISS_RESET_MS = 30 * 60 * 1000;
