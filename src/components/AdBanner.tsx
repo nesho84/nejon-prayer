@@ -120,6 +120,7 @@ export default function AdBanner() {
     if (dismissed) {
       setShowClose(false);
       restoreBanner();
+      useSupporterStore.getState().hideBanner();
       return;
     }
     bannerRef.current?.load();
@@ -131,6 +132,13 @@ export default function AdBanner() {
     const timer = setTimeout(() => setShowClose(true), BANNER_CLOSE_DELAY_MS);
     return () => clearTimeout(timer);
   }, [loaded]);
+
+  // The X: the supporter banner takes the slot until the ad comes back. Here, not in an effect,
+  // so a remount (onboarding, Fast Refresh) can't bring back a supporter banner already closed.
+  const closeBanner = () => {
+    dismissBanner();
+    useSupporterStore.getState().showBanner();
+  };
 
   // Supporters never see it — this also covers an unlock bought mid-session
   if (!canRequestAds || dismissed || isSupporter) return null;
@@ -176,7 +184,7 @@ export default function AdBanner() {
             styles.closeTab,
             { right: insets.right + PANEL_PADDING, backgroundColor: theme.bg, borderColor: theme.border },
           ]}
-          onPress={dismissBanner}
+          onPress={closeBanner}
           accessibilityRole="button"
           accessibilityLabel={tr.labels.closeAd}
           hitSlop={{ ...HIT_SLOP_8, bottom: 0 }}

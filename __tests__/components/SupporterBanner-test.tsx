@@ -43,7 +43,7 @@ describe('SupporterBanner', () => {
 
   it('appears in the banner slot when the banner is closed', () => {
     render(<SupporterBanner variant="banner" />);
-    act(() => useAdsStore.setState({ bannerDismissed: true }));
+    act(() => useSupporterStore.getState().showBanner());
     expect(screen.getByText('Support the app')).toBeTruthy();
     expect(screen.getByText('No ads for supporters')).toBeTruthy();
   });
@@ -51,7 +51,7 @@ describe('SupporterBanner', () => {
   it('opens the support screen and stays visible', () => {
     const { router } = require('expo-router');
     render(<SupporterBanner variant="banner" />);
-    act(() => useAdsStore.setState({ bannerDismissed: true }));
+    act(() => useSupporterStore.getState().showBanner());
     fireEvent.press(screen.getByText('Support the app'));
     expect(router.navigate).toHaveBeenCalledWith('/extras/supporter');
     expect(screen.getByText('Support the app')).toBeTruthy();
@@ -59,14 +59,14 @@ describe('SupporterBanner', () => {
 
   it('goes away once the user becomes a supporter', () => {
     render(<SupporterBanner variant="banner" />);
-    act(() => useAdsStore.setState({ bannerDismissed: true }));
+    act(() => useSupporterStore.getState().showBanner());
     act(() => useSupporterStore.setState({ isSupporter: true }));
     expect(screen.queryByText('Support the app')).toBeNull();
   });
 
   it('closes with its X', () => {
     render(<SupporterBanner variant="banner" />);
-    act(() => useAdsStore.setState({ bannerDismissed: true }));
+    act(() => useSupporterStore.getState().showBanner());
     fireEvent.press(screen.getByLabelText('Close'));
     expect(screen.queryByText('Support the app')).toBeNull();
   });
@@ -81,33 +81,25 @@ describe('SupporterBanner', () => {
     useDebugStore.setState({ debugModeEnabled: false });
   });
 
-  it('goes away when the banner comes back', () => {
+  it('stays closed when it mounts again — onboarding and Fast Refresh remount it', () => {
+    useAdsStore.setState({ bannerDismissed: true });
+    const { unmount } = render(<SupporterBanner variant="banner" />);
+    unmount();
     render(<SupporterBanner variant="banner" />);
-    act(() => useAdsStore.setState({ bannerDismissed: true }));
-    act(() => useAdsStore.setState({ bannerDismissed: false }));
     expect(screen.queryByText('Support the app')).toBeNull();
-  });
-
-  it('comes back every time the banner is closed again', () => {
-    render(<SupporterBanner variant="banner" />);
-    act(() => useAdsStore.setState({ bannerDismissed: true }));
-    fireEvent.press(screen.getByLabelText('Close'));
-    act(() => useAdsStore.setState({ bannerDismissed: false }));
-    act(() => useAdsStore.setState({ bannerDismissed: true }));
-    expect(screen.getByText('Support the app')).toBeTruthy();
   });
 
   it('never shows for a supporter', () => {
     useSupporterStore.setState({ isSupporter: true });
     render(<SupporterBanner variant="banner" />);
-    act(() => useAdsStore.setState({ bannerDismissed: true }));
+    act(() => useSupporterStore.getState().showBanner());
     expect(screen.queryByText('Support the app')).toBeNull();
   });
 
   it('never shows on iOS for now', () => {
     (Platform as { OS: string }).OS = 'ios';
     render(<SupporterBanner variant="banner" />);
-    act(() => useAdsStore.setState({ bannerDismissed: true }));
+    act(() => useSupporterStore.getState().showBanner());
     expect(screen.queryByText('Support the app')).toBeNull();
   });
 

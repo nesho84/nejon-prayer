@@ -1,14 +1,12 @@
 import { globalStyles, HIT_SLOP_8 } from "@/constants/styles";
 import { SUPPORTER_TR, SupporterTranslations } from "@/constants/translations/supporter.tr";
 import { useDebugStore } from "@/debug/debugStore";
-import { useAdsStore } from "@/store/adsStore";
 import { useLanguageStore } from "@/store/languageStore";
 import { useSupporterStore } from "@/store/supporterStore";
 import { useThemeStore } from "@/store/themeStore";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { router } from "expo-router";
-import { useEffect } from "react";
 import { Platform, Pressable, StyleSheet, Text, View, ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -33,7 +31,6 @@ export default function SupporterBanner({ variant, onOpen, style }: Props) {
   // Stores
   const theme = useThemeStore((state) => state.theme);
   const language = useLanguageStore((state) => state.language);
-  const adBannerDismissed = useAdsStore((state) => state.bannerDismissed);
   const isSupporter = useSupporterStore((state) => state.isSupporter);
   const bannerVisible = useSupporterStore((state) => state.bannerVisible);
   const supporterTr = SUPPORTER_TR[language] ?? SUPPORTER_TR.en;
@@ -45,18 +42,6 @@ export default function SupporterBanner({ variant, onOpen, style }: Props) {
 
   // Same side insets as the ad banner
   const insets = useSafeAreaInsets();
-
-  // Banner: show on the ad banner's X, hide when the ad banner comes back
-  useEffect(() => {
-    if (variant !== "banner" || Platform.OS !== "android") {
-      return;
-    }
-    if (adBannerDismissed) {
-      useSupporterStore.getState().showBanner();
-    } else {
-      useSupporterStore.getState().hideBanner();
-    }
-  }, [variant, adBannerDismissed]);
 
   if (Platform.OS !== "android") {
     return null;

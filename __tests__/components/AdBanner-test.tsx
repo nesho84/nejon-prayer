@@ -95,7 +95,7 @@ beforeEach(() => {
   });
   useThemeStore.setState({ theme: mockTheme });
   useAdsStore.setState({ canRequestAds: true, bannerLoaded: false, bannerDismissed: false });
-  useSupporterStore.setState({ isSupporter: false });
+  useSupporterStore.setState({ isSupporter: false, bannerVisible: false });
 });
 
 afterEach(() => {
@@ -376,6 +376,31 @@ describe('AdBanner — dismissal', () => {
 
     expect(screen.queryByTestId('banner-ad')).toBeNull();
   });
+
+  it('puts the supporter banner in its place', () => {
+    render(<AdBanner />);
+    emitConnectivity(true);
+    loadAdAndRevealClose();
+
+    fireEvent.press(screen.getByTestId('icon-close').parent!);
+
+    expect(useSupporterStore.getState().bannerVisible).toBe(true);
+  });
+
+  it('a remount keeps both closed — onboarding and Fast Refresh remount it', () => {
+    const { unmount } = render(<AdBanner />);
+    emitConnectivity(true);
+    loadAdAndRevealClose();
+    fireEvent.press(screen.getByTestId('icon-close').parent!);
+    act(() => useSupporterStore.getState().hideBanner());
+
+    unmount();
+    render(<AdBanner />);
+    emitConnectivity(true);
+
+    expect(screen.queryByTestId('banner-ad')).toBeNull();
+    expect(useSupporterStore.getState().bannerVisible).toBe(false);
+  });
 });
 
 describe('AdBanner — dismissal reset', () => {
@@ -412,6 +437,26 @@ describe('AdBanner — dismissal reset', () => {
       jest.advanceTimersByTime(1);
     });
     expect(screen.getByTestId('icon-close')).toBeTruthy();
+  });
+
+  it('hides the supporter banner when the ad comes back', () => {
+    dismissLoadedBanner();
+    expect(useSupporterStore.getState().bannerVisible).toBe(true);
+
+    act(() => mockForeground.current?.());
+
+    expect(useSupporterStore.getState().bannerVisible).toBe(false);
+  });
+
+  it('shows the supporter banner again on the next X, even after it was closed', () => {
+    dismissLoadedBanner();
+    act(() => useSupporterStore.getState().hideBanner());
+    act(() => mockForeground.current?.());
+
+    loadAdAndRevealClose();
+    fireEvent.press(screen.getByTestId('icon-close').parent!);
+
+    expect(useSupporterStore.getState().bannerVisible).toBe(true);
   });
 
   it('does not bring the banner back without a resume, however long it has been', () => {
