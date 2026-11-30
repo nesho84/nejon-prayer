@@ -440,4 +440,20 @@ describe('AdBanner — dismissal reset', () => {
 
     expect(screen.queryByTestId('banner-ad')).toBeNull();
   });
+
+  it('brings the banner back when the app is reopened in a surviving process', () => {
+    const { unmount } = render(<AdBanner />);
+    emitConnectivity(true);
+    loadAdAndRevealClose();
+    fireEvent.press(screen.getByTestId('icon-close').parent!);
+    unmount();
+
+    // Reopen: the store still holds the dismissal, the banner mounts again
+    render(<AdBanner />);
+    emitConnectivity(true);
+
+    expect(useAdsStore.getState().bannerDismissed).toBe(false);
+    expect(screen.getByTestId('banner-ad')).toBeTruthy();
+    expect(isCollapsed()).toBe(true);
+  });
 });

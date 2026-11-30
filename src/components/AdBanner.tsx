@@ -63,6 +63,9 @@ export default function AdBanner() {
   // Track connectivity, debounced
   // ------------------------------------------------------------
   useEffect(() => {
+    // A reopened app recreates the banner, but its memory can survive a swipe — start without the dismissal
+    useAdsStore.getState().restoreBanner();
+
     const commit = (nowOnline: boolean) => {
       setOnline(nowOnline);
       // Mounting the native view issues the first request on its own. This never reverts —
@@ -126,7 +129,9 @@ export default function AdBanner() {
     bannerRef.current?.load();
   });
 
+  // ------------------------------------------------------------
   // Reveal the close button once the first ad has been on screen for a moment
+  // ------------------------------------------------------------
   useEffect(() => {
     if (!loaded) return;
     const timer = setTimeout(() => setShowClose(true), BANNER_CLOSE_DELAY_MS);

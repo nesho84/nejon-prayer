@@ -850,7 +850,7 @@ const styles = StyleSheet.create({
 
     divider: {
         width: "100%",
-        borderWidth: 1,
+        borderWidth: 0.6,
         marginVertical: 8,
     },
 
