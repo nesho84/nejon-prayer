@@ -111,7 +111,7 @@ export default function TesbihScreen() {
                                 styles.presetBtn,
                                 {
                                     backgroundColor: totalCount === preset ? theme.primary + '20' : theme.card,
-                                    borderColor: totalCount === preset ? theme.primary : 'transparent',
+                                    borderColor: totalCount === preset ? theme.primary : theme.borderCard,
                                 }
                             ]}
                             onPress={() => setPreset(preset)}
@@ -172,7 +172,7 @@ export default function TesbihScreen() {
 
                 {/* Bottom Info Cards - Current and Limit */}
                 <View style={styles.infoCard}>
-                    <View style={[styles.infoCardItem, { backgroundColor: theme.card }]}>
+                    <View style={[styles.infoCardItem, { backgroundColor: theme.card, borderColor: theme.borderCard }]}>
                         <Text style={[styles.infoCardLabel, { color: theme.text2 }]}>
                             {tr.labels.tLap}
                         </Text>
@@ -181,7 +181,7 @@ export default function TesbihScreen() {
                         </Text>
                     </View>
 
-                    <View style={[styles.infoCardItem, { backgroundColor: theme.card }]}>
+                    <View style={[styles.infoCardItem, { backgroundColor: theme.card, borderColor: theme.borderCard }]}>
                         <Text style={[styles.infoCardLabel, { color: theme.text2 }]}>
                             {tr.labels.tLimit}
                         </Text>
@@ -192,7 +192,7 @@ export default function TesbihScreen() {
                 </View>
 
                 {/* Bottom Controls - Inside pill container */}
-                <View style={[styles.controls, { backgroundColor: theme.card }]}>
+                <View style={[styles.controls, { backgroundColor: theme.card, borderColor: theme.borderCard }]}>
                     <Pressable
                         style={({ pressed }) => [styles.controlBtn, pressed && { backgroundColor: theme.pressed }]}
                         hitSlop={HIT_SLOP_8}
@@ -306,6 +306,7 @@ const styles = StyleSheet.create({
         paddingVertical: 6,
         paddingHorizontal: 20,
         borderRadius: 8,
+        borderWidth: LINE_1PX,
     },
     infoCardLabel: {
         fontSize: 12,
@@ -327,6 +328,7 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "space-evenly",
         borderRadius: 40,
+        borderWidth: LINE_1PX,
         paddingVertical: 6,
     },
     controlBtn: {
