@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
         paddingVertical: 6,
         paddingHorizontal: 12,
         borderRadius: 20,
-        borderWidth: 1.5,
+        borderWidth: 1,
         gap: 6,
     },
     offsetChipText: {
@@ -498,7 +498,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         minHeight: 48,
         borderRadius: 12,
-        borderWidth: 1.5,
+        borderWidth: 1,
         overflow: 'hidden',
     },
     soundLeft: {
