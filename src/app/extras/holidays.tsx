@@ -136,8 +136,8 @@ export default function HolidaysScreen() {
                                                 style={[
                                                     styles.yearBadge,
                                                     {
-                                                        backgroundColor: selectedYear === year ? theme.gray + '20' : theme.borderCard,
-                                                        borderColor: selectedYear === year ? theme.gray : 'transparent',
+                                                        backgroundColor: selectedYear === year ? theme.gray + '20' : 'transparent',
+                                                        borderColor: selectedYear === year ? theme.gray : theme.divider2,
                                                     },
                                                 ]}
                                             >
