@@ -192,7 +192,6 @@ function FeedbackForm({ startAtThanks }: { startAtThanks: boolean }) {
             activeOpacity={0.8}
             onPress={() => hide("close")}
           >
-            <Ionicons name="close" size={18} color={theme.text2} />
             <Text style={[styles.buttonText, { color: theme.text2 }]}>{feedbackTr.close}</Text>
           </TouchableOpacity>
         </View>
@@ -224,7 +223,6 @@ function FeedbackForm({ startAtThanks }: { startAtThanks: boolean }) {
             activeOpacity={0.8}
             onPress={() => hide("close")}
           >
-            <Ionicons name="close" size={18} color={theme.text2} />
             <Text style={[styles.buttonText, { color: theme.text2 }]}>{feedbackTr.close}</Text>
           </TouchableOpacity>
         </View>
@@ -258,7 +256,7 @@ function FeedbackForm({ startAtThanks }: { startAtThanks: boolean }) {
                 <ActivityIndicator size="small" color={theme.primary} />
               ) : (
                 <>
-                  <Ionicons name="refresh" size={18} color={theme.primary} />
+                  <Ionicons name="refresh" size={17} color={theme.primary} />
                   <Text style={[styles.buttonText, { color: theme.primary }]}>{tr.buttons.retry}</Text>
                 </>
               )}
@@ -270,7 +268,6 @@ function FeedbackForm({ startAtThanks }: { startAtThanks: boolean }) {
             onPress={() => hide("close")}
             disabled={isSending}
           >
-            <Ionicons name="close" size={18} color={theme.text2} />
             <Text style={[styles.buttonText, { color: theme.text2 }]}>{feedbackTr.close}</Text>
           </TouchableOpacity>
         </View>
@@ -379,7 +376,7 @@ function FeedbackForm({ startAtThanks }: { startAtThanks: boolean }) {
             onPress={() => goToQuestion(questionIndex - 1)}
             disabled={isSending}
           >
-            <Ionicons name="chevron-back" size={18} color={theme.text2} />
+            <Ionicons name="chevron-back" size={17} color={theme.text2} />
             <Text style={[styles.buttonText, { color: theme.text2 }]} numberOfLines={1}>{feedbackTr.back}</Text>
           </TouchableOpacity>
         ) : (
@@ -405,7 +402,7 @@ function FeedbackForm({ startAtThanks }: { startAtThanks: boolean }) {
           ) : (
             <>
               <Text style={[styles.buttonText, { color: theme.primary }]} numberOfLines={1}>{nextLabel}</Text>
-              <Ionicons name={nextIcon} size={18} color={theme.primary} />
+              <Ionicons name={nextIcon} size={17} color={theme.primary} />
             </>
           )}
         </TouchableOpacity>
@@ -455,13 +452,14 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: 14,
     flexDirection: "row",
-    gap: 8,
+    gap: 6,
     justifyContent: "center",
     alignItems: "center",
   },
   buttonText: {
     fontSize: 16,
     fontWeight: "600",
+    includeFontPadding: false,
   },
   buttonDisabled: {
     opacity: 0.5,

@@ -63,7 +63,7 @@ export function showStoreReviewModal(fromAbout = false) {
               openStoreListing();
             }}
           >
-            <Ionicons name="star" size={18} color={theme.gold} />
+            <Ionicons name="star" size={17} color={theme.gold} />
             <Text style={[styles.buttonText, { color: theme.gold }]}>{tr.buttons.openStore}</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -130,12 +130,13 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: 14,
     flexDirection: "row",
-    gap: 8,
+    gap: 6,
     justifyContent: "center",
     alignItems: "center",
   },
   buttonText: {
     fontSize: 16,
     fontWeight: "600",
+    includeFontPadding: false,
   },
 });

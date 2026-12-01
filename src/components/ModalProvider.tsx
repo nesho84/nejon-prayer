@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
   },
   btn: {
     flex: 1,
-    height: 44,
+    height: 50,
     borderRadius: 14,
     flexDirection: 'row',
     gap: 6,
@@ -293,5 +293,6 @@ const styles = StyleSheet.create({
   btnText: {
     fontSize: 14,
     fontWeight: '600',
+    includeFontPadding: false,
   },
 });
