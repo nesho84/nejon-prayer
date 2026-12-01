@@ -125,18 +125,6 @@ export default function SettingsScreen() {
     };
 
     // ------------------------------------------------------------
-    // Ad privacy — reopens Google's consent form
-    // ------------------------------------------------------------
-    const handleAdPrivacy = async () => {
-        try {
-            await useAdsStore.getState().openPrivacyOptions();
-        } catch (err) {
-            console.error("Ad privacy options error:", err);
-            Alert.alert(tr.labels.error, tr.labels.adPrivacyError);
-        }
-    };
-
-    // ------------------------------------------------------------
     // Update Location
     // ------------------------------------------------------------
     const updateLocation = async () => {
@@ -290,34 +278,48 @@ export default function SettingsScreen() {
     };
 
     // ------------------------------------------------------------
-    // Reset App — wipes all data and relaunches into onboarding
+    // Ad privacy — reopens Google's consent form
     // ------------------------------------------------------------
-    const confirmResetApp = async () => {
-        setLocalLoading(true);
+    const handleAdPrivacy = async () => {
         try {
-            const result = await restoreDefaults();
-
-            if (result.status === "failed") {
-                Alert.alert(tr.labels.error, tr.labels.resetAppErrorMessage);
-                return;
-            }
-
-            if (result.status === "wiped-no-reload") {
-                Alert.alert(tr.labels.resetAppDoneTitle, tr.labels.resetAppDoneMessage);
-            }
-            // "reloaded": app is already relaunching — nothing to show
-        } finally {
-            setLocalLoading(false);
+            await useAdsStore.getState().openPrivacyOptions();
+        } catch (err) {
+            console.error("Ad privacy options error:", err);
+            Alert.alert(tr.labels.error, tr.labels.adPrivacyError);
         }
     };
 
+    // ------------------------------------------------------------
+    // Reset App — wipes all data and relaunches into onboarding
+    // ------------------------------------------------------------
     const handleResetApp = () => {
         Alert.alert(
             tr.labels.resetAppTitle,
             tr.labels.resetAppMessage,
             [
                 { text: tr.buttons.cancel, style: "cancel" },
-                { text: tr.labels.resetApp, style: "destructive", onPress: confirmResetApp },
+                {
+                    text: tr.labels.resetApp,
+                    style: "destructive",
+                    onPress: async () => {
+                        setLocalLoading(true);
+                        try {
+                            const result = await restoreDefaults();
+
+                            if (result.status === "failed") {
+                                Alert.alert(tr.labels.error, tr.labels.resetAppErrorMessage);
+                                return;
+                            }
+
+                            if (result.status === "wiped-no-reload") {
+                                Alert.alert(tr.labels.resetAppDoneTitle, tr.labels.resetAppDoneMessage);
+                            }
+                            // "reloaded": app is already relaunching — nothing to show
+                        } finally {
+                            setLocalLoading(false);
+                        }
+                    },
+                },
             ]
         );
     };
@@ -762,6 +764,16 @@ export default function SettingsScreen() {
                     </View>
                 </AppCard>
 
+                {/* ------ Check for Update ------ */}
+                <AppCard style={styles.settingCard}>
+                    <Text style={[styles.settingTitle, { color: theme.text2 }]}>
+                        {tr.labels.checkUpdateRow}
+                    </Text>
+                    {/* Divider */}
+                    <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
+                    <StoreUpdateCheck />
+                </AppCard>
+
                 {/* ------ Ad Privacy (only where Google requires it, e.g. EEA/UK) ------ */}
                 {privacyOptionsRequired && (
                     <AppCard style={styles.settingCard}>
@@ -785,16 +797,6 @@ export default function SettingsScreen() {
                         </Text>
                     </AppCard>
                 )}
-
-                {/* ------ Check for Update ------ */}
-                <AppCard style={styles.settingCard}>
-                    <Text style={[styles.settingTitle, { color: theme.text2 }]}>
-                        {tr.labels.checkUpdateRow}
-                    </Text>
-                    {/* Divider */}
-                    <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
-                    <StoreUpdateCheck />
-                </AppCard>
 
                 {/* ------ Reset App ------ */}
                 <AppCard style={styles.settingCard}>
