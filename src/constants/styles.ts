@@ -91,7 +91,7 @@ export const globalStyles = StyleSheet.create({
   },
   modalFooter: {
     flexDirection: 'row',
-    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: LINE_1PX,
     padding: 6,
     gap: 6,
   },
@@ -100,7 +100,7 @@ export const globalStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: LINE_1PX,
     borderRadius: 8,
     padding: 10,
     gap: 6,
@@ -108,6 +108,7 @@ export const globalStyles = StyleSheet.create({
   modalButtonText: {
     fontSize: 16,
     fontWeight: '600',
+    includeFontPadding: false,
   },
 
   // Banner

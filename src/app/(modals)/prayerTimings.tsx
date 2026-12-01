@@ -182,9 +182,9 @@ export default function PrayerTimingsScreen() {
     // Fixed Footer with Cancel/Today buttons — a plain element, not a component
     // declared in render (avoids re-creating a component type every render)
     const fixedFooter = (
-        <View style={[globalStyles.modalFooter, { backgroundColor: theme.card, borderTopColor: theme.divider }]}>
+        <View style={[globalStyles.modalFooter, { backgroundColor: theme.card, borderTopColor: theme.divider2 }]}>
             {/* Cancel Button */}
-            <TouchableOpacity style={globalStyles.modalButton} onPress={handleClose}>
+            <TouchableOpacity style={[globalStyles.modalButton, { backgroundColor: theme.overlayLight, borderColor: theme.borderButton }]} onPress={handleClose} activeOpacity={0.6}>
                 <Text style={[globalStyles.modalButtonText, { color: theme.text2 }]}>
                     {tr.buttons.cancel}
                 </Text>
@@ -193,13 +193,14 @@ export default function PrayerTimingsScreen() {
             <TouchableOpacity
                 style={[
                     globalStyles.modalButton,
-                    { backgroundColor: theme.overlay, opacity: isToday() ? 0.4 : 1 }
+                    { backgroundColor: theme.overlay, borderColor: theme.borderButton, opacity: isToday() ? 0.4 : 1 }
                 ]}
                 onPress={() => setSelectedDate(new Date())}
                 disabled={isToday()}
+                activeOpacity={0.6}
             >
-                <Ionicons name="today" size={16} color={isToday() ? theme.placeholder : theme.accent} />
-                <Text style={[globalStyles.modalButtonText, { color: isToday() ? theme.placeholder : theme.accent }]}>
+                <Ionicons name="today" size={16} color={theme.accent} />
+                <Text style={[globalStyles.modalButtonText, { color: theme.accent }]}>
                     {tr.buttons.today}
                 </Text>
             </TouchableOpacity>
@@ -343,8 +344,9 @@ export default function PrayerTimingsScreen() {
                                     {prayersError || tr.labels.prayersError}
                                 </Text>
                                 <TouchableOpacity
-                                    style={[globalStyles.modalButton, { backgroundColor: theme.overlay, marginTop: 8 }]}
+                                    style={[globalStyles.modalButton, { backgroundColor: theme.overlay, borderColor: theme.borderButton, marginTop: 8 }]}
                                     onPress={handleRetry}
+                                    activeOpacity={0.6}
                                 >
                                     <Ionicons name="refresh" size={18} color={theme.text} />
                                     <Text style={[globalStyles.modalButtonText, { color: theme.text }]}>

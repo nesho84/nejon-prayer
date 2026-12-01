@@ -76,9 +76,9 @@ export default function QuranSettingsScreen() {
   // Fixed Footer with Cancel/Save buttons — a plain element, not a component
   // declared in render (avoids re-creating a component type every render)
   const fixedFooter = (
-    <View style={[globalStyles.modalFooter, { backgroundColor: theme.card, borderTopColor: theme.divider }]}>
+    <View style={[globalStyles.modalFooter, { backgroundColor: theme.card, borderTopColor: theme.divider2 }]}>
       {/* Cancel Button */}
-      <TouchableOpacity style={globalStyles.modalButton} onPress={handleClose}>
+      <TouchableOpacity style={[globalStyles.modalButton, { backgroundColor: theme.overlayLight, borderColor: theme.borderButton }]} onPress={handleClose} activeOpacity={0.6}>
         <Text style={[globalStyles.modalButtonText, { color: theme.text2 }]}>
           {tr.buttons.cancel}
         </Text>
@@ -87,9 +87,10 @@ export default function QuranSettingsScreen() {
       <TouchableOpacity
         style={[
           globalStyles.modalButton,
-          { backgroundColor: theme.overlay }
+          { backgroundColor: theme.overlay, borderColor: theme.borderButton }
         ]}
         onPress={handleSave}
+        activeOpacity={0.6}
       >
         <Text style={[globalStyles.modalButtonText, { color: theme.accent }]}>
           {tr.buttons.save}
