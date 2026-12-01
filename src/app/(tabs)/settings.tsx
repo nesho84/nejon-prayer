@@ -546,210 +546,217 @@ export default function SettingsScreen() {
                     {/* Divider */}
                     <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
 
-                    {/* ------ Notifications (Disabled overlay when notificationPermission=false) ------ */}
+                    {/* ------ Notifications (contents dimmed and not touchable when notificationPermission=false) ------ */}
                     <View style={styles.subSections} pointerEvents={notificationPermission ? 'auto' : 'none'}>
-                        {!notificationPermission && (
-                            <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.card, opacity: 0.7, zIndex: 10, borderRadius: 12 }]} />
-                        )}
 
                         {/* ------ Sound Volume ------ */}
                         <View style={[styles.subGroup, { backgroundColor: theme.overlayLight, borderColor: theme.border }]}>
-                            <View style={styles.statusRow}>
-                                <Text style={[styles.statusText, { color: theme.text }]}>
-                                    {tr.labels.volume}
-                                </Text>
-                                <Text style={{ color: theme.text2, opacity: 0.7 }}>
-                                    {tempVolume === 0 ? "off" : `${Math.round((tempVolume) * 100)}%`}
-                                </Text>
+                            <View style={!notificationPermission && styles.dimmed}>
+                                <View style={styles.statusRow}>
+                                    <Text style={[styles.statusText, { color: theme.text }]}>
+                                        {tr.labels.volume}
+                                    </Text>
+                                    <Text style={{ color: theme.text2, opacity: 0.7 }}>
+                                        {tempVolume === 0 ? "off" : `${Math.round((tempVolume) * 100)}%`}
+                                    </Text>
+                                </View>
+                                <Slider
+                                    style={{ flex: 1, marginTop: 8, marginBottom: 3, marginHorizontal: -8 }}
+                                    minimumValue={0}
+                                    maximumValue={1}
+                                    step={0.1}
+                                    value={tempVolume}
+                                    onValueChange={setTempVolume}
+                                    onSlidingComplete={handleVolume}
+                                    minimumTrackTintColor={theme.primary}
+                                    maximumTrackTintColor={theme.gray}
+                                    thumbTintColor={theme.accent}
+                                />
                             </View>
-                            <Slider
-                                style={{ flex: 1, marginTop: 8, marginBottom: 3, marginHorizontal: -8 }}
-                                minimumValue={0}
-                                maximumValue={1}
-                                step={0.1}
-                                value={tempVolume}
-                                onValueChange={setTempVolume}
-                                onSlidingComplete={handleVolume}
-                                minimumTrackTintColor={theme.primary}
-                                maximumTrackTintColor={theme.gray}
-                                thumbTintColor={theme.accent}
-                            />
                         </View>
 
                         {/* ------ Vibration ------ */}
                         <View style={[styles.subGroup, { backgroundColor: theme.overlayLight, borderColor: theme.border }]}>
-                            <View style={styles.statusRow}>
-                                <Text style={[styles.statusText, { color: theme.text }]}>
-                                    {tr.labels.vibration}
-                                </Text>
-                                <Text style={{ color: theme.text2, opacity: 0.7 }}>
-                                    {notifSettings?.vibration ?? 'short'}
-                                </Text>
-                            </View>
-                            <View style={styles.presets}>
-                                {(['off', 'short', 'medium', 'long'] as const).map((pattern) => {
-                                    const label = pattern === 'off' ? 'off'
-                                        : pattern === 'short' ? tr.labels.vibrationShort
-                                            : pattern === 'medium' ? tr.labels.vibrationMedium
-                                                : tr.labels.vibrationLong;
-                                    return (
-                                        <TouchableOpacity
-                                            key={pattern}
-                                            style={[
-                                                styles.presetBtnWide,
-                                                {
-                                                    backgroundColor: notifSettings?.vibration === pattern ? theme.primary + '20' : theme.card,
-                                                    borderColor: notifSettings?.vibration === pattern ? theme.primary : 'transparent',
-                                                    marginTop: 4,
-                                                    marginBottom: 2,
-                                                }
-                                            ]}
-                                            onPress={() => handleVibration(pattern)}
-                                            disabled={localLoading}
-                                        >
-                                            <Text style={[
-                                                styles.presetText,
-                                                { color: notifSettings?.vibration === pattern ? theme.primary : theme.text2 }
-                                            ]}>
-                                                {label}
-                                            </Text>
-                                        </TouchableOpacity>
-                                    );
-                                })}
-                            </View>
-                            {/* Divider */}
-                            <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
-                            {/* Note left, link right — same row as Battery / Alarms */}
-                            <View style={[styles.statusRow, styles.noteRow]}>
-                                <Text style={[styles.statusSubText, styles.noteText, { color: theme.text2 }]}>
-                                    {tr.labels.vibrationNote}
-                                </Text>
-                                <Pressable style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]} onPress={openNotificationSettings} disabled={localLoading}>
-                                    <Text style={{ color: theme.primary }}>{tr.buttons.openSettings}</Text>
-                                </Pressable>
+                            <View style={!notificationPermission && styles.dimmed}>
+                                <View style={styles.statusRow}>
+                                    <Text style={[styles.statusText, { color: theme.text }]}>
+                                        {tr.labels.vibration}
+                                    </Text>
+                                    <Text style={{ color: theme.text2, opacity: 0.7 }}>
+                                        {notifSettings?.vibration ?? 'short'}
+                                    </Text>
+                                </View>
+                                <View style={styles.presets}>
+                                    {(['off', 'short', 'medium', 'long'] as const).map((pattern) => {
+                                        const label = pattern === 'off' ? 'off'
+                                            : pattern === 'short' ? tr.labels.vibrationShort
+                                                : pattern === 'medium' ? tr.labels.vibrationMedium
+                                                    : tr.labels.vibrationLong;
+                                        return (
+                                            <TouchableOpacity
+                                                key={pattern}
+                                                style={[
+                                                    styles.presetBtnWide,
+                                                    {
+                                                        backgroundColor: notifSettings?.vibration === pattern ? theme.primary + '20' : theme.card,
+                                                        borderColor: notifSettings?.vibration === pattern ? theme.primary : 'transparent',
+                                                        marginTop: 4,
+                                                        marginBottom: 2,
+                                                    }
+                                                ]}
+                                                onPress={() => handleVibration(pattern)}
+                                                disabled={localLoading}
+                                            >
+                                                <Text style={[
+                                                    styles.presetText,
+                                                    { color: notifSettings?.vibration === pattern ? theme.primary : theme.text2 }
+                                                ]}>
+                                                    {label}
+                                                </Text>
+                                            </TouchableOpacity>
+                                        );
+                                    })}
+                                </View>
+                                {/* Divider */}
+                                <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
+                                {/* Note left, link right — same row as Battery / Alarms */}
+                                <View style={[styles.statusRow, styles.noteRow]}>
+                                    <Text style={[styles.statusSubText, styles.noteText, { color: theme.text2 }]}>
+                                        {tr.labels.vibrationNote}
+                                    </Text>
+                                    <Pressable style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]} onPress={openNotificationSettings} disabled={localLoading}>
+                                        <Text style={{ color: theme.primary }}>{tr.buttons.openSettings}</Text>
+                                    </Pressable>
+                                </View>
                             </View>
                         </View>
 
                         {/* ------ Snooze/Reminder Timeout ------ */}
                         <View style={[styles.subGroup, { backgroundColor: theme.overlayLight, borderColor: theme.border }]}>
-                            <View style={styles.statusRow}>
-                                <Text style={[styles.statusText, { color: theme.text }]}>
-                                    {tr.labels.remindLater}
-                                </Text>
-                                <Text style={{ color: theme.text2, opacity: 0.7 }}>
-                                    {notifSettings?.snooze ?? 5}min
-                                </Text>
-                            </View>
-                            <View style={styles.presets}>
-                                {[1, 5, 10, 15, 20, 30, 60].map((st) => (
-                                    <TouchableOpacity
-                                        key={st}
-                                        style={[
-                                            styles.presetBtn,
-                                            {
-                                                backgroundColor: notifSettings?.snooze === st ? theme.primary + '20' : theme.card,
-                                                borderColor: notifSettings?.snooze === st ? theme.primary : 'transparent',
-                                                marginTop: 4,
-                                                marginBottom: 2
-                                            }
-                                        ]}
-                                        onPress={() => handleSnooze(st)}
-                                    >
-                                        <Text style={[
-                                            styles.presetText,
-                                            { color: notifSettings?.snooze === st ? theme.primary : theme.text2 }
-                                        ]}>
-                                            {st}
-                                        </Text>
-                                    </TouchableOpacity>
-                                ))}
+                            <View style={!notificationPermission && styles.dimmed}>
+                                <View style={styles.statusRow}>
+                                    <Text style={[styles.statusText, { color: theme.text }]}>
+                                        {tr.labels.remindLater}
+                                    </Text>
+                                    <Text style={{ color: theme.text2, opacity: 0.7 }}>
+                                        {notifSettings?.snooze ?? 5}min
+                                    </Text>
+                                </View>
+                                <View style={styles.presets}>
+                                    {[1, 5, 10, 15, 20, 30, 60].map((st) => (
+                                        <TouchableOpacity
+                                            key={st}
+                                            style={[
+                                                styles.presetBtn,
+                                                {
+                                                    backgroundColor: notifSettings?.snooze === st ? theme.primary + '20' : theme.card,
+                                                    borderColor: notifSettings?.snooze === st ? theme.primary : 'transparent',
+                                                    marginTop: 4,
+                                                    marginBottom: 2
+                                                }
+                                            ]}
+                                            onPress={() => handleSnooze(st)}
+                                        >
+                                            <Text style={[
+                                                styles.presetText,
+                                                { color: notifSettings?.snooze === st ? theme.primary : theme.text2 }
+                                            ]}>
+                                                {st}
+                                            </Text>
+                                        </TouchableOpacity>
+                                    ))}
+                                </View>
                             </View>
                         </View>
 
                         {/* ------ Friday Reminder + Daily Quote Reminder ------ */}
                         <View style={[styles.subGroup, { backgroundColor: theme.overlayLight, borderColor: theme.border }]}>
-                            {/* Friday Reminder */}
-                            <View style={styles.statusRow}>
-                                <Text style={[styles.statusText, { color: theme.text }]}>
-                                    {tr.labels.fridayReminder}
-                                </Text>
-                                <Switch
-                                    value={specials.Friday?.enabled}
-                                    onValueChange={(value) => handleSpecialNotification('Friday', value)}
-                                    disabled={localLoading}
-                                    trackColor={{ false: theme.card, true: theme.primary }}
-                                    thumbColor={specials.Friday?.enabled ? theme.border : theme.border}
-                                />
-                            </View>
+                            <View style={!notificationPermission && styles.dimmed}>
+                                {/* Friday Reminder */}
+                                <View style={styles.statusRow}>
+                                    <Text style={[styles.statusText, { color: theme.text }]}>
+                                        {tr.labels.fridayReminder}
+                                    </Text>
+                                    <Switch
+                                        value={specials.Friday?.enabled}
+                                        onValueChange={(value) => handleSpecialNotification('Friday', value)}
+                                        disabled={localLoading}
+                                        trackColor={{ false: theme.card, true: theme.primary }}
+                                        thumbColor={specials.Friday?.enabled ? theme.border : theme.border}
+                                    />
+                                </View>
 
-                            {/* Divider */}
-                            <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
+                                {/* Divider */}
+                                <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
 
-                            {/* Daily Quote Reminder */}
-                            <View style={styles.statusRow}>
-                                <Text style={[styles.statusText, { color: theme.text }]}>
-                                    {tr.labels.dailyReminders}
-                                </Text>
-                                <Switch
-                                    value={specials.DailyQuote?.enabled}
-                                    onValueChange={(value) => handleSpecialNotification('DailyQuote', value)}
-                                    disabled={localLoading}
-                                    trackColor={{ false: theme.card, true: theme.primary }}
-                                    thumbColor={specials.DailyQuote?.enabled ? theme.border : theme.border}
-                                />
-                            </View>
+                                {/* Daily Quote Reminder */}
+                                <View style={styles.statusRow}>
+                                    <Text style={[styles.statusText, { color: theme.text }]}>
+                                        {tr.labels.dailyReminders}
+                                    </Text>
+                                    <Switch
+                                        value={specials.DailyQuote?.enabled}
+                                        onValueChange={(value) => handleSpecialNotification('DailyQuote', value)}
+                                        disabled={localLoading}
+                                        trackColor={{ false: theme.card, true: theme.primary }}
+                                        thumbColor={specials.DailyQuote?.enabled ? theme.border : theme.border}
+                                    />
+                                </View>
 
-                            {/* Divider */}
-                            <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
+                                {/* Divider */}
+                                <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
 
-                            {/* Islamic Holidays Reminder */}
-                            <View style={styles.statusRow}>
-                                <Text style={[styles.statusText, { color: theme.text }]}>
-                                    {tr.labels.holidayReminders}
-                                </Text>
-                                <Switch
-                                    value={specials.Holidays?.enabled}
-                                    onValueChange={(value) => handleSpecialNotification('Holidays', value)}
-                                    disabled={localLoading}
-                                    trackColor={{ false: theme.card, true: theme.primary }}
-                                    thumbColor={specials.Holidays?.enabled ? theme.border : theme.border}
-                                />
+                                {/* Islamic Holidays Reminder */}
+                                <View style={styles.statusRow}>
+                                    <Text style={[styles.statusText, { color: theme.text }]}>
+                                        {tr.labels.holidayReminders}
+                                    </Text>
+                                    <Switch
+                                        value={specials.Holidays?.enabled}
+                                        onValueChange={(value) => handleSpecialNotification('Holidays', value)}
+                                        disabled={localLoading}
+                                        trackColor={{ false: theme.card, true: theme.primary }}
+                                        thumbColor={specials.Holidays?.enabled ? theme.border : theme.border}
+                                    />
+                                </View>
                             </View>
                         </View>
 
                         {/* ------ Battery & Alarms (Android only) ------ */}
                         {Platform.OS === 'android' &&
                             <View style={[styles.subGroup, { backgroundColor: theme.overlayLight, borderColor: theme.border }]}>
-                                {/* Battery Optimization */}
-                                <View style={styles.statusRow}>
-                                    <Text style={[styles.statusText, { color: theme.text }]}>
-                                        {tr.labels.batteryOptTitle} {batteryOptimization ? "" : " ✅"}
-                                    </Text>
-                                    <Pressable style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]} onPress={openBatteryOptimizationSettings} disabled={localLoading}>
-                                        <Text style={{ color: theme.primary }}>{tr.buttons.openSettings}</Text>
-                                    </Pressable>
+                                <View style={!notificationPermission && styles.dimmed}>
+                                    {/* Battery Optimization */}
+                                    <View style={styles.statusRow}>
+                                        <Text style={[styles.statusText, { color: theme.text }]}>
+                                            {tr.labels.batteryOptTitle} {batteryOptimization ? "" : " ✅"}
+                                        </Text>
+                                        <Pressable style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]} onPress={openBatteryOptimizationSettings} disabled={localLoading}>
+                                            <Text style={{ color: theme.primary }}>{tr.buttons.openSettings}</Text>
+                                        </Pressable>
+                                    </View>
+                                    {batteryOptimization &&
+                                        <Text style={[styles.statusSubText, { color: theme.text2, marginTop: 8, marginBottom: 0 }]}>
+                                            {tr.labels.batteryOptBody}
+                                        </Text>
+                                    }
+                                    {/* Divider */}
+                                    <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
+                                    {/* Alarm & reminders */}
+                                    <View style={styles.statusRow}>
+                                        <Text style={[styles.statusText, { color: theme.text }]}>
+                                            {tr.labels.alarmAccessTitle} {!alarmPermission ? "" : " ✅"}
+                                        </Text>
+                                        <Pressable style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]} onPress={openAlarmPermissionSettings} disabled={localLoading}>
+                                            <Text style={{ color: theme.primary }}>{tr.buttons.openSettings}</Text>
+                                        </Pressable>
+                                    </View>
+                                    {!alarmPermission &&
+                                        <Text style={[styles.statusSubText, { color: theme.text2, marginTop: 8, marginBottom: 0 }]}>
+                                            {tr.labels.alarmAccessBody}
+                                        </Text>
+                                    }
                                 </View>
-                                {batteryOptimization &&
-                                    <Text style={[styles.statusSubText, { color: theme.text2, marginTop: 8, marginBottom: 0 }]}>
-                                        {tr.labels.batteryOptBody}
-                                    </Text>
-                                }
-                                {/* Divider */}
-                                <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
-                                {/* Alarm & reminders */}
-                                <View style={styles.statusRow}>
-                                    <Text style={[styles.statusText, { color: theme.text }]}>
-                                        {tr.labels.alarmAccessTitle} {!alarmPermission ? "" : " ✅"}
-                                    </Text>
-                                    <Pressable style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]} onPress={openAlarmPermissionSettings} disabled={localLoading}>
-                                        <Text style={{ color: theme.primary }}>{tr.buttons.openSettings}</Text>
-                                    </Pressable>
-                                </View>
-                                {!alarmPermission &&
-                                    <Text style={[styles.statusSubText, { color: theme.text2, marginTop: 8, marginBottom: 0 }]}>
-                                        {tr.labels.alarmAccessBody}
-                                    </Text>
-                                }
                             </View>
                         }
                     </View>
@@ -868,6 +875,10 @@ const styles = StyleSheet.create({
         padding: 12,
         borderWidth: 1,
         borderRadius: 12,
+    },
+    // Notifications off: fade the contents, keep the sub-groups solid
+    dimmed: {
+        opacity: 0.3,
     },
 
     wideButton: {
