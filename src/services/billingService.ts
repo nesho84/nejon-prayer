@@ -177,6 +177,9 @@ function toBillingError(action: string, err: unknown): BillingError {
   if (code === ErrorCode.AlreadyOwned) {
     return "owned";
   }
+  if (code === ErrorCode.PurchaseInProgress) {
+    return "cancelled";
+  }
   if (code && UNAVAILABLE_CODES.includes(code)) {
     console.warn(`⚠️ [billingService] Play unavailable (${action}):`, code);
     connection = null;

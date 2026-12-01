@@ -4,6 +4,7 @@ jest.mock('expo-iap', () => ({
   ErrorCode: {
     UserCancelled: 'user-cancelled',
     AlreadyOwned: 'already-owned',
+    PurchaseInProgress: 'purchase-in-progress',
     NetworkError: 'network-error',
     ServiceDisconnected: 'service-disconnected',
     ServiceError: 'service-error',
@@ -173,6 +174,12 @@ describe('billingService — startPurchase', () => {
   it('maps an already-owned unlock to owned', async () => {
     iap.requestPurchase.mockRejectedValue({ code: 'already-owned' });
     expect(await service.startPurchase('supporter_unlock')).toEqual({ error: 'owned' });
+  });
+
+  it('maps a refused double tap to cancelled without Sentry', async () => {
+    iap.requestPurchase.mockRejectedValue({ code: 'purchase-in-progress' });
+    expect(await service.startPurchase('supporter_unlock')).toEqual({ error: 'cancelled' });
+    expect(Sentry.captureException).not.toHaveBeenCalled();
   });
 });
 
