@@ -89,11 +89,9 @@ export default function NamaziPlusScreen() {
             <MaterialDesignIcons name="mosque-outline" size={22} color={theme.islamicGreen} />
             <View style={styles.itemContent}>
               <Text style={[styles.itemTitle, { color: theme.text2 }]}>{item.prayer.name}</Text>
-              {!isExpanded && (
-                <Text style={[styles.itemDesc, { color: theme.textMuted }]} numberOfLines={1}>
-                  {item.prayer.description}
-                </Text>
-              )}
+              <Text style={[styles.itemDesc, { color: theme.textMuted }]} numberOfLines={1}>
+                {item.prayer.description}
+              </Text>
             </View>
             <Ionicons
               name={isExpanded ? "chevron-up" : "chevron-down"}
