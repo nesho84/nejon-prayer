@@ -6,6 +6,7 @@ import { useThemeStore } from '@/store/themeStore';
 import { YearlyHolidays } from '@/types/holiday.types';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
+import { ReactTestInstance } from 'react-test-renderer';
 
 jest.mock('@/store/storage', () => ({
   mmkvStorage: { getItem: jest.fn(() => null), setItem: jest.fn(), removeItem: jest.fn() },
@@ -124,10 +125,14 @@ describe('HolidaysScreen', () => {
     });
     render(<HolidaysScreen />);
 
+    // The card stays solid; only its contents fade
     const past = screen.getByTestId('holiday-ramadan_start');
     const upcoming = screen.getByTestId('holiday-eid_adha');
-    expect(StyleSheet.flatten(past.props.style).opacity).toBe(0.45);
-    expect(StyleSheet.flatten(upcoming.props.style).opacity).toBe(1);
+    const pastContent = past.children[0] as ReactTestInstance;
+    const upcomingContent = upcoming.children[0] as ReactTestInstance;
+    expect(StyleSheet.flatten(past.props.style).opacity).toBeUndefined();
+    expect(StyleSheet.flatten(pastContent.props.style).opacity).toBe(0.3);
+    expect(StyleSheet.flatten(upcomingContent.props.style).opacity).toBeUndefined();
   });
 
   it('sorts holidays chronologically regardless of input order', () => {

@@ -99,7 +99,8 @@ export default function HolidaysScreen() {
         <HolidaysCard
             testID={`holiday-${item.key}`}
             holiday={item}
-            style={[styles.itemCard, { opacity: item.isPast ? 0.45 : 1 }]}
+            style={styles.itemCard}
+            dimmed={item.isPast}
         />
     ), []);
 

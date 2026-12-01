@@ -7,6 +7,8 @@ import { useThemeStore } from '@/store/themeStore';
 import { YearlyHolidays } from '@/types/holiday.types';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
+import { ReactTestInstance } from 'react-test-renderer';
 
 // system.ts (shareText) imports react-native-notify-kit directly, which is native/unavailable in jest.
 jest.mock('react-native-notify-kit', () => ({ __esModule: true, default: {} }));
@@ -163,6 +165,18 @@ describe('HolidaysCard', () => {
         { dialogTitle: 'Eid al-Fitr', subject: 'Eid al-Fitr' }
       );
       expect(screen.getByTestId('feather-check')).toBeTruthy();
+    });
+
+    it('dims only the contents of a past holiday, not the card', () => {
+      setHolidays({ eid_adha: ['2026-12-10'] });
+      render(
+        <HolidaysCard testID="row" dimmed holiday={{ name: 'eid_fitr', gregorianDate: '2027-03-09' }} />
+      );
+
+      const row = screen.getByTestId('row');
+      const content = row.children[0] as ReactTestInstance;
+      expect(StyleSheet.flatten(row.props.style).opacity).toBeUndefined();
+      expect(StyleSheet.flatten(content.props.style).opacity).toBe(0.3);
     });
   });
 });

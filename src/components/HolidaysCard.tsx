@@ -21,10 +21,11 @@ type ThemeKey = keyof ThemeColors;
 interface Props {
   holiday?: Pick<UpcomingHoliday, 'name' | 'gregorianDate'>;  // omit → self-computed upcoming
   style?: ViewStyle | ViewStyle[];
+  dimmed?: boolean;  // past holiday: fade the contents, keep the card solid
   testID?: string;
 }
 
-const HolidaysCard = React.memo(({ holiday, style, testID }: Props) => {
+const HolidaysCard = React.memo(({ holiday, style, dimmed, testID }: Props) => {
   // Stores
   const theme = useThemeStore((state) => state.theme);
   const tr = useLanguageStore((state) => state.tr);
@@ -101,7 +102,7 @@ const HolidaysCard = React.memo(({ holiday, style, testID }: Props) => {
   };
 
   const content = (
-    <>
+    <View style={[styles.content, dimmed && styles.dimmed]}>
       {/* Left - Icon Box */}
       <View style={[styles.leftRow, { borderColor: theme.divider2 }]}>
         {<MaterialDesignIcons name={meta.icon as MCIcon} size={meta.size} color={theme[meta.color as ThemeKey]} />}
@@ -143,7 +144,7 @@ const HolidaysCard = React.memo(({ holiday, style, testID }: Props) => {
           <Text style={[styles.daysLabel, { color: theme.placeholder }]}>{tr.labels.days}</Text>
         </View>
       )}
-    </>
+    </View>
   );
 
   const containerStyle = [styles.container, !style && styles.containerPadding, { backgroundColor: theme.card }, style];
@@ -182,6 +183,15 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 8,
     elevation: 3,
+  },
+  content: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+  },
+  dimmed: {
+    opacity: 0.3,
   },
   // Default only — pass `style` and you own the padding
   containerPadding: {
