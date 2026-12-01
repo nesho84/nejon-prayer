@@ -196,7 +196,7 @@ export default function QuranSettingsScreen() {
             value={tempArabicSize}
             onValueChange={(v) => { setTempArabicSize(v) }}
             minimumTrackTintColor={theme.primary}
-            maximumTrackTintColor={theme.overlay}
+            maximumTrackTintColor={theme.gray}
             thumbTintColor={theme.accent}
             tapToSeek={true}
           />
@@ -227,7 +227,7 @@ export default function QuranSettingsScreen() {
             value={tempTranslationSize}
             onValueChange={(v) => { setTempTranslationSize(v) }}
             minimumTrackTintColor={theme.primary}
-            maximumTrackTintColor={theme.overlay}
+            maximumTrackTintColor={theme.gray}
             thumbTintColor={theme.accent}
             tapToSeek={true}
           />

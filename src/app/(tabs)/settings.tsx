@@ -571,7 +571,7 @@ export default function SettingsScreen() {
                                 onValueChange={setTempVolume}
                                 onSlidingComplete={handleVolume}
                                 minimumTrackTintColor={theme.primary}
-                                maximumTrackTintColor={theme.border}
+                                maximumTrackTintColor={theme.gray}
                                 thumbTintColor={theme.accent}
                             />
                         </View>
