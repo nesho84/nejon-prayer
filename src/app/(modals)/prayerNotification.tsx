@@ -253,157 +253,156 @@ export default function PrayerNotificationScreen() {
                 {/* SECTIONS: all disabled when notificationPermission is off */}
                 <View>
                     <View style={{ gap: 10 }} pointerEvents={notificationPermission ? 'auto' : 'none'}>
-                        {!notificationPermission && (
-                            <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.bg2, opacity: 0.7, zIndex: 10, borderRadius: 12 }]} />
-                        )}
 
                         {/* SECTION 1: Enable/Disable */}
                         <AppCard style={styles.sectionCard}>
-                            <View style={styles.sectionHeader}>
-                                <MaterialDesignIcons
-                                    name="bell-outline"
-                                    size={20}
-                                    color={theme.accent}
-                                />
-                                <Text style={[styles.sectionTitle, { color: theme.text }]}>
-                                    {tr.labels.enableNotification}
-                                </Text>
-                                <Switch
-                                    value={enabled}
-                                    onValueChange={setEnabled}
-                                    trackColor={{ false: theme.divider, true: theme.accent }}
-                                    thumbColor={enabled ? theme.border : theme.border}
-                                    style={{ marginLeft: 'auto' }}
-                                />
+                            <View style={!notificationPermission && styles.dimmed}>
+                                <View style={styles.sectionHeader}>
+                                    <MaterialDesignIcons
+                                        name="bell-outline"
+                                        size={20}
+                                        color={theme.accent}
+                                    />
+                                    <Text style={[styles.sectionTitle, { color: theme.text }]}>
+                                        {tr.labels.enableNotification}
+                                    </Text>
+                                    <Switch
+                                        value={enabled}
+                                        onValueChange={setEnabled}
+                                        trackColor={{ false: theme.divider, true: theme.accent }}
+                                        thumbColor={enabled ? theme.border : theme.border}
+                                        style={{ marginLeft: 'auto' }}
+                                    />
+                                </View>
                             </View>
                         </AppCard>
 
                         {/* SECTIONS 2 & 3: disabled when notification is off */}
                         <View style={{ gap: 10 }} pointerEvents={enabled ? 'auto' : 'none'}>
-                            {!enabled && (
-                                // Overlay to indicate disabled state
-                                <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.bg2, opacity: 0.7, zIndex: 10, borderRadius: 12 }]} />
-                            )}
 
                             {/* SECTION 2: Offset chips */}
                             <AppCard style={styles.sectionCard}>
-                                <View style={[styles.sectionHeader, { marginBottom: 12 }]}>
-                                    <Ionicons name="time-outline" size={20} color={theme.accent} />
-                                    <Text style={[styles.sectionTitle, { color: theme.text }]}>
-                                        {tr.labels.notificationTime}
-                                    </Text>
-                                </View>
+                                <View style={(!notificationPermission || !enabled) && styles.dimmed}>
+                                    <View style={[styles.sectionHeader, { marginBottom: 12 }]}>
+                                        <Ionicons name="time-outline" size={20} color={theme.accent} />
+                                        <Text style={[styles.sectionTitle, { color: theme.text }]}>
+                                            {tr.labels.notificationTime}
+                                        </Text>
+                                    </View>
 
-                                {/* Wrapped time Chips */}
-                                <View style={styles.offsetContainer}>
-                                    {TIME_OPTIONS.map((option) => (
-                                        <TouchableOpacity
-                                            key={option.offset}
-                                            style={[
-                                                styles.offsetChipRow,
-                                                { borderColor: theme.divider2 },
-                                                selectedOffset === option.offset && {
-                                                    backgroundColor: theme.accentLight,
-                                                    borderColor: theme.accent,
-                                                }
-                                            ]}
-                                            onPress={() => setSelectedOffset(option.offset)}
-                                        >
-                                            <Text
+                                    {/* Wrapped time Chips */}
+                                    <View style={styles.offsetContainer}>
+                                        {TIME_OPTIONS.map((option) => (
+                                            <TouchableOpacity
+                                                key={option.offset}
                                                 style={[
-                                                    styles.offsetChipText,
-                                                    { color: theme.text2 },
+                                                    styles.offsetChipRow,
+                                                    { borderColor: theme.divider2 },
+                                                    selectedOffset === option.offset && {
+                                                        backgroundColor: theme.accentLight,
+                                                        borderColor: theme.accent,
+                                                    }
                                                 ]}
+                                                onPress={() => setSelectedOffset(option.offset)}
                                             >
-                                                {/* Left: Prefix of the Label (5,15,30...) */}
-                                                {option.prefix && (
-                                                    <Text style={{ fontWeight: '700', color: theme.danger }}>{option.prefix} </Text>
+                                                <Text
+                                                    style={[
+                                                        styles.offsetChipText,
+                                                        { color: theme.text2 },
+                                                    ]}
+                                                >
+                                                    {/* Left: Prefix of the Label (5,15,30...) */}
+                                                    {option.prefix && (
+                                                        <Text style={{ fontWeight: '700', color: theme.danger }}>{option.prefix} </Text>
+                                                    )}
+                                                    {/* Center: Label */}
+                                                    {option.label}
+                                                </Text>
+                                                {/* Right: Checkmark */}
+                                                {selectedOffset === option.offset && (
+                                                    <Ionicons name="checkmark" size={16} color={theme.accent} />
                                                 )}
-                                                {/* Center: Label */}
-                                                {option.label}
-                                            </Text>
-                                            {/* Right: Checkmark */}
-                                            {selectedOffset === option.offset && (
-                                                <Ionicons name="checkmark" size={16} color={theme.accent} />
-                                            )}
-                                        </TouchableOpacity>
-                                    ))}
+                                            </TouchableOpacity>
+                                        ))}
+                                    </View>
                                 </View>
                             </AppCard>
 
                             {/* SECTION 3: Sound Selection */}
                             <AppCard style={styles.sectionCard}>
-                                <View style={[styles.sectionHeader, { marginBottom: 12 }]}>
-                                    <MaterialDesignIcons name="cellphone-sound" size={20} color={theme.accent} />
-                                    <Text style={[styles.sectionTitle, { color: theme.text }]}>
-                                        {tr.labels.notificationSound}
-                                    </Text>
-                                </View>
+                                <View style={(!notificationPermission || !enabled) && styles.dimmed}>
+                                    <View style={[styles.sectionHeader, { marginBottom: 12 }]}>
+                                        <MaterialDesignIcons name="cellphone-sound" size={20} color={theme.accent} />
+                                        <Text style={[styles.sectionTitle, { color: theme.text }]}>
+                                            {tr.labels.notificationSound}
+                                        </Text>
+                                    </View>
 
-                                {/* Compact sound Rows */}
-                                <View style={styles.soundsContainer}>
-                                    {SOUND_OPTIONS.map((sound) => (
-                                        <View
-                                            key={sound.id}
-                                            style={[
-                                                styles.soundRow,
-                                                { borderColor: theme.divider2 },
-                                                selectedSound === sound.file && {
-                                                    backgroundColor: theme.accentLight,
-                                                    borderColor: theme.accent,
-                                                }
-                                            ]}
-                                        >
-                                            {/* Left: selectable area */}
-                                            <TouchableOpacity
-                                                style={styles.soundLeft}
-                                                onPress={() => setSelectedSound(sound.file)}
+                                    {/* Compact sound Rows */}
+                                    <View style={styles.soundsContainer}>
+                                        {SOUND_OPTIONS.map((sound) => (
+                                            <View
+                                                key={sound.id}
+                                                style={[
+                                                    styles.soundRow,
+                                                    { borderColor: theme.divider2 },
+                                                    selectedSound === sound.file && {
+                                                        backgroundColor: theme.accentLight,
+                                                        borderColor: theme.accent,
+                                                    }
+                                                ]}
                                             >
-                                                {/* Left: Checkmark */}
-                                                {selectedSound === sound.file && (
-                                                    <Ionicons name="checkmark" size={16} color={theme.accent} />
-                                                )}
-                                                {/* Left: Sound name */}
-                                                <Text
-                                                    style={[
-                                                        styles.soundName,
-                                                        { color: sound.file ? theme.text : theme.text2 },
-                                                    ]}
-                                                >
-                                                    {sound.name}
-                                                </Text>
-                                                {/* Right: Sound duration */}
-                                                {sound.file && (
-                                                    <Text style={[styles.soundDuration, { color: theme.text2 }]}>
-                                                        {soundDurations[sound.id] && soundDurations[sound.id] >= 60
-                                                            ? `${(soundDurations[sound.id] / 60).toFixed(1)}m`
-                                                            : `${soundDurations[sound.id]?.toFixed(0)}s`
-                                                        }
-                                                    </Text>
-                                                )}
-                                            </TouchableOpacity>
-
-                                            {/* Right: Play Button */}
-                                            {sound.file && (
+                                                {/* Left: selectable area */}
                                                 <TouchableOpacity
-                                                    style={styles.soundPlay}
-                                                    onPress={() => {
-                                                        if (playingId === sound.id) {
-                                                            handleStopPreview();
-                                                        } else {
-                                                            playPreview(sound.file, sound.id);
-                                                        }
-                                                    }}
+                                                    style={styles.soundLeft}
+                                                    onPress={() => setSelectedSound(sound.file)}
                                                 >
-                                                    <Ionicons
-                                                        name={(playingId === sound.id) ? "stop-circle" : "play-circle"}
-                                                        size={26}
-                                                        color={(playingId === sound.id) ? theme.accent : theme.text2}
-                                                    />
+                                                    {/* Left: Checkmark */}
+                                                    {selectedSound === sound.file && (
+                                                        <Ionicons name="checkmark" size={16} color={theme.accent} />
+                                                    )}
+                                                    {/* Left: Sound name */}
+                                                    <Text
+                                                        style={[
+                                                            styles.soundName,
+                                                            { color: sound.file ? theme.text : theme.text2 },
+                                                        ]}
+                                                    >
+                                                        {sound.name}
+                                                    </Text>
+                                                    {/* Right: Sound duration */}
+                                                    {sound.file && (
+                                                        <Text style={[styles.soundDuration, { color: theme.text2 }]}>
+                                                            {soundDurations[sound.id] && soundDurations[sound.id] >= 60
+                                                                ? `${(soundDurations[sound.id] / 60).toFixed(1)}m`
+                                                                : `${soundDurations[sound.id]?.toFixed(0)}s`
+                                                            }
+                                                        </Text>
+                                                    )}
                                                 </TouchableOpacity>
-                                            )}
-                                        </View>
-                                    ))}
+
+                                                {/* Right: Play Button */}
+                                                {sound.file && (
+                                                    <TouchableOpacity
+                                                        style={styles.soundPlay}
+                                                        onPress={() => {
+                                                            if (playingId === sound.id) {
+                                                                handleStopPreview();
+                                                            } else {
+                                                                playPreview(sound.file, sound.id);
+                                                            }
+                                                        }}
+                                                    >
+                                                        <Ionicons
+                                                            name={(playingId === sound.id) ? "stop-circle" : "play-circle"}
+                                                            size={26}
+                                                            color={(playingId === sound.id) ? theme.accent : theme.text2}
+                                                        />
+                                                    </TouchableOpacity>
+                                                )}
+                                            </View>
+                                        ))}
+                                    </View>
                                 </View>
                             </AppCard>
 
@@ -456,6 +455,10 @@ const styles = StyleSheet.create({
     // Section styles
     sectionCard: {
         padding: 14,
+    },
+    // Disabled: fade the contents, keep the cards solid
+    dimmed: {
+        opacity: 0.3,
     },
     sectionHeader: {
         flexDirection: 'row',
