@@ -370,6 +370,7 @@ export default function SettingsScreen() {
                         selectedColor={theme.text}
                         backgroundColor={theme.overlay}
                         modalBackgroundColor={theme.card}
+                        borderColor={theme.divider2}
                     />
 
                     <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
@@ -417,6 +418,7 @@ export default function SettingsScreen() {
                         selectedColor={theme.text}
                         backgroundColor={theme.overlay}
                         modalBackgroundColor={theme.card}
+                        borderColor={theme.divider2}
                     />
                 </AppCard>
 

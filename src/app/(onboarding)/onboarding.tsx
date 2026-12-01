@@ -182,6 +182,7 @@ export default function OnboardingScreen() {
                 textColor={theme.text}
                 selectedColor={theme.text}
                 modalBackgroundColor={theme.card}
+                borderColor={theme.divider2}
               />
             </View>
             <TouchableOpacity

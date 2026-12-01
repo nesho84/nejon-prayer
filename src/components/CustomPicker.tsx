@@ -1,3 +1,4 @@
+import { LINE_1PX } from "@/constants/styles";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { useState } from "react";
 import { FlatList, Modal, StyleProp, StyleSheet, Text, TouchableOpacity, View, ViewStyle } from "react-native";
@@ -105,6 +106,7 @@ export default function CustomPicker({
             <FlatList
               data={items}
               keyExtractor={(item) => String(item.value)}
+              ItemSeparatorComponent={() => <View style={[styles.separator, { backgroundColor: borderColor }]} />}
               renderItem={({ item }) => (
                 <TouchableOpacity
                   style={[
@@ -113,7 +115,6 @@ export default function CustomPicker({
                       backgroundColor: selectedValue === item.value
                         ? `${selectedColor}15`
                         : 'transparent',
-                      borderBottomColor: borderColor,
                     }
                   ]}
                   onPress={() => handleSelect(item.value)}
@@ -185,7 +186,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  separator: {
+    height: LINE_1PX,
   },
   optionText: {
     fontSize: 17,
