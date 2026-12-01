@@ -253,6 +253,10 @@ export default function PrayerNotificationScreen() {
                 {/* SECTIONS: all disabled when notificationPermission is off */}
                 <View>
                     <View style={{ gap: 10 }} pointerEvents={notificationPermission ? 'auto' : 'none'}>
+                        {!notificationPermission && (
+                            // Backdrop behind the permission prompt
+                            <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.bg2, opacity: 0.7, zIndex: 10, borderRadius: 12 }]} />
+                        )}
 
                         {/* SECTION 1: Enable/Disable */}
                         <AppCard style={styles.sectionCard}>
@@ -412,18 +416,23 @@ export default function PrayerNotificationScreen() {
                     {/* Permission prompt — shown above the dimmed sections when notificationPermission=false */}
                     {!notificationPermission && (
                         <View style={[styles.permissionCardAlert, { backgroundColor: theme.card }]}>
-                            <MaterialDesignIcons name="bell-off-outline" size={44} color={theme.accent2} />
-                            <Text style={[styles.permissionTitle, { color: theme.text2 }]}>
-                                {tr.labels.notificationsDisabled}
-                            </Text>
-                            <Text style={[styles.permissionSubtitle, { color: theme.textMuted }]}>
-                                {tr.labels.notificationsDisabledMessage}
-                            </Text>
+                            <View style={globalStyles.bannerContainer}>
+                                <View style={[styles.modalIconCircle, { backgroundColor: theme.accentLight }]}>
+                                    <MaterialDesignIcons name="bell-off-outline" size={40} color={theme.accent} />
+                                </View>
+                                <Text style={[globalStyles.bannerTitle, { color: theme.text }]}>
+                                    {tr.labels.notificationsDisabled}
+                                </Text>
+                                <Text style={[globalStyles.bannerMessage, { color: theme.textMuted }]}>
+                                    {tr.labels.notificationsDisabledMessage}
+                                </Text>
+                            </View>
                             <TouchableOpacity
-                                style={[styles.permissionButton, { backgroundColor: theme.overlay }]}
+                                style={[styles.permissionButton, { backgroundColor: theme.accentLight, borderColor: theme.borderGold }]}
                                 onPress={openNotificationSettings}
+                                activeOpacity={0.8}
                             >
-                                <MaterialDesignIcons name="cog-outline" size={18} color={theme.accent2} />
+                                <MaterialDesignIcons name="cog-outline" size={17} color={theme.accent} />
                                 <Text style={[styles.permissionButtonText, { color: theme.accent }]}>
                                     {tr.buttons.openSettings}
                                 </Text>
@@ -527,38 +536,34 @@ const styles = StyleSheet.create({
         right: 20,
         top: '25%',
         borderRadius: 16,
-        padding: 24,
-        alignItems: 'center',
+        padding: 20,
         gap: 12,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.2,
-        shadowRadius: 12,
-        elevation: 12,
+        shadowRadius: 8,
+        elevation: 8,
         zIndex: 20,
     },
-    permissionTitle: {
-        fontSize: 18,
-        fontWeight: '700',
-        textAlign: 'center',
-    },
-    permissionSubtitle: {
-        fontSize: 14,
-        textAlign: 'center',
-        lineHeight: 20,
+    modalIconCircle: {
+        width: 64,
+        height: 64,
+        borderRadius: 32,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     permissionButton: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        marginTop: 4,
-        paddingHorizontal: 24,
-        paddingVertical: 12,
-        borderRadius: 10,
+        height: 50,
+        borderRadius: 14,
+        borderWidth: 1,
         gap: 6,
     },
     permissionButtonText: {
         fontSize: 16,
         fontWeight: '600',
+        includeFontPadding: false,
     },
 });
