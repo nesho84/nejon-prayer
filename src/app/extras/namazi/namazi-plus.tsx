@@ -1,6 +1,6 @@
 import AppCard from "@/components/AppCard";
 import AppLayout from "@/components/AppLayout";
-import { globalStyles, LINE_1PX } from "@/constants/styles";
+import { globalStyles } from "@/constants/styles";
 import { NAMAZI_PLUS_TR, NamaziPlusContent } from "@/constants/translations/namazi-plus.tr";
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
@@ -82,7 +82,7 @@ export default function NamaziPlusScreen() {
       <AppCard style={[styles.itemCard, { backgroundColor: theme.card }]}>
         <Pressable
           onPress={() => handleToggle(item.key)}
-          style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
+          style={({ pressed }) => [isExpanded && [styles.expandedHeader, { backgroundColor: theme.card }], { opacity: pressed ? 0.7 : 1 }]}
           android_ripple={{ color: theme.overlayLight, borderless: false }}
         >
           <View style={styles.itemRow}>
@@ -102,7 +102,7 @@ export default function NamaziPlusScreen() {
         </Pressable>
 
         {isExpanded && (
-          <View style={[styles.detailContainer, { borderTopColor: theme.divider2 }]}>
+          <View style={[styles.detailContainer, { backgroundColor: theme.insetBg }]}>
             {renderField(namaziPlusTr.fieldDesc, item.prayer.description)}
             {renderField(namaziPlusTr.fieldTime, item.prayer.time)}
             {renderField(namaziPlusTr.fieldRakats, item.prayer.rakats)}
@@ -175,6 +175,14 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     overflow: "hidden",
   },
+  // Soft shadow below the open header instead of a divider
+  expandedHeader: {
+    zIndex: 1,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
+  },
   itemRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -198,8 +206,6 @@ const styles = StyleSheet.create({
 
   // Detail rows
   detailContainer: {
-    backgroundColor: "rgba(0, 0, 0, 0.05)",
-    borderTopWidth: LINE_1PX,
     paddingHorizontal: 16,
     paddingVertical: 12,
     gap: 10,

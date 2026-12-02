@@ -70,6 +70,7 @@ export const LIGHT_COLORS = {
     shadow: "#00000020",
     overlay: "#00000030",
     overlayLight: "#00000012",
+    insetBg: "rgba(0,0,0,0.05)",
     surfaceBg: "#d9dbde",
     pressed: "#0000001f",
 
@@ -153,6 +154,7 @@ export const DARK_COLORS = {
     shadow: "#00000080",
     overlay: "#00000060",
     overlayLight: "#00000033",
+    insetBg: "rgba(0,0,0,0.25)",
     surfaceBg: "#2a3244",
     pressed: "#ffffff1f",
 
