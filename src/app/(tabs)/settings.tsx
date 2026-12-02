@@ -390,8 +390,8 @@ export default function SettingsScreen() {
                                         styles.surfaceBtn,
                                         {
                                             backgroundColor: SURFACE_THEMES[resolvedTheme][id].card,
-                                            borderColor: surface === id ? theme.gray : theme.border,
-                                            borderWidth: surface === id ? 2 : 1,
+                                            borderColor: surface === id ? theme.accent2 : theme.border,
+                                            borderWidth: surface === id ? 1.1 : 1,
                                         }
                                     ]}
                                     onPress={() => useThemeStore.getState().setSurface(id)}
