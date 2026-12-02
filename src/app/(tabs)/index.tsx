@@ -165,7 +165,7 @@ export default function HomeScreen() {
                 <AppCard style={styles.prayersListContainer}>
                     {/* Prayers Date Header */}
                     <TouchableOpacity
-                        style={[styles.prayersListHeader, { backgroundColor: 'rgba(0,0,0,0.02)' }]}
+                        style={[styles.prayersListHeader, { backgroundColor: theme.card }]}
                         delayPressIn={0}
                         delayPressOut={0}
                         activeOpacity={0.3}
@@ -193,9 +193,6 @@ export default function HomeScreen() {
                             <Ionicons name="chevron-forward" size={22} color={theme.text} style={{ opacity: 0.5 }} />
                         </View>
                     </TouchableOpacity>
-
-                    {/* Divider */}
-                    <View style={[globalStyles.fullDivider, { backgroundColor: theme.divider2 }]} />
 
                     {/* Warning 1: Outdated prayer times warning */}
                     {(prayersOutdated || forcePrayersOutdated) && (
@@ -243,8 +240,14 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingVertical: 10,
+        paddingVertical: 13,
         paddingHorizontal: 12,
+        // Soft shadow below instead of a divider
+        zIndex: 1,
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.1,
+        shadowRadius: 2,
+        elevation: 2,
     },
     calendarLeftIcon: {
         width: 32,

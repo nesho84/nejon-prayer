@@ -15,8 +15,8 @@ import { useThemeStore } from "@/store/themeStore";
 import { ALL_PRAYERS, MAIN_PRAYERS } from "@/types/prayer.types";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
-import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { router } from "expo-router";
+import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle } from "react-native-svg";
 
@@ -116,7 +116,7 @@ export default function HomePlaceholder() {
                 <AppCard style={styles.prayersListContainer}>
                     {/* Date header — same as the HomeScreen (the modal handles missing data) */}
                     <TouchableOpacity
-                        style={[styles.prayersListHeader, { backgroundColor: 'rgba(0,0,0,0.02)' }]}
+                        style={[styles.prayersListHeader, { backgroundColor: theme.card }]}
                         delayPressIn={0}
                         delayPressOut={0}
                         activeOpacity={0.3}
@@ -144,8 +144,6 @@ export default function HomePlaceholder() {
                         </View>
                     </TouchableOpacity>
 
-                    {/* Divider */}
-                    <View style={[globalStyles.fullDivider, { backgroundColor: theme.divider2 }]} />
 
                     {/* Status notice — what's missing + retry */}
                     <WarningNotice
@@ -179,7 +177,7 @@ export default function HomePlaceholder() {
                                 isPrayed={false}
                                 notifState="off"
                                 // Only renders the bell — the press is blocked above
-                                onNotifIconPress={() => {}}
+                                onNotifIconPress={() => { }}
                             />
                         ))}
                     </View>
@@ -257,8 +255,14 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingVertical: 10,
+        paddingVertical: 13,
         paddingHorizontal: 12,
+        // Soft shadow below instead of a divider
+        zIndex: 1,
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.1,
+        shadowRadius: 2,
+        elevation: 2,
     },
     calendarLeftIcon: {
         width: 32,
@@ -299,7 +303,7 @@ const styles = StyleSheet.create({
     // Same as the PrayersList container
     prayersList: {
         paddingTop: 10,
-        paddingBottom: 14,
+        paddingBottom: 15,
         paddingHorizontal: 7,
         gap: 7,
     },

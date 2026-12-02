@@ -286,7 +286,7 @@ export default function PrayerTimingsScreen() {
                 {/* PRAYER TIMES CARD */}
                 <AppCard style={styles.prayersListContainer}>
                     {/* Location & Timezone */}
-                    <View style={[styles.prayersListHeader, { backgroundColor: 'rgba(0,0,0,0.02)' }]}>
+                    <View style={[styles.prayersListHeader, { backgroundColor: theme.card }]}>
                         <View style={styles.locationInfoRow}>
                             <Ionicons name="globe-outline" size={17} color={theme.accent} style={{ marginLeft: -10 }} />
                             <Text style={[styles.locationInfoText, { color: theme.text2 }]} numberOfLines={1} ellipsizeMode="tail">
@@ -300,8 +300,6 @@ export default function PrayerTimingsScreen() {
                         )}
                     </View>
 
-                    {/* Divider */}
-                    <View style={[globalStyles.fullDivider, { backgroundColor: theme.divider2 }]} />
 
                     {/* Prayers List */}
                     <View style={styles.prayersRowContainer}>
@@ -418,8 +416,14 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: 'center',
         justifyContent: 'center',
-        paddingVertical: 10,
+        paddingVertical: 13,
         paddingHorizontal: 12,
+        // Soft shadow below instead of a divider
+        zIndex: 1,
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.1,
+        shadowRadius: 2,
+        elevation: 2,
     },
     locationInfoRow: {
         flexDirection: 'row',
@@ -440,7 +444,7 @@ const styles = StyleSheet.create({
 
     // Prayers List
     prayersRowContainer: {
-        paddingTop: 5,
+        paddingTop: 7,
         paddingBottom: 14,
     },
     prayerDivider: {

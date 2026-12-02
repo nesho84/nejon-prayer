@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   // Container
   container: {
     paddingTop: 10,
-    paddingBottom: 14,
+    paddingBottom: 15,
     paddingHorizontal: 7,
     gap: 7,
   },
