@@ -100,9 +100,10 @@ export const globalStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: LINE_1PX,
+    borderWidth: StyleSheet.hairlineWidth,
     borderRadius: 8,
-    padding: 10,
+    height: 42,
+    paddingHorizontal: 10,
     gap: 6,
   },
   modalButtonText: {
