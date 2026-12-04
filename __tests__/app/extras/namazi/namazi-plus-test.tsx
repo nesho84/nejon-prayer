@@ -25,24 +25,6 @@ jest.mock('@react-native-vector-icons/material-design-icons/static', () => {
   const React = require('react');
   return { MaterialDesignIcons: ({ name }: { name: string }) => React.createElement('View', { testID: `icon-${name}` }) };
 });
-// Render header, items and footer so titles and rows are queryable.
-jest.mock('@shopify/flash-list', () => {
-  const React = require('react');
-  const { View } = require('react-native');
-  return {
-    FlashList: React.forwardRef(
-      ({ data, renderItem, ListHeaderComponent, ListFooterComponent }: any, _ref: any) =>
-        React.createElement(
-          View,
-          null,
-          ListHeaderComponent ?? null,
-          data?.map((item: any, i: number) => React.createElement(View, { key: i }, renderItem({ item }))),
-          ListFooterComponent ?? null,
-        )
-    ),
-  };
-});
-
 const mockTheme = {
   bg: '#fff', text: '#111', text2: '#555', textMuted: '#888', textSecondary: '#666',
   placeholder: '#999', card: '#f5f5f5', islamicGreen: '#1a8a00', accent2: '#FF6B00',
@@ -67,11 +49,6 @@ describe('NamaziPlusScreen', () => {
   it('renders a row for every voluntary prayer', () => {
     render(<NamaziPlusScreen />);
     prayerNames.forEach((name) => expect(screen.getByText(name)).toBeTruthy());
-  });
-
-  it('renders the progress indicator starting at the first item', () => {
-    render(<NamaziPlusScreen />);
-    expect(screen.getByText(`1 / ${prayerNames.length}`)).toBeTruthy();
   });
 
   it('expands a prayer to reveal its details on press', () => {
