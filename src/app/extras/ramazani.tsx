@@ -70,27 +70,25 @@ export default function RamadanScreen() {
     }, [ramazaniTr]);
 
     // ------------------------------------------------------------
-    // "e hënë, 8 Shkurt 2027" — month capitalized like the Home date header
-    // ------------------------------------------------------------
-    const formatLong = (dateKey: string) => {
-        const time = keyToDate(dateKey).getTime();
-        const weekday = formatDate(time, tr.labels.localeDate, { weekday: "long" });
-        const date = formatDate(time, tr.labels.localeDate, { day: "numeric", month: "long", year: "numeric" })
-            .replace(/\p{L}/u, (c) => c.toUpperCase());
-        return `${weekday}, ${date}`;
-    };
-
-    // ------------------------------------------------------------
     // Header content per phase; no holiday dates yet (offline first launch) → intro text
     // ------------------------------------------------------------
-    const getCountdown = (): CountdownContent => {
+    const countdown: CountdownContent = useMemo(() => {
+        // "e hënë, 8 Shkurt 2027": month capitalized like the Home date header
+        const formatFullDate = (dateKey: string) => {
+            const time = keyToDate(dateKey).getTime();
+            const weekday = formatDate(time, tr.labels.localeDate, { weekday: "long" });
+            const date = formatDate(time, tr.labels.localeDate, { day: "numeric", month: "long", year: "numeric" })
+                .replace(/\p{L}/u, (c) => c.toUpperCase());
+            return `${weekday}, ${date}`;
+        };
+
         const status = yearlyHolidays ? getRamadanStatus(yearlyHolidays, toDateKey()) : null;
         if (status?.phase === "before") {
             return {
                 label: ramazaniTr.untilRamadan,
                 value: String(status.daysUntil),
                 unit: tr.labels.days,
-                footer: `${ramazaniTr.startsOn} ${formatLong(status.startDate)}`,
+                footer: `${ramazaniTr.startsOn} ${formatFullDate(status.startDate)}`,
             };
         }
         if (status?.phase === "during") {
@@ -98,17 +96,16 @@ export default function RamadanScreen() {
                 label: ramazaniTr.ramadan,
                 value: `${ramazaniTr.ramadanDay} ${status.day}`,
                 unit: `/ ${status.length}`,
-                footer: `${ramazaniTr.eidOn}: ${formatLong(status.eidDate)}`,
+                footer: `${ramazaniTr.eidOn}: ${formatFullDate(status.eidDate)}`,
             };
         }
         return { label: ramazaniTr.headerTitle, value: null, unit: "", footer: ramazaniTr.headerSubtitle };
-    };
-    const countdown = getCountdown();
+    }, [yearlyHolidays, ramazaniTr, tr]);
 
     // ------------------------------------------------------------
-    // Toggle accordion
+    // Toggle tip accordion
     // ------------------------------------------------------------
-    const handleToggle = (id: number) => {
+    const toggleTip = (id: number) => {
         setExpandedId((prev) => (prev === id ? null : id));
     };
 
@@ -141,7 +138,7 @@ export default function RamadanScreen() {
         return (
             <View>
                 <Pressable
-                    onPress={() => handleToggle(item.id)}
+                    onPress={() => toggleTip(item.id)}
                     style={({ pressed }) => [isExpanded && [styles.expandedHeader, { backgroundColor: theme.card }], { opacity: pressed ? 0.7 : 1 }]}
                     android_ripple={{ color: theme.overlayLight, borderless: false }}
                 >

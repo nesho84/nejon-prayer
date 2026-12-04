@@ -11,7 +11,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface ItemType {
-  key: string;
+  id: string;
   prayer: NamaziPlusContent;
 }
 
@@ -22,7 +22,7 @@ export default function NamaziPlusScreen() {
   const namaziPlusTr = NAMAZI_PLUS_TR[language] ?? NAMAZI_PLUS_TR.sq;
 
   // Local state
-  const [expandedKey, setExpandedKey] = useState<string | null>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   // Safe area insets
   const insets = useSafeAreaInsets();
@@ -33,17 +33,17 @@ export default function NamaziPlusScreen() {
   // Items data
   // ------------------------------------------------------------
   const ITEMS: ItemType[] = useMemo(() => {
-    return Object.entries(namaziPlusTr.prayers).map(([key, prayer]) => ({
-      key,
+    return Object.entries(namaziPlusTr.prayers).map(([id, prayer]) => ({
+      id,
       prayer,
     }));
   }, [namaziPlusTr]);
 
   // ------------------------------------------------------------
-  // Toggle accordion
+  // Toggle prayer accordion
   // ------------------------------------------------------------
-  const handleToggle = (key: string) => {
-    setExpandedKey((prev) => (prev === key ? null : key));
+  const togglePrayer = (id: string) => {
+    setExpandedId((prev) => (prev === id ? null : id));
   };
 
   // ------------------------------------------------------------
@@ -63,12 +63,12 @@ export default function NamaziPlusScreen() {
   // Render prayer row with accordion
   // ------------------------------------------------------------
   const renderItem = (item: ItemType) => {
-    const isExpanded = expandedKey === item.key;
+    const isExpanded = expandedId === item.id;
 
     return (
       <View>
         <Pressable
-          onPress={() => handleToggle(item.key)}
+          onPress={() => togglePrayer(item.id)}
           style={({ pressed }) => [isExpanded && [styles.expandedHeader, { backgroundColor: theme.card }], { opacity: pressed ? 0.7 : 1 }]}
           android_ripple={{ color: theme.overlayLight, borderless: false }}
         >
@@ -133,7 +133,7 @@ export default function NamaziPlusScreen() {
         {/* PRAYERS */}
         <AppCard style={[styles.sectionCard, { backgroundColor: theme.card }]}>
           {ITEMS.map((item, index) => (
-            <Fragment key={item.key}>
+            <Fragment key={item.id}>
               {index > 0 && <View style={[styles.rowDivider, { backgroundColor: theme.divider2 }]} />}
               {renderItem(item)}
             </Fragment>
