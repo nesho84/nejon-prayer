@@ -9,6 +9,7 @@ import { usePrayersTrackingStore } from "@/store/prayersTrackingStore";
 import { useQuranStore } from "@/store/quranStore";
 import { useSupporterStore } from "@/store/supporterStore";
 import { useThemeStore } from "@/store/themeStore";
+import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import {
   formatTime,
@@ -110,6 +111,11 @@ export default function DebugPanel() {
       playStatus,
     });
   };
+  // Close the sheet first, then hide the edge tab with debug mode
+  const turnOffDebugMode = () => {
+    router.back();
+    useDebugStore.getState().toggleDebugMode();
+  };
   const showScheduledNModal = async () => showJsonViewerModal("Scheduled Notifications", await getScheduledNData());
   const showPrayerTrackingModal = () => showJsonViewerModal("Prayer Tracking", usePrayersTrackingStore.getState().tracking);
   const showPrayerTimesModal = () => {
@@ -153,6 +159,7 @@ export default function DebugPanel() {
 
       {/* App */}
       <DebugSection title="App">
+        <DebugButton label="Turn Off Debug Mode" color={theme.danger} onPress={turnOffDebugMode} />
         <DebugButton label="Show Onboarding Screen" color={theme.info} onPress={() => useOnboardingStore.getState().setOnboarding(false)} />
       </DebugSection>
 
