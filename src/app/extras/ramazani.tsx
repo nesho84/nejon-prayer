@@ -1,21 +1,31 @@
 import AppCard from "@/components/AppCard";
 import AppLayout from "@/components/AppLayout";
-import { globalStyles } from "@/constants/styles";
+import { globalStyles, LINE_1PX } from "@/constants/styles";
 import { RAMAZANI_TR } from "@/constants/translations/ramazani.tr";
+import { getRamadanStatus } from "@/services/holidaysService";
+import { useHolidaysStore } from "@/store/holidaysStore";
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
+import { formatDate, keyToDate, toDateKey } from "@/utils/datetime";
 import { copyText, shareText } from "@/utils/system";
 import { Feather } from "@react-native-vector-icons/feather/static";
-import { FlashList } from "@shopify/flash-list";
-import { useCallback, useMemo, useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Ionicons } from "@react-native-vector-icons/ionicons/static";
+import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
+import { Fragment, useMemo, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface ItemType {
     id: number;
-    icon: string;
     title: string;
     desc: string;
+}
+
+interface CountdownContent {
+    label: string;
+    value: string | null;
+    unit: string;
+    footer: string;
 }
 
 export default function RamadanScreen() {
@@ -23,10 +33,11 @@ export default function RamadanScreen() {
     const theme = useThemeStore((state) => state.theme);
     const tr = useLanguageStore((state) => state.tr);
     const language = useLanguageStore((state) => state.language);
+    const yearlyHolidays = useHolidaysStore((state) => state.yearlyHolidays);
     const ramazaniTr = RAMAZANI_TR[language] ?? RAMAZANI_TR.en;
 
     // Local state
-    const [currentItem, setCurrentItem] = useState(1);
+    const [expandedId, setExpandedId] = useState<number | null>(null);
     const [copiedId, setCopiedId] = useState<number | null>(null);
     const [sharedId, setSharedId] = useState<number | null>(null);
 
@@ -40,34 +51,66 @@ export default function RamadanScreen() {
     // ------------------------------------------------------------
     const ITEMS: ItemType[] = useMemo(() => {
         return [
-            { id: 1, icon: "⭐", title: ramazaniTr.title1, desc: ramazaniTr.desc1, },
-            { id: 2, icon: "⚠️", title: ramazaniTr.title2, desc: ramazaniTr.desc2, },
-            { id: 3, icon: "💰", title: ramazaniTr.title3, desc: ramazaniTr.desc3, },
-            { id: 4, icon: "🍽️", title: ramazaniTr.title4, desc: ramazaniTr.desc4, },
-            { id: 5, icon: "🕌", title: ramazaniTr.title5, desc: ramazaniTr.desc5, },
-            { id: 6, icon: "💝", title: ramazaniTr.title6, desc: ramazaniTr.desc6, },
-            { id: 7, icon: "⏰", title: ramazaniTr.title7, desc: ramazaniTr.desc7, },
-            { id: 8, icon: "📖", title: ramazaniTr.title8, desc: ramazaniTr.desc8, },
-            { id: 9, icon: "🗣️", title: ramazaniTr.title9, desc: ramazaniTr.desc9, },
-            { id: 10, icon: "✨", title: ramazaniTr.title10, desc: ramazaniTr.desc10, },
-            { id: 11, icon: "🌙", title: ramazaniTr.title11, desc: ramazaniTr.desc11, },
-            { id: 12, icon: "⭐", title: ramazaniTr.title12, desc: ramazaniTr.desc12, },
-            { id: 13, icon: "🌅", title: ramazaniTr.title13, desc: ramazaniTr.desc13, },
-            { id: 14, icon: "🌆", title: ramazaniTr.title14, desc: ramazaniTr.desc14, },
-            { id: 15, icon: "☪️", title: ramazaniTr.title15, desc: ramazaniTr.desc15, },
+            { id: 1, title: ramazaniTr.title1, desc: ramazaniTr.desc1 },
+            { id: 2, title: ramazaniTr.title2, desc: ramazaniTr.desc2 },
+            { id: 3, title: ramazaniTr.title3, desc: ramazaniTr.desc3 },
+            { id: 4, title: ramazaniTr.title4, desc: ramazaniTr.desc4 },
+            { id: 5, title: ramazaniTr.title5, desc: ramazaniTr.desc5 },
+            { id: 6, title: ramazaniTr.title6, desc: ramazaniTr.desc6 },
+            { id: 7, title: ramazaniTr.title7, desc: ramazaniTr.desc7 },
+            { id: 8, title: ramazaniTr.title8, desc: ramazaniTr.desc8 },
+            { id: 9, title: ramazaniTr.title9, desc: ramazaniTr.desc9 },
+            { id: 10, title: ramazaniTr.title10, desc: ramazaniTr.desc10 },
+            { id: 11, title: ramazaniTr.title11, desc: ramazaniTr.desc11 },
+            { id: 12, title: ramazaniTr.title12, desc: ramazaniTr.desc12 },
+            { id: 13, title: ramazaniTr.title13, desc: ramazaniTr.desc13 },
+            { id: 14, title: ramazaniTr.title14, desc: ramazaniTr.desc14 },
+            { id: 15, title: ramazaniTr.title15, desc: ramazaniTr.desc15 },
         ];
     }, [ramazaniTr]);
 
     // ------------------------------------------------------------
-    // Progress tracking
+    // "e hënë, 8 Shkurt 2027" — month capitalized like the Home date header
     // ------------------------------------------------------------
-    const handleScroll = useCallback((e: { nativeEvent: { contentOffset: { y: number }; contentSize: { height: number }; layoutMeasurement: { height: number } } }) => {
-        const { contentOffset: { y }, contentSize: { height: contentH }, layoutMeasurement: { height: layoutH } } = e.nativeEvent;
-        const maxScroll = contentH - layoutH;
-        if (maxScroll <= 0) return;
-        const s = Math.min(ITEMS.length, Math.max(1, Math.ceil((y / maxScroll) * ITEMS.length)));
-        setCurrentItem(s);
-    }, [ITEMS.length]);
+    const formatLong = (dateKey: string) => {
+        const time = keyToDate(dateKey).getTime();
+        const weekday = formatDate(time, tr.labels.localeDate, { weekday: "long" });
+        const date = formatDate(time, tr.labels.localeDate, { day: "numeric", month: "long", year: "numeric" })
+            .replace(/\p{L}/u, (c) => c.toUpperCase());
+        return `${weekday}, ${date}`;
+    };
+
+    // ------------------------------------------------------------
+    // Header content per phase; no holiday dates yet (offline first launch) → intro text
+    // ------------------------------------------------------------
+    const getCountdown = (): CountdownContent => {
+        const status = yearlyHolidays ? getRamadanStatus(yearlyHolidays, toDateKey()) : null;
+        if (status?.phase === "before") {
+            return {
+                label: ramazaniTr.untilRamadan,
+                value: String(status.daysUntil),
+                unit: tr.labels.days,
+                footer: `${ramazaniTr.startsOn} ${formatLong(status.startDate)}`,
+            };
+        }
+        if (status?.phase === "during") {
+            return {
+                label: ramazaniTr.ramadan,
+                value: `${ramazaniTr.ramadanDay} ${status.day}`,
+                unit: `/ ${status.length}`,
+                footer: `${ramazaniTr.eidOn}: ${formatLong(status.eidDate)}`,
+            };
+        }
+        return { label: ramazaniTr.headerTitle, value: null, unit: "", footer: ramazaniTr.headerSubtitle };
+    };
+    const countdown = getCountdown();
+
+    // ------------------------------------------------------------
+    // Toggle accordion
+    // ------------------------------------------------------------
+    const handleToggle = (id: number) => {
+        setExpandedId((prev) => (prev === id ? null : id));
+    };
 
     // ------------------------------------------------------------
     // Share text cross-platform
@@ -90,133 +133,256 @@ export default function RamadanScreen() {
     };
 
     // ------------------------------------------------------------
-    // Render item with actions
+    // Render tip row with accordion
     // ------------------------------------------------------------
-    const renderItem = useCallback(({ item }: { item: ItemType }) => (
-        <AppCard style={[styles.itemCard, { backgroundColor: theme.card }]}>
-            <View style={styles.itemHeader}>
-                <Text style={styles.itemHeaderIcon}>{item.icon}</Text>
-                <Text style={[styles.itemHeaderTitle, { color: theme.text2 }]}>{item.title}</Text>
-            </View>
-            <Text style={[styles.itemDesc, { color: theme.textMuted }]}>{item.desc}</Text>
+    const renderItem = (item: ItemType) => {
+        const isExpanded = expandedId === item.id;
 
-            <View style={styles.actionsRow}>
-                {/* Copy button */}
-                <TouchableOpacity
-                    onPress={() => handleCopy(item.id, item.title, item.desc)}
-                    style={[globalStyles.actionButton, { backgroundColor: theme.card2 }]}
+        return (
+            <View>
+                <Pressable
+                    onPress={() => handleToggle(item.id)}
+                    style={({ pressed }) => [isExpanded && [styles.expandedHeader, { backgroundColor: theme.card }], { opacity: pressed ? 0.7 : 1 }]}
+                    android_ripple={{ color: theme.overlayLight, borderless: false }}
                 >
-                    <Feather name={copiedId === item.id ? "check" : "copy"} size={16} color={copiedId === item.id ? theme.success : theme.text2} />
-                    <Text style={[globalStyles.actionText, { color: copiedId === item.id ? theme.success : theme.text2 }]}>
-                        {copiedId === item.id ? tr.buttons.copied : tr.buttons.copy}
-                    </Text>
-                </TouchableOpacity>
-                {/* Share button */}
-                <TouchableOpacity
-                    onPress={() => handleShare(item.id, item.title, item.desc)}
-                    style={[globalStyles.actionButton, { backgroundColor: theme.card2 }]}
-                >
-                    <Feather name={sharedId === item.id ? "check" : "share-2"} size={16} color={sharedId === item.id ? theme.success : theme.text2} />
-                    <Text style={[globalStyles.actionText, { color: sharedId === item.id ? theme.success : theme.text2 }]}>
-                        {sharedId === item.id ? tr.buttons.shared : tr.buttons.share}
-                    </Text>
-                </TouchableOpacity>
+                    <View style={styles.itemRow}>
+                        <View style={[styles.itemIcon, { backgroundColor: theme.violet + '25' }]}>
+                            <MaterialDesignIcons name="lightbulb-on-outline" size={20} color={theme.violet} />
+                        </View>
+                        <View style={styles.itemContent}>
+                            <Text style={[styles.itemTitle, { color: theme.text2 }]}>{item.title}</Text>
+                            <Text style={[styles.itemDesc, { color: theme.textMuted }]} numberOfLines={1}>
+                                {item.desc}
+                            </Text>
+                        </View>
+                        <Ionicons name={isExpanded ? "chevron-up" : "chevron-down"} size={18} color={theme.text2} />
+                    </View>
+                </Pressable>
+
+                {isExpanded && (
+                    <View style={[styles.detailContainer, { backgroundColor: theme.insetBg }]}>
+                        <Text style={[styles.detailText, { color: theme.textSecondary }]}>{item.desc}</Text>
+
+                        <View style={styles.actionsRow}>
+                            {/* Copy button */}
+                            <TouchableOpacity
+                                onPress={() => handleCopy(item.id, item.title, item.desc)}
+                                style={globalStyles.actionButton}
+                            >
+                                <Feather name={copiedId === item.id ? "check" : "copy"} size={16} color={copiedId === item.id ? theme.success : theme.actionLink} />
+                                <Text style={[globalStyles.actionText, { color: copiedId === item.id ? theme.success : theme.actionLink }]}>
+                                    {copiedId === item.id ? tr.buttons.copied : tr.buttons.copy}
+                                </Text>
+                            </TouchableOpacity>
+                            {/* Share button */}
+                            <TouchableOpacity
+                                onPress={() => handleShare(item.id, item.title, item.desc)}
+                                style={globalStyles.actionButton}
+                            >
+                                <Feather name={sharedId === item.id ? "check" : "share-2"} size={16} color={sharedId === item.id ? theme.success : theme.actionLink} />
+                                <Text style={[globalStyles.actionText, { color: sharedId === item.id ? theme.success : theme.actionLink }]}>
+                                    {sharedId === item.id ? tr.buttons.shared : tr.buttons.share}
+                                </Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                )}
             </View>
-        </AppCard>
-    ), [copiedId, sharedId, theme, tr]);
+        );
+    };
 
     // Main Content
     return (
         <AppLayout>
-
-            {/* PROGRESS */}
-            <View style={[globalStyles.progressWrapper, { backgroundColor: theme.statusbar, borderBottomColor: theme.divider2 }]}>
-                <View style={[globalStyles.progressTrack, { backgroundColor: theme.border }]}>
-                    <View style={[globalStyles.progressFill, { backgroundColor: theme.violet, width: `${(currentItem / ITEMS.length) * 100}%` as any }]} />
-                </View>
-                <Text style={[styles.progressText, { color: theme.placeholder }]}>
-                    {currentItem} / {ITEMS.length}
-                </Text>
-            </View>
-
-            {/* ITEMS List */}
-            <FlashList
-                data={ITEMS}
-                keyExtractor={(item) => String(item.id)}
-                ListHeaderComponent={
-                    // HEADER
-                    <AppCard style={[globalStyles.headerCard, { backgroundColor: theme.card, borderColor: theme.violet }]}>
-                        <Text style={globalStyles.headerIcon}>🌙</Text>
-                        <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{ramazaniTr.headerTitle}</Text>
-                        <Text style={[globalStyles.headerSubtitle, { color: theme.placeholder }]}>{ramazaniTr.headerSubtitle}</Text>
-                    </AppCard>
-                }
-                renderItem={renderItem}
-                ListFooterComponent={
-                    // FOOTER
-                    <AppCard style={[styles.footerCard, { backgroundColor: theme.card, borderLeftColor: theme.placeholder }]}>
-                        <Text style={[styles.footerText, { color: theme.placeholder }]}>
-                            {ramazaniTr.footerText}
-                        </Text>
-                    </AppCard>
-                }
-                contentContainerStyle={{ paddingTop: topInset, paddingBottom: bottomInset }}
+            <ScrollView
+                style={[globalStyles.scrollContainer, { backgroundColor: theme.bg }]}
+                contentContainerStyle={[
+                    globalStyles.scrollContent,
+                    { paddingTop: topInset, paddingBottom: bottomInset }
+                ]}
                 showsVerticalScrollIndicator={false}
-                onScroll={handleScroll}
-            />
+            >
+                {/* HEADER */}
+                <AppCard
+                    style={[
+                        globalStyles.headerCard,
+                        globalStyles.headerCardStacked,
+                        styles.countdownCard,
+                        { backgroundColor: theme.card, borderColor: theme.violet, backgroundImage: `linear-gradient(160deg, ${theme.violet}40 0%, ${theme.card} 70%)` },
+                    ]}
+                >
+                    <View style={globalStyles.headerRow}>
+                        <View style={styles.countdownText}>
+                            <Text style={[styles.countdownLabel, { color: theme.text2 }]}>{countdown.label}</Text>
+                            {countdown.value && (
+                                <Text style={[styles.countdownValue, { color: theme.text }]}>
+                                    {countdown.value}
+                                    <Text style={[styles.countdownUnit, { color: theme.textSecondary }]}> {countdown.unit}</Text>
+                                </Text>
+                            )}
+                        </View>
+                        <View style={[globalStyles.headerIcon, { backgroundColor: theme.violet + '25' }]}>
+                            <MaterialDesignIcons name="moon-waning-crescent" size={26} color={theme.violet} />
+                        </View>
+                    </View>
+                    <View style={[globalStyles.headerDivider, { backgroundColor: theme.divider2 }]} />
+                    <Text style={[styles.countdownFooter, { color: theme.textSecondary }]}>{countdown.footer}</Text>
+                </AppCard>
 
+                {/* TIPS */}
+                <AppCard style={[styles.sectionCard, { backgroundColor: theme.card }]}>
+                    <View style={styles.sectionHeader}>
+                        <Text style={[styles.sectionTitle, { color: theme.violet }]}>{ramazaniTr.tipsTitle}</Text>
+                        <View style={[styles.countBadge, { backgroundColor: theme.violet + '25' }]}>
+                            <Text style={[styles.countText, { color: theme.textSecondary }]}>{ITEMS.length}</Text>
+                        </View>
+                    </View>
+                    <View style={[styles.sectionDivider, { backgroundColor: theme.divider2 }]} />
+
+                    {ITEMS.map((item, index) => (
+                        <Fragment key={item.id}>
+                            {index > 0 && <View style={[styles.rowDivider, { backgroundColor: theme.divider2 }]} />}
+                            {renderItem(item)}
+                        </Fragment>
+                    ))}
+                </AppCard>
+
+                {/* FOOTER */}
+                <AppCard style={[styles.footerCard, { backgroundColor: theme.card, borderLeftColor: theme.placeholder }]}>
+                    <Text style={[styles.footerText, { color: theme.placeholder }]}>{ramazaniTr.footerText}</Text>
+                </AppCard>
+            </ScrollView>
         </AppLayout>
     );
 }
 
 const styles = StyleSheet.create({
-    // Progress indicator
-    progressText: {
-        fontSize: 12,
-        fontWeight: "600",
-        minWidth: 40,
-        textAlign: "right",
+    // scrollContent spaces the header
+    countdownCard: {
+        marginHorizontal: 0,
+        marginBottom: 0,
     },
-
-    // Item cards
-    itemCard: {
-        padding: 16,
-        marginHorizontal: 8,
-        marginBottom: 10,
-        gap: 10,
-    },
-    itemHeader: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 8,
-    },
-    itemHeaderIcon: {
-        fontSize: 16,
-    },
-    itemHeaderTitle: {
+    countdownText: {
         flex: 1,
+        gap: 4,
+    },
+    countdownLabel: {
         fontSize: 18,
         fontWeight: "600",
     },
+    // Light like the Home countdown digits
+    countdownValue: {
+        fontSize: 48,
+        fontWeight: "400",
+        lineHeight: 52,
+        letterSpacing: -0.5,
+        includeFontPadding: false,
+    },
+    countdownUnit: {
+        fontSize: 16,
+        letterSpacing: 0,
+    },
+    countdownFooter: {
+        fontSize: 14,
+    },
+
+    // Section card
+    sectionCard: {
+        overflow: "hidden",
+    },
+    sectionHeader: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 12,
+        paddingHorizontal: 16,
+        paddingTop: 16,
+        paddingBottom: 12,
+    },
+    sectionTitle: {
+        flex: 1,
+        fontSize: 17.5,
+        fontWeight: "700",
+        letterSpacing: 0.5,
+    },
+    countBadge: {
+        borderRadius: 999,
+        paddingHorizontal: 9,
+        paddingVertical: 3,
+    },
+    countText: {
+        fontSize: 12,
+        fontWeight: "600",
+    },
+    sectionDivider: {
+        height: LINE_1PX,
+    },
+    rowDivider: {
+        height: LINE_1PX,
+        marginHorizontal: 16,
+    },
+
+    // Tip rows
+    // Soft shadow below the open header instead of a divider
+    expandedHeader: {
+        zIndex: 1,
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.1,
+        shadowRadius: 2,
+        elevation: 2,
+    },
+    itemRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        padding: 16,
+        gap: 12,
+    },
+    itemIcon: {
+        width: 36,
+        height: 36,
+        borderRadius: 12,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    itemContent: {
+        flex: 1,
+        gap: 4.5,
+    },
+    itemTitle: {
+        fontSize: 16,
+        fontWeight: "600",
+        includeFontPadding: false,
+    },
     itemDesc: {
+        fontSize: 13,
+        fontStyle: "italic",
+        includeFontPadding: false,
+    },
+
+    // Open tip
+    detailContainer: {
+        padding: 16,
+        gap: 16,
+    },
+    detailText: {
         fontSize: 15,
         lineHeight: 22,
         fontWeight: "400",
-        textAlign: "justify",
     },
-
-    // Action Buttons
+    // Cancel the invisible actionButton padding (tap area stays); bottom keeps 4 to match the text's top gap
     actionsRow: {
-        marginTop: 6,
         flexDirection: "row",
+        justifyContent: "flex-end",
         gap: 8,
+        marginRight: -10,
+        marginTop: -9.5,
+        marginBottom: -5.5,
     },
 
-    // Footer card
+    // Footer card: scrollContent pads the sides
     footerCard: {
         padding: 22,
         borderLeftWidth: 4,
-        marginHorizontal: 8,
         marginBottom: 10,
     },
     footerText: {

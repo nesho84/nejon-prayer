@@ -3,6 +3,12 @@ import { Language } from "@/types/language.types";
 export type RamazaniTranslations = {
   headerTitle: string;
   headerSubtitle: string;
+  untilRamadan: string;
+  ramadan: string;
+  ramadanDay: string;
+  startsOn: string;
+  eidOn: string;
+  tipsTitle: string;
   title1: string; desc1: string;
   title2: string; desc2: string;
   title3: string; desc3: string;
@@ -28,6 +34,12 @@ export const RAMAZANI_TR: Record<Language, RamazaniTranslations> = {
   en: {
     headerTitle: "Ramadan Guidance",
     headerSubtitle: "Essential Tips for a Blessed Ramadan",
+    untilRamadan: "Until Ramadan",
+    ramadan: "Ramadan",
+    ramadanDay: "Day",
+    startsOn: "Starts",
+    eidOn: "Eid al-Fitr",
+    tipsTitle: "Ramadan tips",
 
     title1: "Pure Intentions",
     desc1: "Fast Ramadan with faith and determination to seek the reward of Allah Almighty, with the aim of forgiveness of past sins.",
@@ -69,6 +81,12 @@ export const RAMAZANI_TR: Record<Language, RamazaniTranslations> = {
   de: {
     headerTitle: "Ramadan-Anleitung",
     headerSubtitle: "Wichtige Tipps für einen gesegneten Ramadan",
+    untilRamadan: "Bis Ramadan",
+    ramadan: "Ramadan",
+    ramadanDay: "Tag",
+    startsOn: "Beginnt",
+    eidOn: "Ramadanfest",
+    tipsTitle: "Tipps für den Ramadan",
     title1: "Reine Absichten",
     desc1: "Faste im Ramadan mit Glauben und Entschlossenheit, um den Lohn Allahs des Allmächtigen zu erlangen und Vergebung für vergangene Sünden zu erhalten.",
     title2: "Das Fasten einhalten",
@@ -108,6 +126,12 @@ export const RAMAZANI_TR: Record<Language, RamazaniTranslations> = {
   fr: {
     headerTitle: "Guide du Ramadan",
     headerSubtitle: "Conseils essentiels pour un Ramadan béni",
+    untilRamadan: "Avant le Ramadan",
+    ramadan: "Ramadan",
+    ramadanDay: "Jour",
+    startsOn: "Commence",
+    eidOn: "Aïd al-Fitr",
+    tipsTitle: "Conseils pour le Ramadan",
     title1: "Intentions Pures",
     desc1: "Jeûnez le Ramadan avec foi et détermination pour chercher la récompense d'Allah Tout-Puissant, dans le but d'obtenir le pardon des péchés passés.",
     title2: "Préserver le Jeûne",
@@ -147,6 +171,12 @@ export const RAMAZANI_TR: Record<Language, RamazaniTranslations> = {
   sq: {
     headerTitle: "Udhëzime për Ramazan",
     headerSubtitle: "Këshilla kryesore për një Ramazan produktiv",
+    untilRamadan: "Deri në Ramazan",
+    ramadan: "Ramazani",
+    ramadanDay: "Dita",
+    startsOn: "Fillon",
+    eidOn: "Bajrami",
+    tipsTitle: "Këshilla për Ramazan",
     title1: "Nijet i Pastër",
     desc1: "Agjëro Ramazanin me besim dhe vendosmëri për të kërkuar shpërblimin e Allahut fuqiplotë, me synim faljen e mëkateve të kaluara.",
     title2: "Ruaje Agjërimin",
@@ -186,6 +216,12 @@ export const RAMAZANI_TR: Record<Language, RamazaniTranslations> = {
   bs: {
     headerTitle: "Vodič za Ramazan",
     headerSubtitle: "Bitni savjeti za blagoslovljeni Ramazan",
+    untilRamadan: "Do Ramazana",
+    ramadan: "Ramazan",
+    ramadanDay: "Dan",
+    startsOn: "Počinje",
+    eidOn: "Bajram",
+    tipsTitle: "Savjeti za Ramazan",
     title1: "Čiste Namjere",
     desc1: "Postite Ramazan s imanom i odlučnošću tražeći nagradu Allaha Uzvišenog, s ciljem oprosta prošlih grijeha.",
     title2: "Čuvanje Posta",
@@ -225,6 +261,12 @@ export const RAMAZANI_TR: Record<Language, RamazaniTranslations> = {
   mk: {
     headerTitle: "Водич за Рамазан",
     headerSubtitle: "Суштински совети за благословениот Рамазан",
+    untilRamadan: "До Рамазан",
+    ramadan: "Рамазан",
+    ramadanDay: "Ден",
+    startsOn: "Почнува",
+    eidOn: "Бајрам",
+    tipsTitle: "Совети за Рамазан",
     title1: "Чисти Намери",
     desc1: "Постете Рамазан со иман и одлучност барајќи ја наградата на Аллах Семоќниот, со цел опрост на минатите гревови.",
     title2: "Зачување на Постот",
@@ -264,6 +306,12 @@ export const RAMAZANI_TR: Record<Language, RamazaniTranslations> = {
   tr: {
     headerTitle: "Ramazan Rehberi",
     headerSubtitle: "Verimli bir Ramazan için temel ipuçları",
+    untilRamadan: "Ramazan'a",
+    ramadan: "Ramazan",
+    ramadanDay: "Gün",
+    startsOn: "Başlıyor",
+    eidOn: "Ramazan Bayramı",
+    tipsTitle: "Ramazan tavsiyeleri",
     title1: "Temiz Niyet",
     desc1: "Ramazan'ı iman ve Allah'ın rızasını arama kararlılığıyla tutun, geçmiş günahların affını hedefleyin.",
     title2: "Oruç Tutun",
@@ -303,6 +351,12 @@ export const RAMAZANI_TR: Record<Language, RamazaniTranslations> = {
   ar: {
     headerTitle: "إرشادات رمضان",
     headerSubtitle: "نصائح أساسية لشهر رمضان المبارك",
+    untilRamadan: "حتى رمضان",
+    ramadan: "رمضان",
+    ramadanDay: "اليوم",
+    startsOn: "يبدأ",
+    eidOn: "عيد الفطر",
+    tipsTitle: "نصائح رمضان",
     title1: "إخلاص النية",
     desc1: "صم رمضان إيمانًا واحتسابًا طلبًا لأجر الله تعالى، رجاء مغفرة الذنوب السابقة.",
     title2: "حفظ الصيام",
