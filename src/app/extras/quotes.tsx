@@ -6,6 +6,7 @@ import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
 import { copyText, shareText } from "@/utils/system";
 import { Feather } from "@react-native-vector-icons/feather/static";
+import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { FlashList } from "@shopify/flash-list";
 import { useCallback, useMemo, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -76,20 +77,20 @@ export default function QuotesScreen() {
         {/* Copy button */}
         <TouchableOpacity
           onPress={() => handleCopy(index, tr.labels.quotes, item)}
-          style={[globalStyles.actionButton, { backgroundColor: theme.card2 }]}
+          style={globalStyles.actionButton}
         >
-          <Feather name={copiedId === index ? "check" : "copy"} size={16} color={copiedId === index ? theme.success : theme.text2} />
-          <Text style={[globalStyles.actionText, { color: copiedId === index ? theme.success : theme.text2 }]}>
+          <Feather name={copiedId === index ? "check" : "copy"} size={16} color={copiedId === index ? theme.success : theme.actionLink} />
+          <Text style={[globalStyles.actionText, { color: copiedId === index ? theme.success : theme.actionLink }]}>
             {copiedId === index ? tr.buttons.copied : tr.buttons.copy}
           </Text>
         </TouchableOpacity>
         {/* Share button */}
         <TouchableOpacity
           onPress={() => handleShare(index, tr.labels.quotes, item)}
-          style={[globalStyles.actionButton, { backgroundColor: theme.card2 }]}
+          style={globalStyles.actionButton}
         >
-          <Feather name={sharedId === index ? "check" : "share-2"} size={16} color={sharedId === index ? theme.success : theme.text2} />
-          <Text style={[globalStyles.actionText, { color: sharedId === index ? theme.success : theme.text2 }]}>
+          <Feather name={sharedId === index ? "check" : "share-2"} size={16} color={sharedId === index ? theme.success : theme.actionLink} />
+          <Text style={[globalStyles.actionText, { color: sharedId === index ? theme.success : theme.actionLink }]}>
             {sharedId === index ? tr.buttons.shared : tr.buttons.share}
           </Text>
         </TouchableOpacity>
@@ -117,10 +118,16 @@ export default function QuotesScreen() {
         keyExtractor={(_, idx) => String(idx)}
         ListHeaderComponent={
           // HEADER
-          <AppCard style={[globalStyles.headerCard, { backgroundColor: theme.card, borderColor: theme.accent2 }]}>
-            <Text style={globalStyles.headerIcon}>📜</Text>
-            <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{tr.labels.quotes}</Text>
-            <Text style={[globalStyles.headerSubtitle, { color: theme.placeholder }]}>{tr.labels.quotesDesc}</Text>
+          <AppCard style={[globalStyles.headerCard, { backgroundColor: theme.card, borderColor: theme.accent2, backgroundImage: `linear-gradient(160deg, ${theme.gold}40 0%, ${theme.card} 70%)` }]}>
+            <View style={globalStyles.headerRow}>
+              <View style={globalStyles.headerText}>
+                <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{tr.labels.quotes}</Text>
+                <Text style={[globalStyles.headerSubtitle, { color: theme.textSecondary }]}>{tr.labels.quotesDesc}</Text>
+              </View>
+              <View style={[globalStyles.headerIcon, { backgroundColor: theme.gold + '25' }]}>
+                <MaterialDesignIcons name="book-outline" size={26} color={theme.gold} />
+              </View>
+            </View>
           </AppCard>
         }
         renderItem={renderItem}
@@ -165,9 +172,14 @@ const styles = StyleSheet.create({
   },
 
   // Action Buttons
+  // Cancel the invisible actionButton padding (tap area stays); bottom keeps 4 to match the text's top gap
   actionsRow: {
     flexDirection: "row",
+    justifyContent: "flex-end",
     gap: 8,
+    marginRight: -10,
+    marginTop: -9.5,
+    marginBottom: -5.5,
   },
 
   // Footer card
