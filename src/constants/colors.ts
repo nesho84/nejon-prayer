@@ -58,6 +58,7 @@ export const LIGHT_COLORS = {
     iconInactive: "#a5aebc",
     link: "#2060e3",
     linkHover: "#1d4ed8",
+    actionLink: "#0ea5e9",
 
     // Tabs
     tab: "#f9fafb",
@@ -142,6 +143,7 @@ export const DARK_COLORS = {
     iconInactive: "#4e545e",
     link: "#5a9ff8",
     linkHover: "#93c5fd",
+    actionLink: "#38bdf8a6",
 
     // Tabs
     tab: "#1e1e1e",
@@ -162,7 +164,7 @@ export const DARK_COLORS = {
     white: "#ffffff",
     black: "#000000",
     gold: "#d1a127",
-    islamicGreen: "#009000",
+    islamicGreen: "#22c55e",
     transparent: "transparent",
 };
 
