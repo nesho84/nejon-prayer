@@ -24,6 +24,11 @@ export interface UpcomingHoliday {
   daysUntil: number; // always >= 1, never 0
 }
 
+// Ramazani header: countdown before, day count during
+export type RamadanStatus =
+  | { phase: "before"; startDate: string; daysUntil: number }
+  | { phase: "during"; day: number; length: number; eidDate: string };
+
 // Metadata for icons and colors
 export type HolidayMeta = {
   icon: string;

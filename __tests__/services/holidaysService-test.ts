@@ -1,4 +1,4 @@
-import { getHolidayDate, getNextHoliday, getYearlyHolidays } from '@/services/holidaysService';
+import { getHolidayDate, getNextHoliday, getRamadanStatus, getYearlyHolidays } from '@/services/holidaysService';
 import { HOLIDAY_CONFIG, HolidayName, YearlyHolidays } from '@/types/holiday.types';
 
 // Helper — build a YearlyHolidays map from partial entries
@@ -95,6 +95,34 @@ describe('getNextHoliday', () => {
     const result = getNextHoliday(holidays, '2026-12-30');
     expect(result?.name).toBe('ramadan_start');
     expect(result?.daysUntil).toBe(4);
+  });
+});
+
+// getRamadanStatus — countdown before Ramadan, day count during it
+describe('getRamadanStatus', () => {
+  const holidays = makeHolidays({
+    ramadan_start: ['2027-02-08', '2028-01-28'],
+    eid_fitr: ['2027-03-09', '2028-02-26'],
+  });
+
+  it('counts down to the next Ramadan', () => {
+    expect(getRamadanStatus(holidays, '2026-12-04')).toEqual({ phase: 'before', startDate: '2027-02-08', daysUntil: 66 });
+  });
+
+  it('shows day 1 on the first day of Ramadan', () => {
+    expect(getRamadanStatus(holidays, '2027-02-08')).toEqual({ phase: 'during', day: 1, length: 29, eidDate: '2027-03-09' });
+  });
+
+  it('shows the current day during Ramadan', () => {
+    expect(getRamadanStatus(holidays, '2027-02-19')).toMatchObject({ phase: 'during', day: 12, length: 29 });
+  });
+
+  it('counts down to next year from Eid day', () => {
+    expect(getRamadanStatus(holidays, '2027-03-09')).toMatchObject({ phase: 'before', startDate: '2028-01-28' });
+  });
+
+  it('returns null without a future Ramadan date', () => {
+    expect(getRamadanStatus(makeHolidays({ ramadan_start: ['2026-02-18'] }), '2026-12-04')).toBeNull();
   });
 });
 

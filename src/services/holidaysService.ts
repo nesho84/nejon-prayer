@@ -1,4 +1,5 @@
-import { ALL_HOLIDAYS, HOLIDAY_CONFIG, HOLIDAY_HIJRI_DATES, HolidayName, UPCOMING_HOLIDAYS, UpcomingHoliday, YearlyHolidays } from "@/types/holiday.types";
+import { ALL_HOLIDAYS, HOLIDAY_CONFIG, HOLIDAY_HIJRI_DATES, HolidayName, RamadanStatus, UPCOMING_HOLIDAYS, UpcomingHoliday, YearlyHolidays } from "@/types/holiday.types";
+import { keyToDate } from "@/utils/datetime";
 
 interface AladhanGToHResponse {
   data: { hijri: { year: string } };
@@ -177,4 +178,28 @@ export function getNextHoliday(yearlyHolidays: YearlyHolidays, today: string): U
   }
 
   return closest;
+}
+
+// ------------------------------------------------------------
+// Ramadan countdown (before) or current day (during, up to Eid)
+// ------------------------------------------------------------
+export function getRamadanStatus(yearlyHolidays: YearlyHolidays, today: string): RamadanStatus | null {
+  const starts = [...(yearlyHolidays.ramadan_start ?? [])].sort();
+  const eidDate = getHolidayDate(yearlyHolidays, "eid_fitr", today);
+  const currentStart = starts.filter((date) => date <= today).at(-1);
+
+  // Local-midnight dates, rounded so DST days don't shift the count
+  const daysBetween = (from: string, to: string) =>
+    Math.round((keyToDate(to).getTime() - keyToDate(from).getTime()) / 86400000);
+
+  // In Ramadan: started, Eid still ahead and within one month
+  if (currentStart && eidDate && eidDate > today && daysBetween(currentStart, eidDate) <= 30) {
+    return { phase: "during", day: daysBetween(currentStart, today) + 1, length: daysBetween(currentStart, eidDate), eidDate };
+  }
+
+  const startDate = starts.find((date) => date > today);
+  if (!startDate) {
+    return null;
+  }
+  return { phase: "before", startDate, daysUntil: daysBetween(today, startDate) };
 }
