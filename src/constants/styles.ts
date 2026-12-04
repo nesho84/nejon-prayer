@@ -45,29 +45,48 @@ export const globalStyles = StyleSheet.create({
     opacity: 0.5,
   },
 
-  // Header
+  // Header (Extras screens): gradient + colours set inline per screen
   headerCard: {
-    alignItems: "center",
-    paddingVertical: 16,
-    paddingHorizontal: 16,
+    paddingVertical: 48,
+    paddingHorizontal: 20,
     borderLeftWidth: 2,
     borderRightWidth: 2,
     marginHorizontal: 8,
     marginBottom: 10,
   },
-  headerIcon: {
-    fontSize: 40,
-    marginBottom: 8,
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+  },
+  headerText: {
+    flex: 1,
+    gap: 4.5,
   },
   headerTitle: {
-    fontSize: 25,
+    fontSize: 22,
     fontWeight: '700',
-    marginBottom: 8,
   },
   headerSubtitle: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '400',
-    textAlign: 'center',
+  },
+  headerIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  // Header with a divider + one line below the row (Ramazani, Holidays)
+  headerCardStacked: {
+    paddingTop: 20,
+    paddingBottom: 14,
+  },
+  headerDivider: {
+    height: LINE_1PX,
+    marginTop: 14,
+    marginBottom: 10,
   },
 
   // Badge

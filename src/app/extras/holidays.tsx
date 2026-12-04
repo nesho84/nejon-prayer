@@ -1,13 +1,14 @@
 import AppCard from "@/components/AppCard";
 import AppLayout from "@/components/AppLayout";
 import HolidaysCard from "@/components/HolidaysCard";
-import { globalStyles, LINE_1PX } from "@/constants/styles";
+import { globalStyles } from "@/constants/styles";
 import { HOLIDAYS_TR } from "@/constants/translations/holidays.tr";
 import { useHolidaysStore } from "@/store/holidaysStore";
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
 import { ALL_HOLIDAYS, HolidayName } from "@/types/holiday.types";
 import { toDateKey } from "@/utils/datetime";
+import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { FlashList } from "@shopify/flash-list";
 import { useCallback, useMemo, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -117,13 +118,26 @@ export default function HolidaysScreen() {
                         overrideProps={{ estimatedItemSize: 130 }}
                         ListHeaderComponent={
                             // HEADER
-                            <AppCard style={[globalStyles.headerCard, { backgroundColor: theme.card, borderColor: theme.gray }]}>
-                                <Text style={globalStyles.headerIcon}>✨</Text>
-                                <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{holidaysTr.headerTitle}</Text>
-                                <Text style={[globalStyles.headerSubtitle, { color: theme.placeholder }]}>{holidaysTr.headerSubtitle}</Text>
+                            <AppCard
+                                style={[
+                                    globalStyles.headerCard,
+                                    globalStyles.headerCardStacked,
+                                    styles.headerCard,
+                                    { backgroundColor: theme.card, borderColor: theme.gray, backgroundImage: `linear-gradient(160deg, ${theme.gray}40 0%, ${theme.card} 70%)` },
+                                ]}
+                            >
+                                <View style={globalStyles.headerRow}>
+                                    <View style={globalStyles.headerText}>
+                                        <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{holidaysTr.headerTitle}</Text>
+                                        <Text style={[globalStyles.headerSubtitle, { color: theme.textSecondary }]}>{holidaysTr.headerSubtitle}</Text>
+                                    </View>
+                                    <View style={[globalStyles.headerIcon, { backgroundColor: theme.gray + '25' }]}>
+                                        <MaterialDesignIcons name="calendar-month-outline" size={26} color={theme.gray} />
+                                    </View>
+                                </View>
                                 {/* Divider */}
                                 {AVAILABLE_YEARS.length > 1 && (
-                                    <View style={[styles.headerDivider, { backgroundColor: theme.divider2 }]} />
+                                    <View style={[globalStyles.headerDivider, styles.headerDivider, { backgroundColor: theme.divider2 }]} />
                                 )}
                                 {/* Year badges */}
                                 {AVAILABLE_YEARS.length > 1 && (
@@ -180,20 +194,23 @@ const styles = StyleSheet.create({
         marginBottom: 10,
     },
 
-    // Header divider (between subtitle and year badges)
+    // Header: offsets match Ramazani's visible gaps (its countdown text is taller than title + subtitle)
+    headerCard: {
+        paddingTop: 18,
+    },
     headerDivider: {
-        alignSelf: "stretch",
-        height: LINE_1PX,
-        marginTop: 12,
+        marginTop: 20.5,
     },
 
     // Year badges (inside header)
+    // Extra margins match Ramazani's visible gaps around its text line
     yearLinks: {
         flexDirection: "row",
         justifyContent: "center",
         flexWrap: "wrap",
         gap: 14,
-        marginTop: 16, // same as the card's bottom padding
+        marginTop: 4,
+        marginBottom: 2,
     },
     yearBadge: {
         paddingHorizontal: 18,

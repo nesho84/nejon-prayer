@@ -6,6 +6,7 @@ import { ABDESI_TR } from "@/constants/translations/abdesi.tr";
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
+import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { FlashList } from "@shopify/flash-list";
 import { Image } from "expo-image";
 import { useCallback, useMemo, useState } from "react";
@@ -110,10 +111,16 @@ export default function AbdesiScreen() {
                 keyExtractor={(item) => String(item.id)}
                 ListHeaderComponent={
                     // HEADER
-                    <AppCard style={[globalStyles.headerCard, { backgroundColor: theme.card, borderColor: theme.secondary }]}>
-                        <Text style={globalStyles.headerIcon}>✨</Text>
-                        <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{abdesiTr.headerTitle}</Text>
-                        <Text style={[globalStyles.headerSubtitle, { color: theme.placeholder }]}>{abdesiTr.headerSubtitle}</Text>
+                    <AppCard style={[globalStyles.headerCard, { backgroundColor: theme.card, borderColor: theme.secondary, backgroundImage: `linear-gradient(160deg, ${theme.secondary}40 0%, ${theme.card} 70%)` }]}>
+                        <View style={globalStyles.headerRow}>
+                            <View style={globalStyles.headerText}>
+                                <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{abdesiTr.headerTitle}</Text>
+                                <Text style={[globalStyles.headerSubtitle, { color: theme.textSecondary }]}>{abdesiTr.headerSubtitle}</Text>
+                            </View>
+                            <View style={[globalStyles.headerIcon, { backgroundColor: theme.secondary + '25' }]}>
+                                <MaterialDesignIcons name="shimmer" size={26} color={theme.secondary} />
+                            </View>
+                        </View>
                     </AppCard>
                 }
                 renderItem={renderItem}

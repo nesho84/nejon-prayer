@@ -6,6 +6,7 @@ import { NAMAZI_GUIDE_TR, NAMAZI_SURAHS } from "@/constants/translations/namazi-
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
+import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { FlashList } from "@shopify/flash-list";
 import { Image } from "expo-image";
 import { useCallback, useMemo, useState } from "react";
@@ -189,10 +190,16 @@ export default function NamaziGuideScreen() {
                 keyExtractor={(item) => String(item.id)}
                 ListHeaderComponent={
                     // HEADER
-                    <AppCard style={[globalStyles.headerCard, { backgroundColor: theme.card, borderColor: theme.islamicGreen }]}>
-                        <Text style={globalStyles.headerIcon}>🕌</Text>
-                        <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{namaziTr.headerTitle}</Text>
-                        <Text style={[globalStyles.headerSubtitle, { color: theme.placeholder }]}>{namaziTr.headerSubtitle}</Text>
+                    <AppCard style={[globalStyles.headerCard, { backgroundColor: theme.card, borderColor: theme.islamicGreen, backgroundImage: `linear-gradient(160deg, ${theme.islamicGreen}40 0%, ${theme.card} 70%)` }]}>
+                        <View style={globalStyles.headerRow}>
+                            <View style={globalStyles.headerText}>
+                                <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{namaziTr.headerTitle}</Text>
+                                <Text style={[globalStyles.headerSubtitle, { color: theme.textSecondary }]}>{namaziTr.headerSubtitle}</Text>
+                            </View>
+                            <View style={[globalStyles.headerIcon, { backgroundColor: theme.islamicGreen + '25' }]}>
+                                <MaterialDesignIcons name="book-open-page-variant-outline" size={26} color={theme.islamicGreen} />
+                            </View>
+                        </View>
                     </AppCard>
                 }
                 renderItem={renderItem}
