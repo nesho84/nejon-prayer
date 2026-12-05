@@ -21,6 +21,13 @@ interface ItemType {
     desc: string;
 }
 
+interface FastType {
+    id: number;
+    title: string;
+    when: string;
+    source?: string;
+}
+
 interface CountdownContent {
     label: string;
     value: string | null;
@@ -66,6 +73,19 @@ export default function RamadanScreen() {
             { id: 13, title: ramazaniTr.title13, desc: ramazaniTr.desc13 },
             { id: 14, title: ramazaniTr.title14, desc: ramazaniTr.desc14 },
             { id: 15, title: ramazaniTr.title15, desc: ramazaniTr.desc15 },
+        ];
+    }, [ramazaniTr]);
+
+    // ------------------------------------------------------------
+    // Voluntary fasts data
+    // ------------------------------------------------------------
+    const FASTS: FastType[] = useMemo(() => {
+        return [
+            { id: 1, title: ramazaniTr.fastTitle1, when: ramazaniTr.fastWhen1, source: ramazaniTr.fastSource1 },
+            { id: 2, title: ramazaniTr.fastTitle2, when: ramazaniTr.fastWhen2, source: ramazaniTr.fastSource2 },
+            { id: 3, title: ramazaniTr.fastTitle3, when: ramazaniTr.fastWhen3, source: ramazaniTr.fastSource3 },
+            { id: 4, title: ramazaniTr.fastTitle4, when: ramazaniTr.fastWhen4, source: ramazaniTr.fastSource4 },
+            { id: 5, title: ramazaniTr.fastTitle5, when: ramazaniTr.fastWhen5 },
         ];
     }, [ramazaniTr]);
 
@@ -225,6 +245,32 @@ export default function RamadanScreen() {
                     <Text style={[styles.countdownFooter, { color: theme.textSecondary }]}>{countdown.footer}</Text>
                 </AppCard>
 
+                {/* VOLUNTARY FASTS */}
+                <AppCard style={[styles.sectionCard, { backgroundColor: theme.card }]}>
+                    <View style={styles.sectionHeader}>
+                        <Text style={[styles.sectionTitle, { color: theme.violet }]}>{ramazaniTr.fastsTitle}</Text>
+                    </View>
+                    <View style={[styles.sectionDivider, { backgroundColor: theme.divider2 }]} />
+
+                    <View style={styles.fastsList}>
+                        {FASTS.map((fast) => (
+                            <View key={fast.id} style={styles.fastRow}>
+                                <View style={[styles.fastDot, { backgroundColor: theme.textMuted }]} />
+                                <View style={styles.fastContent}>
+                                    <Text style={[styles.fastTitle, { color: theme.text2 }]}>{fast.title}</Text>
+                                    <Text style={[styles.fastWhen, { color: theme.textSecondary }]}>{fast.when}</Text>
+                                    {fast.source && (
+                                        <Text style={[styles.fastSource, { color: theme.textMuted }]}>{fast.source}</Text>
+                                    )}
+                                </View>
+                            </View>
+                        ))}
+                    </View>
+
+                    <View style={[styles.rowDivider, { backgroundColor: theme.divider2 }]} />
+                    <Text style={[styles.fastsNote, { color: theme.textMuted }]}>{ramazaniTr.fastsNote}</Text>
+                </AppCard>
+
                 {/* TIPS */}
                 <AppCard style={[styles.sectionCard, { backgroundColor: theme.card }]}>
                     <View style={styles.sectionHeader}>
@@ -318,6 +364,45 @@ const styles = StyleSheet.create({
     rowDivider: {
         height: LINE_1PX,
         marginHorizontal: 16,
+    },
+
+    // Voluntary fasts
+    fastsList: {
+        padding: 16,
+        gap: 16,
+    },
+    fastRow: {
+        flexDirection: "row",
+        gap: 12,
+    },
+    // Centered on the title's first line
+    fastDot: {
+        width: 9,
+        height: 9,
+        borderRadius: 4.5,
+        marginTop: 7,
+    },
+    fastContent: {
+        flex: 1,
+        gap: 3,
+    },
+    fastTitle: {
+        fontSize: 16,
+        fontWeight: "600",
+    },
+    fastWhen: {
+        fontSize: 14,
+        lineHeight: 19,
+    },
+    fastSource: {
+        fontSize: 12,
+        fontStyle: "italic",
+    },
+    fastsNote: {
+        fontSize: 13,
+        lineHeight: 18,
+        fontStyle: "italic",
+        padding: 16,
     },
 
     // Tip rows

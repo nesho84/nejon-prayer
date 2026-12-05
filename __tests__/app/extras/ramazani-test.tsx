@@ -80,6 +80,17 @@ describe('RamadanScreen', () => {
     expect(screen.getByText('Ramadan Guidance')).toBeTruthy();
   });
 
+  it('renders the voluntary fasts card with its sources and note', () => {
+    render(<RamadanScreen />);
+    expect(screen.getByText('Voluntary fasts')).toBeTruthy();
+    expect(screen.getByText('Three days each month')).toBeTruthy();
+    expect(screen.getByText('(Bukhari, Muslim)')).toBeTruthy();
+    expect(screen.getByText('Day of Ashura')).toBeTruthy();
+    expect(screen.getAllByText('(Muslim)')).toHaveLength(3);
+    expect(screen.getByText('Every Monday and Thursday')).toBeTruthy();
+    expect(screen.getByText('No fasting on the first day of Eid al-Fitr or the first four days of Eid al-Adha (Muslim).')).toBeTruthy();
+  });
+
   it('renders the countdown to Ramadan', () => {
     jest.setSystemTime(new Date(2026, 11, 4, 12));
     useHolidaysStore.setState({ yearlyHolidays: { ramadan_start: ['2027-02-08'], eid_fitr: ['2027-03-09'] } });
