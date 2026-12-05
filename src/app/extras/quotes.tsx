@@ -71,7 +71,12 @@ export default function QuotesScreen() {
   // ------------------------------------------------------------
   const renderItem = useCallback(({ item, index }: { item: string; index: number }) => (
     <AppCard style={[styles.quoteCard, { backgroundColor: theme.card }]}>
-      <Text style={[styles.quoteText, { color: theme.text2 }]}>{item}</Text>
+      <View style={styles.quoteHeader}>
+        <View style={[styles.quoteIcon, { backgroundColor: theme.gold + '25' }]}>
+          <MaterialDesignIcons name="format-quote-open" size={20} color={theme.gold} />
+        </View>
+        <Text style={[styles.quoteText, { color: theme.text2 }]}>{item}</Text>
+      </View>
 
       <View style={styles.actionsRow}>
         {/* Copy button */}
@@ -164,7 +169,20 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     gap: 16,
   },
+  quoteHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  quoteIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   quoteText: {
+    flex: 1,
     fontSize: 15,
     lineHeight: 22,
     fontWeight: "400",
