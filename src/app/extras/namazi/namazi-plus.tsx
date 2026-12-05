@@ -4,10 +4,12 @@ import { globalStyles, LINE_1PX } from "@/constants/styles";
 import { NAMAZI_PLUS_TR, NamaziPlusContent } from "@/constants/translations/namazi-plus.tr";
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
+import { copyText, shareText } from "@/utils/system";
+import { Feather } from "@react-native-vector-icons/feather/static";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { Fragment, useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface ItemType {
@@ -18,11 +20,14 @@ interface ItemType {
 export default function NamaziPlusScreen() {
   // Stores
   const theme = useThemeStore((state) => state.theme);
+  const tr = useLanguageStore((state) => state.tr);
   const language = useLanguageStore((state) => state.language);
   const namaziPlusTr = NAMAZI_PLUS_TR[language] ?? NAMAZI_PLUS_TR.sq;
 
   // Local state
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [sharedId, setSharedId] = useState<string | null>(null);
 
   // Safe area insets
   const insets = useSafeAreaInsets();
@@ -47,6 +52,26 @@ export default function NamaziPlusScreen() {
   };
 
   // ------------------------------------------------------------
+  // Share text cross-platform
+  // ------------------------------------------------------------
+  const handleShare = async (id: string, title: string, body: string) => {
+    if (await shareText(title, body)) {
+      setSharedId(id);
+      setTimeout(() => setSharedId(null), 10000);
+    }
+  };
+
+  // ------------------------------------------------------------
+  // Copy text (title + message)
+  // ------------------------------------------------------------
+  const handleCopy = async (id: string, title: string, body: string) => {
+    if (await copyText(title, body)) {
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 2000);
+    }
+  };
+
+  // ------------------------------------------------------------
   // Render field row
   // ------------------------------------------------------------
   const renderField = (label: string, value: string | number | undefined) => {
@@ -60,10 +85,27 @@ export default function NamaziPlusScreen() {
   };
 
   // ------------------------------------------------------------
+  // Field as text for copy/share
+  // ------------------------------------------------------------
+  const getFieldText = (label: string, value: string | number | undefined) => {
+    if (!value) return "";
+    return `${label}:\n${value}\n\n`;
+  };
+
+  // ------------------------------------------------------------
   // Render prayer row with accordion
   // ------------------------------------------------------------
   const renderItem = (item: ItemType) => {
     const isExpanded = expandedId === item.id;
+    const shareBody = (
+      getFieldText(namaziPlusTr.fieldDesc, item.prayer.description) +
+      getFieldText(namaziPlusTr.fieldTime, item.prayer.time) +
+      getFieldText(namaziPlusTr.fieldRakats, item.prayer.rakats) +
+      getFieldText(namaziPlusTr.fieldMethod, item.prayer.method) +
+      getFieldText(namaziPlusTr.fieldForm, item.prayer.form) +
+      getFieldText(namaziPlusTr.fieldStatus, item.prayer.status) +
+      getFieldText(namaziPlusTr.fieldNotes, item.prayer.notes)
+    ).trim();
 
     return (
       <View>
@@ -99,6 +141,29 @@ export default function NamaziPlusScreen() {
             {renderField(namaziPlusTr.fieldForm, item.prayer.form)}
             {renderField(namaziPlusTr.fieldStatus, item.prayer.status)}
             {renderField(namaziPlusTr.fieldNotes, item.prayer.notes)}
+
+            <View style={styles.actionsRow}>
+              {/* Copy button */}
+              <TouchableOpacity
+                onPress={() => handleCopy(item.id, item.prayer.name, shareBody)}
+                style={globalStyles.actionButton}
+              >
+                <Feather name={copiedId === item.id ? "check" : "copy"} size={16} color={copiedId === item.id ? theme.success : theme.actionLink} />
+                <Text style={[globalStyles.actionText, { color: copiedId === item.id ? theme.success : theme.actionLink }]}>
+                  {copiedId === item.id ? tr.buttons.copied : tr.buttons.copy}
+                </Text>
+              </TouchableOpacity>
+              {/* Share button */}
+              <TouchableOpacity
+                onPress={() => handleShare(item.id, item.prayer.name, shareBody)}
+                style={globalStyles.actionButton}
+              >
+                <Feather name={sharedId === item.id ? "check" : "share-2"} size={16} color={sharedId === item.id ? theme.success : theme.actionLink} />
+                <Text style={[globalStyles.actionText, { color: sharedId === item.id ? theme.success : theme.actionLink }]}>
+                  {sharedId === item.id ? tr.buttons.shared : tr.buttons.share}
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
         )}
       </View>
@@ -216,6 +281,15 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 22,
     fontWeight: "400",
+  },
+  // Cancel the invisible actionButton padding (tap area stays); bottom keeps 4 to match the text's top gap
+  actionsRow: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    gap: 8,
+    marginRight: -10,
+    marginTop: -3.5,
+    marginBottom: -5.5,
   },
 
   // Footer card: scrollContent pads the sides
