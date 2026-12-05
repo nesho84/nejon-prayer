@@ -135,9 +135,9 @@ export default function ExtrasTabScreen() {
             >
 
                 {/* Hero Header Section */}
-                <AppCard style={styles.headerHeroCard}>
+                <AppCard style={[styles.headerHeroCard, { backgroundImage: `linear-gradient(160deg, #f59e0b40 0%, ${theme.card} 70%)` }]}>
                     <View style={[styles.headerHeroIconContainer, { backgroundColor: "#f59e0b26" }]}>
-                        <Ionicons name="apps" size={52} color={theme.accent} />
+                        <Ionicons name="apps" size={42} color={theme.accent} />
                     </View>
                     <Text style={[styles.headerHeroTitle, { color: theme.text }]}>
                         {tr.labels.extrasTitle || "Explore Features"}
@@ -261,25 +261,24 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
     },
     headerHeroIconContainer: {
-        width: 80,
-        height: 80,
-        borderRadius: 20,
+        width: 68,
+        height: 68,
+        borderRadius: 17,
         alignItems: 'center',
         justifyContent: 'center',
-        marginBottom: 24,
+        marginBottom: 16,
     },
     headerHeroTitle: {
         fontSize: 21,
         textAlign: 'center',
         fontWeight: '700',
-        marginBottom: 8,
+        marginBottom: 6,
         letterSpacing: -0.3,
     },
     headerHeroSubtitle: {
         fontSize: 14,
         textAlign: 'center',
         lineHeight: 18,
-        opacity: 0.7,
     },
 
     // List Card
