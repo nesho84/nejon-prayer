@@ -78,11 +78,7 @@ export const globalStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  // Header with a divider + one line below the row (Ramazani, Holidays)
-  headerCardStacked: {
-    paddingTop: 20,
-    paddingBottom: 14,
-  },
+  // Divider under the header row (Ramazani, Holidays)
   headerDivider: {
     height: LINE_1PX,
     marginTop: 14,

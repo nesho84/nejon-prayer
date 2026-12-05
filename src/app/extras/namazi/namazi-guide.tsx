@@ -190,7 +190,7 @@ export default function NamaziGuideScreen() {
                 keyExtractor={(item) => String(item.id)}
                 ListHeaderComponent={
                     // HEADER
-                    <AppCard style={[globalStyles.headerCard, { backgroundColor: theme.card, borderColor: theme.islamicGreen, backgroundImage: `linear-gradient(160deg, ${theme.islamicGreen}40 0%, ${theme.card} 70%)` }]}>
+                    <AppCard style={[globalStyles.headerCard, { borderColor: theme.islamicGreen, backgroundImage: `linear-gradient(160deg, ${theme.islamicGreen}40 0%, ${theme.card} 70%)` }]}>
                         <View style={globalStyles.headerRow}>
                             <View style={globalStyles.headerText}>
                                 <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{namaziTr.headerTitle}</Text>

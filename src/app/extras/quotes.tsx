@@ -118,7 +118,7 @@ export default function QuotesScreen() {
         keyExtractor={(_, idx) => String(idx)}
         ListHeaderComponent={
           // HEADER
-          <AppCard style={[globalStyles.headerCard, { backgroundColor: theme.card, borderColor: theme.accent2, backgroundImage: `linear-gradient(160deg, ${theme.gold}40 0%, ${theme.card} 70%)` }]}>
+          <AppCard style={[globalStyles.headerCard, { borderColor: theme.accent2, backgroundImage: `linear-gradient(160deg, ${theme.gold}40 0%, ${theme.card} 70%)` }]}>
             <View style={globalStyles.headerRow}>
               <View style={globalStyles.headerText}>
                 <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{tr.labels.quotes}</Text>

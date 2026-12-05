@@ -111,7 +111,7 @@ export default function AbdesiScreen() {
                 keyExtractor={(item) => String(item.id)}
                 ListHeaderComponent={
                     // HEADER
-                    <AppCard style={[globalStyles.headerCard, { backgroundColor: theme.card, borderColor: theme.secondary, backgroundImage: `linear-gradient(160deg, ${theme.secondary}40 0%, ${theme.card} 70%)` }]}>
+                    <AppCard style={[globalStyles.headerCard, { borderColor: theme.secondary, backgroundImage: `linear-gradient(160deg, ${theme.secondary}40 0%, ${theme.card} 70%)` }]}>
                         <View style={globalStyles.headerRow}>
                             <View style={globalStyles.headerText}>
                                 <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{abdesiTr.headerTitle}</Text>

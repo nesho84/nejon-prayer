@@ -203,9 +203,8 @@ export default function RamadanScreen() {
                 <AppCard
                     style={[
                         globalStyles.headerCard,
-                        globalStyles.headerCardStacked,
                         styles.countdownCard,
-                        { backgroundColor: theme.card, borderColor: theme.violet, backgroundImage: `linear-gradient(160deg, ${theme.violet}40 0%, ${theme.card} 70%)` },
+                        { borderColor: theme.violet, backgroundImage: `linear-gradient(160deg, ${theme.violet}40 0%, ${theme.card} 70%)` },
                     ]}
                 >
                     <View style={globalStyles.headerRow}>
@@ -254,8 +253,10 @@ export default function RamadanScreen() {
 }
 
 const styles = StyleSheet.create({
-    // scrollContent spaces the header
+    // Tighter padding for the divider + footer line; scrollContent spaces the header
     countdownCard: {
+        paddingTop: 20,
+        paddingBottom: 14,
         marginHorizontal: 0,
         marginBottom: 0,
     },

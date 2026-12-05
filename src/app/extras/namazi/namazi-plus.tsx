@@ -118,7 +118,7 @@ export default function NamaziPlusScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* HEADER */}
-        <AppCard style={[globalStyles.headerCard, { backgroundColor: theme.card, borderColor: theme.islamicGreen, marginHorizontal: 0, marginBottom: 0, backgroundImage: `linear-gradient(160deg, ${theme.islamicGreen}40 0%, ${theme.card} 70%)` }]}>
+        <AppCard style={[globalStyles.headerCard, { borderColor: theme.islamicGreen, marginHorizontal: 0, marginBottom: 0, backgroundImage: `linear-gradient(160deg, ${theme.islamicGreen}40 0%, ${theme.card} 70%)` }]}>
           <View style={globalStyles.headerRow}>
             <View style={globalStyles.headerText}>
               <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{namaziPlusTr.headerTitle}</Text>

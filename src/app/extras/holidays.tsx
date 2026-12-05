@@ -121,9 +121,8 @@ export default function HolidaysScreen() {
                             <AppCard
                                 style={[
                                     globalStyles.headerCard,
-                                    globalStyles.headerCardStacked,
                                     styles.headerCard,
-                                    { backgroundColor: theme.card, borderColor: theme.gray, backgroundImage: `linear-gradient(160deg, ${theme.gray}40 0%, ${theme.card} 70%)` },
+                                    { borderColor: theme.gray, backgroundImage: `linear-gradient(160deg, ${theme.gray}40 0%, ${theme.card} 70%)` },
                                 ]}
                             >
                                 <View style={globalStyles.headerRow}>
@@ -197,6 +196,7 @@ const styles = StyleSheet.create({
     // Header: offsets match Ramazani's visible gaps (its countdown text is taller than title + subtitle)
     headerCard: {
         paddingTop: 18,
+        paddingBottom: 14,
     },
     headerDivider: {
         marginTop: 20.5,
