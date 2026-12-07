@@ -267,7 +267,7 @@ const ModalSheet = forwardRef<ModalSheetRef, Props>(({
             <View style={[styles.headerBarContainer, { borderBottomColor: colors?.headerBarBorderColor ?? HEADER_BAR_BORDER_COLOR }]}>
               <View style={[styles.handleIcon, { backgroundColor: colors?.handleColor ?? HANDLE_COLOR }]} />
               {!staticMode && closeIcon && (
-                <Pressable onPress={animatedClose} style={styles.closeIcon} hitSlop={12}>
+                <Pressable onPress={animatedClose} style={({ pressed }) => [styles.closeIcon, { opacity: pressed ? 0.3 : 1 }]} hitSlop={12}>
                   <Ionicons name="close" size={24} color={colors?.closeIconColor ?? CLOSE_ICON_COLOR} />
                 </Pressable>
               )}

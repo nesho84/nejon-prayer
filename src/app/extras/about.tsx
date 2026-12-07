@@ -12,7 +12,7 @@ import {
     NEJON_WEBSITE_URL,
     PRIVACY_POLICY_URL
 } from "@/constants/links";
-import { globalStyles } from "@/constants/styles";
+import { globalStyles, HIT_SLOP_8 } from "@/constants/styles";
 import { useDebugStore } from "@/debug/debugStore";
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
@@ -21,7 +21,7 @@ import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-
 import Constants from "expo-constants";
 import { Stack } from "expo-router";
 import { useState } from "react";
-import { Image, Linking, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const DEBUG_MODE_TAP_THRESHOLD = 5;
@@ -90,9 +90,13 @@ export default function AboutScreen() {
                     options={{
                         title: tr.labels.about,
                         headerRight: () => (
-                            <TouchableOpacity onPress={openAppInfo} style={styles.infoIcon} activeOpacity={0.3}>
+                            <Pressable
+                                style={({ pressed }) => [globalStyles.iconButton, styles.infoIcon, pressed && { backgroundColor: theme.pressed }]}
+                                onPress={openAppInfo}
+                                hitSlop={HIT_SLOP_8}
+                            >
                                 <MaterialDesignIcons name="information-outline" size={22} color={theme.text} />
-                            </TouchableOpacity>
+                            </Pressable>
                         ),
                     }}
                 />
@@ -233,9 +237,9 @@ export default function AboutScreen() {
 
 const styles = StyleSheet.create({
     // Native Header
+    // Keeps the icon where the old 4px padding put it
     infoIcon: {
-        paddingHorizontal: 4,
-        paddingVertical: 4,
+        marginRight: -4,
     },
 
     // Hero section — fixed top

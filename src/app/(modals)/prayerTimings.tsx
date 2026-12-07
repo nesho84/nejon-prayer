@@ -18,7 +18,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 export default function PrayerTimingsScreen() {
     // Stores
@@ -231,13 +231,12 @@ export default function PrayerTimingsScreen() {
                 <AppCard>
                     <View style={styles.datePickerContainer}>
                         {/* Left Arrow */}
-                        <TouchableOpacity
+                        <Pressable
                             onPress={() => changeDate(-1)}
-                            style={styles.arrowButton}
-                            activeOpacity={0.6}
+                            style={({ pressed }) => [globalStyles.iconButton, pressed && { backgroundColor: theme.pressed }]}
                         >
-                            <Ionicons name="chevron-back" size={28} color={isFirstDayOfYear ? theme.placeholder : theme.accent} />
-                        </TouchableOpacity>
+                            <Ionicons name="chevron-back" size={28} style={styles.arrowBack} color={isFirstDayOfYear ? theme.placeholder : theme.accent} />
+                        </Pressable>
 
                         {/* Date Input (tap for calendar picker) */}
                         <TouchableOpacity
@@ -273,13 +272,12 @@ export default function PrayerTimingsScreen() {
                         )}
 
                         {/* Right Arrow */}
-                        <TouchableOpacity
+                        <Pressable
                             onPress={() => changeDate(1)}
-                            style={styles.arrowButton}
-                            activeOpacity={0.6}
+                            style={({ pressed }) => [globalStyles.iconButton, pressed && { backgroundColor: theme.pressed }]}
                         >
-                            <Ionicons name="chevron-forward" size={28} color={isLastDayOfYear ? theme.placeholder : theme.accent} />
-                        </TouchableOpacity>
+                            <Ionicons name="chevron-forward" size={28} style={styles.arrowForward} color={isLastDayOfYear ? theme.placeholder : theme.accent} />
+                        </Pressable>
                     </View>
                 </AppCard>
 
@@ -378,15 +376,19 @@ const styles = StyleSheet.create({
     },
 
     // Date Picker Card
+    // Optical centring: chevrons nudged 1px toward their point
+    arrowBack: {
+        transform: [{ translateX: -1 }],
+    },
+    arrowForward: {
+        transform: [{ translateX: 1 }],
+    },
     datePickerContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
         paddingVertical: 16,
         paddingHorizontal: 10,
-    },
-    arrowButton: {
-        padding: 8,
     },
     dateInput: {
         flex: 1,
