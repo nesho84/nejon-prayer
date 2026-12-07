@@ -211,8 +211,10 @@ export default function AyahsScreen() {
                 type: 'alert',
                 component: (
                   <View style={globalStyles.bannerContainer}>
-                    <Text style={globalStyles.bannerEmoji}>📖</Text>
-                    <Text style={[globalStyles.bannerTitle, { color: theme.text }]}>{tr.labels.khatamCompleteTitle}</Text>
+                    <View style={[styles.modalIconCircle, { backgroundColor: theme.gold + '20' }]}>
+                      <Text style={styles.modalIconEmoji}>📖</Text>
+                    </View>
+                    <Text style={[globalStyles.bannerTitle, { color: theme.text, marginBottom: 1 }]}>{tr.labels.khatamCompleteTitle}</Text>
                     <Text style={[globalStyles.bannerMessage, { color: theme.textMuted }]}>{tr.labels.khatamCompleteMessage}</Text>
                   </View>
                 ),
@@ -356,6 +358,21 @@ export default function AyahsScreen() {
 }
 
 const styles = StyleSheet.create({
+  // Khatam celebration modal
+  modalIconCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  modalIconEmoji: {
+    fontSize: 30,
+    lineHeight: 36,
+    textAlign: "center",
+    includeFontPadding: false,
+  },
+
   // Footer Card
   footerCard: {
     marginHorizontal: 12,

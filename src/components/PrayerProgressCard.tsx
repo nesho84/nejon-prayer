@@ -183,7 +183,7 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
       {/* Month badge */}
       <View style={styles.monthBadgeRow}>
         <View style={[styles.monthBadge, { borderColor: theme.borderCard }]}>
-          <Ionicons name="calendar-outline" size={14} color={theme.textSecondary} />
+          <Ionicons name="calendar-outline" size={14} color={theme.textSecondary} style={styles.monthBadgeIcon} />
           <Text style={[styles.monthBadgeText, { color: theme.textSecondary, opacity: 0.9 }]}>
             {formattedBadge}
           </Text>
@@ -223,6 +223,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     marginLeft: 4,
+    includeFontPadding: false,
   },
 
   // Toggle buttons
@@ -315,9 +316,14 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     gap: 6,
   },
+  // top: Android draws the icon and text slightly high (measured)
+  monthBadgeIcon: {
+    top: 0.5,
+  },
   monthBadgeText: {
     fontSize: 13,
     fontWeight: '500',
     includeFontPadding: false,
+    top: 0.75,
   },
 });
