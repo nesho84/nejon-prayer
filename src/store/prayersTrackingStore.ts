@@ -1,6 +1,7 @@
 import { mmkvStorage } from '@/store/storage';
 import { MAIN_PRAYERS, PrayerName } from '@/types/prayer.types';
 import { toDateKey } from '@/utils/datetime';
+import { countCompleteDaysTo } from '@/utils/tracking';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -19,8 +20,15 @@ interface PrayerMark {
 type DayTracking = Partial<Record<PrayerName, PrayerMark>>;
 type TrackingRecord = Record<string, DayTracking>;
 
+// Part of a complete-days run that was already deleted: its length and newest deleted day
+interface DeletedDaysInRow {
+  days: number;
+  lastKey: string;
+}
+
 interface PrayersTrackingState {
   tracking: TrackingRecord;
+  deletedDaysInRow: DeletedDaysInRow | null;
   isReady: boolean;
   celebratedDate: string | null;
   markPrayed: (prayer: PrayerName, dateKey?: string, source?: MarkSource) => Promise<boolean>;
@@ -28,11 +36,11 @@ interface PrayersTrackingState {
   setCelebrated: (dateKey: string) => void;
 }
 
-// Keep tracking data for 37 days to prevent infinite growth of storage
-const KEEP_DAYS = 37;
+// Covers the oldest month the progress card can show (12 back, from its 1st; max 396 days)
+const KEEP_DAYS = 397;
 
-// Remove entries older than KEEP_DAYS from the tracking record
-export const cleanOldEntries = (tracking: TrackingRecord): TrackingRecord => {
+// Remove entries older than KEEP_DAYS; save the run reaching into them
+export const cleanOldEntries = (tracking: TrackingRecord, deletedDays: DeletedDaysInRow | null) => {
   const cutoff = new Date();
   cutoff.setDate(cutoff.getDate() - KEEP_DAYS);
   const cutoffKey = toDateKey(cutoff);
@@ -43,13 +51,18 @@ export const cleanOldEntries = (tracking: TrackingRecord): TrackingRecord => {
       cleaned[key] = tracking[key];
     }
   }
-  return cleaned;
+
+  cutoff.setDate(cutoff.getDate() - 1);
+  const lastKey = toDateKey(cutoff);
+  const days = countCompleteDaysTo(tracking, lastKey, deletedDays);
+  return { tracking: cleaned, deletedDays: days > 0 ? { days, lastKey } : null };
 };
 
 export const usePrayersTrackingStore = create<PrayersTrackingState>()(
   persist(
     (set, get) => ({
       tracking: {},
+      deletedDaysInRow: null,
       isReady: false,
       celebratedDate: null,
 
@@ -96,11 +109,14 @@ export const usePrayersTrackingStore = create<PrayersTrackingState>()(
       storage: createJSONStorage(() => mmkvStorage),
       partialize: (state) => ({
         tracking: state.tracking,
+        deletedDaysInRow: state.deletedDaysInRow,
         celebratedDate: state.celebratedDate,
       }),
       onRehydrateStorage: () => (state) => {
         if (state) {
-          state.tracking = cleanOldEntries(state.tracking);
+          const cleaned = cleanOldEntries(state.tracking, state.deletedDaysInRow);
+          state.tracking = cleaned.tracking;
+          state.deletedDaysInRow = cleaned.deletedDays;
           state.isReady = true;
         }
       },

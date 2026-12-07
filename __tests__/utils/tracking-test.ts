@@ -1,4 +1,7 @@
-import { getDayPrayedCount, resolveTrackingDate } from '@/utils/tracking';
+import { getCompleteDaysInRow, getDayPrayedCount, resolveTrackingDate } from '@/utils/tracking';
+
+const FULL_DAY = { Fajr: { status: 'prayed' }, Dhuhr: { status: 'prayed' }, Asr: { status: 'prayed' }, Maghrib: { status: 'prayed' }, Isha: { status: 'prayed' } } as const;
+const FOUR_OF_FIVE = { ...FULL_DAY, Isha: { status: null } } as const;
 
 describe('getDayPrayedCount', () => {
   it('returns 0 when no tracking data exists for the day', () => {
@@ -23,6 +26,46 @@ describe('getDayPrayedCount', () => {
   it('returns 0 for a different date key', () => {
     const tracking = { '2024-01-05': { Fajr: { status: 'prayed' } } } as const;
     expect(getDayPrayedCount(tracking, '2024-01-06')).toBe(0);
+  });
+});
+
+describe('getCompleteDaysInRow', () => {
+  it('returns 0 when there is no tracking data', () => {
+    expect(getCompleteDaysInRow({}, '2026-12-07')).toBe(0);
+  });
+
+  it('returns 1 when only today is complete', () => {
+    expect(getCompleteDaysInRow({ '2026-12-07': FULL_DAY }, '2026-12-07')).toBe(1);
+  });
+
+  it('counts back over complete days and stops at the first gap', () => {
+    const tracking = { '2026-12-07': FULL_DAY, '2026-12-06': FULL_DAY, '2026-12-05': FULL_DAY, '2026-12-03': FULL_DAY };
+    expect(getCompleteDaysInRow(tracking, '2026-12-07')).toBe(3);
+  });
+
+  it('counts from yesterday when today is not finished yet', () => {
+    const tracking = { '2026-12-07': FOUR_OF_FIVE, '2026-12-06': FULL_DAY, '2026-12-05': FULL_DAY };
+    expect(getCompleteDaysInRow(tracking, '2026-12-07')).toBe(2);
+  });
+
+  it('breaks the run at a day with 4 of 5 prayed', () => {
+    const tracking = { '2026-12-07': FULL_DAY, '2026-12-06': FOUR_OF_FIVE, '2026-12-05': FULL_DAY };
+    expect(getCompleteDaysInRow(tracking, '2026-12-07')).toBe(1);
+  });
+
+  it('carries the run over the year boundary', () => {
+    const tracking = { '2027-01-01': FULL_DAY, '2026-12-31': FULL_DAY, '2026-12-30': FULL_DAY };
+    expect(getCompleteDaysInRow(tracking, '2027-01-01')).toBe(3);
+  });
+
+  it('adds the deleted part when the run reaches it', () => {
+    const tracking = { '2026-12-07': FULL_DAY, '2026-12-06': FULL_DAY };
+    expect(getCompleteDaysInRow(tracking, '2026-12-07', { days: 400, lastKey: '2026-12-05' })).toBe(402);
+  });
+
+  it('ignores the deleted part when a gap comes first', () => {
+    const tracking = { '2026-12-07': FULL_DAY, '2026-12-05': FULL_DAY };
+    expect(getCompleteDaysInRow(tracking, '2026-12-07', { days: 400, lastKey: '2026-12-04' })).toBe(1);
   });
 });
 

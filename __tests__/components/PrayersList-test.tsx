@@ -2,6 +2,7 @@ import PrayersList from '@/components/PrayersList';
 import { showStoreReviewModal } from '@/components/StoreReviewModal';
 import { canShowStoreReview } from '@/hooks/useAutoModalsSync';
 import { useLanguageStore } from '@/store/languageStore';
+import { useModalStore } from '@/store/modalStore';
 import { usePrayersTrackingStore } from '@/store/prayersTrackingStore';
 import { useThemeStore } from '@/store/themeStore';
 import { toDateKey } from '@/utils/datetime';
@@ -46,7 +47,7 @@ const mockTheme = {
 };
 const mockTr = {
   prayers: { Imsak: 'Imsak', Fajr: 'Fajr', Sunrise: 'Sunrise', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' },
-  labels: { jummah: 'Xhumaja' },
+  labels: { jummah: 'Xhumaja', daysInRow: 'days in a row', daysInRowHadith: 'Consistent deeds', daysInRowHadithSource: '(Bukhari, Muslim)' },
 };
 const mockPrayerTimes = {
   Imsak: '04:30', Fajr: '04:50', Sunrise: '06:15',
@@ -202,5 +203,62 @@ describe('PrayersList — store review trigger', () => {
     await pressWith(['Fajr', 'Dhuhr', 'Asr', 'Maghrib'], 'Fajr');
 
     expect(showStoreReviewModal).not.toHaveBeenCalled();
+  });
+});
+
+describe('PrayersList — celebration modal', () => {
+  const FULL_DAY = { Fajr: { status: 'prayed' }, Dhuhr: { status: 'prayed' }, Asr: { status: 'prayed' }, Maghrib: { status: 'prayed' }, Isha: { status: 'prayed' } };
+  const show = jest.fn();
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date('2026-05-28T21:30:00'));
+    show.mockClear();
+    useModalStore.setState({ show } as any);
+    usePrayersTrackingStore.setState({ markPrayed: realMarkPrayed } as any);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  // Completes today with Isha after `fullDaysBefore` complete days, then renders the modal body
+  const completeTodayAfter = async (fullDaysBefore: number) => {
+    const tracking: Record<string, object> = { [toDateKey()]: { ...FULL_DAY, Isha: { status: null } } };
+    for (let i = 1; i <= fullDaysBefore; i++) {
+      const day = new Date();
+      day.setDate(day.getDate() - i);
+      tracking[toDateKey(day)] = FULL_DAY;
+    }
+    usePrayersTrackingStore.setState({ tracking, celebratedDate: null } as any);
+    render(<PrayersList prayerTimes={mockPrayerTimes as any} prayerTimesDate={toDateKey()} currentPrayerName={null} />);
+    fireEvent.press(screen.getByText('Isha'));
+    await act(async () => { });
+    expect(show).toHaveBeenCalledTimes(1);
+    render(show.mock.calls[0][0].component);
+  };
+
+  it('shows no badge on the first complete day', async () => {
+    await completeTodayAfter(0);
+
+    expect(screen.queryByText('days in a row')).toBeNull();
+    expect(screen.queryByText('Consistent deeds')).toBeNull();
+  });
+
+  it('shows the badge without the hadith on a regular day', async () => {
+    await completeTodayAfter(2);
+
+    expect(screen.getByText('3')).toBeTruthy();
+    expect(screen.getByText('days in a row')).toBeTruthy();
+    expect(screen.getByTestId('mci-check')).toBeTruthy();
+    expect(screen.queryByText('Consistent deeds')).toBeNull();
+  });
+
+  it('shows the badge and the hadith on a milestone day', async () => {
+    await completeTodayAfter(6);
+
+    expect(screen.getByText('7')).toBeTruthy();
+    expect(screen.getByText('Consistent deeds')).toBeTruthy();
+    expect(screen.getByText('(Bukhari, Muslim)')).toBeTruthy();
   });
 });

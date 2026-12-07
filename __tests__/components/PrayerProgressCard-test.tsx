@@ -160,3 +160,68 @@ describe('PrayerProgressCard — daysDisabled', () => {
     expect(screen.getAllByText('25').length).toBeGreaterThan(0);
   });
 });
+
+// prayerTimesDate is '2026-05-26' → current month May 2026
+describe('PrayerProgressCard — month arrows', () => {
+  const pressBack = (times = 1) => {
+    for (let i = 0; i < times; i++) {
+      fireEvent.press(screen.getByTestId('icon-chevron-back'));
+    }
+  };
+
+  beforeEach(() => {
+    (router.navigate as jest.Mock).mockClear();
+  });
+
+  it('shows the arrows only in month view', () => {
+    render(<PrayerProgressCard />);
+    expect(screen.queryByTestId('icon-chevron-back')).toBeNull();
+
+    fireEvent.press(screen.getByText('Month'));
+    expect(screen.getByTestId('icon-chevron-back')).toBeTruthy();
+    expect(screen.getByTestId('icon-chevron-forward')).toBeTruthy();
+  });
+
+  it('goes back a month and forward again, never past the current month', () => {
+    render(<PrayerProgressCard />);
+    fireEvent.press(screen.getByText('Month'));
+
+    pressBack();
+    expect(screen.getByText(/April 2026/)).toBeTruthy();
+
+    fireEvent.press(screen.getByTestId('icon-chevron-forward'));
+    fireEvent.press(screen.getByTestId('icon-chevron-forward'));
+    expect(screen.getByText(/May 2026/)).toBeTruthy();
+  });
+
+  it('stops 12 months back', () => {
+    render(<PrayerProgressCard />);
+    fireEvent.press(screen.getByText('Month'));
+
+    pressBack(13);
+    expect(screen.getByText(/May 2025/)).toBeTruthy();
+  });
+
+  it("keeps last year's days view-only and this year's days tappable", () => {
+    render(<PrayerProgressCard />);
+    fireEvent.press(screen.getByText('Month'));
+
+    pressBack(5); // December 2025
+    fireEvent.press(screen.getByText('15'));
+    expect(router.navigate).not.toHaveBeenCalled();
+
+    fireEvent.press(screen.getByTestId('icon-chevron-forward')); // January 2026
+    fireEvent.press(screen.getByText('15'));
+    expect(router.navigate).toHaveBeenCalledWith('/(modals)/prayerTimings?date=2026-01-15');
+  });
+
+  it('returns to the current month after switching views', () => {
+    render(<PrayerProgressCard />);
+    fireEvent.press(screen.getByText('Month'));
+    pressBack(2);
+
+    fireEvent.press(screen.getByText('Week'));
+    fireEvent.press(screen.getByText('Month'));
+    expect(screen.getByText(/May 2026/)).toBeTruthy();
+  });
+});

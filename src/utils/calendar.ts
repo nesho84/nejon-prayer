@@ -15,12 +15,12 @@ export const getWeekDays = (today: Date): Date[] => {
 };
 
 // ------------------------------------------------------------
-// Internal: Returns grid items for the current month, padded with leading
+// Internal: Returns grid items for the month of `day`, padded with leading
 // previous-month and trailing next-month days so every row is a full 7
 // ------------------------------------------------------------
-const getCurrentMonthGridItems = (today: Date) => {
-  const year = today.getFullYear();
-  const month = today.getMonth();
+const getMonthGridItems = (day: Date) => {
+  const year = day.getFullYear();
+  const month = day.getMonth();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   // (getDay() + 6) % 7 → weekday index with Monday=0 … Sunday=6 (count of leading blanks before day 1)
   const offset = (new Date(year, month, 1).getDay() + 6) % 7;
@@ -47,10 +47,10 @@ const getCurrentMonthGridItems = (today: Date) => {
 };
 
 // ------------------------------------------------------------
-// Groups month grid items into rows of 7 for rendering
+// Groups the month grid of `day` into rows of 7 for rendering
 // ------------------------------------------------------------
-export const getMonthRows = (today: Date) => {
-  const items = getCurrentMonthGridItems(today);
+export const getMonthRows = (day: Date) => {
+  const items = getMonthGridItems(day);
   const rows: (typeof items)[] = [];
   for (let i = 0; i < items.length; i += 7) rows.push(items.slice(i, i + 7));
   return rows;

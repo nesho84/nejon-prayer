@@ -72,7 +72,8 @@ export const LOCATION_CHANGED_HINT =
 export const PRAYER_CELEBRATION_HINT =
   "Auto: on Home only, when your tap marks the last of today's 5 prayers. Once a day — but if Isha is the last one " +
   "marked, it shows again. Never from the Timings modal or the notification's \"Prayed\" button. " +
-  "(The 3rd prayer marked in a day asks for Store Review instead.) Here: a random message, tracking untouched.";
+  "(The 3rd prayer marked in a day asks for Store Review instead.) Badge from 2 complete days in a row, the hadith " +
+  "on 7/30/100/365. Here: a random message and a random count (1, 12, 7 or 365), tracking untouched.";
 export const KHATAM_HINT =
   "Auto: in Khatam mode only, when you tap \"Complete Khatam\" at the end of Surah 114. " +
   "Adds 1 to the khatam count and clears the khatam bookmark; Share or OK then closes the reading screen. " +

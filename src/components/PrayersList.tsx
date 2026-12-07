@@ -13,7 +13,9 @@ import { useThemeStore } from '@/store/themeStore';
 import { PrayerEventType, PrayerType } from '@/types/notification.types';
 import { MAIN_PRAYERS, PrayerName, PrayerTimeEntry, PrayerTimes } from '@/types/prayer.types';
 import { isTimePast, toDateKey } from '@/utils/datetime';
-import { getDayPrayedCount } from '@/utils/tracking';
+import { getCompleteDaysInRow, getDayPrayedCount } from '@/utils/tracking';
+import { Ionicons } from '@react-native-vector-icons/ionicons/static';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons/static';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import React, { useCallback } from 'react';
@@ -25,10 +27,17 @@ interface Props {
   currentPrayerName: PrayerName | null;
 }
 
+// Fewest complete days in a row that show the badge (1 day isn't a run yet)
+const DAYS_IN_ROW_MIN = 2;
+
+// Days in a row that also show the consistency hadith in the celebration modal
+const DAYS_IN_ROW_MILESTONES = [7, 30, 100, 365];
+
 const PrayersList = React.memo(({ prayerTimes, prayerTimesDate, currentPrayerName }: Props) => {
   // Stores
   const theme = useThemeStore((state) => state.theme);
   const language = useLanguageStore((state) => state.language);
+  const tr = useLanguageStore((state) => state.tr);
   const prayers = useNotificationsStore((state) => state.prayers);
   const events = useNotificationsStore((state) => state.events);
   const notificationPermission = useDeviceSettingsStore((state) => state.notificationPermission);
@@ -76,15 +85,42 @@ const PrayersList = React.memo(({ prayerTimes, prayerTimesDate, currentPrayerNam
       // Get a random celebration message variant for the current language
       const variants = PRAYER_CELEBRATIONS_TR[language] ?? PRAYER_CELEBRATIONS_TR['en'];
       const variant = variants[Math.floor(Math.random() * variants.length)];
+      // Complete days in a row, today included (it's complete here)
+      const trackingState = usePrayersTrackingStore.getState();
+      const daysInRow = getCompleteDaysInRow(trackingState.tracking, today, trackingState.deletedDaysInRow);
 
       // Show celebration modal
       useModalStore.getState().show({
         type: 'alert',
         component: (
           <View style={globalStyles.bannerContainer}>
-            <Text style={globalStyles.bannerEmoji}>{variant.emoji}</Text>
-            <Text style={[globalStyles.bannerTitle, { color: theme.text }]}>{variant.title}</Text>
+            <View style={[styles.modalIconCircle, { backgroundColor: theme.gold + '20' }]}>
+              <Text style={styles.modalIconEmoji}>{variant.emoji}</Text>
+            </View>
+            <Text style={[globalStyles.bannerTitle, { color: theme.text, marginBottom: 1 }]}>{variant.title}</Text>
             <Text style={[globalStyles.bannerMessage, { color: theme.textMuted }]}>{variant.message}</Text>
+            {daysInRow >= DAYS_IN_ROW_MIN && (
+              <View style={[globalStyles.countBadge, { borderColor: theme.borderGold }]}>
+                <View style={[globalStyles.countBadgeCircle, { backgroundColor: theme.gold + '25' }]}>
+                  <Text style={[globalStyles.countBadgeNumber, { color: theme.accent }]}>{daysInRow}</Text>
+                </View>
+                <Text style={[globalStyles.countBadgeLabel, { color: theme.textSecondary }]}>{tr.labels.daysInRow}</Text>
+                <View style={[globalStyles.countBadgeIcon, { borderColor: theme.text + '12' }]}>
+                  <MaterialDesignIcons name="check" size={18} color={theme.green} />
+                </View>
+              </View>
+            )}
+            {DAYS_IN_ROW_MILESTONES.includes(daysInRow) && (
+              <View style={globalStyles.quoteBlock}>
+                <View style={globalStyles.iconDivider}>
+                  <View style={[globalStyles.iconDividerLine, { backgroundColor: theme.accent }]} />
+                  <Ionicons name="book-outline" size={17} color={theme.accent} />
+                  <View style={[globalStyles.iconDividerLine, { backgroundColor: theme.accent }]} />
+                </View>
+                <Text style={[globalStyles.quoteText, { color: theme.text2 }]}>{tr.labels.daysInRowHadith}</Text>
+                <Text style={[globalStyles.quoteSource, { color: theme.textMuted }]}>{tr.labels.daysInRowHadithSource}</Text>
+              </View>
+            )}
           </View>
         ),
         buttons: [{
@@ -97,7 +133,7 @@ const PrayersList = React.memo(({ prayerTimes, prayerTimesDate, currentPrayerNam
       });
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [markPrayed, unmarkPrayed, celebratedDate, setCelebrated, theme]);
+  }, [markPrayed, unmarkPrayed, celebratedDate, setCelebrated, theme, tr]);
 
   // ------------------------------------------------------------
   // Notification bell state per prayer (settings → off / on / custom-offset)
@@ -159,5 +195,19 @@ const styles = StyleSheet.create({
     paddingBottom: 15,
     paddingHorizontal: 7,
     gap: 7,
+  },
+  // Celebration modal
+  modalIconCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalIconEmoji: {
+    fontSize: 30,
+    lineHeight: 36,
+    textAlign: 'center',
+    includeFontPadding: false,
   },
 });

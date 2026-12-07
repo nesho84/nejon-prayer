@@ -1,3 +1,4 @@
+import { globalStyles, HIT_SLOP_8 } from '@/constants/styles';
 import { useLanguageStore } from '@/store/languageStore';
 import { usePrayersStore } from '@/store/prayersStore';
 import { usePrayersTrackingStore } from '@/store/prayersTrackingStore';
@@ -15,6 +16,9 @@ interface Props {
   daysDisabled?: boolean; // day cells don't open the timings modal (no prayer times yet)
 }
 
+// Month view goes back this far (tracking keeps a rolling year)
+const MAX_MONTHS_BACK = 12;
+
 const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
   // Stores
   const theme = useThemeStore((state) => state.theme);
@@ -27,12 +31,14 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
 
   // Local state
   const [progressView, setProgressView] = useState<'week' | 'month'>('week');
+  const [monthsBack, setMonthsBack] = useState(0);
 
   // Derived data for calendar rendering
   const today = prayerTimesDate ?? toDateKey();
   const todayDate = keyToDate(today);
   const weekDays = getWeekDays(todayDate);
-  const monthRows = getMonthRows(todayDate);
+  const viewedMonth = new Date(todayDate.getFullYear(), todayDate.getMonth() - monthsBack, 1);
+  const monthRows = getMonthRows(viewedMonth);
 
   // ------------------------------------------------------------
   // Opens prayerTimings modal for the tapped date
@@ -42,9 +48,9 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
   };
 
   // ------------------------------------------------------------
-  // Formatted month badge (e.g. "June 2026")
+  // Formatted month badge (e.g. "June 2026"), the viewed month in month view
   // ------------------------------------------------------------
-  const formattedBadge = new Date(today + 'T00:00:00')
+  const formattedBadge = (progressView === 'month' ? viewedMonth : todayDate)
     .toLocaleDateString(tr.labels.localeDate, { month: 'long', year: 'numeric' })
     .replace(/^\p{L}/gu, c => c.toUpperCase());
 
@@ -54,12 +60,14 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
   const renderDayCell = (
     dateKey: string,
     dateNumber: number,
-    options: { isPrevMonth?: boolean } = {}
+    options: { isOutsideMonth?: boolean } = {}
   ) => {
-    const { isPrevMonth = false } = options;
-    const isFuture = !isPrevMonth && dateKey > today;
+    const { isOutsideMonth = false } = options;
+    const isFuture = dateKey > today;
     const isToday = dateKey === today;
     const isPast = !isFuture;
+    // Last year's days are view-only: the timings modal only has this year's prayer times
+    const isLastYear = dateKey.slice(0, 4) !== today.slice(0, 4);
     const count = getDayPrayedCount(tracking, dateKey);
 
     const barColorByCount: Record<number, string> = {
@@ -75,7 +83,7 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
     const barColor = isPast ? barColorByCount[count] : theme.placeholder;
     const borderColor = isToday ? theme.accent2 : theme.borderCard;
     const fractionColor = isToday ? theme.accent2 : theme.text2;
-    const cellOpacity = isFuture ? 0.25 : isPrevMonth ? 0.35 : 0.8;
+    const cellOpacity = isFuture ? 0.25 : isOutsideMonth ? 0.35 : 0.8;
     const dateNumColor = isToday ? theme.accent2 : theme.placeholder;
 
     const cellContent = (
@@ -88,13 +96,13 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
             <View style={[styles.barFill, { width: barWidth, backgroundColor: barColor }]} />
           </View>
         </View>
-        <Text style={[styles.dateNum, { color: dateNumColor, opacity: isPrevMonth ? 0.4 : 1 }]}>
+        <Text style={[styles.dateNum, { color: dateNumColor, opacity: isOutsideMonth ? 0.4 : 1 }]}>
           {dateNumber}
         </Text>
       </>
     );
 
-    if (isPast && !daysDisabled) {
+    if (isPast && !daysDisabled && !isLastYear) {
       return (
         <TouchableOpacity
           key={dateKey}
@@ -114,6 +122,21 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
       </View>
     );
   };
+
+  // Month badge: bottom row in week view, between the arrows in month view
+  const monthBadge = (
+    <View style={[styles.monthBadge, progressView === 'month' && styles.monthBadgeMonthView, { borderColor: progressView === 'month' ? theme.divider : theme.borderCard }]}>
+      <Ionicons
+        name="calendar-outline"
+        size={14}
+        color={progressView === 'month' ? theme.accent : theme.textSecondary}
+        style={styles.monthBadgeIcon}
+      />
+      <Text style={[styles.monthBadgeText, { color: theme.textSecondary, opacity: 0.9 }]}>
+        {formattedBadge}
+      </Text>
+    </View>
+  );
 
   // Main Content
   return (
@@ -137,7 +160,10 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
                 v === progressView && { backgroundColor: theme.overlayLight },
                 pressed && v !== progressView && { backgroundColor: theme.pressed },
               ]}
-              onPress={() => setProgressView(v)}
+              onPress={() => {
+                setProgressView(v);
+                setMonthsBack(0);
+              }}
             >
               <Text style={[styles.toggleBtnText, { color: v === progressView ? theme.text : theme.textSecondary }]}>
                 {v === 'week' ? tr.labels.week : tr.labels.month}
@@ -146,6 +172,33 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
           ))}
         </View>
       </View>
+
+      {/* Month view: arrows centred over the first/last day column, so they never move */}
+      {progressView === 'month' && (
+        <View style={styles.monthNavRow}>
+          <View style={styles.navCol}>
+            <Pressable
+              style={({ pressed }) => [globalStyles.iconButton, styles.monthArrow, pressed && { backgroundColor: theme.pressed }]}
+              onPress={() => setMonthsBack(monthsBack + 1)}
+              disabled={monthsBack === MAX_MONTHS_BACK}
+              hitSlop={HIT_SLOP_8}
+            >
+              <Ionicons name="chevron-back" size={22} style={styles.arrowBack} color={monthsBack === MAX_MONTHS_BACK ? theme.placeholder : theme.textSecondary} />
+            </Pressable>
+          </View>
+          <View style={styles.navMiddle}>{monthBadge}</View>
+          <View style={styles.navCol}>
+            <Pressable
+              style={({ pressed }) => [globalStyles.iconButton, styles.monthArrow, pressed && { backgroundColor: theme.pressed }]}
+              onPress={() => setMonthsBack(monthsBack - 1)}
+              disabled={monthsBack === 0}
+              hitSlop={HIT_SLOP_8}
+            >
+              <Ionicons name="chevron-forward" size={22} style={styles.arrowForward} color={monthsBack === 0 ? theme.placeholder : theme.textSecondary} />
+            </Pressable>
+          </View>
+        </View>
+      )}
 
       {/* Day names + grid */}
       <View style={styles.gridContainer}>
@@ -172,7 +225,7 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
             {monthRows.map((row, rowIndex) => (
               <View key={rowIndex} style={styles.cellRow}>
                 {row.map((item) =>
-                  renderDayCell(item.key, item.date.getDate(), { isPrevMonth: item.isPrevMonth })
+                  renderDayCell(item.key, item.date.getDate(), { isOutsideMonth: item.isPrevMonth || item.isNextMonth })
                 )}
               </View>
             ))}
@@ -180,15 +233,10 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
         )}
       </View>
 
-      {/* Month badge */}
-      <View style={styles.monthBadgeRow}>
-        <View style={[styles.monthBadge, { borderColor: theme.borderCard }]}>
-          <Ionicons name="calendar-outline" size={14} color={theme.textSecondary} style={styles.monthBadgeIcon} />
-          <Text style={[styles.monthBadgeText, { color: theme.textSecondary, opacity: 0.9 }]}>
-            {formattedBadge}
-          </Text>
-        </View>
-      </View>
+      {/* Week view: month badge below the grid */}
+      {progressView === 'week' && (
+        <View style={styles.monthBadgeRow}>{monthBadge}</View>
+      )}
 
     </View>
   );
@@ -309,6 +357,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingTop: 6,
   },
+  // Month nav: 1 day column each side, the badge spans the middle 5
+  monthNavRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 4,
+  },
+  navCol: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  navMiddle: {
+    flex: 5,
+    alignItems: 'center',
+  },
+  // 30px circle
+  monthArrow: {
+    padding: 4,  },
+  // Optical centring: chevrons nudged 1px toward their point
+  arrowBack: {
+    transform: [{ translateX: -1 }],
+  },
+  arrowForward: {
+    transform: [{ translateX: 1 }],
+  },
   monthBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -318,9 +390,17 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     gap: 6,
   },
+  // Month view: a bit bigger, less rounded; arrows' height
+  monthBadgeMonthView: {
+    height: 30,
+    // 2 physical px: LINE_1PX looked heavy, a hairline made the corners jagged
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+  },
   // top: Android draws the icon and text slightly high (measured)
   monthBadgeIcon: {
-    top: 0.5,
+    top: 0.3,
   },
   monthBadgeText: {
     fontSize: 13,

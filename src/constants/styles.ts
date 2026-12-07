@@ -7,7 +7,7 @@ export const LINE_1PX = PixelRatio.roundToNearestPixel(1);
 export const HIT_SLOP_8: Insets = { top: 8, bottom: 8, left: 8, right: 8 };
 export const HIT_SLOP_6_4: Insets = { top: 6, bottom: 6, left: 4, right: 4 };
 
-// Static, theme-independent styles shared across the app.
+// Static, theme-independent styles shared across the app. Colours are set inline.
 export const globalStyles = StyleSheet.create({
   // Layout
   container: {
@@ -45,7 +45,7 @@ export const globalStyles = StyleSheet.create({
     opacity: 0.5,
   },
 
-  // Header (Extras screens): gradient + colours set inline per screen
+  // Header card: gradient, title + subtitle left, icon circle right
   headerCard: {
     paddingVertical: 48,
     paddingHorizontal: 20,
@@ -78,22 +78,11 @@ export const globalStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  // Divider under the header row (Ramazani, Holidays)
+  // Divider under the header row, when more content follows in the same card
   headerDivider: {
     height: LINE_1PX,
     marginTop: 14,
     marginBottom: 10,
-  },
-
-  // Badge
-  numberCircle: {
-    alignSelf: 'flex-start',
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 2,
   },
 
   // Modals
@@ -127,7 +116,7 @@ export const globalStyles = StyleSheet.create({
     includeFontPadding: false,
   },
 
-  // Banner
+  // Banner: centred icon + title + message (modals, cards)
   bannerContainer: {
     alignItems: 'center',
     paddingVertical: 8,
@@ -145,6 +134,89 @@ export const globalStyles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 8,
+  },
+
+  // Quote block: icon divider, italic quote, source
+  quoteBlock: {
+    alignSelf: 'stretch',
+    marginTop: 10,
+  },
+  // Line, icon, line in one row
+  iconDivider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 3,
+  },
+  iconDividerLine: {
+    flex: 1,
+    height: LINE_1PX,
+    opacity: 0.3,
+  },
+  quoteText: {
+    fontSize: 13,
+    lineHeight: 18,
+    fontStyle: 'italic',
+    textAlign: 'center',
+    opacity: 0.65,
+  },
+  quoteSource: {
+    marginTop: 4,
+    fontSize: 12,
+    fontStyle: 'italic',
+    textAlign: 'center',
+  },
+
+  // Number circle (numbered steps)
+  numberCircle: {
+    alignSelf: 'flex-start',
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 2,
+  },
+
+  // Count badge: pill with a count circle, uppercase label and an icon circle
+  countBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderRadius: 20,
+    padding: 5,
+    marginTop: 6,
+  },
+  countBadgeCircle: {
+    minWidth: 28,
+    height: 28,
+    borderRadius: 14,
+    paddingHorizontal: 7,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // top: Android draws the glyphs slightly high (measured)
+  countBadgeNumber: {
+    fontSize: 14,
+    fontWeight: '800',
+    includeFontPadding: false,
+    top: 0.5,
+  },
+  countBadgeLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+    includeFontPadding: false,
+    top: 0.75,
+  },
+  countBadgeIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: LINE_1PX,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   // Action buttons
@@ -166,12 +238,6 @@ export const globalStyles = StyleSheet.create({
   iconButton: {
     padding: 8,
     borderRadius: 999,
-  },
-
-  // Dividers
-  fullDivider: {
-    height: 1.5,
-    width: '100%',
   },
 
   // AppCard shadow

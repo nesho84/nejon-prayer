@@ -20,29 +20,49 @@ import { Alert, Platform, StyleSheet, Text, View } from "react-native";
 import { showJsonViewerModal } from "./debugUi";
 
 // ------------------------------------------------------------
-// Modal previews — celebrations and holiday info, the auto modals (one JSON for their shared store, a preview + reset each), then Feedback.
-// Auto-modal previews count like a real show and skip the waits; a block gets an alert with Reset
-// (for Store Update, which never stops, the 3-day wait is the block).
-// ------------------------------------------------------------
-
-// ------------------------------------------------------------
 // Debug utility: preview a prayer-complete celebration (random localized)
 // (mirrors the modal in src/components/PrayersList.tsx, minus the tracking logic)
 // ------------------------------------------------------------
 export function previewPrayerCelebrationModal() {
   const theme = useThemeStore.getState().theme;
   const language = useLanguageStore.getState().language;
+  const tr = useLanguageStore.getState().tr;
   const variants = PRAYER_CELEBRATIONS_TR[language] ?? PRAYER_CELEBRATIONS_TR["en"];
   const variant = variants[Math.floor(Math.random() * variants.length)];
+  // No badge, badge, badge + hadith, a year
+  const daysInRow = [1, 12, 7, 365][Math.floor(Math.random() * 4)];
 
   useModalStore.getState().show({
     type: "alert",
-    celebrationAnimation: true,
     component: (
       <View style={globalStyles.bannerContainer}>
-        <Text style={globalStyles.bannerEmoji}>{variant.emoji}</Text>
-        <Text style={[globalStyles.bannerTitle, { color: theme.text }]}>{variant.title}</Text>
+        <View style={[styles.modalIconCircle, { backgroundColor: theme.gold + "20" }]}>
+          <Text style={styles.modalIconEmoji}>{variant.emoji}</Text>
+        </View>
+        <Text style={[globalStyles.bannerTitle, { color: theme.text, marginBottom: 1 }]}>{variant.title}</Text>
         <Text style={[globalStyles.bannerMessage, { color: theme.textMuted }]}>{variant.message}</Text>
+        {daysInRow >= 2 && (
+          <View style={[globalStyles.countBadge, { borderColor: theme.borderGold }]}>
+            <View style={[globalStyles.countBadgeCircle, { backgroundColor: theme.gold + "25" }]}>
+              <Text style={[globalStyles.countBadgeNumber, { color: theme.accent }]}>{daysInRow}</Text>
+            </View>
+            <Text style={[globalStyles.countBadgeLabel, { color: theme.textSecondary }]}>{tr.labels.daysInRow}</Text>
+            <View style={[globalStyles.countBadgeIcon, { borderColor: theme.text + "12" }]}>
+              <MaterialDesignIcons name="check" size={18} color={theme.green} />
+            </View>
+          </View>
+        )}
+        {[7, 30, 100, 365].includes(daysInRow) && (
+          <View style={globalStyles.quoteBlock}>
+            <View style={globalStyles.iconDivider}>
+              <View style={[globalStyles.iconDividerLine, { backgroundColor: theme.accent }]} />
+              <Ionicons name="book-outline" size={17} color={theme.accent} />
+              <View style={[globalStyles.iconDividerLine, { backgroundColor: theme.accent }]} />
+            </View>
+            <Text style={[globalStyles.quoteText, { color: theme.text2 }]}>{tr.labels.daysInRowHadith}</Text>
+            <Text style={[globalStyles.quoteSource, { color: theme.textMuted }]}>{tr.labels.daysInRowHadithSource}</Text>
+          </View>
+        )}
       </View>
     ),
     buttons: [{
@@ -51,6 +71,7 @@ export function previewPrayerCelebrationModal() {
       buttonStyle: { backgroundColor: theme.accentLight, borderWidth: 1, borderColor: theme.borderGold },
       labelStyle: { fontSize: 16, fontWeight: "600", color: theme.accent },
     }],
+    celebrationAnimation: true,
   });
 }
 
