@@ -139,7 +139,7 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
               ]}
               onPress={() => setProgressView(v)}
             >
-              <Text style={[styles.toggleBtnText, { color: v === progressView ? theme.white : theme.textSecondary }]}>
+              <Text style={[styles.toggleBtnText, { color: v === progressView ? theme.text : theme.textSecondary }]}>
                 {v === 'week' ? tr.labels.week : tr.labels.month}
               </Text>
             </Pressable>
