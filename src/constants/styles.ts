@@ -133,10 +133,6 @@ export const globalStyles = StyleSheet.create({
     paddingVertical: 8,
     gap: 6,
   },
-  bannerEmoji: {
-    fontSize: 44,
-    lineHeight: 56,
-  },
   bannerTitle: {
     fontSize: 19,
     fontWeight: '700',
