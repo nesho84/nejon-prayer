@@ -29,8 +29,8 @@ export function previewPrayerCelebrationModal() {
   const tr = useLanguageStore.getState().tr;
   const variants = PRAYER_CELEBRATIONS_TR[language] ?? PRAYER_CELEBRATIONS_TR["en"];
   const variant = variants[Math.floor(Math.random() * variants.length)];
-  // No badge, badge, badge + hadith, a year
-  const daysInRow = [1, 12, 7, 365][Math.floor(Math.random() * 4)];
+  // No badge, first badge, first hadith, a year
+  const daysInRow = [1, 2, 3, 365][Math.floor(Math.random() * 4)];
 
   useModalStore.getState().show({
     type: "alert",
@@ -52,7 +52,7 @@ export function previewPrayerCelebrationModal() {
             </View>
           </View>
         )}
-        {[7, 30, 100, 365].includes(daysInRow) && (
+        {([3, 7, 14, 21, 30, 40, 100, 200, 300, 365].includes(daysInRow) || daysInRow % 365 === 0) && (
           <View style={globalStyles.quoteBlock}>
             <View style={globalStyles.iconDivider}>
               <View style={[globalStyles.iconDividerLine, { backgroundColor: theme.accent }]} />

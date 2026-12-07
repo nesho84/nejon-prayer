@@ -246,9 +246,9 @@ describe('PrayersList — celebration modal', () => {
   });
 
   it('shows the badge without the hadith on a regular day', async () => {
-    await completeTodayAfter(2);
+    await completeTodayAfter(3);
 
-    expect(screen.getByText('3')).toBeTruthy();
+    expect(screen.getByText('4')).toBeTruthy();
     expect(screen.getByText('days in a row')).toBeTruthy();
     expect(screen.getByTestId('mci-check')).toBeTruthy();
     expect(screen.queryByText('Consistent deeds')).toBeNull();
@@ -260,5 +260,12 @@ describe('PrayersList — celebration modal', () => {
     expect(screen.getByText('7')).toBeTruthy();
     expect(screen.getByText('Consistent deeds')).toBeTruthy();
     expect(screen.getByText('(Bukhari, Muslim)')).toBeTruthy();
+  });
+
+  it('shows the hadith on every full year after the first', async () => {
+    await completeTodayAfter(729);
+
+    expect(screen.getByText('730')).toBeTruthy();
+    expect(screen.getByText('Consistent deeds')).toBeTruthy();
   });
 });

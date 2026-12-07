@@ -30,8 +30,8 @@ interface Props {
 // Fewest complete days in a row that show the badge (1 day isn't a run yet)
 const DAYS_IN_ROW_MIN = 2;
 
-// Days in a row that also show the consistency hadith in the celebration modal
-const DAYS_IN_ROW_MILESTONES = [7, 30, 100, 365];
+// Days in a row that also show the consistency hadith in the celebration modal (and every full year after)
+const DAYS_IN_ROW_MILESTONES = [3, 7, 14, 21, 30, 40, 100, 200, 300, 365];
 
 const PrayersList = React.memo(({ prayerTimes, prayerTimesDate, currentPrayerName }: Props) => {
   // Stores
@@ -110,7 +110,7 @@ const PrayersList = React.memo(({ prayerTimes, prayerTimesDate, currentPrayerNam
                 </View>
               </View>
             )}
-            {DAYS_IN_ROW_MILESTONES.includes(daysInRow) && (
+            {(DAYS_IN_ROW_MILESTONES.includes(daysInRow) || daysInRow % 365 === 0) && (
               <View style={globalStyles.quoteBlock}>
                 <View style={globalStyles.iconDivider}>
                   <View style={[globalStyles.iconDividerLine, { backgroundColor: theme.accent }]} />
