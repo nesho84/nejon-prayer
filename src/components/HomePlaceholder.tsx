@@ -128,7 +128,7 @@ export default function HomePlaceholder() {
                         </View>
                         {/* Center: Date & Location/Timezone */}
                         <View style={styles.dateLocationRow}>
-                            <Text style={[styles.dateInfoText, { color: theme.text2, opacity: 0.88 }]}>
+                            <Text style={[styles.dateInfoText, { color: theme.text2, opacity: 0.88 }]} numberOfLines={1} adjustsFontSizeToFit>
                                 {formattedDate}
                             </Text>
                             <View style={styles.locationInfoRow}>

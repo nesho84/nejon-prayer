@@ -124,7 +124,7 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
         {/* Left: Title */}
         <View style={styles.titleLeftRow}>
           <MaterialDesignIcons name="progress-check" size={23} color={theme.accent} style={{ opacity: 0.8 }} />
-          <Text style={[styles.title, { color: theme.text2 }]}>{tr.labels.myProgress}</Text>
+          <Text style={[styles.title, { color: theme.text2 }]} numberOfLines={1} adjustsFontSizeToFit>{tr.labels.myProgress}</Text>
         </View>
 
         {/* Right: View toggle Buttons */}
@@ -224,6 +224,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     marginLeft: 4,
     includeFontPadding: false,
+    // With numberOfLines + adjustsFontSizeToFit: shrinks beside the toggle instead of running under it
+    flexShrink: 1,
   },
 
   // Toggle buttons

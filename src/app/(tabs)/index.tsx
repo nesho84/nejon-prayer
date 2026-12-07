@@ -178,7 +178,7 @@ export default function HomeScreen() {
                         </View>
                         {/* Center: Date & Location/Timezone */}
                         <View style={styles.dateLocationRow}>
-                            <Text style={[styles.dateInfoText, { color: theme.text2, opacity: 0.88 }]}>
+                            <Text style={[styles.dateInfoText, { color: theme.text2, opacity: 0.88 }]} numberOfLines={1} adjustsFontSizeToFit>
                                 {formattedDateHeader}
                             </Text>
                             <View style={styles.locationInfoRow}>
