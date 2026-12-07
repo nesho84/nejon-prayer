@@ -1,4 +1,4 @@
-import { formatDate, isTimePast, keyToDate, toDateKey } from '@/utils/datetime';
+import { formatDate, formatDateAndTime, isTimePast, keyToDate, toDateKey } from '@/utils/datetime';
 
 describe('toDateKey', () => {
   it('formats a date correctly', () => {
@@ -36,6 +36,17 @@ describe('formatDate', () => {
   it('formats month and year only', () => {
     const time = new Date(2026, 10, 23).getTime();
     expect(formatDate(time, 'en-GB', { month: 'long', year: 'numeric' })).toBe('November 2026');
+  });
+});
+
+describe('formatDateAndTime', () => {
+  it('formats a timestamp as en-GB date and time', () => {
+    const time = new Date(2026, 11, 7, 21, 28, 2).getTime();
+    expect(formatDateAndTime(time)).toBe('07/12/2026, 21:28:02');
+  });
+
+  it('returns null for null', () => {
+    expect(formatDateAndTime(null)).toBeNull();
   });
 });
 

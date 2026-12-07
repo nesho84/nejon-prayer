@@ -12,6 +12,7 @@ import { useLanguageStore } from "@/store/languageStore";
 import { useModalStore } from "@/store/modalStore";
 import { useThemeStore } from "@/store/themeStore";
 import { HolidayName } from "@/types/holiday.types";
+import { formatDateAndTime } from "@/utils/datetime";
 import { shareText } from "@/utils/system";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
@@ -23,9 +24,6 @@ import { showJsonViewerModal } from "./debugUi";
 // Auto-modal previews count like a real show and skip the waits; a block gets an alert with Reset
 // (for Store Update, which never stops, the 3-day wait is the block).
 // ------------------------------------------------------------
-
-// Timestamp → readable date for the JSON viewers
-export const formatTime = (time: number | null) => (time ? new Date(time).toLocaleString("en-GB") : null);
 
 // ------------------------------------------------------------
 // Debug utility: preview a prayer-complete celebration (random localized)
@@ -135,18 +133,18 @@ export function previewHolidayInfoModal() {
 export function showAutoModalsJsonModal() {
   const state = useAutoModalsStore.getState();
   showJsonViewerModal("Auto Modals", {
-    storeUpdateNextShowAt: formatTime(state.storeUpdateNextShowAt),
-    storeUpdateShownAt: formatTime(state.storeUpdateShownAt),
+    storeUpdateNextShowAt: formatDateAndTime(state.storeUpdateNextShowAt),
+    storeUpdateShownAt: formatDateAndTime(state.storeUpdateShownAt),
     storeUpdateShownCount: state.storeUpdateShownCount,
-    storeUpdateCheckedAt: formatTime(state.storeUpdateCheckedAt),
+    storeUpdateCheckedAt: formatDateAndTime(state.storeUpdateCheckedAt),
     storeUpdateCheckResult: state.storeUpdateCheckResult,
     notificationPermission: useDeviceSettingsStore.getState().notificationPermission,
-    notifReminderNextShowAt: formatTime(state.notifReminderNextShowAt),
-    notifReminderShownAt: formatTime(state.notifReminderShownAt),
+    notifReminderNextShowAt: formatDateAndTime(state.notifReminderNextShowAt),
+    notifReminderShownAt: formatDateAndTime(state.notifReminderShownAt),
     notifReminderShownCount: state.notifReminderShownCount,
     notifReminderDone: state.notifReminderDone,
-    storeReviewNextShowAt: formatTime(state.storeReviewNextShowAt),
-    storeReviewShownAt: formatTime(state.storeReviewShownAt),
+    storeReviewNextShowAt: formatDateAndTime(state.storeReviewNextShowAt),
+    storeReviewShownAt: formatDateAndTime(state.storeReviewShownAt),
     storeReviewShownCount: state.storeReviewShownCount,
     storeReviewDone: state.storeReviewDone,
   });
@@ -169,7 +167,7 @@ export function previewStoreUpdateModal() {
   const { storeUpdateNextShowAt, storeUpdateShownCount } = useAutoModalsStore.getState();
 
   if (storeUpdateNextShowAt && Date.now() < storeUpdateNextShowAt) {
-    Alert.alert("Store Update", `Shown ${storeUpdateShownCount} times — the real modal waits until ${formatTime(storeUpdateNextShowAt)}.`, [
+    Alert.alert("Store Update", `Shown ${storeUpdateShownCount} times — the real modal waits until ${formatDateAndTime(storeUpdateNextShowAt)}.`, [
       { text: "Cancel", style: "cancel" },
       { text: "Reset", onPress: resetStoreUpdate },
     ]);

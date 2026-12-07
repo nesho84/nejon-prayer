@@ -32,6 +32,13 @@ export const formatDate = (time: number, locale: string, options: Intl.DateTimeF
 };
 
 // ------------------------------------------------------------
+// Formats a timestamp as an en-GB date and time (e.g. "07/12/2026, 21:28:02"); null stays null
+// ------------------------------------------------------------
+export const formatDateAndTime = (time: number | null): string | null => {
+  return time ? new Date(time).toLocaleString('en-GB') : null;
+};
+
+// ------------------------------------------------------------
 // Checks if a given prayer time (in "HH:mm" format) has already passed today
 // ------------------------------------------------------------
 export const isTimePast = (prayerTime: string): boolean => {

@@ -9,10 +9,10 @@ import { usePrayersTrackingStore } from "@/store/prayersTrackingStore";
 import { useQuranStore } from "@/store/quranStore";
 import { useSupporterStore } from "@/store/supporterStore";
 import { useThemeStore } from "@/store/themeStore";
+import { formatDateAndTime } from "@/utils/datetime";
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import {
-  formatTime,
   previewFeedbackModal,
   previewFeedbackThanks,
   previewHolidayInfoModal,
@@ -103,10 +103,10 @@ export default function DebugPanel() {
       useSupporterStore.getState();
     showJsonViewerModal("Supporter", {
       isSupporter,
-      supporterSince: formatTime(supporterSince),
+      supporterSince: formatDateAndTime(supporterSince),
       unlockPending,
       giftPending,
-      lastGiftAt: formatTime(lastGiftAt),
+      lastGiftAt: formatDateAndTime(lastGiftAt),
       lastKnownPrices,
       playStatus,
     });
