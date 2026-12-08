@@ -79,12 +79,14 @@ export function previewPrayerCelebrationModal() {
 // Debug utility: preview the khatam-complete celebration
 // (mirrors the modal in src/app/quran/ayahs.tsx 1:1, minus completeKhatam)
 // ------------------------------------------------------------
-export function previewKhatamCelebrationModal() {
+export function previewKhatamCelebrationModal(khatamCount: number) {
   const theme = useThemeStore.getState().theme;
   const tr = useLanguageStore.getState().tr;
 
   useModalStore.getState().show({
     type: "alert",
+    celebrationAnimation: true,
+    dismissable: false,
     component: (
       <View style={globalStyles.bannerContainer}>
         <View style={[styles.modalIconCircle, { backgroundColor: theme.gold + "20" }]}>
@@ -92,6 +94,25 @@ export function previewKhatamCelebrationModal() {
         </View>
         <Text style={[globalStyles.bannerTitle, { color: theme.text, marginBottom: 1 }]}>{tr.labels.khatamCompleteTitle}</Text>
         <Text style={[globalStyles.bannerMessage, { color: theme.textMuted }]}>{tr.labels.khatamCompleteMessage}</Text>
+        <View style={globalStyles.statTiles}>
+          <View style={[globalStyles.statTile, { backgroundColor: theme.gold + "15", borderColor: theme.borderGold }]}>
+            <Text style={[globalStyles.statTileValue, { color: theme.accent }]}>{khatamCount}</Text>
+            <Text style={[globalStyles.statTileLabel, { color: theme.textSecondary }]}>{tr.labels.khatam}</Text>
+          </View>
+          <View style={[globalStyles.statTile, { backgroundColor: theme.text + "15", borderColor: "transparent" }]}>
+            <Text style={[globalStyles.statTileValue, { color: theme.text2 }]}>114</Text>
+            <Text style={[globalStyles.statTileLabel, { color: theme.textSecondary }]}>{tr.labels.surahs}</Text>
+          </View>
+          <View style={[globalStyles.statTile, { backgroundColor: theme.text + "15", borderColor: "transparent" }]}>
+            <Text style={[globalStyles.statTileValue, { color: theme.text2 }]}>6236</Text>
+            <Text style={[globalStyles.statTileLabel, { color: theme.textSecondary }]}>{tr.labels.ayahs}</Text>
+          </View>
+        </View>
+        <View style={[globalStyles.quoteCard, { backgroundColor: theme.gold + "15" }]}>
+          <MaterialDesignIcons name="format-quote-open" size={20} color={theme.gold} />
+          <Text style={[globalStyles.quoteCardText, { color: theme.text2 }]}>{tr.labels.khatamHadith}</Text>
+          <Text style={[globalStyles.quoteCardSource, { color: theme.textMuted }]}>{tr.labels.khatamHadithSource}</Text>
+        </View>
       </View>
     ),
     buttons: [
@@ -107,13 +128,16 @@ export function previewKhatamCelebrationModal() {
         icon: <Ionicons name="share-social-outline" size={17} color={theme.islamicGreen} />,
         onPress: async () => {
           const storeUrl = Platform.OS === "ios" ? APPLE_STORE_URL : GOOGLE_PLAY_URL;
-          await shareText(tr.labels.khatamShareTitle, `${tr.labels.khatamShareMessage}\n\n${tr.labels.khatamShareVia}\n${storeUrl}`);
+          const message = khatamCount > 1
+            ? tr.labels.khatamShareMessageCount.replace("{count}", String(khatamCount))
+            : tr.labels.khatamShareMessage;
+          const hadith = `“${tr.labels.khatamHadith}” ${tr.labels.khatamHadithSource}`;
+          await shareText(tr.labels.khatamShareTitle, `${message}\n\n${hadith}\n\n${tr.labels.khatamShareVia}\n${storeUrl}`);
         },
         buttonStyle: { backgroundColor: `${theme.islamicGreen}20`, borderWidth: 1, borderColor: `${theme.islamicGreen}40` },
         labelStyle: { fontSize: 16, fontWeight: "600", color: theme.islamicGreen },
       }
     ],
-    celebrationAnimation: true,
   });
 }
 

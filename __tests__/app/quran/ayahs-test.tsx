@@ -94,7 +94,13 @@ const mockTr = {
     khatamCompleteMessage: 'Congratulations',
     khatamShareTitle: 'Khatam Complete! 📖',
     khatamShareMessage: 'I have completed a Khatam.',
+    khatamShareMessageCount: 'I have completed the Quran {count} times.',
     khatamShareVia: 'Completed using Nejon Prayer:',
+    khatamHadith: 'The best among you',
+    khatamHadithSource: '(Bukhari)',
+    khatam: 'Khatam',
+    surahs: 'Surahs',
+    ayahs: 'Ayahs',
   },
   buttons: { retry: 'Retry' },
 } as any;
@@ -189,6 +195,8 @@ describe('AyahsScreen khatam completion', () => {
   beforeEach(() => {
     const { useLocalSearchParams } = require('expo-router');
     useLocalSearchParams.mockImplementation(() => ({ surahId: '114', surahName: 'An-Nas', readingMode: 'khatam' }));
+    // completeKhatam is mocked: this stands for the count after it
+    useQuranStore.setState({ khatamCount: 1 } as any);
   });
 
   it('shows celebration modal with Share and OK buttons on Complete Khatam', () => {
@@ -201,25 +209,55 @@ describe('AyahsScreen khatam completion', () => {
 
     const options = show.mock.calls[0][0];
     expect(options.celebrationAnimation).toBe(true);
+    // Tapping outside or Back would leave the user on Surah 114 with "Complete Khatam"
+    expect(options.dismissable).toBe(false);
     expect(options.buttons).toHaveLength(2);
     expect(options.buttons[0].action).toBe('ok');
     expect(options.buttons[1].action).toBe('share');
   });
 
-  it('shares the khatam message with store link and navigates back', async () => {
+  it('shows the khatam count, Quran totals and the hadith in the modal', () => {
+    useQuranStore.setState({ khatamCount: 3 } as any);
     render(<AyahsScreen />);
     fireEvent.press(screen.getByText('Complete Khatam'));
 
     const show = useModalStore.getState().show as jest.Mock;
+    render(show.mock.calls[0][0].component);
+
+    expect(screen.getByText('3')).toBeTruthy();
+    expect(screen.getByText('Khatam')).toBeTruthy();
+    expect(screen.getByText('114')).toBeTruthy();
+    expect(screen.getByText('Surahs')).toBeTruthy();
+    expect(screen.getByText('6236')).toBeTruthy();
+    expect(screen.getByText('Ayahs')).toBeTruthy();
+    expect(screen.getByText('The best among you')).toBeTruthy();
+    expect(screen.getByText('(Bukhari)')).toBeTruthy();
+  });
+
+  // Presses Complete Khatam, then Share; returns the shared text
+  const shareAfterKhatam = async () => {
+    render(<AyahsScreen />);
+    fireEvent.press(screen.getByText('Complete Khatam'));
+    const show = useModalStore.getState().show as jest.Mock;
     const shareButton = show.mock.calls[0][0].buttons.find((b: any) => b.action === 'share');
     await shareButton.onPress();
+    return (shareText as jest.Mock).mock.calls[0];
+  };
+
+  it('shares the first khatam without a count, with the hadith and store link, and navigates back', async () => {
+    const [title, text] = await shareAfterKhatam();
 
     const storeUrl = Platform.OS === 'ios' ? APPLE_STORE_URL : GOOGLE_PLAY_URL;
-    expect(shareText).toHaveBeenCalledWith(
-      mockTr.labels.khatamShareTitle,
-      `${mockTr.labels.khatamShareMessage}\n\n${mockTr.labels.khatamShareVia}\n${storeUrl}`,
-    );
+    expect(title).toBe(mockTr.labels.khatamShareTitle);
+    expect(text).toBe(`I have completed a Khatam.\n\n“The best among you” (Bukhari)\n\nCompleted using Nejon Prayer:\n${storeUrl}`);
     expect(require('expo-router').router.back).toHaveBeenCalled();
+  });
+
+  it('shares the count from the 2nd khatam on', async () => {
+    useQuranStore.setState({ khatamCount: 2 } as any);
+    const [, text] = await shareAfterKhatam();
+
+    expect(text.startsWith('I have completed the Quran 2 times.\n\n')).toBe(true);
   });
 });
 

@@ -13,6 +13,7 @@ import { useThemeStore } from '@/store/themeStore';
 import { Verse } from '@/types/quran.types';
 import { shareText } from '@/utils/system';
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
+import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { FlashList, FlashListRef, ViewToken } from "@shopify/flash-list";
 import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
@@ -184,9 +185,14 @@ export default function AyahsScreen() {
   // ------------------------------------------------------------
   // Share the Khatam celebration
   // ------------------------------------------------------------
-  const handleShare = useCallback(async () => {
+  const handleShare = useCallback(async (khatamCount: number) => {
     const storeUrl = Platform.OS === "ios" ? APPLE_STORE_URL : GOOGLE_PLAY_URL;
-    await shareText(tr.labels.khatamShareTitle, `${tr.labels.khatamShareMessage}\n\n${tr.labels.khatamShareVia}\n${storeUrl}`);
+    // The count only from the 2nd Khatam on
+    const message = khatamCount > 1
+      ? tr.labels.khatamShareMessageCount.replace('{count}', String(khatamCount))
+      : tr.labels.khatamShareMessage;
+    const hadith = `“${tr.labels.khatamHadith}” ${tr.labels.khatamHadithSource}`;
+    await shareText(tr.labels.khatamShareTitle, `${message}\n\n${hadith}\n\n${tr.labels.khatamShareVia}\n${storeUrl}`);
     router.back();
   }, [tr]);
 
@@ -204,11 +210,15 @@ export default function AyahsScreen() {
             android_ripple={{ color: theme.pressed, borderless: false }}
             onPress={() => {
               completeKhatam();
+              const { khatamCount } = useQuranStore.getState();
               Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
               // Show Khatam celebration modal
               useModalStore.getState().show({
                 type: 'alert',
+                celebrationAnimation: true,
+                // Only OK or Share, which both leave the finished Khatam
+                dismissable: false,
                 component: (
                   <View style={globalStyles.bannerContainer}>
                     <View style={[styles.modalIconCircle, { backgroundColor: theme.gold + '20' }]}>
@@ -216,6 +226,25 @@ export default function AyahsScreen() {
                     </View>
                     <Text style={[globalStyles.bannerTitle, { color: theme.text, marginBottom: 1 }]}>{tr.labels.khatamCompleteTitle}</Text>
                     <Text style={[globalStyles.bannerMessage, { color: theme.textMuted }]}>{tr.labels.khatamCompleteMessage}</Text>
+                    <View style={globalStyles.statTiles}>
+                      <View style={[globalStyles.statTile, { backgroundColor: theme.gold + '15', borderColor: theme.borderGold }]}>
+                        <Text style={[globalStyles.statTileValue, { color: theme.accent }]}>{khatamCount}</Text>
+                        <Text style={[globalStyles.statTileLabel, { color: theme.textSecondary }]}>{tr.labels.khatam}</Text>
+                      </View>
+                      <View style={[globalStyles.statTile, { backgroundColor: theme.text + '15', borderColor: 'transparent' }]}>
+                        <Text style={[globalStyles.statTileValue, { color: theme.text2 }]}>114</Text>
+                        <Text style={[globalStyles.statTileLabel, { color: theme.textSecondary }]}>{tr.labels.surahs}</Text>
+                      </View>
+                      <View style={[globalStyles.statTile, { backgroundColor: theme.text + '15', borderColor: 'transparent' }]}>
+                        <Text style={[globalStyles.statTileValue, { color: theme.text2 }]}>6236</Text>
+                        <Text style={[globalStyles.statTileLabel, { color: theme.textSecondary }]}>{tr.labels.ayahs}</Text>
+                      </View>
+                    </View>
+                    <View style={[globalStyles.quoteCard, { backgroundColor: theme.gold + '15' }]}>
+                      <MaterialDesignIcons name="format-quote-open" size={20} color={theme.gold} />
+                      <Text style={[globalStyles.quoteCardText, { color: theme.text2 }]}>{tr.labels.khatamHadith}</Text>
+                      <Text style={[globalStyles.quoteCardSource, { color: theme.textMuted }]}>{tr.labels.khatamHadithSource}</Text>
+                    </View>
                   </View>
                 ),
                 buttons: [
@@ -230,12 +259,11 @@ export default function AyahsScreen() {
                     label: tr.buttons.share,
                     action: 'share',
                     icon: <Ionicons name="share-social-outline" size={17} color={theme.islamicGreen} />,
-                    onPress: handleShare,
+                    onPress: () => handleShare(khatamCount),
                     buttonStyle: { backgroundColor: `${theme.islamicGreen}20`, borderWidth: 1, borderColor: `${theme.islamicGreen}40` },
                     labelStyle: { fontSize: 16, fontWeight: '600', color: theme.islamicGreen },
                   }
                 ],
-                celebrationAnimation: true,
               });
             }}
           >

@@ -219,6 +219,56 @@ export const globalStyles = StyleSheet.create({
     justifyContent: 'center',
   },
 
+  // Stat tiles: equal tiles in a row, big number over an uppercase label
+  statTiles: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 6,
+  },
+  statTile: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 4,
+    borderWidth: LINE_1PX,
+    borderRadius: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 4,
+  },
+  statTileValue: {
+    fontSize: 22,
+    lineHeight: 22,
+    fontWeight: '800',
+    includeFontPadding: false,
+  },
+  statTileLabel: {
+    fontSize: 10,
+    fontWeight: '600',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+  },
+
+  // Quote card: tinted card, quote icon above centred text and source
+  quoteCard: {
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    gap: 6,
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    marginTop: 10,
+  },
+  quoteCardText: {
+    fontSize: 14,
+    lineHeight: 20,
+    textAlign: 'center',
+  },
+  quoteCardSource: {
+    fontSize: 12,
+    fontStyle: 'italic',
+    textAlign: 'center',
+  },
+
   // Action buttons
   actionButton: {
     flexDirection: 'row',

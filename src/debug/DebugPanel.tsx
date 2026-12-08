@@ -178,7 +178,8 @@ export default function DebugPanel() {
       {/* Quran */}
       <DebugSection title="Quran">
         <DebugToggle color={theme.secondary} label="Toggle Quran Now-Playing" value={forceQuranPlaying} onPress={toggleQuranPlaying} />
-        <DebugButton label="Show 'Khatam' Celebration Modal" color={theme.secondary} hint={KHATAM_HINT} onPress={previewKhatamCelebrationModal} />
+        <DebugButton label="Show 'Khatam' Celebration Modal (1st)" color={theme.secondary} hint={KHATAM_HINT} onPress={() => previewKhatamCelebrationModal(1)} />
+        <DebugButton label="Show 'Khatam' Celebration Modal (2nd)" color={theme.secondary} hint={KHATAM_HINT} onPress={() => previewKhatamCelebrationModal(2)} />
         <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
         <DebugButton label="Show 'Quran' JSON" color={theme.gray} onPress={showQuranModal} />
       </DebugSection>

@@ -78,7 +78,8 @@ export const PRAYER_CELEBRATION_HINT =
 export const KHATAM_HINT =
   "Auto: in Khatam mode only, when you tap \"Complete Khatam\" at the end of Surah 114. " +
   "Adds 1 to the khatam count and clears the khatam bookmark; Share or OK then closes the reading screen. " +
-  "Reading mode never shows it. Here: preview only — count and bookmark untouched.";
+  "Reading mode never shows it. Share adds the count from the 2nd Khatam on. " +
+  "Here: the 1st (plain share) or the 2nd (share with the count), count and bookmark untouched.";
 export const HOLIDAY_CARD_HINT =
   "Real: on Home, the next of Ramadan, Laylat al-Qadr and the two Eids appears 1–7 days before it " +
   "(7 for Ramadan and the Eids, 3 for Laylat al-Qadr) — not on the day itself. " +
