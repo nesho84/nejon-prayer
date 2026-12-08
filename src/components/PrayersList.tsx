@@ -92,6 +92,7 @@ const PrayersList = React.memo(({ prayerTimes, prayerTimesDate, currentPrayerNam
       // Show celebration modal
       useModalStore.getState().show({
         type: 'alert',
+        celebrationAnimation: true,
         component: (
           <View style={globalStyles.bannerContainer}>
             <View style={[styles.modalIconCircle, { backgroundColor: theme.gold + '20' }]}>
@@ -129,7 +130,6 @@ const PrayersList = React.memo(({ prayerTimes, prayerTimesDate, currentPrayerNam
           buttonStyle: { backgroundColor: theme.accentLight, borderWidth: 1, borderColor: theme.borderGold },
           labelStyle: { fontSize: 16, fontWeight: '600', color: theme.accent },
         }],
-        celebrationAnimation: true,
       });
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps

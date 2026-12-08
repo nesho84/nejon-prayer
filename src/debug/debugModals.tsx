@@ -34,6 +34,7 @@ export function previewPrayerCelebrationModal() {
 
   useModalStore.getState().show({
     type: "alert",
+    celebrationAnimation: true,
     component: (
       <View style={globalStyles.bannerContainer}>
         <View style={[styles.modalIconCircle, { backgroundColor: theme.gold + "20" }]}>
@@ -71,7 +72,6 @@ export function previewPrayerCelebrationModal() {
       buttonStyle: { backgroundColor: theme.accentLight, borderWidth: 1, borderColor: theme.borderGold },
       labelStyle: { fontSize: 16, fontWeight: "600", color: theme.accent },
     }],
-    celebrationAnimation: true,
   });
 }
 
