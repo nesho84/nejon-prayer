@@ -36,8 +36,8 @@ export default function AdBanner() {
   const { width } = useWindowDimensions();
   const adWidth = width - insets.left - insets.right - PANEL_PADDING * 2;
 
-  // Load/dismiss state lives in the store. bannerLoaded is a one-way latch, so a failed
-  // refresh never collapses a visible ad.
+  // Load/dismiss state lives in the store. bannerLoaded is a one-way latch while mounted, so a
+  // failed refresh never collapses a visible ad.
   const loaded = useAdsStore((state) => state.bannerLoaded);
   const dismissed = useAdsStore((state) => state.bannerDismissed);
   const markBannerLoaded = useAdsStore((state) => state.markBannerLoaded);
@@ -125,6 +125,12 @@ export default function AdBanner() {
     }
     bannerRef.current?.load();
   });
+
+  // The loaded ad lives in this native view. A reopen after a swipe from recents can rebuild
+  // the screen in the same process, so the next mount starts collapsed until its own ad loads.
+  useEffect(() => {
+    return () => useAdsStore.setState({ bannerLoaded: false });
+  }, []);
 
   // Reveal the close button once the first ad has been on screen for a moment
   useEffect(() => {

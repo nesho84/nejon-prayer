@@ -323,6 +323,24 @@ describe('AdBanner — collapse', () => {
     expect(isCollapsed()).toBe(false);
     expect(screen.getByTestId('banner-ad')).toBeTruthy();
   });
+
+  // A reopen after a swipe from recents can rebuild the screen in the same process: the
+  // store keeps its state, but the new native view has no ad
+  it('starts collapsed, without the close button, when remounted offline', () => {
+    const { unmount } = render(<AdBanner />);
+    emitConnectivity(true);
+    loadAdAndRevealClose();
+    unmount();
+
+    render(<AdBanner />);
+    emitConnectivity(false);
+    act(() => {
+      jest.advanceTimersByTime(BANNER_CLOSE_DELAY_MS);
+    });
+
+    expect(isCollapsed()).toBe(true);
+    expect(screen.queryByTestId('icon-close')).toBeNull();
+  });
 });
 
 describe('AdBanner — logging', () => {
