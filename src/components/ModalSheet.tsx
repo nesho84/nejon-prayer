@@ -1,5 +1,5 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { forwardRef, useCallback, useEffect, useImperativeHandle } from 'react';
 import {
   BackHandler,
@@ -156,16 +156,19 @@ const ModalSheet = forwardRef<ModalSheetRef, Props>(({
   }, []);
 
   // ------------------------------------------------------------
-  // Android hardware back — silent no-op in staticMode
+  // Android hardware back — silent no-op in staticMode. Only while focused, so a screen
+  // opened above the sheet gets its own back press
   // ------------------------------------------------------------
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (staticMode) return true;
-      animatedClose();
-      return true;
-    });
-    return () => subscription.remove();
-  }, [animatedClose, staticMode]);
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (staticMode) return true;
+        animatedClose();
+        return true;
+      });
+      return () => subscription.remove();
+    }, [animatedClose, staticMode])
+  );
 
   // ------------------------------------------------------------
   // Keyboard — shift sheet up so focused inputs stay visible
