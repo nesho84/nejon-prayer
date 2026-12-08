@@ -134,7 +134,7 @@ export function previewKhatamCelebrationModal(khatamCount: number) {
           const hadith = `“${tr.labels.khatamHadith}” ${tr.labels.khatamHadithSource}`;
           await shareText(tr.labels.khatamShareTitle, `${message}\n\n${hadith}\n\n${tr.labels.khatamShareVia}\n${storeUrl}`);
         },
-        buttonStyle: { backgroundColor: `${theme.islamicGreen}20`, borderWidth: 1, borderColor: `${theme.islamicGreen}40` },
+        buttonStyle: { backgroundColor: theme.islamicGreen + "20", borderWidth: 1, borderColor: theme.islamicGreen + "40" },
         labelStyle: { fontSize: 16, fontWeight: "600", color: theme.islamicGreen },
       }
     ],

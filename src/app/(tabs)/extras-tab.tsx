@@ -53,7 +53,7 @@ export default function ExtrasTabScreen() {
             label: tr.labels.abdes,
             description: tr.labels.abdesDesc || "Step by step ablution guide",
             color: theme.secondary,
-            bg: `${theme.secondary}20`,
+            bg: theme.secondary + "20",
             icon: <MaterialDesignIcons name="shimmer" size={32} color={theme.secondary} />
         },
         {
@@ -63,7 +63,7 @@ export default function ExtrasTabScreen() {
             label: tr.labels.namaz,
             description: tr.labels.namazDesc || "Mëso dhe praktiko Namazin",
             color: theme.islamicGreen,
-            bg: `${theme.islamicGreen}20`,
+            bg: theme.islamicGreen + "20",
             icon: <MaterialDesignIcons name="mosque-outline" size={32} color={theme.islamicGreen} />,
             subItems: [
                 { href: "/extras/namazi/namazi-guide", label: tr.labels.namazGuideItem || "Udhëzuesi i Namazit" },
@@ -78,7 +78,7 @@ export default function ExtrasTabScreen() {
             label: tr.labels.tesbih,
             description: tr.labels.tesbihDesc || "Digital prayer beads counter",
             color: theme.pink,
-            bg: `${theme.pink}20`,
+            bg: theme.pink + "20",
             icon: <MaterialDesignIcons name="counter" size={36} color={theme.pink} />,
         },
         {
@@ -88,7 +88,7 @@ export default function ExtrasTabScreen() {
             label: tr.labels.ramadan,
             description: tr.labels.ramadanDesc || "Digital prayer beads counter",
             color: theme.violet,
-            bg: `${theme.violet}25`,
+            bg: theme.violet + "25",
             icon: <Ionicons name="moon-outline" size={32} color={theme.violet} />
         },
         {
@@ -98,7 +98,7 @@ export default function ExtrasTabScreen() {
             label: tr.labels.holidays,
             description: tr.labels.holidaysDesc || "Islamic holidays calendar",
             color: theme.gray,
-            bg: `${theme.gray}25`,
+            bg: theme.gray + "25",
             icon: <Ionicons name="calendar-outline" size={32} color={theme.gray} />
         },
         {
@@ -108,7 +108,7 @@ export default function ExtrasTabScreen() {
             label: tr.labels.quotes,
             description: tr.labels.quotesDesc || "Daily inspiration from Quran & Hadith",
             color: theme.danger,
-            bg: `${theme.danger}20`,
+            bg: theme.danger + "20",
             icon: <MaterialDesignIcons name="book-outline" size={32} color={theme.accent2} />
         },
         {
@@ -118,7 +118,7 @@ export default function ExtrasTabScreen() {
             label: tr.labels.about,
             description: tr.labels.aboutDesc || "App information & credits",
             color: theme.primary,
-            bg: `${theme.primary}17`,
+            bg: theme.primary + "17",
             icon: <MaterialDesignIcons name="information-outline" size={34} color={theme.primary} />
         },
     ];

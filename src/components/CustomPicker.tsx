@@ -113,7 +113,7 @@ export default function CustomPicker({
                     styles.option,
                     {
                       backgroundColor: selectedValue === item.value
-                        ? `${selectedColor}15`
+                        ? selectedColor + '15'
                         : 'transparent',
                     }
                   ]}

@@ -204,7 +204,7 @@ export default function AyahsScreen() {
       if (mode !== "khatam") return null;
 
       return (
-        <View style={[styles.footerCard, { backgroundColor: `${theme.gold}18`, borderColor: theme.divider2 }]}>
+        <View style={[styles.footerCard, { backgroundColor: theme.gold + '18', borderColor: theme.divider2 }]}>
           <Pressable
             style={({ pressed }) => [styles.footerCardContent, { opacity: pressed ? 0.7 : 1 }]}
             android_ripple={{ color: theme.pressed, borderless: false }}
@@ -260,14 +260,14 @@ export default function AyahsScreen() {
                     action: 'share',
                     icon: <Ionicons name="share-social-outline" size={17} color={theme.islamicGreen} />,
                     onPress: () => handleShare(khatamCount),
-                    buttonStyle: { backgroundColor: `${theme.islamicGreen}20`, borderWidth: 1, borderColor: `${theme.islamicGreen}40` },
+                    buttonStyle: { backgroundColor: theme.islamicGreen + '20', borderWidth: 1, borderColor: theme.islamicGreen + '40' },
                     labelStyle: { fontSize: 16, fontWeight: '600', color: theme.islamicGreen },
                   }
                 ],
               });
             }}
           >
-            <View style={[styles.footerIcon, { backgroundColor: `${theme.gold}25` }]}>
+            <View style={[styles.footerIcon, { backgroundColor: theme.gold + '25' }]}>
               <Ionicons name="checkmark-circle-outline" size={22} color={theme.gold} />
             </View>
             <Text style={[styles.footerCardLabel, { color: theme.gold }]}>
@@ -305,7 +305,7 @@ export default function AyahsScreen() {
             });
           }}
         >
-          <View style={[styles.footerIcon, { backgroundColor: `${theme.gold}20` }]}>
+          <View style={[styles.footerIcon, { backgroundColor: theme.gold + '20' }]}>
             <Ionicons name="arrow-forward-circle-outline" size={22} color={theme.gold} />
           </View>
           <View style={styles.footerCardText}>

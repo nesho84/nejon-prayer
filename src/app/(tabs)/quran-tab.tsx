@@ -210,7 +210,7 @@ export default function QuranTabScreen() {
       {/* Quran title + subtitle + Favorites + Settings */}
       <View style={styles.panelHeader}>
         {/* Left: Icon */}
-        <View style={[styles.headerIconContainer, { backgroundColor: `${theme.gold}20` }]}>
+        <View style={[styles.headerIconContainer, { backgroundColor: theme.gold + "20" }]}>
           <View style={{ position: 'absolute', top: 6 }}>
             <Ionicons name="volume-medium" size={14} color={theme.gold} />
           </View>
