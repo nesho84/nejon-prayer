@@ -116,7 +116,7 @@ export default function NamaziPlusScreen() {
         >
           <View style={styles.itemRow}>
             <View style={[styles.itemIcon, { backgroundColor: theme.islamicGreen + '25' }]}>
-              <MaterialDesignIcons name="rug" size={20} color={theme.islamicGreen} />
+              <MaterialDesignIcons name="rug" size={20} color={theme.islamicGreen2} />
             </View>
             <View style={styles.itemContent}>
               <Text style={[styles.itemTitle, { color: theme.text2 }]}>{item.prayer.name}</Text>
@@ -190,7 +190,7 @@ export default function NamaziPlusScreen() {
               <Text style={[globalStyles.headerSubtitle, { color: theme.textSecondary }]}>{namaziPlusTr.headerSubtitle}</Text>
             </View>
             <View style={[globalStyles.headerIcon, { backgroundColor: theme.islamicGreen + '25' }]}>
-              <MaterialDesignIcons name="mosque-outline" size={26} color={theme.islamicGreen} />
+              <MaterialDesignIcons name="mosque-outline" size={26} color={theme.islamicGreen2} />
             </View>
           </View>
         </AppCard>

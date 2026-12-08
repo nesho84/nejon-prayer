@@ -197,7 +197,7 @@ export default function NamaziGuideScreen() {
                                 <Text style={[globalStyles.headerSubtitle, { color: theme.textSecondary }]}>{namaziTr.headerSubtitle}</Text>
                             </View>
                             <View style={[globalStyles.headerIcon, { backgroundColor: theme.islamicGreen + '25' }]}>
-                                <MaterialDesignIcons name="book-open-page-variant-outline" size={26} color={theme.islamicGreen} />
+                                <MaterialDesignIcons name="book-open-page-variant-outline" size={26} color={theme.islamicGreen2} />
                             </View>
                         </View>
                     </AppCard>

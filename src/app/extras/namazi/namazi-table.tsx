@@ -130,7 +130,7 @@ export default function NamaziTableScreen() {
                             <Text style={[globalStyles.headerSubtitle, { color: theme.textSecondary }]}>{namaziTr.headerSubtitle}</Text>
                         </View>
                         <View style={[globalStyles.headerIcon, { backgroundColor: theme.islamicGreen + '25' }]}>
-                            <MaterialDesignIcons name="table-large" size={26} color={theme.islamicGreen} />
+                            <MaterialDesignIcons name="table-large" size={26} color={theme.islamicGreen2} />
                         </View>
                     </View>
                 </AppCard>

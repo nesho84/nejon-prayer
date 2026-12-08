@@ -80,6 +80,7 @@ export const LIGHT_COLORS = {
     black: "#000000",
     gold: "#d1a127",
     islamicGreen: "#009000",
+    islamicGreen2: "#009000",
     transparent: "transparent",
 };
 
@@ -164,7 +165,8 @@ export const DARK_COLORS = {
     white: "#ffffff",
     black: "#000000",
     gold: "#d1a127",
-    islamicGreen: "#22c55e",
+    islamicGreen: "#009000",
+    islamicGreen2: "#22c55e",
     transparent: "transparent",
 };
 
