@@ -8,6 +8,7 @@ import PrayerProgressCard from "@/components/PrayerProgressCard";
 import PrayersList from "@/components/PrayersList";
 import QuotesCarouselCard from "@/components/QuotesCarouselCard";
 import QuranPlaying from "@/components/QuranPlaying";
+import RamadanCard from "@/components/RamadanCard";
 import WarningNotice from "@/components/WarningNotice";
 import { globalStyles } from "@/constants/styles";
 import { useDebugStore } from "@/debug/debugStore";
@@ -156,12 +157,14 @@ export default function HomeScreen() {
 
                 {/* 2. QUOTES Carousel CARD (Dynamic) */}
                 <QuotesCarouselCard refreshKey={refreshKey} />
-                {/* 3. Islamic HOLIDAYS Card (Dynamic) */}
+                {/* 3. RAMADAN Card (Dynamic) */}
+                <RamadanCard />
+                {/* 4. Islamic HOLIDAYS Card (Dynamic) */}
                 <HolidaysCard />
-                {/* 4. QURAN Playing... CARD (Dynamic) */}
+                {/* 5. QURAN Playing... CARD (Dynamic) */}
                 <QuranPlaying />
 
-                {/* 5. PRAYERS TIMES/LIST CARD */}
+                {/* 6. PRAYERS TIMES/LIST CARD */}
                 <AppCard style={styles.prayersListContainer}>
                     {/* Prayers Date Header */}
                     <TouchableOpacity
@@ -220,7 +223,7 @@ export default function HomeScreen() {
                     />
                 </AppCard>
 
-                {/* 6. PRAYER PROGRESS CARD */}
+                {/* 7. PRAYER PROGRESS CARD */}
                 <AppCard>
                     <PrayerProgressCard />
                 </AppCard>

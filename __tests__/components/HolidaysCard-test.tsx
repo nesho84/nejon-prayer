@@ -53,7 +53,7 @@ beforeEach(() => {
   jest.setSystemTime(new Date('2026-06-16T12:00:00Z'));
   useThemeStore.setState({ theme: mockTheme });
   useLanguageStore.setState({ tr: mockTr, language: 'en' as any });
-  useDebugStore.setState({ forceHoliday: false });
+  useDebugStore.setState({ forceHoliday: null });
   usePrayersStore.setState({ prayerTimesDate: null } as any);
   useModalStore.setState({ visible: false, options: null, resolve: null });
   jest.clearAllMocks();
@@ -61,7 +61,7 @@ beforeEach(() => {
 
 afterEach(() => {
   jest.useRealTimers();
-  useDebugStore.setState({ forceHoliday: false });
+  useDebugStore.setState({ forceHoliday: null });
 });
 
 describe('HolidaysCard', () => {
@@ -72,18 +72,23 @@ describe('HolidaysCard', () => {
   });
 
   describe('debug mode (forced fake holiday)', () => {
-    beforeEach(() => {
-      useDebugStore.setState({ forceHoliday: true });
-    });
-
-    it('renders the hardcoded Ramadan preview when holidays exist', () => {
+    it('renders the fake Ramadan preview when holidays exist', () => {
+      useDebugStore.setState({ forceHoliday: 'ramadan_start' });
       setHolidays({ ramadan_start: ['2026-02-18'] });
       render(<HolidaysCard />);
       expect(screen.getByText('Ramadan')).toBeTruthy();
       expect(screen.getByText('3')).toBeTruthy();           // daysUntil
-      expect(screen.getByText('15.06.2026')).toBeTruthy();  // formatted fake date
+      expect(screen.getByText('08.02.2027')).toBeTruthy();  // formatted fake date
       expect(screen.getByText('days')).toBeTruthy();
       expect(screen.getByTestId('mci-star-crescent')).toBeTruthy();
+    });
+
+    it('renders the toggled holiday with its own fake date', () => {
+      useDebugStore.setState({ forceHoliday: 'eid_adha' });
+      setHolidays({ ramadan_start: ['2026-02-18'] });
+      render(<HolidaysCard />);
+      expect(screen.getByText('Eid al-Adha')).toBeTruthy();
+      expect(screen.getByText('16.05.2027')).toBeTruthy();
     });
   });
 

@@ -1,4 +1,4 @@
-import { formatDate, formatDateAndTime, isTimePast, keyToDate, toDateKey } from '@/utils/datetime';
+import { formatDate, formatDateAndTime, formatHoursMinutes, getMinutesUntil, isTimePast, keyToDate, toDateKey } from '@/utils/datetime';
 
 describe('toDateKey', () => {
   it('formats a date correctly', () => {
@@ -115,5 +115,40 @@ describe('isTimePast — midnight boundary', () => {
   it('returns true for 23:58 when current time is 23:59', () => {
     jest.setSystemTime(new Date(2024, 0, 15, 23, 59, 0));
     expect(isTimePast('23:58')).toBe(true);
+  });
+});
+
+describe('getMinutesUntil', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date(2024, 0, 15, 12, 0, 30)); // Mon Jan 15 2024 12:00:30
+  });
+
+  afterEach(() => {
+    jest.clearAllTimers();
+    jest.useRealTimers();
+  });
+
+  it('counts the minutes to a time later today, rounding up', () => {
+    expect(getMinutesUntil('17:32')).toBe(332);
+  });
+
+  it('goes to 0 or below once the time has passed', () => {
+    expect(getMinutesUntil('12:00')).toBeLessThanOrEqual(0);
+    expect(getMinutesUntil('11:00')).toBe(-60);
+  });
+});
+
+describe('formatHoursMinutes', () => {
+  it('splits into hours and minutes', () => {
+    expect(formatHoursMinutes(639)).toEqual({ hours: '10', minutes: '39' });
+  });
+
+  it('pads single digits', () => {
+    expect(formatHoursMinutes(120)).toEqual({ hours: '02', minutes: '00' });
+  });
+
+  it('keeps 00 hours under an hour', () => {
+    expect(formatHoursMinutes(45)).toEqual({ hours: '00', minutes: '45' });
   });
 });

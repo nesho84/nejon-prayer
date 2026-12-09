@@ -83,7 +83,10 @@ export const KHATAM_HINT =
 export const HOLIDAY_CARD_HINT =
   "Real: on Home, the next of Ramadan, Laylat al-Qadr and the two Eids appears 1–7 days before it " +
   "(7 for Ramadan and the Eids, 3 for Laylat al-Qadr) — not on the day itself. " +
-  "Here: a fake Ramadan start in 3 days.";
+  "Here: that holiday in 3 days, with a fake 2027 date; tap again to turn off.";
+export const RAMADAN_CARD_HINT =
+  "Real: on Home every day of Ramadan: today's Imsak, the iftar countdown, days until Eid; 'last 10 nights' from day 21, 'last 3 days' for the final 3. Tap opens Ramazani. " +
+  "Here: fake Ramadan 2027 times (Eid 10.03.2027); day 12, day 23 (last 10 nights) or day 29 (last 3 days); tap again to turn off.";
 export const HOLIDAY_INFO_HINT =
   "Real: tap the Holiday Card on Home, or a holiday's ⓘ in Extras → Islamic Holidays. " +
   "Here: a random holiday.";

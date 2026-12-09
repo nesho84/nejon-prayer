@@ -48,3 +48,21 @@ export const isTimePast = (prayerTime: string): boolean => {
   prayer.setHours(hours, minutes, 0, 0);
   return now > prayer;
 };
+
+// ------------------------------------------------------------
+// Minutes until a "HH:mm" time today, rounded up; 0 or less once it has passed
+// ------------------------------------------------------------
+export const getMinutesUntil = (time: string): number => {
+  const [hours, minutes] = time.split(':').map(Number);
+  const target = new Date();
+  target.setHours(hours, minutes, 0, 0);
+  return Math.ceil((target.getTime() - Date.now()) / 60000);
+};
+
+// ------------------------------------------------------------
+// Splits minutes into padded { hours, minutes } (e.g. 45 -> "00", "45")
+// ------------------------------------------------------------
+export const formatHoursMinutes = (totalMinutes: number) => ({
+  hours: String(Math.floor(totalMinutes / 60)).padStart(2, '0'),
+  minutes: String(totalMinutes % 60).padStart(2, '0'),
+});

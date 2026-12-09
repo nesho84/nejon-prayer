@@ -1,4 +1,5 @@
 import { mmkvStorage } from "@/store/storage";
+import { HolidayName } from "@/types/holiday.types";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -12,7 +13,8 @@ export type SupporterPreview = "idle" | "canBuy" | "pending" | "unreachable" | "
 
 interface DebugState {
   debugModeEnabled: boolean;
-  forceHoliday: boolean;
+  forceHoliday: HolidayName | null;
+  forceRamadanDay: number;  // 0 = off, else the previewed day
   forceFriday: boolean;
   forceQuranPlaying: boolean;
   forcePrayersOutdated: boolean;
@@ -24,7 +26,8 @@ interface DebugState {
   forceSupporterGift: boolean;
   forceSupporterBanner: boolean;
   isReady: boolean;
-  toggleHoliday: () => void;
+  toggleHoliday: (name: HolidayName) => void;
+  toggleRamadanDay: (day: number) => void;
   toggleFriday: () => void;
   toggleQuranPlaying: () => void;
   togglePrayersOutdated: () => void;
@@ -42,7 +45,8 @@ export const useDebugStore = create<DebugState>()(
   persist(
     (set) => ({
       debugModeEnabled: false,
-      forceHoliday: false,
+      forceHoliday: null,
+      forceRamadanDay: 0,
       forceFriday: false,
       forceQuranPlaying: false,
       forcePrayersOutdated: false,
@@ -55,7 +59,10 @@ export const useDebugStore = create<DebugState>()(
       forceSupporterBanner: false,
       isReady: false,
 
-      toggleHoliday: () => set((s) => ({ forceHoliday: !s.forceHoliday })),
+      // Same holiday again turns it off; another one replaces it
+      toggleHoliday: (name) => set((s) => ({ forceHoliday: s.forceHoliday === name ? null : name })),
+      // Same day again turns it off; another day replaces it
+      toggleRamadanDay: (day) => set((s) => ({ forceRamadanDay: s.forceRamadanDay === day ? 0 : day })),
       toggleFriday: () => set((s) => ({ forceFriday: !s.forceFriday })),
       toggleQuranPlaying: () => set((s) => ({ forceQuranPlaying: !s.forceQuranPlaying })),
       togglePrayersOutdated: () => set((s) => ({ forcePrayersOutdated: !s.forcePrayersOutdated })),

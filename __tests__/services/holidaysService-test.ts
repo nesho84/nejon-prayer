@@ -1,4 +1,4 @@
-import { getHolidayDate, getNextHoliday, getRamadanStatus, getYearlyHolidays } from '@/services/holidaysService';
+import { getHolidayDate, getNextHoliday, getRamadanLastDays, getRamadanStatus, getYearlyHolidays } from '@/services/holidaysService';
 import { HOLIDAY_CONFIG, HolidayName, YearlyHolidays } from '@/types/holiday.types';
 
 // Helper — build a YearlyHolidays map from partial entries
@@ -89,6 +89,17 @@ describe('getNextHoliday', () => {
     expect(getNextHoliday(holidays, '2026-03-01')).toBeNull();
   });
 
+  it('skips Eid al-Fitr during Ramadan (the Ramadan card counts down to it)', () => {
+    // Ramadan Feb 18 – Mar 19, Eid 3 days away
+    const holidays = makeHolidays({ ramadan_start: ['2026-02-18'], laylat_qadr: ['2026-03-16'], eid_fitr: ['2026-03-20'] });
+    expect(getNextHoliday(holidays, '2026-03-17')).toBeNull();
+  });
+
+  it('still shows Laylat al-Qadr during Ramadan', () => {
+    const holidays = makeHolidays({ ramadan_start: ['2026-02-18'], laylat_qadr: ['2026-03-16'], eid_fitr: ['2026-03-20'] });
+    expect(getNextHoliday(holidays, '2026-03-14')?.name).toBe('laylat_qadr');
+  });
+
   it('crosses the Gregorian year boundary', () => {
     // today late Dec; ramadan 4 days away in early Jan of the next year (window 7)
     const holidays = makeHolidays({ ramadan_start: ['2027-01-03'] });
@@ -123,6 +134,28 @@ describe('getRamadanStatus', () => {
 
   it('returns null without a future Ramadan date', () => {
     expect(getRamadanStatus(makeHolidays({ ramadan_start: ['2026-02-18'] }), '2026-12-04')).toBeNull();
+  });
+});
+
+// getRamadanLastDays — the last 10 nights, then the last 3 days
+describe('getRamadanLastDays', () => {
+  it('returns null before the last 10 nights', () => {
+    expect(getRamadanLastDays(20, 30)).toBeNull();
+  });
+
+  it('returns 10 from day 21 of a 30-day month', () => {
+    expect(getRamadanLastDays(21, 30)).toBe(10);
+    expect(getRamadanLastDays(27, 30)).toBe(10);
+  });
+
+  it('returns 3 for the final 3 days', () => {
+    expect(getRamadanLastDays(28, 30)).toBe(3);
+    expect(getRamadanLastDays(30, 30)).toBe(3);
+  });
+
+  it('starts a day earlier in a 29-day month', () => {
+    expect(getRamadanLastDays(20, 29)).toBe(10);
+    expect(getRamadanLastDays(27, 29)).toBe(3);
   });
 });
 

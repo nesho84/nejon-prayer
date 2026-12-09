@@ -7,7 +7,7 @@ import { useLanguageStore } from "@/store/languageStore";
 import { useModalStore } from "@/store/modalStore";
 import { usePrayersStore } from "@/store/prayersStore";
 import { useThemeStore } from "@/store/themeStore";
-import { HOLIDAY_META, UpcomingHoliday } from "@/types/holiday.types";
+import { HOLIDAY_META, HolidayName, UpcomingHoliday } from "@/types/holiday.types";
 import { ThemeColors } from "@/types/theme.types";
 import { formatDateKey, toDateKey } from "@/utils/datetime";
 import { shareText } from "@/utils/system";
@@ -40,7 +40,7 @@ const HolidaysCard = React.memo(({ holiday, style, dimmed, testID }: Props) => {
   // Local state — share confirmation
   const [isShared, setIsShared] = useState(false);
 
-  // DEBUG: force-show the holiday card on any day (Debug Panel toggle)
+  // DEBUG: force-show the holiday card on any day (Debug Panel toggles)
   const forceHoliday = useDebugStore((state) => state.forceHoliday);
 
   // ------------------------------------------------------------
@@ -51,9 +51,15 @@ const HolidaysCard = React.memo(({ holiday, style, dimmed, testID }: Props) => {
     if (holiday) return null;
     if (!yearlyHolidays) return null;
 
-    // DEBUG: force-show a fake upcoming holiday for UI testing (Debug Panel toggle)
+    // DEBUG: force-show a fake upcoming holiday in 3 days (Debug Panel toggles)
     if (forceHoliday) {
-      return { name: "ramadan_start", gregorianDate: "2026-06-15", daysUntil: 3 } as UpcomingHoliday;
+      const fakeDates: Partial<Record<HolidayName, string>> = {
+        ramadan_start: "2027-02-08",
+        laylat_qadr: "2027-03-06",
+        eid_fitr: "2027-03-10",
+        eid_adha: "2027-05-16",
+      };
+      return { name: forceHoliday, gregorianDate: fakeDates[forceHoliday], daysUntil: 3 } as UpcomingHoliday;
     }
 
     // Compute real upcoming holiday based on dates

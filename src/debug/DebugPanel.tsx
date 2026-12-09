@@ -42,6 +42,7 @@ import {
   FEEDBACK_HINT,
   HOLIDAY_CARD_HINT,
   HOLIDAY_INFO_HINT,
+  RAMADAN_CARD_HINT,
   KHATAM_HINT,
   LOCATION_CHANGED_HINT,
   NO_PRAYER_TIMES_HINT,
@@ -70,6 +71,7 @@ export default function DebugPanel() {
   // Debug toggles (force scenario-gated UI: holiday card, Friday badge, Quran now-playing, no-prayer-times placeholder,
   // outdated prayer times warning, location changed warning)
   const forceHoliday = useDebugStore((state) => state.forceHoliday);
+  const forceRamadanDay = useDebugStore((state) => state.forceRamadanDay);
   const forceFriday = useDebugStore((state) => state.forceFriday);
   const forceQuranPlaying = useDebugStore((state) => state.forceQuranPlaying);
   const forcePrayersOutdated = useDebugStore((state) => state.forcePrayersOutdated);
@@ -77,6 +79,7 @@ export default function DebugPanel() {
   const forceNoPrayerTimes = useDebugStore((state) => state.forceNoPrayerTimes);
   const forceStoreUpdateOnLaunch = useDebugStore((state) => state.forceStoreUpdateOnLaunch);
   const toggleHoliday = useDebugStore((state) => state.toggleHoliday);
+  const toggleRamadanDay = useDebugStore((state) => state.toggleRamadanDay);
   const toggleFriday = useDebugStore((state) => state.toggleFriday);
   const toggleQuranPlaying = useDebugStore((state) => state.toggleQuranPlaying);
   const togglePrayersOutdated = useDebugStore((state) => state.togglePrayersOutdated);
@@ -186,8 +189,15 @@ export default function DebugPanel() {
 
       {/* Islamic Holidays */}
       <DebugSection title="Islamic Holidays">
-        <DebugToggle color={theme.gold} label="Toggle Holiday Card" value={forceHoliday} hint={HOLIDAY_CARD_HINT} onPress={toggleHoliday} />
+        <DebugToggle color={theme.gold} label="Toggle Holiday Card (Ramadan)" value={forceHoliday === "ramadan_start"} hint={HOLIDAY_CARD_HINT} onPress={() => toggleHoliday("ramadan_start")} />
+        <DebugToggle color={theme.gold} label="Toggle Holiday Card (Laylat al-Qadr)" value={forceHoliday === "laylat_qadr"} hint={HOLIDAY_CARD_HINT} onPress={() => toggleHoliday("laylat_qadr")} />
+        <DebugToggle color={theme.gold} label="Toggle Holiday Card (Eid al-Fitr)" value={forceHoliday === "eid_fitr"} hint={HOLIDAY_CARD_HINT} onPress={() => toggleHoliday("eid_fitr")} />
+        <DebugToggle color={theme.gold} label="Toggle Holiday Card (Eid al-Adha)" value={forceHoliday === "eid_adha"} hint={HOLIDAY_CARD_HINT} onPress={() => toggleHoliday("eid_adha")} />
         <DebugButton label="Show 'Holiday' Info Modal" color={theme.gold} hint={HOLIDAY_INFO_HINT} onPress={previewHolidayInfoModal} />
+        <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
+        <DebugToggle color={theme.gold + "99"} label="Toggle Ramadan Card (day 12)" value={forceRamadanDay === 12} hint={RAMADAN_CARD_HINT} onPress={() => toggleRamadanDay(12)} />
+        <DebugToggle color={theme.gold + "99"} label="Toggle Ramadan Card (last 10 nights)" value={forceRamadanDay === 23} hint={RAMADAN_CARD_HINT} onPress={() => toggleRamadanDay(23)} />
+        <DebugToggle color={theme.gold + "99"} label="Toggle Ramadan Card (last 3 days)" value={forceRamadanDay === 29} hint={RAMADAN_CARD_HINT} onPress={() => toggleRamadanDay(29)} />
         <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
         <DebugButton label="Show 'Islamic Holidays' JSON" color={theme.gray} onPress={showHolidaysModal} />
       </DebugSection>

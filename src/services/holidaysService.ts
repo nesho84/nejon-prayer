@@ -161,8 +161,12 @@ export function getHolidayDate(yearlyHolidays: YearlyHolidays, name: HolidayName
 // ------------------------------------------------------------
 export function getNextHoliday(yearlyHolidays: YearlyHolidays, today: string): UpcomingHoliday | null {
   let closest: UpcomingHoliday | null = null;
+  const inRamadan = getRamadanStatus(yearlyHolidays, today)?.phase === "during";
 
   for (const name of UPCOMING_HOLIDAYS) {
+    // During Ramadan the Ramadan card already counts down to Eid al-Fitr
+    if (name === "eid_fitr" && inRamadan) continue;
+
     const config = HOLIDAY_CONFIG[name];
     const gregorianDate = getHolidayDate(yearlyHolidays, name, today);
     if (!gregorianDate) continue;
@@ -202,4 +206,18 @@ export function getRamadanStatus(yearlyHolidays: YearlyHolidays, today: string):
     return null;
   }
   return { phase: "before", startDate, daysUntil: daysBetween(today, startDate) };
+}
+
+// ------------------------------------------------------------
+// Ramadan's last 10 nights, then its last 3 days; null before them
+// ------------------------------------------------------------
+export function getRamadanLastDays(day: number, length: number): 10 | 3 | null {
+  const daysLeft = length - day + 1;
+  if (daysLeft <= 3) {
+    return 3;
+  }
+  if (daysLeft <= 10) {
+    return 10;
+  }
+  return null;
 }
