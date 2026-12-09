@@ -5,6 +5,7 @@ import { getNextHoliday } from "@/services/holidaysService";
 import { useHolidaysStore } from "@/store/holidaysStore";
 import { useLanguageStore } from "@/store/languageStore";
 import { useModalStore } from "@/store/modalStore";
+import { usePrayersStore } from "@/store/prayersStore";
 import { useThemeStore } from "@/store/themeStore";
 import { HOLIDAY_META, UpcomingHoliday } from "@/types/holiday.types";
 import { ThemeColors } from "@/types/theme.types";
@@ -33,6 +34,9 @@ const HolidaysCard = React.memo(({ holiday, style, dimmed, testID }: Props) => {
   const yearlyHolidays = useHolidaysStore((state) => state.yearlyHolidays);
   const holidaysTr = HOLIDAYS_TR[language] ?? HOLIDAYS_TR.en;
 
+  // Prayers store (keeps today in sync after midnight)
+  const prayerTimesDate = usePrayersStore((state) => state.prayerTimesDate);
+
   // Local state — share confirmation
   const [isShared, setIsShared] = useState(false);
 
@@ -53,8 +57,8 @@ const HolidaysCard = React.memo(({ holiday, style, dimmed, testID }: Props) => {
     }
 
     // Compute real upcoming holiday based on dates
-    return getNextHoliday(yearlyHolidays, toDateKey());
-  }, [holiday, yearlyHolidays, forceHoliday]);
+    return getNextHoliday(yearlyHolidays, prayerTimesDate ?? toDateKey());
+  }, [holiday, yearlyHolidays, prayerTimesDate, forceHoliday]);
 
   const target = holiday ?? upcoming;
 

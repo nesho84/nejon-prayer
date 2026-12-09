@@ -3,6 +3,7 @@ import { useDebugStore } from '@/debug/debugStore';
 import { useHolidaysStore } from '@/store/holidaysStore';
 import { useLanguageStore } from '@/store/languageStore';
 import { useModalStore } from '@/store/modalStore';
+import { usePrayersStore } from '@/store/prayersStore';
 import { useThemeStore } from '@/store/themeStore';
 import { YearlyHolidays } from '@/types/holiday.types';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
@@ -53,6 +54,7 @@ beforeEach(() => {
   useThemeStore.setState({ theme: mockTheme });
   useLanguageStore.setState({ tr: mockTr, language: 'en' as any });
   useDebugStore.setState({ forceHoliday: false });
+  usePrayersStore.setState({ prayerTimesDate: null } as any);
   useModalStore.setState({ visible: false, options: null, resolve: null });
   jest.clearAllMocks();
 });
@@ -102,6 +104,18 @@ describe('HolidaysCard', () => {
       setHolidays({ eid_adha: ['2026-12-10'] }); // far beyond the 7-day window
       render(<HolidaysCard />);
       expect(screen.toJSON()).toBeNull();
+    });
+
+    it('updates when the prayer times move to a new day', () => {
+      usePrayersStore.setState({ prayerTimesDate: '2026-06-01' } as any);
+      setHolidays({ eid_adha: ['2026-06-19'] });
+      render(<HolidaysCard />);
+      expect(screen.toJSON()).toBeNull();
+
+      act(() => {
+        usePrayersStore.setState({ prayerTimesDate: '2026-06-16' } as any);
+      });
+      expect(screen.getByText('Eid al-Adha')).toBeTruthy();
     });
 
     it('opens the info modal on press instead of navigating', () => {
