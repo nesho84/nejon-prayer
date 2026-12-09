@@ -243,6 +243,22 @@ describe('scheduleNotificationsService — Islamic holiday reminders', () => {
     expect(ids).not.toContain('special-eid_fitr');
   });
 
+  it("skips a reminder due earlier today (09:00 has passed at 12:00)", async () => {
+    // laylat_qadr tomorrow → reminder today at 09:00; the real notifee rejects a past timestamp
+    await scheduleNotificationsService(buildParams({ yearlyHolidays: { laylat_qadr: ['2026-06-17'] } }));
+
+    const ids = holidayCalls().map((c) => c[0].id);
+    expect(ids).not.toContain('special-laylat_qadr');
+  });
+
+  it('schedules a reminder due later today (before 09:00)', async () => {
+    jest.setSystemTime(new Date(2026, 5, 16, 8, 0, 0));
+    await scheduleNotificationsService(buildParams({ yearlyHolidays: { laylat_qadr: ['2026-06-17'] } }));
+
+    const ids = holidayCalls().map((c) => c[0].id);
+    expect(ids).toContain('special-laylat_qadr');
+  });
+
   it('skips a holiday that has no upcoming date', async () => {
     await scheduleNotificationsService(buildParams());
 

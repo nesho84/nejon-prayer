@@ -517,8 +517,8 @@ async function scheduleSpecialNotifications(params: ScheduleParams) {
       const triggerTime = new Date(Number(y), Number(m) - 1, Number(d), HOLIDAY_HOUR, HOLIDAY_MINUTE, 0, 0);
       triggerTime.setDate(triggerTime.getDate() - holidayConfig.reminderDaysBefore);
 
-      // Skip if reminder date already passed ----
-      if (toDateKey(triggerTime) < toDateKey()) {
+      // Skip if reminder time already passed (notifee rejects a past timestamp) ----
+      if (triggerTime.getTime() <= Date.now()) {
         console.warn(`[notificationsService:HolidayReminder] Reminder for ${name} already passed, skipping`);
         continue;
       }
