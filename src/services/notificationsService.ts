@@ -548,7 +548,7 @@ async function scheduleSpecialNotifications(params: ScheduleParams) {
             channelId: getVibrationChannelId(vibration),
             smallIcon: 'ic_stat_prayer',
             color: AndroidColor.GREEN,
-            style: { type: AndroidStyle.INBOX, lines: [body] },
+            style: { type: AndroidStyle.BIGTEXT, text: body },
             pressAction: { id: 'default', launchActivity: 'default' },
             lightUpScreen: true,
             showTimestamp: true,
