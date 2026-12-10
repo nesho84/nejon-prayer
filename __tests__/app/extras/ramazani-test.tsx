@@ -130,6 +130,12 @@ describe('RamadanScreen', () => {
     expect(screen.getByText(/^اللَّهُمَّ إِنِّي أَسْأَلُكَ/)).toBeTruthy();
   });
 
+  it('renders the title and subtitle when there are no dates', () => {
+    render(<RamadanScreen />);
+    expect(screen.getByText('Ramadan Guidance')).toBeTruthy();
+    expect(screen.queryByText('Until Ramadan')).toBeNull();
+  });
+
   it('renders the countdown to Ramadan', () => {
     jest.setSystemTime(new Date(2026, 11, 4, 12));
     useHolidaysStore.setState({ yearlyHolidays: { ramadan_start: ['2027-02-08'], eid_fitr: ['2027-03-09'] } });

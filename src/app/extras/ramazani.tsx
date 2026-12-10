@@ -239,26 +239,36 @@ export default function RamadanScreen() {
                 <AppCard
                     style={[
                         globalStyles.headerCard,
-                        styles.countdownCard,
+                        styles.headerCard,
+                        countdown.value ? styles.countdownCard : {},
                         { borderColor: theme.violet, backgroundImage: `linear-gradient(160deg, ${theme.violet}40 0%, ${theme.card} 70%)` },
                     ]}
                 >
                     <View style={globalStyles.headerRow}>
-                        <View style={styles.countdownText}>
-                            <Text style={[styles.countdownLabel, { color: theme.text2 }]}>{countdown.label}</Text>
-                            {countdown.value && (
+                        {countdown.value ? (
+                            <View style={styles.countdownText}>
+                                <Text style={[styles.countdownLabel, { color: theme.text2 }]}>{countdown.label}</Text>
                                 <Text style={[styles.countdownValue, { color: theme.text }]}>
                                     {countdown.value}
                                     <Text style={[styles.countdownUnit, { color: theme.textSecondary }]}> {countdown.unit}</Text>
                                 </Text>
-                            )}
-                        </View>
+                            </View>
+                        ) : (
+                            <View style={globalStyles.headerText}>
+                                <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{countdown.label}</Text>
+                                <Text style={[globalStyles.headerSubtitle, { color: theme.textSecondary }]}>{countdown.footer}</Text>
+                            </View>
+                        )}
                         <View style={[globalStyles.headerIcon, { backgroundColor: theme.violet + '25' }]}>
                             <MaterialDesignIcons name="moon-waning-crescent" size={26} color={theme.violet} />
                         </View>
                     </View>
-                    <View style={[globalStyles.headerDivider, { backgroundColor: theme.divider2 }]} />
-                    <Text style={[styles.countdownFooter, { color: theme.textSecondary }]}>{countdown.footer}</Text>
+                    {countdown.value && (
+                        <>
+                            <View style={[globalStyles.headerDivider, { backgroundColor: theme.divider2 }]} />
+                            <Text style={[styles.countdownFooter, { color: theme.textSecondary }]}>{countdown.footer}</Text>
+                        </>
+                    )}
                 </AppCard>
 
                 {/* VOLUNTARY FASTS */}
@@ -369,12 +379,14 @@ export default function RamadanScreen() {
 }
 
 const styles = StyleSheet.create({
+    headerCard: {
+        marginHorizontal: 0,
+        marginBottom: 0,
+    },
     // Tighter padding
     countdownCard: {
         paddingTop: 20,
         paddingBottom: 14,
-        marginHorizontal: 0,
-        marginBottom: 0,
     },
     countdownText: {
         flex: 1,
