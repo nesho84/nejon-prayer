@@ -12,7 +12,7 @@ import { usePrayersTrackingStore } from '@/store/prayersTrackingStore';
 import { useThemeStore } from '@/store/themeStore';
 import { PrayerEventType, PrayerType } from '@/types/notification.types';
 import { MAIN_PRAYERS, PrayerName, PrayerTimeEntry, PrayerTimes } from '@/types/prayer.types';
-import { isTimePast, toDateKey } from '@/utils/datetime';
+import { isTimePast, keyToDate, toDateKey } from '@/utils/datetime';
 import { getCompleteDaysInRow, getDayPrayedCount } from '@/utils/tracking';
 import { Ionicons } from '@react-native-vector-icons/ionicons/static';
 import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons/static';
@@ -153,7 +153,7 @@ const PrayersList = React.memo(({ prayerTimes, prayerTimesDate, currentPrayerNam
         const isToday = prayerTimesDate === toDateKey();
         const isPast = isTrackable && isToday && isTimePast(prayerTime);
         const isCurrent = isToday && currentPrayerName === prayerName;
-        const isFriday = forceFriday || (prayerTimesDate != null && new Date(prayerTimesDate).getDay() === 5); // 0=Sun, 1=Mon, ..., 5=Fri
+        const isFriday = forceFriday || (prayerTimesDate != null && keyToDate(prayerTimesDate).getDay() === 5); // 0=Sun, 1=Mon, ..., 5=Fri
         const isPrayed = isTrackable && tracking[toDateKey()]?.[prayerName]?.status === 'prayed';
         // Future prayers can't be marked, but a wrong mark (e.g. from yesterday's notification) can always be undone
         const isLocked = isTrackable && !isPast && !isCurrent && !isPrayed;

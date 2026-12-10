@@ -80,6 +80,15 @@ describe('PrayersList', () => {
     fireEvent.press(screen.getByText('Fajr'));
     expect(markPrayed).toHaveBeenCalledWith('Fajr', undefined, 'home');
   });
+
+  it.each([
+    ['2026-12-10', 0], // Thursday
+    ['2026-12-11', 1], // Friday
+    ['2026-12-12', 0], // Saturday
+  ])('shows the Friday label only on Friday (%s)', (date, count) => {
+    render(<PrayersList prayerTimes={mockPrayerTimes as any} prayerTimesDate={date} currentPrayerName={null} />);
+    expect(screen.queryAllByText('Xhumaja')).toHaveLength(count);
+  });
 });
 
 describe('PrayersList — past / future / unmark logic', () => {
