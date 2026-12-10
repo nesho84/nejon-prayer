@@ -15,17 +15,23 @@ import { Fragment, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-interface ItemType {
-    id: number;
-    title: string;
-    desc: string;
-}
-
 interface FastType {
     id: number;
     title: string;
     when: string;
     source?: string;
+}
+
+interface DuaType {
+    id: number;
+    text: string;
+    meaning?: string;
+}
+
+interface TipType {
+    id: number;
+    title: string;
+    desc: string;
 }
 
 interface CountdownContent {
@@ -44,7 +50,7 @@ export default function RamadanScreen() {
     const ramazaniTr = RAMAZANI_TR[language] ?? RAMAZANI_TR.en;
 
     // Local state
-    const [expandedId, setExpandedId] = useState<number | null>(null);
+    const [expandedTipId, setExpandedTipId] = useState<number | null>(null);
     const [copiedId, setCopiedId] = useState<number | null>(null);
     const [sharedId, setSharedId] = useState<number | null>(null);
 
@@ -52,29 +58,6 @@ export default function RamadanScreen() {
     const insets = useSafeAreaInsets();
     const topInset = 12;
     const bottomInset = insets.bottom + 12;
-
-    // ------------------------------------------------------------
-    // Items data
-    // ------------------------------------------------------------
-    const ITEMS: ItemType[] = useMemo(() => {
-        return [
-            { id: 1, title: ramazaniTr.title1, desc: ramazaniTr.desc1 },
-            { id: 2, title: ramazaniTr.title2, desc: ramazaniTr.desc2 },
-            { id: 3, title: ramazaniTr.title3, desc: ramazaniTr.desc3 },
-            { id: 4, title: ramazaniTr.title4, desc: ramazaniTr.desc4 },
-            { id: 5, title: ramazaniTr.title5, desc: ramazaniTr.desc5 },
-            { id: 6, title: ramazaniTr.title6, desc: ramazaniTr.desc6 },
-            { id: 7, title: ramazaniTr.title7, desc: ramazaniTr.desc7 },
-            { id: 8, title: ramazaniTr.title8, desc: ramazaniTr.desc8 },
-            { id: 9, title: ramazaniTr.title9, desc: ramazaniTr.desc9 },
-            { id: 10, title: ramazaniTr.title10, desc: ramazaniTr.desc10 },
-            { id: 11, title: ramazaniTr.title11, desc: ramazaniTr.desc11 },
-            { id: 12, title: ramazaniTr.title12, desc: ramazaniTr.desc12 },
-            { id: 13, title: ramazaniTr.title13, desc: ramazaniTr.desc13 },
-            { id: 14, title: ramazaniTr.title14, desc: ramazaniTr.desc14 },
-            { id: 15, title: ramazaniTr.title15, desc: ramazaniTr.desc15 },
-        ];
-    }, [ramazaniTr]);
 
     // ------------------------------------------------------------
     // Voluntary fasts data
@@ -88,6 +71,43 @@ export default function RamadanScreen() {
             { id: 5, title: ramazaniTr.fastTitle5, when: ramazaniTr.fastWhen5 },
         ];
     }, [ramazaniTr]);
+
+    // ------------------------------------------------------------
+    // Iftar duas data; ids apart from the tips (shared copied/shared state)
+    // ------------------------------------------------------------
+    const DUAS: DuaType[] = useMemo(() => {
+        return [
+            { id: 101, text: ramazaniTr.duaText1, meaning: ramazaniTr.duaMeaning1 },
+            { id: 102, text: ramazaniTr.duaText2, meaning: ramazaniTr.duaMeaning2 },
+            { id: 103, text: ramazaniTr.duaText3, meaning: ramazaniTr.duaMeaning3 },
+        ];
+    }, [ramazaniTr]);
+
+    // ------------------------------------------------------------
+    // Tips data
+    // ------------------------------------------------------------
+    const TIPS: TipType[] = useMemo(() => {
+        return [
+            { id: 1, title: ramazaniTr.tipTitle1, desc: ramazaniTr.tipDesc1 },
+            { id: 2, title: ramazaniTr.tipTitle2, desc: ramazaniTr.tipDesc2 },
+            { id: 3, title: ramazaniTr.tipTitle3, desc: ramazaniTr.tipDesc3 },
+            { id: 4, title: ramazaniTr.tipTitle4, desc: ramazaniTr.tipDesc4 },
+            { id: 5, title: ramazaniTr.tipTitle5, desc: ramazaniTr.tipDesc5 },
+            { id: 6, title: ramazaniTr.tipTitle6, desc: ramazaniTr.tipDesc6 },
+            { id: 7, title: ramazaniTr.tipTitle7, desc: ramazaniTr.tipDesc7 },
+            { id: 8, title: ramazaniTr.tipTitle8, desc: ramazaniTr.tipDesc8 },
+            { id: 9, title: ramazaniTr.tipTitle9, desc: ramazaniTr.tipDesc9 },
+            { id: 10, title: ramazaniTr.tipTitle10, desc: ramazaniTr.tipDesc10 },
+            { id: 11, title: ramazaniTr.tipTitle11, desc: ramazaniTr.tipDesc11 },
+            { id: 12, title: ramazaniTr.tipTitle12, desc: ramazaniTr.tipDesc12 },
+            { id: 13, title: ramazaniTr.tipTitle13, desc: ramazaniTr.tipDesc13 },
+            { id: 14, title: ramazaniTr.tipTitle14, desc: ramazaniTr.tipDesc14 },
+            { id: 15, title: ramazaniTr.tipTitle15, desc: ramazaniTr.tipDesc15 },
+        ];
+    }, [ramazaniTr]);
+
+    // Faint violet wash on the section headers, so the cards read apart
+    const sectionHeaderBg = { backgroundImage: `linear-gradient(160deg, ${theme.violet}20 0%, ${theme.card} 70%)` };
 
     // ------------------------------------------------------------
     // Header content per phase; no holiday dates yet (offline first launch) → intro text
@@ -126,7 +146,7 @@ export default function RamadanScreen() {
     // Toggle tip accordion
     // ------------------------------------------------------------
     const toggleTip = (id: number) => {
-        setExpandedId((prev) => (prev === id ? null : id));
+        setExpandedTipId((prev) => (prev === id ? null : id));
     };
 
     // ------------------------------------------------------------
@@ -152,24 +172,25 @@ export default function RamadanScreen() {
     // ------------------------------------------------------------
     // Render tip row with accordion
     // ------------------------------------------------------------
-    const renderItem = (item: ItemType) => {
-        const isExpanded = expandedId === item.id;
+    const renderTip = (tip: TipType) => {
+        const isExpanded = expandedTipId === tip.id;
+        const shareBody = `${tip.title}\n\n${tip.desc}`;
 
         return (
             <View>
                 <Pressable
-                    onPress={() => toggleTip(item.id)}
+                    onPress={() => toggleTip(tip.id)}
                     style={({ pressed }) => [isExpanded && [styles.expandedHeader, { backgroundColor: theme.card }], { opacity: pressed ? 0.7 : 1 }]}
                     android_ripple={{ color: theme.overlayLight, borderless: false }}
                 >
-                    <View style={styles.itemRow}>
-                        <View style={[styles.itemIcon, { backgroundColor: theme.violet + '25' }]}>
+                    <View style={styles.tipRow}>
+                        <View style={[styles.tipIcon, { backgroundColor: theme.violet + '25' }]}>
                             <MaterialDesignIcons name="lightbulb-on-outline" size={20} color={theme.violet} />
                         </View>
-                        <View style={styles.itemContent}>
-                            <Text style={[styles.itemTitle, { color: theme.text2 }]}>{item.title}</Text>
-                            <Text style={[styles.itemDesc, { color: theme.textMuted }]} numberOfLines={1}>
-                                {item.desc}
+                        <View style={styles.tipContent}>
+                            <Text style={[styles.tipTitle, { color: theme.text2 }]}>{tip.title}</Text>
+                            <Text style={[styles.tipDesc, { color: theme.textMuted }]} numberOfLines={1}>
+                                {tip.desc}
                             </Text>
                         </View>
                         <Ionicons name={isExpanded ? "chevron-up" : "chevron-down"} size={18} color={theme.text2} />
@@ -177,28 +198,28 @@ export default function RamadanScreen() {
                 </Pressable>
 
                 {isExpanded && (
-                    <View style={[styles.detailContainer, { backgroundColor: theme.insetBg }]}>
-                        <Text style={[styles.detailText, { color: theme.textSecondary }]}>{item.desc}</Text>
+                    <View style={[styles.tipDetail, { backgroundColor: theme.insetBg }]}>
+                        <Text style={[styles.tipDetailText, { color: theme.textSecondary }]}>{tip.desc}</Text>
 
                         <View style={styles.actionsRow}>
                             {/* Copy button */}
                             <TouchableOpacity
-                                onPress={() => handleCopy(item.id, item.title, item.desc)}
+                                onPress={() => handleCopy(tip.id, ramazaniTr.tipsTitle, shareBody)}
                                 style={globalStyles.actionButton}
                             >
-                                <Feather name={copiedId === item.id ? "check" : "copy"} size={16} color={copiedId === item.id ? theme.success : theme.actionLink} />
-                                <Text style={[globalStyles.actionText, { color: copiedId === item.id ? theme.success : theme.actionLink }]}>
-                                    {copiedId === item.id ? tr.buttons.copied : tr.buttons.copy}
+                                <Feather name={copiedId === tip.id ? "check" : "copy"} size={16} color={copiedId === tip.id ? theme.success : theme.actionLink} />
+                                <Text style={[globalStyles.actionText, { color: copiedId === tip.id ? theme.success : theme.actionLink }]}>
+                                    {copiedId === tip.id ? tr.buttons.copied : tr.buttons.copy}
                                 </Text>
                             </TouchableOpacity>
                             {/* Share button */}
                             <TouchableOpacity
-                                onPress={() => handleShare(item.id, item.title, item.desc)}
+                                onPress={() => handleShare(tip.id, ramazaniTr.tipsTitle, shareBody)}
                                 style={globalStyles.actionButton}
                             >
-                                <Feather name={sharedId === item.id ? "check" : "share-2"} size={16} color={sharedId === item.id ? theme.success : theme.actionLink} />
-                                <Text style={[globalStyles.actionText, { color: sharedId === item.id ? theme.success : theme.actionLink }]}>
-                                    {sharedId === item.id ? tr.buttons.shared : tr.buttons.share}
+                                <Feather name={sharedId === tip.id ? "check" : "share-2"} size={16} color={sharedId === tip.id ? theme.success : theme.actionLink} />
+                                <Text style={[globalStyles.actionText, { color: sharedId === tip.id ? theme.success : theme.actionLink }]}>
+                                    {sharedId === tip.id ? tr.buttons.shared : tr.buttons.share}
                                 </Text>
                             </TouchableOpacity>
                         </View>
@@ -247,17 +268,17 @@ export default function RamadanScreen() {
 
                 {/* VOLUNTARY FASTS */}
                 <AppCard style={[styles.sectionCard, { backgroundColor: theme.card }]}>
-                    <View style={styles.sectionHeader}>
+                    <View style={[styles.sectionHeader, sectionHeaderBg]}>
                         <Text style={[styles.sectionTitle, { color: theme.violet }]}>{ramazaniTr.fastsTitle}</Text>
                     </View>
                     <View style={[styles.sectionDivider, { backgroundColor: theme.divider2 }]} />
 
-                    <View style={styles.fastsList}>
+                    <View style={styles.listSection}>
                         {FASTS.map((fast) => (
-                            <View key={fast.id} style={styles.fastRow}>
+                            <View key={fast.id} style={styles.listRow}>
                                 <View style={[styles.fastDot, { backgroundColor: theme.textMuted }]} />
-                                <View style={styles.fastContent}>
-                                    <Text style={[styles.fastTitle, { color: theme.text2 }]}>{fast.title}</Text>
+                                <View style={styles.listContent}>
+                                    <Text style={[styles.listTitle, { color: theme.text2 }]}>{fast.title}</Text>
                                     <Text style={[styles.fastWhen, { color: theme.textSecondary }]}>{fast.when}</Text>
                                     {fast.source && (
                                         <Text style={[styles.fastSource, { color: theme.textMuted }]}>{fast.source}</Text>
@@ -271,20 +292,74 @@ export default function RamadanScreen() {
                     <Text style={[styles.fastsNote, { color: theme.textMuted }]}>{ramazaniTr.fastsNote}</Text>
                 </AppCard>
 
+                {/* IFTAR DUAS */}
+                <AppCard style={[styles.sectionCard, { backgroundColor: theme.card }]}>
+                    <View style={[styles.sectionHeader, sectionHeaderBg]}>
+                        <Text style={[styles.sectionTitle, { color: theme.violet }]}>{ramazaniTr.duaTitle}</Text>
+                    </View>
+                    <View style={[styles.sectionDivider, { backgroundColor: theme.divider2 }]} />
+
+                    {/* Same layout as the fasts, plus the tips' actions and dividers */}
+                    {DUAS.map((dua, index) => {
+                        // Arabic has no meaning
+                        const shareBody = dua.meaning ? `${dua.text}\n\n${dua.meaning}` : dua.text;
+                        return (
+                            <Fragment key={dua.id}>
+                                {index > 0 && <View style={[styles.rowDivider, { backgroundColor: theme.divider2 }]} />}
+                                <View style={[styles.listSection, index > 0 && styles.duaAfterDivider, index < DUAS.length - 1 && styles.duaBeforeDivider]}>
+                                    <View style={styles.listRow}>
+                                        <MaterialDesignIcons name="rhombus" size={12} color={theme.textMuted} style={styles.duaIcon} />
+                                        <View style={styles.listContent}>
+                                            <Text style={[styles.listTitle, { color: theme.text2 }]}>{dua.text}</Text>
+                                            {dua.meaning && (
+                                                <View style={[styles.duaMeaningBox, { backgroundColor: theme.insetBg }]}>
+                                                    <Text style={[styles.duaMeaningText, { color: theme.textSecondary }]}>{dua.meaning}</Text>
+                                                </View>
+                                            )}
+                                        </View>
+                                    </View>
+                                    <View style={styles.actionsRow}>
+                                        {/* Copy button */}
+                                        <TouchableOpacity
+                                            onPress={() => handleCopy(dua.id, ramazaniTr.duaTitle, shareBody)}
+                                            style={globalStyles.actionButton}
+                                        >
+                                            <Feather name={copiedId === dua.id ? "check" : "copy"} size={16} color={copiedId === dua.id ? theme.success : theme.actionLink} />
+                                            <Text style={[globalStyles.actionText, { color: copiedId === dua.id ? theme.success : theme.actionLink }]}>
+                                                {copiedId === dua.id ? tr.buttons.copied : tr.buttons.copy}
+                                            </Text>
+                                        </TouchableOpacity>
+                                        {/* Share button */}
+                                        <TouchableOpacity
+                                            onPress={() => handleShare(dua.id, ramazaniTr.duaTitle, shareBody)}
+                                            style={globalStyles.actionButton}
+                                        >
+                                            <Feather name={sharedId === dua.id ? "check" : "share-2"} size={16} color={sharedId === dua.id ? theme.success : theme.actionLink} />
+                                            <Text style={[globalStyles.actionText, { color: sharedId === dua.id ? theme.success : theme.actionLink }]}>
+                                                {sharedId === dua.id ? tr.buttons.shared : tr.buttons.share}
+                                            </Text>
+                                        </TouchableOpacity>
+                                    </View>
+                                </View>
+                            </Fragment>
+                        );
+                    })}
+                </AppCard>
+
                 {/* TIPS */}
                 <AppCard style={[styles.sectionCard, { backgroundColor: theme.card }]}>
-                    <View style={styles.sectionHeader}>
+                    <View style={[styles.sectionHeader, sectionHeaderBg]}>
                         <Text style={[styles.sectionTitle, { color: theme.violet }]}>{ramazaniTr.tipsTitle}</Text>
                         <View style={[styles.countBadge, { backgroundColor: theme.violet + '25' }]}>
-                            <Text style={[styles.countText, { color: theme.textSecondary }]}>{ITEMS.length}</Text>
+                            <Text style={[styles.countText, { color: theme.textSecondary }]}>{TIPS.length}</Text>
                         </View>
                     </View>
                     <View style={[styles.sectionDivider, { backgroundColor: theme.divider2 }]} />
 
-                    {ITEMS.map((item, index) => (
-                        <Fragment key={item.id}>
+                    {TIPS.map((tip, index) => (
+                        <Fragment key={tip.id}>
                             {index > 0 && <View style={[styles.rowDivider, { backgroundColor: theme.divider2 }]} />}
-                            {renderItem(item)}
+                            {renderTip(tip)}
                         </Fragment>
                     ))}
                 </AppCard>
@@ -299,7 +374,7 @@ export default function RamadanScreen() {
 }
 
 const styles = StyleSheet.create({
-    // Tighter padding for the divider + footer line; scrollContent spaces the header
+    // Tighter padding
     countdownCard: {
         paddingTop: 20,
         paddingBottom: 14,
@@ -366,29 +441,31 @@ const styles = StyleSheet.create({
         marginHorizontal: 16,
     },
 
-    // Voluntary fasts
-    fastsList: {
+    // Lists (fasts and duas)
+    listSection: {
         padding: 16,
         gap: 16,
     },
-    fastRow: {
+    listRow: {
         flexDirection: "row",
         gap: 12,
     },
+    listContent: {
+        flex: 1,
+        gap: 3,
+    },
+    listTitle: {
+        fontSize: 16,
+        fontWeight: "600",
+    },
+
+    // Voluntary fasts
     // Centered on the title's first line
     fastDot: {
         width: 9,
         height: 9,
         borderRadius: 4.5,
         marginTop: 7,
-    },
-    fastContent: {
-        flex: 1,
-        gap: 3,
-    },
-    fastTitle: {
-        fontSize: 16,
-        fontWeight: "600",
     },
     fastWhen: {
         fontSize: 14,
@@ -405,8 +482,33 @@ const styles = StyleSheet.create({
         padding: 16,
     },
 
+    // Iftar duas
+    duaIcon: {
+        marginTop: 5.5,
+        marginHorizontal: -1.5,
+    },
+    // Space around the dividers
+    duaBeforeDivider: {
+        paddingBottom: 12.5,
+    },
+    duaAfterDivider: {
+        paddingTop: 12.5,
+    },
+    // Nudged to align with the text above
+    duaMeaningBox: {
+        marginTop: 6,
+        marginLeft: -2,
+        paddingVertical: 8,
+        paddingHorizontal: 12,
+        borderRadius: 12,
+    },
+    duaMeaningText: {
+        fontSize: 15,
+        lineHeight: 22,
+    },
+
     // Tip rows
-    // Soft shadow below the open header instead of a divider
+    // Shadow below the open header
     expandedHeader: {
         zIndex: 1,
         shadowOffset: { width: 0, height: 1 },
@@ -414,50 +516,53 @@ const styles = StyleSheet.create({
         shadowRadius: 2,
         elevation: 2,
     },
-    itemRow: {
+    tipRow: {
         flexDirection: "row",
         alignItems: "center",
         padding: 16,
         gap: 12,
     },
-    itemIcon: {
+    // Nudged to align with the text below
+    tipIcon: {
         width: 36,
         height: 36,
         borderRadius: 12,
+        transform: [{ translateX: -2 }],
         alignItems: "center",
         justifyContent: "center",
     },
-    itemContent: {
+    tipContent: {
         flex: 1,
         gap: 4.5,
     },
-    itemTitle: {
+    tipTitle: {
         fontSize: 16,
         fontWeight: "600",
         includeFontPadding: false,
     },
-    itemDesc: {
+    tipDesc: {
         fontSize: 13,
         fontStyle: "italic",
         includeFontPadding: false,
     },
 
     // Open tip
-    detailContainer: {
+    tipDetail: {
         padding: 16,
         gap: 16,
     },
-    detailText: {
+    tipDetailText: {
         fontSize: 15,
         lineHeight: 22,
         fontWeight: "400",
+        textAlign: "justify",
     },
-    // Cancel the invisible actionButton padding (tap area stays); bottom keeps 4 to match the text's top gap
+    // Cancels the buttons' padding
     actionsRow: {
         flexDirection: "row",
         justifyContent: "flex-end",
         gap: 8,
-        marginRight: -10,
+        marginRight: -8,
         marginTop: -9.5,
         marginBottom: -5.5,
     },

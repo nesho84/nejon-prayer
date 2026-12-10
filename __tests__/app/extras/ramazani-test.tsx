@@ -91,6 +91,43 @@ describe('RamadanScreen', () => {
     expect(screen.getByText('No fasting on the first day of Eid al-Fitr or the first four days of Eid al-Adha (Muslim).')).toBeTruthy();
   });
 
+  it('renders the three iftar duas with their meaning and no source', () => {
+    render(<RamadanScreen />);
+    expect(screen.getByText('Iftar duas')).toBeTruthy();
+    expect(screen.getByText(/^Allahumma laka sumtu wa bika amantu/)).toBeTruthy();
+    expect(screen.getByText(/^O Allah, I fasted for You, I believe in You/)).toBeTruthy();
+    expect(screen.getByText(/^Dhahaba al-zama'u/)).toBeTruthy();
+    expect(screen.getByText(/^The thirst is gone/)).toBeTruthy();
+    expect(screen.getByText(/^Allahumma inni as'aluka bi rahmatika/)).toBeTruthy();
+    expect(screen.getByText(/^O Allah, I ask You by Your mercy/)).toBeTruthy();
+    expect(screen.queryByText('(Abu Dawud)')).toBeNull();
+  });
+
+  it('shares a dua under the card title, with its transliteration and meaning', async () => {
+    const { Share } = require('react-native');
+    Share.share = jest.fn(() => Promise.resolve({ action: Share.sharedAction }));
+    render(<RamadanScreen />);
+    await act(async () => {
+      fireEvent.press(screen.getAllByText('Share')[1]);
+    });
+    expect(Share.share).toHaveBeenCalledWith(
+      {
+        title: 'Iftar duas',
+        message: expect.stringMatching(/^Iftar duas\n\nDhahaba al-zama'u.+\n\nThe thirst is gone/),
+      },
+      { dialogTitle: 'Iftar duas', subject: 'Iftar duas' }
+    );
+  });
+
+  it('shows the duas in Arabic script, without a meaning, in Arabic', () => {
+    useLanguageStore.setState({ language: 'ar' as any });
+    render(<RamadanScreen />);
+    expect(screen.getByText('أدعية الإفطار')).toBeTruthy();
+    expect(screen.getByText(/^اللَّهُمَّ لَكَ صُمْتُ/)).toBeTruthy();
+    expect(screen.getByText(/^ذَهَبَ الظَّمَأُ/)).toBeTruthy();
+    expect(screen.getByText(/^اللَّهُمَّ إِنِّي أَسْأَلُكَ/)).toBeTruthy();
+  });
+
   it('renders the countdown to Ramadan', () => {
     jest.setSystemTime(new Date(2026, 11, 4, 12));
     useHolidaysStore.setState({ yearlyHolidays: { ramadan_start: ['2027-02-08'], eid_fitr: ['2027-03-09'] } });
@@ -110,14 +147,15 @@ describe('RamadanScreen', () => {
     expect(screen.getByText('Eid al-Fitr: Tuesday, 9 March 2027')).toBeTruthy();
   });
 
+  // The three duas' Copy/Share are always shown and come before the tips
   it('opens a tip on press and closes it on a second press', () => {
     render(<RamadanScreen />);
-    expect(screen.queryByText('Copy')).toBeNull();
+    expect(screen.getAllByText('Copy')).toHaveLength(3);
     fireEvent.press(screen.getByText('Pure Intentions'));
-    expect(screen.getAllByText('Copy')).toHaveLength(1);
+    expect(screen.getAllByText('Copy')).toHaveLength(4);
     expect(screen.getByTestId('icon-chevron-up')).toBeTruthy();
     fireEvent.press(screen.getByText('Pure Intentions'));
-    expect(screen.queryByText('Copy')).toBeNull();
+    expect(screen.getAllByText('Copy')).toHaveLength(3);
   });
 
   it('calls Clipboard.setStringAsync when copy is pressed', async () => {
@@ -125,26 +163,26 @@ describe('RamadanScreen', () => {
     render(<RamadanScreen />);
     fireEvent.press(screen.getByText('Pure Intentions'));
     await act(async () => {
-      fireEvent.press(screen.getByText('Copy'));
+      fireEvent.press(screen.getAllByText('Copy')[3]);
     });
     expect(Clipboard.setStringAsync).toHaveBeenCalledTimes(1);
   });
 
-  it('shares the item title and description when share is pressed', async () => {
+  it('shares a tip under the card title, with its title and description', async () => {
     const { Share } = require('react-native');
     Share.share = jest.fn(() => Promise.resolve({ action: Share.sharedAction }));
     render(<RamadanScreen />);
     fireEvent.press(screen.getByText('Pure Intentions'));
     await act(async () => {
-      fireEvent.press(screen.getByText('Share'));
+      fireEvent.press(screen.getAllByText('Share')[3]);
     });
     expect(Share.share).toHaveBeenCalledTimes(1);
     expect(Share.share).toHaveBeenCalledWith(
       {
-        title: 'Pure Intentions',
-        message: 'Pure Intentions\n\nFast Ramadan with faith and determination to seek the reward of Allah Almighty, with the aim of forgiveness of past sins.',
+        title: 'Ramadan tips',
+        message: 'Ramadan tips\n\nPure Intentions\n\nFast Ramadan with faith and determination to seek the reward of Allah Almighty, with the aim of forgiveness of past sins.',
       },
-      { dialogTitle: 'Pure Intentions', subject: 'Pure Intentions' }
+      { dialogTitle: 'Ramadan tips', subject: 'Ramadan tips' }
     );
   });
 });
