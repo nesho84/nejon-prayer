@@ -7,4 +7,9 @@ module.exports = defineConfig([
   {
     ignores: ['dist/*'],
   },
+  {
+    // Test mocks use require() and unnamed components
+    files: ['__tests__/**'],
+    rules: { 'react/display-name': 'off', '@typescript-eslint/no-require-imports': 'off' },
+  },
 ]);
