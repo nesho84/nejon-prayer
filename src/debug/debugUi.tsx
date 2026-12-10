@@ -9,7 +9,6 @@ interface ToggleProps {
   label: string;
   color?: string;
   value: boolean;
-  redWhenOff?: boolean;
   hint?: string;
   onPress: () => void;
 }
@@ -199,10 +198,8 @@ export function DebugButton({ label, color, right, hint, onPress }: ButtonProps)
 // ------------------------------------------------------------
 // Debug row with an ON / OFF state badge
 // ------------------------------------------------------------
-export function DebugToggle({ label, color, value, redWhenOff, hint, onPress }: ToggleProps) {
+export function DebugToggle({ label, color, value, hint, onPress }: ToggleProps) {
   const theme = useThemeStore((state) => state.theme);
-  const offColor = redWhenOff ? theme.danger : theme.placeholder;
-  const offBg = redWhenOff ? theme.danger + "20" : theme.overlay;
   return (
     <DebugButton
       label={label}
@@ -212,8 +209,8 @@ export function DebugToggle({ label, color, value, redWhenOff, hint, onPress }: 
       right={
         <Badge
           label={value ? "ON" : "OFF"}
-          color={value ? theme.islamicGreen : offColor}
-          bg={value ? theme.islamicGreen + "20" : offBg}
+          color={value ? theme.islamicGreen : theme.placeholder}
+          bg={value ? theme.islamicGreen + "20" : theme.overlay}
         />
       }
     />

@@ -102,6 +102,9 @@ export default function DebugPanel() {
   const notifSeconds = 10; // seconds until the test notification fires
   const notifParams = { options: { language, location, hasAlarm: true }, notifSettings, notifSeconds };
   const notifSecondsBadge = <Badge label={`${notifSeconds}s`} color={theme.placeholder} bg={theme.overlay} />;
+  const adsBadge = adsEnabled
+    ? <Badge label="ON" color={theme.islamicGreen} bg={theme.islamicGreen + "20"} />
+    : <Badge label="OFF" color={theme.danger} bg={theme.overlay} />;
   const togglePreview = (value: StoreUpdatePreview) => setStoreUpdatePreview(storeUpdatePreview === value ? "idle" : value);
   const toggleSupporterPreview = (value: SupporterPreview) => setSupporterPreview(supporterPreview === value ? "idle" : value);
   const showSupporterModal = () => {
@@ -167,7 +170,7 @@ export default function DebugPanel() {
       <DebugSection title="App">
         <DebugButton label="Turn Off Debug Mode" color={theme.danger} onPress={turnOffDebugMode} />
         <DebugButton label="Show Onboarding Screen" color={theme.info} onPress={() => useOnboardingStore.getState().setOnboarding(false)} />
-        <DebugToggle label="Toggle Ads" color={theme.danger} value={adsEnabled} redWhenOff hint={ADS_HINT} onPress={toggleAds} />
+        <DebugButton label="Toggle Ads" color={theme.indigo} hint={ADS_HINT} onPress={toggleAds} right={adsBadge} />
       </DebugSection>
 
       {/* Prayers */}
