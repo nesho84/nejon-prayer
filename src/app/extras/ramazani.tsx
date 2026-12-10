@@ -7,7 +7,7 @@ import { useHolidaysStore } from "@/store/holidaysStore";
 import { useLanguageStore } from "@/store/languageStore";
 import { usePrayersStore } from "@/store/prayersStore";
 import { useThemeStore } from "@/store/themeStore";
-import { formatDate, keyToDate, toDateKey } from "@/utils/datetime";
+import { formatDateKeyLong, toDateKey } from "@/utils/datetime";
 import { copyText, shareText } from "@/utils/system";
 import { Feather } from "@react-native-vector-icons/feather/static";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
@@ -117,22 +117,13 @@ export default function RamadanScreen() {
     // Header content per phase; no holiday dates yet (offline first launch) → intro text
     // ------------------------------------------------------------
     const countdown: CountdownContent = useMemo(() => {
-        // "e hënë, 8 Shkurt 2027": month capitalized like the Home date header
-        const formatFullDate = (dateKey: string) => {
-            const time = keyToDate(dateKey).getTime();
-            const weekday = formatDate(time, tr.labels.localeDate, { weekday: "long" });
-            const date = formatDate(time, tr.labels.localeDate, { day: "numeric", month: "long", year: "numeric" })
-                .replace(/\p{L}/u, (c) => c.toUpperCase());
-            return `${weekday}, ${date}`;
-        };
-
         const status = yearlyHolidays ? getRamadanStatus(yearlyHolidays, prayerTimesDate ?? toDateKey()) : null;
         if (status?.phase === "before") {
             return {
                 label: ramazaniTr.untilRamadan,
                 value: String(status.daysUntil),
                 unit: tr.labels.days,
-                footer: `${ramazaniTr.startsOn} ${formatFullDate(status.startDate)}`,
+                footer: `${ramazaniTr.startsOn}: ${formatDateKeyLong(status.startDate, tr.labels.localeDate)}`,
             };
         }
         if (status?.phase === "during") {
@@ -140,7 +131,7 @@ export default function RamadanScreen() {
                 label: ramazaniTr.ramadan,
                 value: `${ramazaniTr.ramadanDay} ${status.day}`,
                 unit: `/ ${status.length}`,
-                footer: `${ramazaniTr.eidOn}: ${formatFullDate(status.eidDate)}`,
+                footer: `${ramazaniTr.eidOn}: ${formatDateKeyLong(status.eidDate, tr.labels.localeDate)}`,
             };
         }
         return { label: ramazaniTr.headerTitle, value: null, unit: "", footer: ramazaniTr.headerSubtitle };

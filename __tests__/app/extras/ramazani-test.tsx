@@ -137,7 +137,7 @@ describe('RamadanScreen', () => {
     expect(screen.getByText('Until Ramadan')).toBeTruthy();
     expect(screen.getByText(/^66/)).toBeTruthy();
     expect(screen.getByText(' days')).toBeTruthy();
-    expect(screen.getByText('Starts Monday, 8 February 2027')).toBeTruthy();
+    expect(screen.getByText('Starts: Monday, 08 February 2027')).toBeTruthy();
   });
 
   it('updates the countdown when the day changes while open', () => {
@@ -155,7 +155,7 @@ describe('RamadanScreen', () => {
     render(<RamadanScreen />);
     expect(screen.getByText(/^Day 12/)).toBeTruthy();
     expect(screen.getByText(' / 29')).toBeTruthy();
-    expect(screen.getByText('Eid al-Fitr: Tuesday, 9 March 2027')).toBeTruthy();
+    expect(screen.getByText('Eid al-Fitr: Tuesday, 09 March 2027')).toBeTruthy();
   });
 
   // The three duas' Copy/Share are always shown and come before the tips

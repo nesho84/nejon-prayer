@@ -13,6 +13,7 @@ import { useLocationStore } from "@/store/locationStore";
 import { usePrayersStore } from "@/store/prayersStore";
 import { useThemeStore } from "@/store/themeStore";
 import { ALL_PRAYERS, MAIN_PRAYERS } from "@/types/prayer.types";
+import { formatDateKeyLong, toDateKey } from "@/utils/datetime";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { router } from "expo-router";
@@ -47,12 +48,7 @@ export default function HomePlaceholder() {
     const noticeText = location && internetConnection ? (prayersError || tr.labels.prayersError) : tr.labels.turnOnLocationInternet;
 
     // Today (e.g. "Friday, 13 November 2026") — same format as the HomeScreen header
-    const formattedDate = new Date().toLocaleDateString(tr.labels.localeDate, {
-        weekday: "long",
-        day: "2-digit",
-        month: "long",
-        year: "numeric",
-    }).replace(/^\p{L}|\s\p{L}/gu, c => c.toUpperCase());
+    const formattedDate = formatDateKeyLong(toDateKey(), tr.labels.localeDate);
 
     const handleRetry = () => usePrayersStore.getState().retryPrayerTimes();
 

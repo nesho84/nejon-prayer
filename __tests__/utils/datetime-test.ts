@@ -1,4 +1,4 @@
-import { formatDate, formatDateAndTime, formatHoursMinutes, getMinutesUntil, isTimePast, keyToDate, toDateKey } from '@/utils/datetime';
+import { formatDate, formatDateAndTime, formatDateKeyLong, formatHoursMinutes, getMinutesUntil, isTimePast, keyToDate, toDateKey } from '@/utils/datetime';
 
 describe('toDateKey', () => {
   it('formats a date correctly', () => {
@@ -24,6 +24,13 @@ describe('keyToDate', () => {
     expect(date.getFullYear()).toBe(2024);
     expect(date.getMonth()).toBe(0); // January
     expect(date.getDate()).toBe(5);
+  });
+});
+
+describe('formatDateKeyLong', () => {
+  it('adds the weekday and capitalizes the words', () => {
+    expect(formatDateKeyLong('2027-02-08', 'en-GB')).toBe('Monday, 08 February 2027');
+    expect(formatDateKeyLong('2027-02-08', 'sq-AL')).toBe('E Hënë, 08 Shkurt 2027');
   });
 });
 

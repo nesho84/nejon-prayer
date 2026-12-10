@@ -20,6 +20,7 @@ import { useNotificationsStore } from "@/store/notificationsStore";
 import { usePrayersStore } from "@/store/prayersStore";
 import { useThemeStore } from "@/store/themeStore";
 import { PrayerCountdown } from "@/types/prayer.types";
+import { formatDateKeyLong } from "@/utils/datetime";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { router } from "expo-router";
@@ -100,12 +101,7 @@ export default function HomeScreen() {
     // Formatted date string for the prayers List date header (e.g. "Monday, 12 June 2026")
     // ------------------------------------------------------------
     const formattedDateHeader = useMemo(() => {
-        return new Date(prayerTimesDate + 'T00:00:00').toLocaleDateString(tr.labels.localeDate, {
-            weekday: "long",
-            day: "2-digit",
-            month: "long",
-            year: "numeric",
-        }).replace(/^\p{L}|\s\p{L}/gu, c => c.toUpperCase());
+        return prayerTimesDate && formatDateKeyLong(prayerTimesDate, tr.labels.localeDate);
     }, [tr, prayerTimesDate]);
 
     // Loading state
