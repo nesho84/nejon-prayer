@@ -5,7 +5,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 
 // ------------------------------------------------------------
 // Debug-only store backing the Debug Panel toggles.
-// forceStoreUpdateOnLaunch and debugModeEnabled persist across reloads; the rest reset to OFF.
+// forceStoreUpdateOnLaunch, adsEnabled and debugModeEnabled persist across reloads; the rest reset to OFF.
 // ------------------------------------------------------------
 
 export type StoreUpdatePreview = "idle" | "upToDate" | "error";
@@ -21,6 +21,7 @@ interface DebugState {
   forceLocationChange: boolean;
   forceNoPrayerTimes: boolean;
   forceStoreUpdateOnLaunch: boolean;
+  adsEnabled: boolean;
   storeUpdatePreview: StoreUpdatePreview;
   supporterPreview: SupporterPreview;
   forceSupporterGift: boolean;
@@ -34,6 +35,7 @@ interface DebugState {
   toggleLocationChange: () => void;
   toggleNoPrayerTimes: () => void;
   toggleStoreUpdateOnLaunch: () => void;
+  toggleAds: () => void;
   toggleDebugMode: () => void;
   setStoreUpdatePreview: (value: StoreUpdatePreview) => void;
   setSupporterPreview: (value: SupporterPreview) => void;
@@ -53,6 +55,7 @@ export const useDebugStore = create<DebugState>()(
       forceLocationChange: false,
       forceNoPrayerTimes: false,
       forceStoreUpdateOnLaunch: false,
+      adsEnabled: true,
       storeUpdatePreview: "idle",
       supporterPreview: "idle",
       forceSupporterGift: false,
@@ -69,6 +72,7 @@ export const useDebugStore = create<DebugState>()(
       toggleLocationChange: () => set((s) => ({ forceLocationChange: !s.forceLocationChange })),
       toggleNoPrayerTimes: () => set((s) => ({ forceNoPrayerTimes: !s.forceNoPrayerTimes })),
       toggleStoreUpdateOnLaunch: () => set((s) => ({ forceStoreUpdateOnLaunch: !s.forceStoreUpdateOnLaunch })),
+      toggleAds: () => set((s) => ({ adsEnabled: !s.adsEnabled })),
       toggleDebugMode: () => set((s) => ({ debugModeEnabled: !s.debugModeEnabled })),
       setStoreUpdatePreview: (value) => set({ storeUpdatePreview: value }),
       setSupporterPreview: (value) => set({ supporterPreview: value }),
@@ -81,6 +85,7 @@ export const useDebugStore = create<DebugState>()(
       partialize: (state) => ({
         debugModeEnabled: state.debugModeEnabled,
         forceStoreUpdateOnLaunch: state.forceStoreUpdateOnLaunch,
+        adsEnabled: state.adsEnabled,
       }),
       onRehydrateStorage: () => (state) => {
         if (state) {

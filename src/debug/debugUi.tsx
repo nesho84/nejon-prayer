@@ -9,6 +9,7 @@ interface ToggleProps {
   label: string;
   color?: string;
   value: boolean;
+  redWhenOff?: boolean;
   hint?: string;
   onPress: () => void;
 }
@@ -46,6 +47,9 @@ interface SectionProps {
 }
 
 // How scenario-based features really trigger — shown under their ⓘ
+export const ADS_HINT =
+  "OFF hides the ad banner and loads no ads on this phone. Stays OFF across restarts, " +
+  "even with debug mode off, until you turn it on here.";
 export const STORE_UPDATE_LAUNCH_HINT =
   "When ON, every app start acts as if the store reported an update (no real check, no 5 s wait) — " +
   "so the launch order and the waits apply. Stays ON across restarts until you turn it off " +
@@ -195,8 +199,10 @@ export function DebugButton({ label, color, right, hint, onPress }: ButtonProps)
 // ------------------------------------------------------------
 // Debug row with an ON / OFF state badge
 // ------------------------------------------------------------
-export function DebugToggle({ label, color, value, hint, onPress }: ToggleProps) {
+export function DebugToggle({ label, color, value, redWhenOff, hint, onPress }: ToggleProps) {
   const theme = useThemeStore((state) => state.theme);
+  const offColor = redWhenOff ? theme.danger : theme.placeholder;
+  const offBg = redWhenOff ? theme.danger + "20" : theme.overlay;
   return (
     <DebugButton
       label={label}
@@ -206,8 +212,8 @@ export function DebugToggle({ label, color, value, hint, onPress }: ToggleProps)
       right={
         <Badge
           label={value ? "ON" : "OFF"}
-          color={value ? theme.islamicGreen : theme.placeholder}
-          bg={value ? theme.islamicGreen + "20" : theme.overlay}
+          color={value ? theme.islamicGreen : offColor}
+          bg={value ? theme.islamicGreen + "20" : offBg}
         />
       }
     />

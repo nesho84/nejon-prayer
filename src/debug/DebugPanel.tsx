@@ -58,6 +58,7 @@ import {
   UP_TO_DATE_HINT,
   STORE_UPDATE_HINT,
   STORE_UPDATE_LAUNCH_HINT,
+  ADS_HINT,
 } from "./debugUi";
 
 // Debug tools list — shown in the debug sheet ((modals)/debugTools), opened by DebugTab from any screen
@@ -78,6 +79,7 @@ export default function DebugPanel() {
   const forceLocationChange = useDebugStore((state) => state.forceLocationChange);
   const forceNoPrayerTimes = useDebugStore((state) => state.forceNoPrayerTimes);
   const forceStoreUpdateOnLaunch = useDebugStore((state) => state.forceStoreUpdateOnLaunch);
+  const adsEnabled = useDebugStore((state) => state.adsEnabled);
   const toggleHoliday = useDebugStore((state) => state.toggleHoliday);
   const toggleRamadanDay = useDebugStore((state) => state.toggleRamadanDay);
   const toggleFriday = useDebugStore((state) => state.toggleFriday);
@@ -86,6 +88,7 @@ export default function DebugPanel() {
   const toggleLocationChange = useDebugStore((state) => state.toggleLocationChange);
   const toggleNoPrayerTimes = useDebugStore((state) => state.toggleNoPrayerTimes);
   const toggleStoreUpdateOnLaunch = useDebugStore((state) => state.toggleStoreUpdateOnLaunch);
+  const toggleAds = useDebugStore((state) => state.toggleAds);
   const storeUpdatePreview = useDebugStore((state) => state.storeUpdatePreview);
   const setStoreUpdatePreview = useDebugStore((state) => state.setStoreUpdatePreview);
   const supporterPreview = useDebugStore((state) => state.supporterPreview);
@@ -164,6 +167,7 @@ export default function DebugPanel() {
       <DebugSection title="App">
         <DebugButton label="Turn Off Debug Mode" color={theme.danger} onPress={turnOffDebugMode} />
         <DebugButton label="Show Onboarding Screen" color={theme.info} onPress={() => useOnboardingStore.getState().setOnboarding(false)} />
+        <DebugToggle label="Toggle Ads" color={theme.danger} value={adsEnabled} redWhenOff hint={ADS_HINT} onPress={toggleAds} />
       </DebugSection>
 
       {/* Prayers */}
