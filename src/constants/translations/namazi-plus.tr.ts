@@ -330,7 +330,7 @@ export const NAMAZI_PLUS_TR: Record<Language, NamaziPlusTranslations> = {
       },
       eid: {
         name: "Prière de l'Aïd",
-        time: "Matin de l'Aïd al-Fitr et de l'Aïd al-Adha",
+        time: "Matin de l'Aïd el-Fitr et de l'Aïd el-Adha",
         description: "Une prière congregationnelle spéciale accomplie lors des deux fêtes de l'Aïd.",
         method: "2 rak'ats avec des takbirs supplémentaires — 7 takbirs en plus au premier rak'at et 5 au second. Suivis d'une khotba.",
         status: "Wajib (Hanafi) / Sunnah Mu'akkadah (autres écoles)",
