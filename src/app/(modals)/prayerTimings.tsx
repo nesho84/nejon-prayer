@@ -298,7 +298,6 @@ export default function PrayerTimingsScreen() {
                         )}
                     </View>
 
-
                     {/* Prayers List */}
                     <View style={styles.prayersRowContainer}>
                         {isLoading ? (

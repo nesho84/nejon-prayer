@@ -144,7 +144,6 @@ export default function HomePlaceholder() {
                         </View>
                     </TouchableOpacity>
 
-
                     {/* Status notice — what's missing + retry */}
                     <WarningNotice
                         title={tr.labels.prayersNotDownloaded}

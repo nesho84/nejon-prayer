@@ -373,7 +373,8 @@ const styles = StyleSheet.create({
   },
   // 30px circle
   monthArrow: {
-    padding: 4,  },
+    padding: 4,
+  },
   // Optical centring
   arrowBack: {
     transform: [{ translateX: -1 }],
