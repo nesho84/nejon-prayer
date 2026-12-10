@@ -116,7 +116,7 @@ describe('HolidaysScreen', () => {
     useHolidaysStore.setState({ loadHolidays });
     render(<HolidaysScreen />);
 
-    expect(screen.getByText('Holidays not downloaded')).toBeTruthy();
+    expect(screen.getByText('Islamic holidays not downloaded')).toBeTruthy();
     expect(screen.queryByText(/based on the Hijri calendar/)).toBeNull();
 
     await act(async () => {
