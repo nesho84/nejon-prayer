@@ -10,7 +10,7 @@ type MarkSource = 'home' | 'calendar' | 'notif-fg' | 'notif-bg' | 'unknown';
 
 // Per-prayer entry: status plus trace metadata (absent key = never touched)
 interface PrayerMark {
-  status: 'prayed' | null;    // same meaning as the old bare string; null = unmarked
+  status: 'prayed' | null;    // null = unmarked
   markedAt: string | null;    // en-GB formatted timestamp of last mark
   unmarkedAt: string | null;  // en-GB formatted timestamp of last unmark (kept after re-mark)
   source: MarkSource;         // origin of the last action

@@ -1,7 +1,7 @@
 import { HolidayName } from "@/types/holiday.types";
 import { Language } from "@/types/language.types";
 
-export type HolidaysTranslationsType = {
+export type HolidayTranslationType = {
   name: string;
   description: string;
   info: string;          // 2–3 sentences shown in the info modal
@@ -11,7 +11,7 @@ export type HolidaysTranslations = {
   headerTitle: string;
   headerSubtitle: string;
   footerText: string;
-  holidays: Record<HolidayName, HolidaysTranslationsType>;
+  holidays: Record<HolidayName, HolidayTranslationType>;
 };
 
 export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {

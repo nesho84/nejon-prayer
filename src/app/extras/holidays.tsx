@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
         marginBottom: 10,
     },
 
-    // Header: offsets match Ramazani's visible gaps (its countdown text is taller than title + subtitle)
+    // Header
     headerCard: {
         paddingTop: 18,
         paddingBottom: 14,
@@ -203,7 +203,6 @@ const styles = StyleSheet.create({
     },
 
     // Year badges (inside header)
-    // Extra margins match Ramazani's visible gaps around its text line
     yearLinks: {
         flexDirection: "row",
         justifyContent: "center",

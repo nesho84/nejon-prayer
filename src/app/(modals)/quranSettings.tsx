@@ -43,7 +43,7 @@ export default function QuranSettingsScreen() {
   const previewAyah = getSurahById(1)?.verses?.[0]?.text ?? PREVIEW_FALLBACK;
 
   // Refs
-  const ModalSheetRef = useRef<ModalSheetRef>(null);
+  const modalSheetRef = useRef<ModalSheetRef>(null);
 
   // ------------------------------------------------------------
   // Save changes to store and dismiss the Modal
@@ -51,7 +51,7 @@ export default function QuranSettingsScreen() {
   const handleSave = () => {
     if (tempArabicSize === arabicFontSize && tempTranslationSize === translationFontSize && tempArabicFontKey === arabicFontKey && tempSelectedEdition === selectedEditions[language]) {
       console.log("No changes detected, skipping save.");
-      ModalSheetRef.current?.close();
+      modalSheetRef.current?.close();
       return;
     }
     useQuranStore.getState().setQuranSettings({
@@ -63,14 +63,14 @@ export default function QuranSettingsScreen() {
       }),
     });
     console.log(`✅ Quran settings saved — Arabic: ${tempArabicSize}px, Translation: ${tempTranslationSize}px, Font: ${tempArabicFontKey}, Edition: ${tempSelectedEdition}`);
-    ModalSheetRef.current?.close();
+    modalSheetRef.current?.close();
   };
 
   // ------------------------------------------------------------
   // Handle close
   // ------------------------------------------------------------
   const handleClose = () => {
-    ModalSheetRef.current?.close();
+    modalSheetRef.current?.close();
   };
 
   // Fixed Footer with Cancel/Save buttons — a plain element, not a component
@@ -102,7 +102,7 @@ export default function QuranSettingsScreen() {
   // Main Content
   return (
     <ModalSheet
-      ref={ModalSheetRef}
+      ref={modalSheetRef}
       size="xxl"
       colors={{ sheetBackgroundColor: theme.bg2, handleColor: theme.handle }}
       footer={fixedFooter}

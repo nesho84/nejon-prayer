@@ -10,7 +10,7 @@ import { useMemo } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-interface TableType {
+interface TableRowType {
     name: string;
     sunnet: string;
     farz: string;
@@ -33,7 +33,7 @@ export default function NamaziTableScreen() {
     // ------------------------------------------------------------
     // Prayer table data
     // ------------------------------------------------------------
-    const prayerTableData: TableType[] = useMemo(() => {
+    const prayerTableData: TableRowType[] = useMemo(() => {
         return [
             { name: tr.prayers.Fajr, sunnet: "2", farz: "2", sunnet2: "", vitri: "" },
             { name: tr.prayers.Dhuhr, sunnet: "4", farz: "4", sunnet2: "2", vitri: "" },

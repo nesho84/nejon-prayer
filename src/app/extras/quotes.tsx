@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
   },
 
   // Action Buttons
-  // Cancel the invisible actionButton padding (tap area stays); bottom keeps 4 to match the text's top gap
+  // Cancels the buttons' padding
   actionsRow: {
     flexDirection: "row",
     justifyContent: "flex-end",

@@ -139,7 +139,7 @@ export default function SupporterBanner({ variant, onOpen, style }: Props) {
 }
 
 const styles = StyleSheet.create({
-  // Banner — fills the ad banner's slot: never taller than its 66px box
+  // Banner, max 66px tall
   banner: {
     height: 60,
     flexDirection: "row",
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     includeFontPadding: false,
   },
-  // 34px pressed circle + 7px each side keeps the old 48px slot
+  // 34px pressed circle
   closeButton: {
     marginHorizontal: 7,
   },

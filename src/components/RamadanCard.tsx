@@ -274,8 +274,8 @@ const styles = StyleSheet.create({
   tile: {
     flex: 1,
     borderRadius: 12,
-    overflow: "hidden",  // clips the inner Pressable's ripple to the rounded corners
-    // Transparent on the plain tiles, so all three keep the same height
+    overflow: "hidden",  // Clips the ripple
+    // Keeps the tiles the same height
     borderWidth: LINE_1PX,
     borderColor: "transparent",
   },

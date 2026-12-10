@@ -48,7 +48,7 @@ export default function PrayerTimingsScreen() {
     const [showDatePicker, setShowDatePicker] = useState(false);
 
     // Refs
-    const ModalSheetRef = useRef<ModalSheetRef>(null);
+    const modalSheetRef = useRef<ModalSheetRef>(null);
 
     // Derived date info
     const selectedDateKey = toDateKey(selectedDate);
@@ -169,7 +169,7 @@ export default function PrayerTimingsScreen() {
     // Handle close
     // ------------------------------------------------------------
     const handleClose = () => {
-        ModalSheetRef.current?.close();
+        modalSheetRef.current?.close();
     }
 
     // ------------------------------------------------------------
@@ -210,7 +210,7 @@ export default function PrayerTimingsScreen() {
     // Main Content
     return (
         <ModalSheet
-            ref={ModalSheetRef}
+            ref={modalSheetRef}
             size="xxl"
             colors={{ sheetBackgroundColor: theme.bg2, handleColor: theme.handle }}
             footer={fixedFooter}

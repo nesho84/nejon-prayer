@@ -16,7 +16,7 @@ interface Props {
   daysDisabled?: boolean; // day cells don't open the timings modal (no prayer times yet)
 }
 
-// Month view goes back this far (tracking keeps a rolling year)
+// Month view goes back this far (tracking keeps about 13 months)
 const MAX_MONTHS_BACK = 12;
 
 const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     marginLeft: 4,
     includeFontPadding: false,
-    // With numberOfLines + adjustsFontSizeToFit: shrinks beside the toggle instead of running under it
+    // Shrinks beside the toggle
     flexShrink: 1,
   },
 
@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 
-  // Weeek & Month Grid
+  // Week & Month Grid
   gridContainer: {
     gap: 0,
   },
@@ -357,7 +357,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingTop: 6,
   },
-  // Month nav: 1 day column each side, the badge spans the middle 5
+  // Month nav
   monthNavRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
   // 30px circle
   monthArrow: {
     padding: 4,  },
-  // Optical centring: chevrons nudged 1px toward their point
+  // Optical centring
   arrowBack: {
     transform: [{ translateX: -1 }],
   },
@@ -390,15 +390,15 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     gap: 6,
   },
-  // Month view: a bit bigger, less rounded; arrows' height
+  // Month view
   monthBadgeMonthView: {
     height: 30,
-    // 2 physical px: LINE_1PX looked heavy, a hairline made the corners jagged
+    // 2 physical px
     borderWidth: StyleSheet.hairlineWidth * 2,
     borderRadius: 12,
     paddingHorizontal: 12,
   },
-  // top: Android draws the icon and text slightly high (measured)
+  // Optical centring
   monthBadgeIcon: {
     top: 0.3,
   },

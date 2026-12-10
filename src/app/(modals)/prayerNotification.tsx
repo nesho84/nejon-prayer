@@ -23,7 +23,7 @@ interface TimeOptionType {
     offset: number;
 }
 
-interface SoundsOptionType {
+interface SoundOptionType {
     id: number;
     name: string;
     file: string;
@@ -51,7 +51,7 @@ export default function PrayerNotificationScreen() {
 
     // Refs
     const playTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const ModalSheetRef = useRef<ModalSheetRef>(null);
+    const modalSheetRef = useRef<ModalSheetRef>(null);
 
     // Determine if this is a prayer or event
     const isPrayer = MAIN_PRAYERS.includes(prayerName as PrayerName);
@@ -71,7 +71,7 @@ export default function PrayerNotificationScreen() {
     }, [tr]);
 
     // Sound options data
-    const SOUND_OPTIONS: SoundsOptionType[] = useMemo(() => {
+    const SOUND_OPTIONS: SoundOptionType[] = useMemo(() => {
         const all = [
             { id: 1, name: tr.labels.noSound, file: '' }, // icon in the translations
             { id: 2, name: `Azan 1 (${tr.labels.short})`, file: SOUNDS.azan1_short },
@@ -173,7 +173,7 @@ export default function PrayerNotificationScreen() {
         const stored = prayers?.[prayerName as PrayerType] || events?.[prayerName as PrayerEventType] || { enabled: false, offset: 0, sound: SOUNDS.azan1_short };
         if (enabled === stored.enabled && selectedOffset === stored.offset && selectedSound === stored.sound) {
             console.log("No changes detected, skipping save.");
-            ModalSheetRef.current?.close();
+            modalSheetRef.current?.close();
             return;
         }
 
@@ -187,7 +187,7 @@ export default function PrayerNotificationScreen() {
             useNotificationsStore.getState().setEvent(prayerName as PrayerEventType, settings);
         }
 
-        ModalSheetRef.current?.close();
+        modalSheetRef.current?.close();
     };
 
     // ------------------------------------------------------------
@@ -198,7 +198,7 @@ export default function PrayerNotificationScreen() {
         if (playTimeoutRef.current) {
             clearTimeout(playTimeoutRef.current);
         }
-        ModalSheetRef.current?.close();
+        modalSheetRef.current?.close();
     };
 
     // Dont render if no valid prayer name in params
@@ -234,7 +234,7 @@ export default function PrayerNotificationScreen() {
     // Main Content
     return (
         <ModalSheet
-            ref={ModalSheetRef}
+            ref={modalSheetRef}
             size="full" // default
             colors={{ sheetBackgroundColor: theme.bg2, handleColor: theme.handle }}
             footer={fixedFooter}
