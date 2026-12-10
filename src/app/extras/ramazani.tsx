@@ -5,6 +5,7 @@ import { RAMAZANI_TR } from "@/constants/translations/ramazani.tr";
 import { getRamadanStatus } from "@/services/holidaysService";
 import { useHolidaysStore } from "@/store/holidaysStore";
 import { useLanguageStore } from "@/store/languageStore";
+import { usePrayersStore } from "@/store/prayersStore";
 import { useThemeStore } from "@/store/themeStore";
 import { formatDate, keyToDate, toDateKey } from "@/utils/datetime";
 import { copyText, shareText } from "@/utils/system";
@@ -48,6 +49,9 @@ export default function RamadanScreen() {
     const language = useLanguageStore((state) => state.language);
     const yearlyHolidays = useHolidaysStore((state) => state.yearlyHolidays);
     const ramazaniTr = RAMAZANI_TR[language] ?? RAMAZANI_TR.en;
+
+    // Prayers store (keeps today in sync after midnight)
+    const prayerTimesDate = usePrayersStore((state) => state.prayerTimesDate);
 
     // Local state
     const [expandedTipId, setExpandedTipId] = useState<number | null>(null);
@@ -122,7 +126,7 @@ export default function RamadanScreen() {
             return `${weekday}, ${date}`;
         };
 
-        const status = yearlyHolidays ? getRamadanStatus(yearlyHolidays, toDateKey()) : null;
+        const status = yearlyHolidays ? getRamadanStatus(yearlyHolidays, prayerTimesDate ?? toDateKey()) : null;
         if (status?.phase === "before") {
             return {
                 label: ramazaniTr.untilRamadan,
@@ -140,7 +144,7 @@ export default function RamadanScreen() {
             };
         }
         return { label: ramazaniTr.headerTitle, value: null, unit: "", footer: ramazaniTr.headerSubtitle };
-    }, [yearlyHolidays, ramazaniTr, tr]);
+    }, [yearlyHolidays, prayerTimesDate, ramazaniTr, tr]);
 
     // ------------------------------------------------------------
     // Toggle tip accordion

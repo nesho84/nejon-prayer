@@ -1,6 +1,7 @@
 import RamadanScreen from '@/app/extras/ramazani';
 import { useHolidaysStore } from '@/store/holidaysStore';
 import { useLanguageStore } from '@/store/languageStore';
+import { usePrayersStore } from '@/store/prayersStore';
 import { useThemeStore } from '@/store/themeStore';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
@@ -64,6 +65,7 @@ beforeEach(() => {
   useThemeStore.setState({ theme: mockTheme, resolvedTheme: 'light' as any });
   useLanguageStore.setState({ tr: mockTr, language: 'en' as any });
   useHolidaysStore.setState({ yearlyHolidays: null });
+  usePrayersStore.setState({ prayerTimesDate: null });
   jest.clearAllMocks();
 });
 
@@ -136,6 +138,15 @@ describe('RamadanScreen', () => {
     expect(screen.getByText(/^66/)).toBeTruthy();
     expect(screen.getByText(' days')).toBeTruthy();
     expect(screen.getByText('Starts Monday, 8 February 2027')).toBeTruthy();
+  });
+
+  it('updates the countdown when the day changes while open', () => {
+    useHolidaysStore.setState({ yearlyHolidays: { ramadan_start: ['2027-02-08'], eid_fitr: ['2027-03-09'] } });
+    usePrayersStore.setState({ prayerTimesDate: '2026-12-04' });
+    render(<RamadanScreen />);
+    expect(screen.getByText(/^66/)).toBeTruthy();
+    act(() => usePrayersStore.setState({ prayerTimesDate: '2026-12-05' }));
+    expect(screen.getByText(/^65/)).toBeTruthy();
   });
 
   it('renders the current day during Ramadan', () => {
