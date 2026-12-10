@@ -98,7 +98,7 @@ describe('RamadanScreen', () => {
     expect(screen.getByText('Iftar duas')).toBeTruthy();
     expect(screen.getByText(/^Allahumma laka sumtu wa bika amantu/)).toBeTruthy();
     expect(screen.getByText(/^O Allah, I fasted for You, I believe in You/)).toBeTruthy();
-    expect(screen.getByText(/^Dhahaba al-zama'u/)).toBeTruthy();
+    expect(screen.getByText(/^Dhahaba az-zama'u/)).toBeTruthy();
     expect(screen.getByText(/^The thirst is gone/)).toBeTruthy();
     expect(screen.getByText(/^Allahumma inni as'aluka bi rahmatika/)).toBeTruthy();
     expect(screen.getByText(/^O Allah, I ask You by Your mercy/)).toBeTruthy();
@@ -115,7 +115,7 @@ describe('RamadanScreen', () => {
     expect(Share.share).toHaveBeenCalledWith(
       {
         title: 'Iftar duas',
-        message: expect.stringMatching(/^Iftar duas\n\nDhahaba al-zama'u.+\n\nThe thirst is gone/),
+        message: expect.stringMatching(/^Iftar duas\n\nDhahaba az-zama'u.+\n\nThe thirst is gone/),
       },
       { dialogTitle: 'Iftar duas', subject: 'Iftar duas' }
     );
