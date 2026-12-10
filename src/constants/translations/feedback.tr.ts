@@ -243,7 +243,7 @@ export const FEEDBACK_TR: Record<Language, FeedbackTranslations> = {
       quran_audio: "Dëgjimi i Kur'anit",
       guides: "Abdesi & Namazi",
       tesbih: "Tesbih",
-      calendar: "Ramazani & Festat",
+      calendar: "Festat Islame & Ramazani",
       quotes: "Ajete & Hadithe",
     },
     improve: {
