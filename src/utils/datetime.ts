@@ -33,10 +33,11 @@ export const formatDate = (time: number, locale: string, options: Intl.DateTimeF
 
 // ------------------------------------------------------------
 // Formats a date key in full, as in the Home date header (e.g. "E Hënë, 08 Shkurt 2027")
+// Words are capitalized, but not the Macedonian year mark ("2027 г.")
 // ------------------------------------------------------------
 export const formatDateKeyLong = (dateKey: string, locale: string): string => {
   return formatDate(keyToDate(dateKey).getTime(), locale, { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })
-    .replace(/^\p{L}|\s\p{L}/gu, c => c.toUpperCase());
+    .replace(/^\p{L}|\s\p{L}(?!\.)/gu, c => c.toUpperCase());
 };
 
 // ------------------------------------------------------------

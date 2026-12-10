@@ -31,6 +31,11 @@ describe('formatDateKeyLong', () => {
   it('adds the weekday and capitalizes the words', () => {
     expect(formatDateKeyLong('2027-02-08', 'en-GB')).toBe('Monday, 08 February 2027');
     expect(formatDateKeyLong('2027-02-08', 'sq-AL')).toBe('E Hënë, 08 Shkurt 2027');
+    expect(formatDateKeyLong('2027-02-08', 'bs')).toBe('Ponedjeljak, 08. Februar 2027.');
+  });
+
+  it('leaves the Macedonian year mark lowercase', () => {
+    expect(formatDateKeyLong('2027-02-08', 'mk-MK')).toBe('Понеделник, 08 Февруари 2027 г.');
   });
 });
 

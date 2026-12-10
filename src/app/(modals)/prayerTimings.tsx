@@ -253,7 +253,7 @@ export default function PrayerTimingsScreen() {
                                     day: "numeric",
                                     month: "long",
                                     year: "numeric",
-                                }).replace(/^\p{L}|\s\p{L}/gu, c => c.toUpperCase())}
+                                }).replace(/^\p{L}|\s\p{L}(?!\.)/gu, c => c.toUpperCase())}
                             </Text>
                             <Ionicons name="chevron-down" size={18} color={theme.text2} />
                         </TouchableOpacity>

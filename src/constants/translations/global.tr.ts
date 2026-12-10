@@ -1111,7 +1111,7 @@ export const GLOBAL_TR = {
             language: "Jezik",
             location: "Lokacija",
             notifications: "Obavještenja",
-            localeDate: "hr-HR", // "bs-BA" is unsupported; hr-HR is near-identical
+            localeDate: "bs", // "bs-BA" is unsupported
             locationButtonText1: "Ažuriraj lokaciju",
             locationButtonText2: "Postavi lokaciju",
             locationOff: "Dozvola za lokaciju je isključena. Dodirnite ispod za otvaranje postavki i dozvolu pristupa.",
@@ -1898,7 +1898,7 @@ export const GLOBAL_TR = {
             gpsOfflineWarningMessage: "بدون إنترنت قد يستغرق GPS عدة دقائق ولا يعمل إلا في الأماكن المفتوحة.\n\nلنتائج أسرع، اتصل بالإنترنت أولًا.",
             // Holidays
             daysUntil: "في",
-            days: "أيام",
+            days: "يوم",
             // Compass
             compasAligned: "متجه نحو القبلة",
             compasNotAligned: "قم بتدوير الجهاز حتى يشير السهم للأعلى",
