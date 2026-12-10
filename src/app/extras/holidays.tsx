@@ -1,13 +1,16 @@
 import AppCard from "@/components/AppCard";
 import AppLayout from "@/components/AppLayout";
 import HolidaysCard from "@/components/HolidaysCard";
+import WarningNotice from "@/components/WarningNotice";
 import { globalStyles } from "@/constants/styles";
 import { HOLIDAYS_TR } from "@/constants/translations/holidays.tr";
+import { useDeviceSettingsStore } from "@/store/deviceSettingsStore";
 import { useHolidaysStore } from "@/store/holidaysStore";
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
 import { ALL_HOLIDAYS, HolidayName } from "@/types/holiday.types";
 import { toDateKey } from "@/utils/datetime";
+import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { FlashList } from "@shopify/flash-list";
 import { useCallback, useMemo, useState } from "react";
@@ -26,7 +29,9 @@ export default function HolidaysScreen() {
     // Stores
     const theme = useThemeStore((state) => state.theme);
     const language = useLanguageStore((state) => state.language);
+    const tr = useLanguageStore((state) => state.tr);
     const yearlyHolidays = useHolidaysStore((state) => state.yearlyHolidays);
+    const isLoading = useHolidaysStore((state) => state.isLoading);
     const holidaysTr = HOLIDAYS_TR[language] ?? HOLIDAYS_TR.en;
 
     // Local state
@@ -94,6 +99,14 @@ export default function HolidaysScreen() {
         [AVAILABLE_YEARS]);
 
     // ------------------------------------------------------------
+    // Retry the download (re-check the internet first)
+    // ------------------------------------------------------------
+    const handleRetry = async () => {
+        await useDeviceSettingsStore.getState().syncDeviceSettings();
+        useHolidaysStore.getState().loadHolidays();
+    };
+
+    // ------------------------------------------------------------
     // Render item — the card owns the info/share actions
     // ------------------------------------------------------------
     const renderItem = useCallback(({ item }: { item: HolidayItem }) => (
@@ -121,7 +134,7 @@ export default function HolidaysScreen() {
                             <AppCard
                                 style={[
                                     globalStyles.headerCard,
-                                    styles.headerCard,
+                                    AVAILABLE_YEARS.length > 1 ? styles.headerCard : {},
                                     { borderColor: theme.gray, backgroundImage: `linear-gradient(160deg, ${theme.gray}40 0%, ${theme.card} 70%)` },
                                 ]}
                             >
@@ -167,14 +180,24 @@ export default function HolidaysScreen() {
                             </AppCard>
                         }
                         renderItem={renderItem}
-                        ListFooterComponent={
+                        ListEmptyComponent={
+                            // Dates not downloaded
+                            <WarningNotice
+                                title={holidaysTr.noDates}
+                                text={holidaysTr.noDatesText}
+                                buttonText={isLoading ? tr.labels.loading : tr.buttons.retry}
+                                buttonIcon={<Ionicons name="refresh" size={18} color={theme.accent} />}
+                                onPress={handleRetry}
+                            />
+                        }
+                        ListFooterComponent={ITEMS.length > 0 ? (
                             // FOOTER
                             <AppCard style={[styles.footerCard, { backgroundColor: theme.card, borderLeftColor: theme.placeholder }]}>
                                 <Text style={[styles.footerText, { color: theme.placeholder }]}>
                                     {holidaysTr.footerText}
                                 </Text>
                             </AppCard>
-                        }
+                        ) : null}
                         contentContainerStyle={{ paddingTop: topInset, paddingBottom: bottomInset }}
                         showsVerticalScrollIndicator={false}
                     />

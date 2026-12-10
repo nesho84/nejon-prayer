@@ -7,16 +7,18 @@ jest.mock('@/store/deviceSettingsStore', () => ({ useDeviceSettingsStore: jest.f
 jest.mock('@/store/holidaysStore', () => ({ useHolidaysStore: jest.fn() }));
 
 let deviceReady: boolean;
+let internet: boolean;
 let holidaysReady: boolean;
 let mockLoadHolidays: jest.Mock;
 
 beforeEach(() => {
   jest.clearAllMocks();
   deviceReady = true;
+  internet = true;
   holidaysReady = true;
   mockLoadHolidays = jest.fn();
   (useDeviceSettingsStore as unknown as jest.Mock).mockImplementation((selector: Function) =>
-    selector({ isReady: deviceReady })
+    selector({ isReady: deviceReady, internetConnection: internet })
   );
   // Hook form supplies readiness; the effect calls loadHolidays via getState()
   (useHolidaysStore as unknown as jest.Mock).mockImplementation((selector: Function) =>
@@ -31,6 +33,14 @@ describe('useHolidaysSync', () => {
   it('calls loadHolidays once when both stores are ready', () => {
     renderHook(() => useHolidaysSync());
     expect(mockLoadHolidays).toHaveBeenCalledTimes(1);
+  });
+
+  it('calls loadHolidays again when the internet comes back', () => {
+    internet = false;
+    const { rerender } = renderHook(() => useHolidaysSync());
+    internet = true;
+    rerender({});
+    expect(mockLoadHolidays).toHaveBeenCalledTimes(2);
   });
 
   it('does not call loadHolidays when the holidays store is not ready', () => {

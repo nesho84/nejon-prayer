@@ -1,4 +1,5 @@
 import HolidaysScreen from '@/app/extras/holidays';
+import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
 import { useHolidaysStore } from '@/store/holidaysStore';
 import { useLanguageStore } from '@/store/languageStore';
 import { useModalStore } from '@/store/modalStore';
@@ -12,9 +13,8 @@ jest.mock('@/store/storage', () => ({
   mmkvStorage: { getItem: jest.fn(() => null), setItem: jest.fn(), removeItem: jest.fn() },
 }));
 // holidaysStore → deviceSettingsStore → react-native-notify-kit (native, unavailable in jest).
-// The screen never calls loadHolidays, so a light getState stub is enough.
 jest.mock('@/store/deviceSettingsStore', () => ({
-  useDeviceSettingsStore: { getState: jest.fn(() => ({ internetConnection: true })) },
+  useDeviceSettingsStore: { getState: jest.fn() },
 }));
 // system.ts (shareText) imports react-native-notify-kit directly, which is native/unavailable in jest.
 jest.mock('react-native-notify-kit', () => ({ __esModule: true, default: {} }));
@@ -53,18 +53,24 @@ jest.mock('@react-native-vector-icons/feather/static', () => {
   const { View } = require('react-native');
   return { Feather: ({ name }: any) => React.createElement(View, { testID: `feather-${name}` }) };
 });
+jest.mock('@react-native-vector-icons/ionicons/static', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  return { Ionicons: ({ name }: any) => React.createElement(View, { testID: `icon-${name}` }) };
+});
 // Render header, items and footer so the year badges (header) are testable
 jest.mock('@shopify/flash-list', () => {
   const React = require('react');
   const { View } = require('react-native');
   return {
     FlashList: React.forwardRef(
-      ({ data, renderItem, ListHeaderComponent, ListFooterComponent }: any, _ref: any) =>
+      ({ data, renderItem, ListHeaderComponent, ListEmptyComponent, ListFooterComponent }: any, _ref: any) =>
         React.createElement(
           View,
           null,
           ListHeaderComponent ? React.createElement(View, null, ListHeaderComponent) : null,
           data?.map((item: any, i: number) => React.createElement(View, { key: i }, renderItem({ item }))),
+          !data?.length && ListEmptyComponent ? React.createElement(View, null, ListEmptyComponent) : null,
           ListFooterComponent ? React.createElement(View, null, ListFooterComponent) : null,
         )
     ),
@@ -100,6 +106,24 @@ describe('HolidaysScreen', () => {
     setHolidays({ eid_fitr: ['2026-12-10'] });
     render(<HolidaysScreen />);
     expect(screen.getByText('Islamic Holidays')).toBeTruthy();
+  });
+
+  it('shows the retry box instead of the footer when the dates are not downloaded', async () => {
+    const syncDeviceSettings = jest.fn(() => Promise.resolve());
+    const loadHolidays = jest.fn();
+    (useDeviceSettingsStore.getState as jest.Mock).mockReturnValue({ syncDeviceSettings });
+    setHolidays(null);
+    useHolidaysStore.setState({ loadHolidays });
+    render(<HolidaysScreen />);
+
+    expect(screen.getByText('Holidays not downloaded')).toBeTruthy();
+    expect(screen.queryByText(/based on the Hijri calendar/)).toBeNull();
+
+    await act(async () => {
+      fireEvent.press(screen.getByText('Retry'));
+    });
+    expect(syncDeviceSettings).toHaveBeenCalledTimes(1);
+    expect(loadHolidays).toHaveBeenCalledTimes(1);
   });
 
   it('hides year badges when only one year is available', () => {

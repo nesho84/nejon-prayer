@@ -83,6 +83,14 @@ describe('holidaysStore — loadHolidays', () => {
     expect(useHolidaysStore.getState().fetchedYear).toBeNull();
   });
 
+  it('does not fetch again while a download is running', async () => {
+    useHolidaysStore.setState({ isLoading: true });
+    await useHolidaysStore.getState().loadHolidays();
+
+    expect(mockGetYearlyHolidays).not.toHaveBeenCalled();
+    expect(useHolidaysStore.getState().isLoading).toBe(true);
+  });
+
   it('fetch failure: does not crash, leaves data null and resets isLoading', async () => {
     mockGetYearlyHolidays.mockRejectedValue(new Error('network down'));
     await expect(useHolidaysStore.getState().loadHolidays()).resolves.toBeUndefined();

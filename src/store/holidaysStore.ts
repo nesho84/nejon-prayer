@@ -27,6 +27,9 @@ export const useHolidaysStore = create<HolidaysState>()(
 
       // Load all known holidays for current + next Hijri year — once per year
       loadHolidays: async () => {
+        // Already downloading — skip
+        if (get().isLoading) return;
+
         try {
           const internetConnection = useDeviceSettingsStore.getState().internetConnection;
 

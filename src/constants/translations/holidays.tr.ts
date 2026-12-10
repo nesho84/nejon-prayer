@@ -11,6 +11,8 @@ export type HolidaysTranslations = {
   headerTitle: string;
   headerSubtitle: string;
   footerText: string;
+  noDates: string;
+  noDatesText: string;
   holidays: Record<HolidayName, HolidayTranslationType>;
 };
 
@@ -19,6 +21,8 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     headerTitle: "Islamic Holidays",
     headerSubtitle: "Key dates of the Islamic calendar",
     footerText: "Dates are calculated based on the Hijri calendar and may vary by one day depending on moon sighting.",
+    noDates: "Holidays not downloaded",
+    noDatesText: "Turn on the internet, then tap Retry.",
     holidays: {
       hijri_new_year: {
         name: "Islamic New Year",
@@ -76,6 +80,8 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     headerTitle: "Islamische Feiertage",
     headerSubtitle: "Wichtige Daten des islamischen Kalenders",
     footerText: "Die Daten werden nach dem Hijri-Kalender berechnet und können je nach Mondbeobachtung um einen Tag abweichen.",
+    noDates: "Feiertage nicht geladen",
+    noDatesText: "Internet einschalten, dann auf Wiederholen tippen.",
     holidays: {
       hijri_new_year: {
         name: "Islamisches Neujahr",
@@ -133,6 +139,8 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     headerTitle: "Fêtes islamiques",
     headerSubtitle: "Dates clés du calendrier islamique",
     footerText: "Les dates sont calculées selon le calendrier hégirien et peuvent varier d'un jour selon l'observation de la lune.",
+    noDates: "Fêtes non téléchargées",
+    noDatesText: "Activez Internet, puis touchez Réessayer.",
     holidays: {
       hijri_new_year: {
         name: "Nouvel An islamique",
@@ -190,6 +198,8 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     headerTitle: "Festat Islame",
     headerSubtitle: "Datat kryesore të kalendarit islamik",
     footerText: "Datat llogariten bazuar në kalendarin Hixhri dhe mund të ndryshojnë me një ditë në varësi të vëzhgimit të hënës.",
+    noDates: "Festat nuk janë shkarkuar",
+    noDatesText: "Aktivizo internetin, pastaj shtyp Riprovo.",
     holidays: {
       hijri_new_year: {
         name: "Viti i ri Islamik",
@@ -247,6 +257,8 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     headerTitle: "Islamski praznici",
     headerSubtitle: "Ključni datumi islamskog kalendara",
     footerText: "Datumi se računaju prema hidžretskom kalendaru i mogu varirati za jedan dan ovisno o posmatranju Mjeseca.",
+    noDates: "Praznici nisu preuzeti",
+    noDatesText: "Uključi internet, pa dodirni Pokušaj ponovo.",
     holidays: {
       hijri_new_year: {
         name: "Islamska Nova godina",
@@ -304,6 +316,8 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     headerTitle: "Исламски празници",
     headerSubtitle: "Клучни датуми на исламскиот календар",
     footerText: "Датумите се пресметуваат врз основа на хиџретскиот календар и може да варираат за еден ден во зависност од набљудувањето на Месечината.",
+    noDates: "Празниците не се преземени",
+    noDatesText: "Вклучи интернет, потоа допри Обиди се повторно.",
     holidays: {
       hijri_new_year: {
         name: "Исламска Нова година",
@@ -361,6 +375,8 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     headerTitle: "İslami Bayramlar",
     headerSubtitle: "İslam takviminin önemli tarihleri",
     footerText: "Tarihler Hicri takvime göre hesaplanmaktadır ve ay gözlemine bağlı olarak bir gün farklılık gösterebilir.",
+    noDates: "Bayramlar indirilmedi",
+    noDatesText: "İnterneti açın, sonra Tekrar dene düğmesine dokunun.",
     holidays: {
       hijri_new_year: {
         name: "Hicri Yılbaşı",
@@ -418,6 +434,8 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     headerTitle: "الأعياد الإسلامية",
     headerSubtitle: "التواريخ الرئيسية للتقويم الإسلامي",
     footerText: "تُحسب التواريخ وفقاً للتقويم الهجري وقد تختلف بيوم واحد تبعاً لرؤية الهلال.",
+    noDates: "لم يتم تنزيل الأعياد",
+    noDatesText: "فعّل الإنترنت، ثم اضغط إعادة المحاولة.",
     holidays: {
       hijri_new_year: {
         name: "رأس السنة الهجرية",
