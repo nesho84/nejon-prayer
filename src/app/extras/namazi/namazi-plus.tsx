@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "flex-end",
     gap: 8,
-    marginRight: -10,
+    marginRight: -8,
     marginTop: -3.5,
     marginBottom: -5.5,
   },
