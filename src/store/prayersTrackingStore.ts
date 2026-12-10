@@ -36,8 +36,8 @@ interface PrayersTrackingState {
   setCelebrated: (dateKey: string) => void;
 }
 
-// Covers the oldest month the progress card can show (12 back, from its 1st; max 396 days)
-const KEEP_DAYS = 397;
+// Covers the oldest month the progress card can show (12 back: max 396 days, plus 6 faded days before its 1st)
+const KEEP_DAYS = 403;
 
 // Remove entries older than KEEP_DAYS; save the run reaching into them
 export const cleanOldEntries = (tracking: TrackingRecord, deletedDays: DeletedDaysInRow | null) => {

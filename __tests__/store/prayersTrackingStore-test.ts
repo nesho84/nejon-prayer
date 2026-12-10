@@ -193,34 +193,34 @@ describe('cleanOldEntries', () => {
     expect(cleanOldEntries(tracking, null).tracking).toEqual(tracking);
   });
 
-  it('keeps an entry from exactly 397 days ago (boundary — equal to cutoff)', () => {
-    // 397 days before 2026-05-22 = 2025-04-20
-    const tracking = { '2025-04-20': { Asr: prayed() } };
+  it('keeps an entry from exactly 403 days ago (boundary — equal to cutoff)', () => {
+    // 403 days before 2026-05-22 = 2025-04-14
+    const tracking = { '2025-04-14': { Asr: prayed() } };
     expect(cleanOldEntries(tracking, null).tracking).toEqual(tracking);
   });
 
-  it('removes an entry from 398 days ago', () => {
-    // 398 days before 2026-05-22 = 2025-04-19
-    const tracking = { '2025-04-19': { Maghrib: prayed() } };
+  it('removes an entry from 404 days ago', () => {
+    // 404 days before 2026-05-22 = 2025-04-13
+    const tracking = { '2025-04-13': { Maghrib: prayed() } };
     expect(cleanOldEntries(tracking, null).tracking).toEqual({});
   });
 
   it('removes old entries and keeps recent ones', () => {
     const tracking = {
       '2025-01-01': { Fajr: prayed() },
-      '2025-04-19': { Dhuhr: prayed() },
-      '2025-04-20': { Asr: prayed() },
+      '2025-04-13': { Dhuhr: prayed() },
+      '2025-04-14': { Asr: prayed() },
       '2026-05-22': { Isha: prayed() },
     };
     expect(cleanOldEntries(tracking, null).tracking).toEqual({
-      '2025-04-20': { Asr: prayed() },
+      '2025-04-14': { Asr: prayed() },
       '2026-05-22': { Isha: prayed() },
     });
   });
 });
 
 describe('cleanOldEntries — deleted days in a row', () => {
-  // Newest deleted day on 2026-05-22 is 2025-04-19
+  // Newest deleted day on 2026-05-22 is 2025-04-13
   const fullDay = () => ({ Fajr: prayed(), Dhuhr: prayed(), Asr: prayed(), Maghrib: prayed(), Isha: prayed() });
 
   beforeEach(() => {
@@ -233,27 +233,27 @@ describe('cleanOldEntries — deleted days in a row', () => {
   });
 
   it('saves the run that ends on the newest deleted day', () => {
-    const tracking = { '2025-04-19': fullDay(), '2025-04-18': fullDay(), '2025-04-17': { Fajr: prayed() } };
-    expect(cleanOldEntries(tracking, null).deletedDays).toEqual({ days: 2, lastKey: '2025-04-19' });
+    const tracking = { '2025-04-13': fullDay(), '2025-04-12': fullDay(), '2025-04-11': { Fajr: prayed() } };
+    expect(cleanOldEntries(tracking, null).deletedDays).toEqual({ days: 2, lastKey: '2025-04-13' });
   });
 
   it('saves nothing when the newest deleted day is not complete', () => {
-    const tracking = { '2025-04-19': { Fajr: prayed() }, '2025-04-18': fullDay() };
+    const tracking = { '2025-04-13': { Fajr: prayed() }, '2025-04-12': fullDay() };
     expect(cleanOldEntries(tracking, null).deletedDays).toBeNull();
   });
 
   it('adds the earlier deleted days when the run reaches it', () => {
-    const tracking = { '2025-04-19': fullDay() };
-    expect(cleanOldEntries(tracking, { days: 10, lastKey: '2025-04-18' }).deletedDays).toEqual({ days: 11, lastKey: '2025-04-19' });
+    const tracking = { '2025-04-13': fullDay() };
+    expect(cleanOldEntries(tracking, { days: 10, lastKey: '2025-04-12' }).deletedDays).toEqual({ days: 11, lastKey: '2025-04-13' });
   });
 
   it('adds every deleted day when the app was not opened for a few days', () => {
-    const tracking = { '2025-04-19': fullDay(), '2025-04-18': fullDay(), '2025-04-17': fullDay() };
-    expect(cleanOldEntries(tracking, { days: 5, lastKey: '2025-04-16' }).deletedDays).toEqual({ days: 8, lastKey: '2025-04-19' });
+    const tracking = { '2025-04-13': fullDay(), '2025-04-12': fullDay(), '2025-04-11': fullDay() };
+    expect(cleanOldEntries(tracking, { days: 5, lastKey: '2025-04-10' }).deletedDays).toEqual({ days: 8, lastKey: '2025-04-13' });
   });
 
   it('keeps the same deleted days when it runs twice on the same day', () => {
-    const deletedDays = { days: 11, lastKey: '2025-04-19' };
+    const deletedDays = { days: 11, lastKey: '2025-04-13' };
     expect(cleanOldEntries({}, deletedDays).deletedDays).toEqual(deletedDays);
   });
 });
