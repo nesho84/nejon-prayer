@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   },
 
   // Prayer rows
-  // Soft shadow below the open header instead of a divider
+  // Shadow below the open header
   expandedHeader: {
     zIndex: 1,
     shadowOffset: { width: 0, height: 1 },
@@ -240,10 +240,12 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 12,
   },
+  // Nudged to align with the text below
   itemIcon: {
     width: 36,
     height: 36,
     borderRadius: 12,
+    transform: [{ translateX: -2 }],
     alignItems: "center",
     justifyContent: "center",
   },
@@ -282,7 +284,7 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     fontWeight: "400",
   },
-  // Cancel the invisible actionButton padding (tap area stays); bottom keeps 4 to match the text's top gap
+  // Cancels the buttons' padding
   actionsRow: {
     flexDirection: "row",
     justifyContent: "flex-end",
