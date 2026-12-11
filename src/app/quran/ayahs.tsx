@@ -68,6 +68,8 @@ export default function AyahsScreen() {
   const flashListRef = useRef<FlashListRef<Verse>>(null);
   const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasScrolledRef = useRef(false);
+  // Counts the Khatam once, however often its button is tapped
+  const [khatamCompleted, setKhatamCompleted] = useState(false);
   const userInteractedRef = useRef(false);
 
   // Safe area insets
@@ -208,7 +210,9 @@ export default function AyahsScreen() {
           <Pressable
             style={({ pressed }) => [styles.footerCardContent, { opacity: pressed ? 0.7 : 1 }]}
             android_ripple={{ color: theme.pressed, borderless: false }}
+            disabled={khatamCompleted}
             onPress={() => {
+              setKhatamCompleted(true);
               completeKhatam();
               const { khatamCount } = useQuranStore.getState();
               Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -320,7 +324,7 @@ export default function AyahsScreen() {
         </Pressable>
       </View>
     );
-  }, [surahIdNum, mode, theme, tr, getSurahById, setLastKhatam, completeKhatam, handleShare]);
+  }, [surahIdNum, mode, theme, tr, getSurahById, setLastKhatam, completeKhatam, handleShare, khatamCompleted]);
 
   // Loading state
   if (isLoadingAyahs) {

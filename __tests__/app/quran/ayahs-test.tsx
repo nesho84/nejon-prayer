@@ -199,6 +199,14 @@ describe('AyahsScreen khatam completion', () => {
     useQuranStore.setState({ khatamCount: 1 } as any);
   });
 
+  it('counts the Khatam only once, however often it is tapped', () => {
+    render(<AyahsScreen />);
+    for (let i = 0; i < 3; i++) fireEvent.press(screen.getByText('Complete Khatam'));
+
+    expect(useQuranStore.getState().completeKhatam).toHaveBeenCalledTimes(1);
+    expect(useModalStore.getState().show).toHaveBeenCalledTimes(1);
+  });
+
   it('shows celebration modal with Share and OK buttons on Complete Khatam', () => {
     render(<AyahsScreen />);
     fireEvent.press(screen.getByText('Complete Khatam'));
