@@ -1,5 +1,4 @@
 import AppCard from "@/components/AppCard";
-import AppLoading from "@/components/AppLoading";
 import ModalSheet, { ModalSheetRef } from "@/components/ModalSheet";
 import PrayerRow from "@/components/PrayerRow";
 import { showStoreReviewModal } from "@/components/StoreReviewModal";
@@ -10,14 +9,14 @@ import { useLocationStore } from "@/store/locationStore";
 import { usePrayersStore } from "@/store/prayersStore";
 import { usePrayersTrackingStore } from "@/store/prayersTrackingStore";
 import { useThemeStore } from "@/store/themeStore";
-import { MAIN_PRAYERS, PrayerName, PrayerTimeEntry, PrayerTimes } from "@/types/prayer.types";
+import { MAIN_PRAYERS, PrayerName, PrayerTimeEntry } from "@/types/prayer.types";
 import { isTimePast, toDateKey } from "@/utils/datetime";
 import { getDayPrayedCount } from "@/utils/tracking";
 import DateTimePicker, { DateTimePickerChangeEvent } from '@react-native-community/datetimepicker';
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 export default function PrayerTimingsScreen() {
@@ -27,7 +26,9 @@ export default function PrayerTimingsScreen() {
     const location = useLocationStore((state) => state.location);
     const fullAddress = useLocationStore((state) => state.fullAddress);
     const timeZone = useLocationStore((state) => state.timeZone);
+    const yearlyPrayerTimes = usePrayersStore((state) => state.yearlyPrayerTimes);
     const prayersError = usePrayersStore((state) => state.prayersError);
+    const retryPrayerTimes = usePrayersStore((state) => state.retryPrayerTimes);
     const tracking = usePrayersTrackingStore((state) => state.tracking);
     const markPrayed = usePrayersTrackingStore((state) => state.markPrayed);
     const unmarkPrayed = usePrayersTrackingStore((state) => state.unmarkPrayed);
@@ -43,8 +44,6 @@ export default function PrayerTimingsScreen() {
         }
         return new Date();
     });
-    const [prayerTimesByDate, setPrayerTimesByDate] = useState<PrayerTimes | null>(null);
-    const [isLoading, setIsLoading] = useState(false);
     const [showDatePicker, setShowDatePicker] = useState(false);
 
     // Refs
@@ -59,52 +58,6 @@ export default function PrayerTimingsScreen() {
     // Edge case checks for year boundaries (for better UX when navigating with arrows)
     const isFirstDayOfYear = selectedDate.getMonth() === 0 && selectedDate.getDate() === 1;
     const isLastDayOfYear = selectedDate.getMonth() === 11 && selectedDate.getDate() === 31;
-
-    // ------------------------------------------------------------
-    // Get yearly prayer times from prayers store for the selected date
-    // ------------------------------------------------------------
-    const getPrayerTimesForDate = async (date: Date) => {
-        if (!location) return;
-
-        setIsLoading(true);
-        try {
-            const dateKey = toDateKey(date);
-
-            // Simulate a short random loading delay for better UX
-            const randomDelay = Math.floor(Math.random() * 5) * 100; // 0-400ms
-            // console.log(randomDelay);
-            await new Promise((resolve) => setTimeout(resolve, randomDelay));
-
-            const times = await usePrayersStore.getState().getPrayerTimesForDate(dateKey);
-            setPrayerTimesByDate(times);
-        } catch (err) {
-            console.warn("⚠️ [prayerTimings] Failed to get prayer times:", err);
-            setPrayerTimesByDate(null);
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    // ------------------------------------------------------------
-    // Retry — downloads again (asks for location first if missing), then
-    // re-reads the date; a newly set location re-reads via the effect below
-    // ------------------------------------------------------------
-    const handleRetry = async () => {
-        await usePrayersStore.getState().retryPrayerTimes();
-        getPrayerTimesForDate(selectedDate);
-    };
-
-    // ------------------------------------------------------------
-    // When date changes (arrows or picker)
-    // ------------------------------------------------------------
-    useEffect(() => {
-        if (location) {
-            // Intentional: refetch prayer times when the selected date/location changes.
-            // eslint-disable-next-line react-hooks/set-state-in-effect
-            getPrayerTimesForDate(selectedDate);
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedDate, location]);
 
     // ------------------------------------------------------------
     // Change date by offset
@@ -173,10 +126,11 @@ export default function PrayerTimingsScreen() {
     }
 
     // ------------------------------------------------------------
-    // Compute prayer entries (cleaner approach)
+    // Prayer times for the selected date, read from the saved year
     // ------------------------------------------------------------
-    const prayerEntries = prayerTimesByDate
-        ? (Object.entries(prayerTimesByDate) as PrayerTimeEntry[])
+    const selectedTimes = location ? yearlyPrayerTimes?.[selectedDateKey] : null;
+    const prayerEntries = selectedTimes
+        ? (Object.entries(selectedTimes) as PrayerTimeEntry[])
         : [];
 
     // Fixed Footer with Cancel/Today buttons — a plain element, not a component
@@ -300,11 +254,7 @@ export default function PrayerTimingsScreen() {
 
                     {/* Prayers List */}
                     <View style={styles.prayersRowContainer}>
-                        {isLoading ? (
-                            <View style={styles.loadingContainer}>
-                                <AppLoading inline={true} text={tr.labels.loading} style={{ backgroundColor: 'transparent' }} />
-                            </View>
-                        ) : prayerEntries.length > 0 ? (
+                        {prayerEntries.length > 0 ? (
                             prayerEntries.map(([prayerName, prayerTime], index) => {
                                 const isLast = index === prayerEntries.length - 1;
                                 const isTrackable = MAIN_PRAYERS.includes(prayerName as PrayerName);
@@ -313,8 +263,9 @@ export default function PrayerTimingsScreen() {
                                 // Future prayers can't be marked, but a wrong mark can always be undone
                                 const isLocked = isTrackable && !isPast && !isPrayed;
 
+                                // Date in the key: a row's red flash must not carry over to the next date
                                 return (
-                                    <View key={prayerName}>
+                                    <View key={`${selectedDateKey}-${prayerName}`}>
                                         <PrayerRow
                                             prayerName={prayerName}
                                             prayerTime={prayerTime}
@@ -340,7 +291,7 @@ export default function PrayerTimingsScreen() {
                                 </Text>
                                 <TouchableOpacity
                                     style={[globalStyles.modalButton, { backgroundColor: theme.overlay, borderColor: theme.borderButton, marginTop: 8 }]}
-                                    onPress={handleRetry}
+                                    onPress={retryPrayerTimes}
                                     activeOpacity={0.6}
                                 >
                                     <Ionicons name="refresh" size={18} color={theme.text} />
@@ -451,13 +402,6 @@ const styles = StyleSheet.create({
     prayerDivider: {
         height: 1,
         marginHorizontal: 14,
-    },
-
-    // Loading State
-    loadingContainer: {
-        paddingVertical: 60,
-        alignItems: 'center',
-        gap: 12,
     },
 
     // No Data State

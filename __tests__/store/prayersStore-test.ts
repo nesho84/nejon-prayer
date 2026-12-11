@@ -214,25 +214,6 @@ describe('prayersStore — loadPrayerTimes', () => {
   });
 });
 
-describe('prayersStore — getPrayerTimesForDate', () => {
-  it('returns prayer times for a stored date key', async () => {
-    usePrayersStore.setState({ yearlyPrayerTimes: YEARLY });
-    const result = await usePrayersStore.getState().getPrayerTimesForDate(TODAY);
-    expect(result).toEqual(PRAYER_TIMES);
-  });
-
-  it('returns null when date key is not in yearly data', async () => {
-    usePrayersStore.setState({ yearlyPrayerTimes: YEARLY });
-    const result = await usePrayersStore.getState().getPrayerTimesForDate('1900-01-01');
-    expect(result).toBeNull();
-  });
-
-  it('returns null when yearlyPrayerTimes is null', async () => {
-    usePrayersStore.setState({ yearlyPrayerTimes: null });
-    const result = await usePrayersStore.getState().getPrayerTimesForDate(TODAY);
-    expect(result).toBeNull();
-  });
-});
 describe('prayersStore — retryPrayerTimes', () => {
   it('loads (storage → API) without asking for GPS when a location is set', async () => {
     const loadPrayerTimes = jest.fn();

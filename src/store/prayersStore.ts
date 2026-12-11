@@ -25,7 +25,6 @@ interface PrayersState {
   loadPrayerTimes: () => Promise<void>;
   reloadPrayerTimes: () => Promise<void>;
   retryPrayerTimes: () => Promise<void>;
-  getPrayerTimesForDate: (dateKey: string) => Promise<PrayerTimes | null>;
 }
 
 // Offline/timeout or the API server down (5xx): expected, not a bug
@@ -196,11 +195,6 @@ export const usePrayersStore = create<PrayersState>()(
           return;
         }
         await get().reloadPrayerTimes();
-      },
-
-      // Used by prayerTimings modal for offline date explorer
-      getPrayerTimesForDate: async (dateKey: string) => {
-        return get().yearlyPrayerTimes?.[dateKey] ?? null;
       },
 
     }),
