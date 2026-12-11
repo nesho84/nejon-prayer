@@ -255,6 +255,22 @@ describe('getYearlyHolidays', () => {
     expect(getRamadanStatus(holidays, '2031-01-10')).toMatchObject({ phase: 'during', day: 16, length: 29 });
   });
 
+  // Real dates: start of Rajab → Regaib
+  it.each([
+    ['10-12-2026', '2026-12-10'], // Thursday: same day
+    ['29-11-2027', '2027-12-02'], // Monday
+    ['18-11-2028', '2028-11-23'], // Saturday
+    ['17-10-2031', '2031-10-16'], // Friday: the evening before
+  ])('puts Regaib on the Thursday before the first Friday of Rajab (%s)', async (rajabStart, regaib) => {
+    jest.setSystemTime(new Date(`${regaib}T12:00:00`));
+    (globalThis.fetch as jest.Mock).mockImplementation((url: string) =>
+      url.includes('/gToH/') ? jsonResponse({ data: { hijri: { year: '1447' } } }) : jsonResponse({ data: [holidayDay(7, 1, rajabStart)] })
+    );
+
+    const { holidays } = await getYearlyHolidays();
+    expect(holidays.regaib).toEqual([regaib]);
+  });
+
   it('keeps successful years when one Hijri-year fetch fails (allSettled)', async () => {
     mockFetchRouting({ next: 'reject' });
     const { holidays, complete } = await getYearlyHolidays();

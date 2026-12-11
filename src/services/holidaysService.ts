@@ -1,5 +1,5 @@
 import { ALL_HOLIDAYS, HOLIDAY_CONFIG, HOLIDAY_HIJRI_DATES, HolidayName, RamadanStatus, UPCOMING_HOLIDAYS, UpcomingHoliday, YearlyHolidays } from "@/types/holiday.types";
-import { keyToDate } from "@/utils/datetime";
+import { keyToDate, shiftDateKey } from "@/utils/datetime";
 
 interface AladhanGToHResponse {
   data: { hijri: { year: string } };
@@ -48,6 +48,15 @@ async function fetchHolidaysForHijriYear(hijriYear: number): Promise<AladhanHoli
   } finally {
     clearTimeout(timeout);
   }
+}
+
+// ------------------------------------------------------------
+// Regaib: the Thursday before the first Friday of Rajab
+// ------------------------------------------------------------
+function getRegaibDate(rajabStart: string): string {
+  const weekday = keyToDate(rajabStart).getDay(); // 5 = Friday
+  const daysToFriday = (5 - weekday + 7) % 7;
+  return shiftDateKey(rajabStart, daysToFriday - 1);
 }
 
 // ------------------------------------------------------------
@@ -118,7 +127,8 @@ export async function getYearlyHolidays(): Promise<{ holidays: YearlyHolidays; c
 
       // Convert "DD-MM-YYYY" → "YYYY-MM-DD"
       const [d, m, y] = day.gregorian.date.split("-");
-      const gregorianDate = `${y}-${m}-${d}`;
+      const dateKey = `${y}-${m}-${d}`;
+      const gregorianDate = match === "regaib" ? getRegaibDate(dateKey) : dateKey;
       const gregYear = parseInt(y);
 
       // Keep last year's dates too: a Ramadan running past New Year needs its start

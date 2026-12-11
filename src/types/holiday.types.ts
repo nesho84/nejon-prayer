@@ -63,7 +63,7 @@ export const UPCOMING_HOLIDAYS: HolidayName[] = [
 export const HOLIDAY_HIJRI_DATES: Record<HolidayName, HijriDate> = {
   hijri_new_year: { month: 1, day: 1 },
   ashura: { month: 1, day: 10 },
-  regaib: { month: 7, day: 1 },
+  regaib: { month: 7, day: 1 }, // start of Rajab, see getRegaibDate
   isra_miraj: { month: 7, day: 27 },
   laylat_baraat: { month: 8, day: 15 },
   ramadan_start: { month: 9, day: 1 },
