@@ -5,7 +5,7 @@ import { useLocationStore } from '@/store/locationStore';
 import { useNotificationsStore } from '@/store/notificationsStore';
 import { usePrayersStore } from '@/store/prayersStore';
 import { useThemeStore } from '@/store/themeStore';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 jest.mock('@/store/storage', () => ({
@@ -104,6 +104,7 @@ beforeEach(() => {
   useLanguageStore.setState({ tr: mockTr, language: 'en' as any });
   useDeviceSettingsStore.setState({
     isReady: true,
+    internetConnection: true,
     locationPermission: true,
     notificationPermission: true,
   } as any);
@@ -131,6 +132,17 @@ describe('HomeScreen', () => {
     useDeviceSettingsStore.setState({ isReady: false } as any);
     render(<HomeScreen />);
     expect(screen.getByTestId('loading-Loading')).toBeTruthy();
+  });
+
+  it('loads the prayer times again when the internet comes back', () => {
+    const loadPrayerTimes = jest.fn();
+    usePrayersStore.setState({ prayerTimes: null, loadPrayerTimes } as any);
+    useDeviceSettingsStore.setState({ internetConnection: false } as any);
+    render(<HomeScreen />);
+    expect(loadPrayerTimes).toHaveBeenCalledTimes(1);
+
+    act(() => useDeviceSettingsStore.setState({ internetConnection: true } as any));
+    expect(loadPrayerTimes).toHaveBeenCalledTimes(2);
   });
 
   it('shows loading when location not ready', () => {

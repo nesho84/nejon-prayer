@@ -1,3 +1,4 @@
+import NetInfo from '@react-native-community/netinfo';
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
@@ -22,6 +23,12 @@ export function useDeviceSettingsSync() {
       console.log('👁‍🗨 AppState →', appStateRef.current);
     });
 
-    return () => subscription.remove();
+    // Sync when the internet connection changes
+    const unsubscribe = NetInfo.addEventListener(() => syncDeviceSettings());
+
+    return () => {
+      subscription.remove();
+      unsubscribe();
+    };
   }, [syncDeviceSettings]);
 }

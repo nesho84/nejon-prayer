@@ -33,6 +33,7 @@ export default function HomeScreen() {
     const theme = useThemeStore((state) => state.theme);
     const tr = useLanguageStore((state) => state.tr);
     const deviceSettingsReady = useDeviceSettingsStore((state) => state.isReady);
+    const internetConnection = useDeviceSettingsStore((state) => state.internetConnection);
     const fullAddress = useLocationStore((state) => state.fullAddress);
     const timeZone = useLocationStore((state) => state.timeZone);
     const locationReady = useLocationStore((state) => state.isReady);
@@ -73,14 +74,14 @@ export default function HomeScreen() {
     const bottomInset = insets.bottom + 12;
 
     // ------------------------------------------------------------
-    // Load prayer times on mount
+    // Load prayer times on mount, or when the internet comes back
     // ------------------------------------------------------------
     useEffect(() => {
         if (!deviceSettingsReady || !locationReady) return;
 
         usePrayersStore.getState().loadPrayerTimes();
 
-    }, [deviceSettingsReady, locationReady]);
+    }, [deviceSettingsReady, locationReady, internetConnection]);
 
     // ------------------------------------------------------------
     // Handle pull-to-refresh
