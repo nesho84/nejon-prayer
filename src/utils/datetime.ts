@@ -17,6 +17,15 @@ export const keyToDate = (dateKey: string): Date => {
 };
 
 // ------------------------------------------------------------
+// Moves a YYYY-MM-DD date key by a number of days
+// ------------------------------------------------------------
+export const shiftDateKey = (dateKey: string, days: number): string => {
+  const date = keyToDate(dateKey);
+  date.setDate(date.getDate() + days);
+  return toDateKey(date);
+};
+
+// ------------------------------------------------------------
 // Formats a YYYY-MM-DD date key into a more human-friendly format like "DD.MM.YYYY"
 // ------------------------------------------------------------
 export const formatDateKey = (dateKey: string): string => {

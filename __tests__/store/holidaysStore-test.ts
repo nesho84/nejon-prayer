@@ -20,6 +20,7 @@ jest.mock('@sentry/react-native', () => ({
 }));
 
 jest.mock('@/services/holidaysService', () => ({
+  ...jest.requireActual('@/services/holidaysService'),
   getYearlyHolidays: jest.fn(),
 }));
 
@@ -36,7 +37,7 @@ const FETCHED: YearlyHolidays = { eid_fitr: ['2026-03-20'] };
 
 beforeEach(() => {
   jest.clearAllMocks();
-  useHolidaysStore.setState({ yearlyHolidays: null, fetchedYear: null, isLoading: false });
+  useHolidaysStore.setState({ yearlyHolidays: null, originalDates: {}, fetchedYear: null, isLoading: false });
   mockDeviceGetState.mockReturnValue({ internetConnection: true });
 });
 
@@ -110,5 +111,124 @@ describe('holidaysStore — loadHolidays', () => {
     await useHolidaysStore.getState().loadHolidays();
 
     expect((Sentry.captureException as jest.Mock).mock.calls.length > 0).toBe(reported);
+  });
+});
+
+describe("holidaysStore — keeps the user's dates after a download", () => {
+  const calendar = (): YearlyHolidays => ({
+    ramadan_start: ['2027-02-08', '2028-01-28'],
+    laylat_qadr: ['2027-03-06'],
+    eid_fitr: ['2027-03-09', '2028-02-26'],
+    eid_adha: ['2027-05-16'],
+  });
+
+  // Ramadan a day later
+  beforeEach(() => {
+    useHolidaysStore.setState({ yearlyHolidays: calendar(), fetchedYear: CURRENT_YEAR - 1 });
+    const { setHolidayDate } = useHolidaysStore.getState();
+    setHolidayDate('ramadan_start', '2027-02-08', '2027-02-09');
+    setHolidayDate('eid_fitr', '2027-03-09', '2027-03-10');
+    setHolidayDate('laylat_qadr', '2027-03-06', '2027-03-07');
+  });
+
+  const MOVED: YearlyHolidays = {
+    ramadan_start: ['2027-02-09', '2028-01-28'],
+    laylat_qadr: ['2027-03-07'],
+    eid_fitr: ['2027-03-10', '2028-02-26'],
+    eid_adha: ['2027-05-16'],
+  };
+
+  const download = async (holidays: YearlyHolidays, complete: boolean) => {
+    mockGetYearlyHolidays.mockResolvedValue({ holidays, complete });
+    await useHolidaysStore.getState().loadHolidays();
+  };
+
+  it('in a new year', async () => {
+    await download(calendar(), true);
+
+    expect(useHolidaysStore.getState().yearlyHolidays).toEqual(MOVED);
+    expect(useHolidaysStore.getState().fetchedYear).toBe(CURRENT_YEAR);
+  });
+
+  it('also when the next download comes a year later', async () => {
+    await download(calendar(), true);
+    useHolidaysStore.setState({ fetchedYear: CURRENT_YEAR - 1 });
+    await download(calendar(), true);
+
+    expect(useHolidaysStore.getState().yearlyHolidays).toEqual(MOVED);
+  });
+
+  it('after an incomplete download', async () => {
+    await download({ eid_adha: ['2027-05-16'] }, false);
+    expect(useHolidaysStore.getState().yearlyHolidays).toEqual(MOVED);
+    expect(useHolidaysStore.getState().fetchedYear).toBe(CURRENT_YEAR - 1);
+    expect(useHolidaysStore.getState().isLoading).toBe(false);
+
+    await download(calendar(), true);
+    expect(useHolidaysStore.getState().yearlyHolidays).toEqual(MOVED);
+  });
+
+  it('with the latest change when a date was changed twice', async () => {
+    useHolidaysStore.getState().setHolidayDate('ramadan_start', '2027-02-09', '2027-02-07');
+    await download(calendar(), true);
+
+    expect(useHolidaysStore.getState().yearlyHolidays?.ramadan_start).toEqual(['2027-02-07', '2028-01-28']);
+  });
+
+  it('after a jump from 2 days later to 1 day earlier', async () => {
+    const { setHolidayDate } = useHolidaysStore.getState();
+    const move = (start: string[], eid: string[], qadr: string[]) => {
+      setHolidayDate('ramadan_start', start[0], start[1]);
+      setHolidayDate('eid_fitr', eid[0], eid[1]);
+      setHolidayDate('laylat_qadr', qadr[0], qadr[1]);
+    };
+    move(['2027-02-09', '2027-02-10'], ['2027-03-10', '2027-03-11'], ['2027-03-07', '2027-03-08']);
+    move(['2027-02-10', '2027-02-07'], ['2027-03-11', '2027-03-08'], ['2027-03-08', '2027-03-05']);
+    await download(calendar(), true);
+
+    expect(useHolidaysStore.getState().yearlyHolidays).toEqual({
+      ...calendar(),
+      ramadan_start: ['2027-02-07', '2028-01-28'],
+      laylat_qadr: ['2027-03-05'],
+      eid_fitr: ['2027-03-08', '2028-02-26'],
+    });
+  });
+
+  it('uses the calendar date again when the change was undone', async () => {
+    useHolidaysStore.getState().setHolidayDate('ramadan_start', '2027-02-09', '2027-02-08');
+    await download(calendar(), true);
+
+    expect(useHolidaysStore.getState().yearlyHolidays?.ramadan_start).toEqual(['2027-02-08', '2028-01-28']);
+  });
+
+  it('uses the new calendar date when the calendar itself changed', async () => {
+    await download({ ...calendar(), ramadan_start: ['2027-02-07', '2028-01-28'] }, true);
+
+    expect(useHolidaysStore.getState().yearlyHolidays?.ramadan_start).toEqual(['2027-02-07', '2028-01-28']);
+  });
+});
+
+describe('holidaysStore — setHolidayDate', () => {
+  it('changes one date of one holiday and keeps the others', () => {
+    useHolidaysStore.setState({ yearlyHolidays: { ramadan_start: ['2027-02-08', '2028-01-28'], eid_fitr: ['2027-03-09'] } });
+    useHolidaysStore.getState().setHolidayDate('ramadan_start', '2027-02-08', '2027-02-09');
+
+    expect(useHolidaysStore.getState().yearlyHolidays).toEqual({ ramadan_start: ['2027-02-09', '2028-01-28'], eid_fitr: ['2027-03-09'] });
+  });
+
+  it('remembers the calendar date through several changes', () => {
+    useHolidaysStore.setState({ yearlyHolidays: { ramadan_start: ['2027-02-08'] } });
+    const { setHolidayDate } = useHolidaysStore.getState();
+    setHolidayDate('ramadan_start', '2027-02-08', '2027-02-09');
+    setHolidayDate('ramadan_start', '2027-02-09', '2027-02-10');
+
+    expect(useHolidaysStore.getState().yearlyHolidays).toEqual({ ramadan_start: ['2027-02-10'] });
+    expect(useHolidaysStore.getState().originalDates).toEqual({ ramadan_start: { '2027-02-10': '2027-02-08' } });
+
+    // Back to the calendar date, then past it
+    setHolidayDate('ramadan_start', '2027-02-10', '2027-02-08');
+    expect(useHolidaysStore.getState().originalDates.ramadan_start?.['2027-02-08']).toBe('2027-02-08');
+    setHolidayDate('ramadan_start', '2027-02-08', '2027-02-07');
+    expect(useHolidaysStore.getState().originalDates.ramadan_start?.['2027-02-07']).toBe('2027-02-08');
   });
 });

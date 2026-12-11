@@ -1,17 +1,19 @@
 import { getYearlyHolidays } from '@/services/holidaysService';
 import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
 import { mmkvStorage } from '@/store/storage';
-import { YearlyHolidays } from '@/types/holiday.types';
+import { ALL_HOLIDAYS, HolidayName, YearlyHolidays } from '@/types/holiday.types';
 import * as Sentry from '@sentry/react-native';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 interface HolidaysState {
   yearlyHolidays: YearlyHolidays | null;
+  originalDates: Partial<Record<HolidayName, Record<string, string>>>; // per holiday: changed date → calendar date
   fetchedYear: number | null;
   isLoading: boolean;
   isReady: boolean;
   loadHolidays: () => Promise<void>;
+  setHolidayDate: (name: HolidayName, oldDate: string, newDate: string) => void;
 }
 
 // Offline/timeout or the API server down (5xx): expected, not a bug
@@ -21,11 +23,12 @@ export const useHolidaysStore = create<HolidaysState>()(
   persist(
     (set, get) => ({
       yearlyHolidays: null,
+      originalDates: {},
       fetchedYear: null,
       isLoading: false,
       isReady: false,
 
-      // Load all known holidays for current + next Hijri year — once per year
+      // Load all known holidays — once per year
       loadHolidays: async () => {
         // Already downloading — skip
         if (get().isLoading) return;
@@ -58,6 +61,19 @@ export const useHolidaysStore = create<HolidaysState>()(
           try {
             const { holidays, complete } = await getYearlyHolidays();
 
+            // Incomplete download: keep the saved dates, try again later
+            if (!complete && yearlyHolidays) {
+              return;
+            }
+
+            // Put the user's changed dates back
+            const { originalDates } = get();
+            for (const name of ALL_HOLIDAYS) {
+              for (const [newDate, calendarDate] of Object.entries(originalDates[name] ?? {})) {
+                holidays[name] = holidays[name]?.map((date) => (date === calendarDate ? newDate : date));
+              }
+            }
+
             set({
               yearlyHolidays: holidays,
               // Only lock the year on a complete fetch; partial results stay
@@ -81,12 +97,26 @@ export const useHolidaysStore = create<HolidaysState>()(
         }
       },
 
+      // Change the date of one holiday
+      setHolidayDate: (name, oldDate, newDate) => set((state) => {
+        // Only the latest change of a date stays saved
+        const { [oldDate]: calendarDate = oldDate, ...otherDates } = state.originalDates[name] ?? {};
+
+        return {
+          yearlyHolidays: {
+            ...state.yearlyHolidays,
+            [name]: state.yearlyHolidays?.[name]?.map((date) => (date === oldDate ? newDate : date)),
+          },
+          originalDates: { ...state.originalDates, [name]: { ...otherDates, [newDate]: calendarDate } },
+        };
+      }),
     }),
     {
       name: 'holidays-storage-v2',
       storage: createJSONStorage(() => mmkvStorage),
       partialize: (state) => ({
         yearlyHolidays: state.yearlyHolidays,
+        originalDates: state.originalDates,
         fetchedYear: state.fetchedYear,
       }),
       onRehydrateStorage: () => (state) => {

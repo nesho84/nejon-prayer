@@ -13,6 +13,10 @@ export type HolidaysTranslations = {
   footerText: string;
   noDates: string;
   noDatesText: string;
+  settingsTitle: string;
+  settingsSubtitle: string;
+  settingsDates: string;
+  settingsNote: string;
   holidays: Record<HolidayName, HolidayTranslationType>;
 };
 
@@ -23,6 +27,10 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     footerText: "Dates are calculated based on the Hijri calendar and may vary by one day depending on moon sighting.",
     noDates: "Islamic holidays not downloaded",
     noDatesText: "Turn on the internet, then tap Retry.",
+    settingsTitle: "Islamic Holiday Settings",
+    settingsSubtitle: "Adjust the dates for where you live",
+    settingsDates: "Ramadan and Eid",
+    settingsNote: "If Ramadan starts earlier or later where you live, change it here. Laylat al-Qadr, Eid al-Fitr and the reminders move with it.",
     holidays: {
       hijri_new_year: {
         name: "Islamic New Year",
@@ -82,6 +90,10 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     footerText: "Die Daten werden nach dem Hijri-Kalender berechnet und können je nach Mondbeobachtung um einen Tag abweichen.",
     noDates: "Islamische Feiertage nicht geladen",
     noDatesText: "Internet einschalten, dann auf Wiederholen tippen.",
+    settingsTitle: "Einstellungen für islamische Feiertage",
+    settingsSubtitle: "Passen Sie die Termine an Ihr Land an",
+    settingsDates: "Ramadan und Eid",
+    settingsNote: "Beginnt der Ramadan bei Ihnen früher oder später, ändern Sie es hier. Laylat al-Qadr, Eid al-Fitr und die Erinnerungen verschieben sich mit.",
     holidays: {
       hijri_new_year: {
         name: "Islamisches Neujahr",
@@ -141,6 +153,10 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     footerText: "Les dates sont calculées selon le calendrier hégirien et peuvent varier d'un jour selon l'observation de la lune.",
     noDates: "Fêtes islamiques non téléchargées",
     noDatesText: "Activez Internet, puis touchez Réessayer.",
+    settingsTitle: "Paramètres des fêtes islamiques",
+    settingsSubtitle: "Adaptez les dates à votre pays",
+    settingsDates: "Ramadan et Aïd",
+    settingsNote: "Si le Ramadan commence plus tôt ou plus tard dans votre pays, modifiez-le ici. Laylat al-Qadr, l'Aïd el-Fitr et les rappels sont décalés aussi.",
     holidays: {
       hijri_new_year: {
         name: "Nouvel An islamique",
@@ -200,6 +216,10 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     footerText: "Datat llogariten bazuar në kalendarin Hixhri dhe mund të ndryshojnë me një ditë në varësi të vëzhgimit të hënës.",
     noDates: "Festat Islame nuk janë shkarkuar",
     noDatesText: "Aktivizo internetin, pastaj shtyp Riprovo.",
+    settingsTitle: "Cilësimet e Festave Islame",
+    settingsSubtitle: "Ndrysho datat sipas vendit të caktuar",
+    settingsDates: "Ramazani dhe Bajrami",
+    settingsNote: "Nëse Ramazani fillon më herët ose më vonë në vendin tënd, ndryshoje këtu. Bashkë me të ndryshojnë edhe Nata e Kadrit, Bajrami dhe kujtesat.",
     holidays: {
       hijri_new_year: {
         name: "Viti i ri Islamik",
@@ -259,6 +279,10 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     footerText: "Datumi se računaju prema hidžretskom kalendaru i mogu varirati za jedan dan ovisno o posmatranju Mjeseca.",
     noDates: "Islamski praznici nisu preuzeti",
     noDatesText: "Uključi internet, pa dodirni Pokušaj ponovo.",
+    settingsTitle: "Postavke islamskih praznika",
+    settingsSubtitle: "Prilagodi datume svojoj zemlji",
+    settingsDates: "Ramazan i Bajram",
+    settingsNote: "Ako Ramazan kod tebe počinje ranije ili kasnije, promijeni to ovdje. S njim se pomjeraju i Lejletul-Kadr, Bajram i podsjetnici.",
     holidays: {
       hijri_new_year: {
         name: "Islamska Nova godina",
@@ -318,6 +342,10 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     footerText: "Датумите се пресметуваат врз основа на хиџретскиот календар и може да варираат за еден ден во зависност од набљудувањето на Месечината.",
     noDates: "Исламските празници не се преземени",
     noDatesText: "Вклучи интернет, потоа допри Обиди се повторно.",
+    settingsTitle: "Поставки за исламски празници",
+    settingsSubtitle: "Прилагоди ги датумите според твојата земја",
+    settingsDates: "Рамазан и Бајрам",
+    settingsNote: "Ако Рамазан кај тебе почнува порано или подоцна, промени го тука. Со него се поместуваат и Ноќта на Кадр, Бајрам и потсетниците.",
     holidays: {
       hijri_new_year: {
         name: "Исламска Нова година",
@@ -377,6 +405,10 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     footerText: "Tarihler Hicri takvime göre hesaplanmaktadır ve ay gözlemine bağlı olarak bir gün farklılık gösterebilir.",
     noDates: "Dini günler indirilmedi",
     noDatesText: "İnterneti açın, sonra Tekrar dene düğmesine dokunun.",
+    settingsTitle: "Dini Gün Ayarları",
+    settingsSubtitle: "Tarihleri bulunduğunuz yere göre ayarlayın",
+    settingsDates: "Ramazan ve Bayram",
+    settingsNote: "Bulunduğunuz yerde Ramazan daha erken veya daha geç başlıyorsa buradan değiştirin. Kadir Gecesi, Ramazan Bayramı ve hatırlatmalar da birlikte değişir.",
     holidays: {
       hijri_new_year: {
         name: "Hicri Yılbaşı",
@@ -436,6 +468,10 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     footerText: "تُحسب التواريخ وفقاً للتقويم الهجري وقد تختلف بيوم واحد تبعاً لرؤية الهلال.",
     noDates: "لم يتم تنزيل الأعياد الإسلامية",
     noDatesText: "فعّل الإنترنت، ثم اضغط إعادة المحاولة.",
+    settingsTitle: "إعدادات الأعياد الإسلامية",
+    settingsSubtitle: "عدّل المواعيد حسب بلدك",
+    settingsDates: "رمضان والعيد",
+    settingsNote: "إذا كان رمضان يبدأ في بلدك مبكرًا أو متأخرًا، فغيّره هنا. وتتغير معه ليلة القدر وعيد الفطر والتذكيرات.",
     holidays: {
       hijri_new_year: {
         name: "رأس السنة الهجرية",

@@ -2,8 +2,9 @@ import AppCard from "@/components/AppCard";
 import AppLayout from "@/components/AppLayout";
 import HolidaysCard from "@/components/HolidaysCard";
 import WarningNotice from "@/components/WarningNotice";
-import { globalStyles } from "@/constants/styles";
+import { globalStyles, HIT_SLOP_8 } from "@/constants/styles";
 import { HOLIDAYS_TR } from "@/constants/translations/holidays.tr";
+import { getRamadanStatus } from "@/services/holidaysService";
 import { useDeviceSettingsStore } from "@/store/deviceSettingsStore";
 import { useHolidaysStore } from "@/store/holidaysStore";
 import { useLanguageStore } from "@/store/languageStore";
@@ -13,8 +14,9 @@ import { toDateKey } from "@/utils/datetime";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { FlashList } from "@shopify/flash-list";
+import { router, Stack } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -32,7 +34,11 @@ export default function HolidaysScreen() {
     const tr = useLanguageStore((state) => state.tr);
     const yearlyHolidays = useHolidaysStore((state) => state.yearlyHolidays);
     const isLoading = useHolidaysStore((state) => state.isLoading);
+    const internetConnection = useDeviceSettingsStore((state) => state.internetConnection);
     const holidaysTr = HOLIDAYS_TR[language] ?? HOLIDAYS_TR.en;
+
+    // Settings icon only with dates to change
+    const ramadan = yearlyHolidays ? getRamadanStatus(yearlyHolidays, toDateKey()) : null;
 
     // Local state
     const [selectedYear, setSelectedYear] = useState(() => new Date().getFullYear());
@@ -43,7 +49,7 @@ export default function HolidaysScreen() {
     const bottomInset = insets.bottom + 12;
 
     // ------------------------------------------------------------
-    // Items — one entry per holiday, date preferred from selected year
+    // Items — the selected year's dates (a holiday can fall twice in one year)
     // sorted chronologically, past ones flagged
     // ------------------------------------------------------------
     const ALL_DATES = useMemo(() => {
@@ -70,12 +76,13 @@ export default function HolidaysScreen() {
         for (const name of ALL_HOLIDAYS) {
             const dates = ALL_DATES[name];
             if (!dates?.length) continue;
-            // Prefer a date in the selected year; fall back to nearest upcoming; then last past
+            // No date in the selected year: nearest upcoming, then last past
             const inYear = dates.filter(d => d.startsWith(String(selectedYear)));
             const upcoming = dates.find(d => d >= today);
-            const gregorianDate = inYear[0] ?? upcoming ?? dates[dates.length - 1];
-            if (!gregorianDate) continue;
-            items.push({ key: name, name, gregorianDate, isPast: gregorianDate < today });
+            const shownDates = inYear.length > 0 ? inYear : [upcoming ?? dates[dates.length - 1]];
+            for (const gregorianDate of shownDates) {
+                items.push({ key: `${name}-${gregorianDate}`, name, gregorianDate, isPast: gregorianDate < today });
+            }
         }
         return items.sort((a, b) => a.gregorianDate.localeCompare(b.gregorianDate));
     }, [ALL_DATES, selectedYear, yearlyHolidays]);
@@ -99,19 +106,16 @@ export default function HolidaysScreen() {
         [AVAILABLE_YEARS]);
 
     // ------------------------------------------------------------
-    // Retry the download (re-check the internet first)
+    // Retry the download
     // ------------------------------------------------------------
-    const handleRetry = async () => {
-        await useDeviceSettingsStore.getState().syncDeviceSettings();
-        useHolidaysStore.getState().loadHolidays();
-    };
+    const handleRetry = () => useHolidaysStore.getState().loadHolidays();
 
     // ------------------------------------------------------------
     // Render item — the card owns the info/share actions
     // ------------------------------------------------------------
     const renderItem = useCallback(({ item }: { item: HolidayItem }) => (
         <HolidaysCard
-            testID={`holiday-${item.key}`}
+            testID={`holiday-${item.name}`}
             holiday={item}
             style={styles.itemCard}
             dimmed={item.isPast}
@@ -121,6 +125,20 @@ export default function HolidaysScreen() {
     // Main Content
     return (
         <AppLayout>
+            {/* Settings icon (only with dates) */}
+            <Stack.Screen
+                options={{
+                    headerRight: ramadan ? () => (
+                        <Pressable
+                            style={({ pressed }) => [globalStyles.iconButton, { marginRight: -8 }, pressed && { backgroundColor: theme.pressed }]}
+                            hitSlop={HIT_SLOP_8}
+                            onPress={() => router.navigate('/(modals)/holidaySettings')}
+                        >
+                            <Ionicons name="settings-outline" size={24} color={theme.text2} />
+                        </Pressable>
+                    ) : undefined,
+                }}
+            />
 
             {/* ITEMS List — horizontal swipe switches the year */}
             <GestureDetector gesture={yearSwipe}>
@@ -134,7 +152,7 @@ export default function HolidaysScreen() {
                             <AppCard
                                 style={[
                                     globalStyles.headerCard,
-                                    AVAILABLE_YEARS.length > 1 ? styles.headerCard : {},
+                                    AVAILABLE_YEARS.length > 1 ? styles.stackedHeader : {},
                                     { borderColor: theme.gray, backgroundImage: `linear-gradient(160deg, ${theme.gray}40 0%, ${theme.card} 70%)` },
                                 ]}
                             >
@@ -149,7 +167,7 @@ export default function HolidaysScreen() {
                                 </View>
                                 {/* Divider */}
                                 {AVAILABLE_YEARS.length > 1 && (
-                                    <View style={[globalStyles.headerDivider, styles.headerDivider, { backgroundColor: theme.divider2 }]} />
+                                    <View style={[globalStyles.headerDivider, styles.stackedDivider, { backgroundColor: theme.divider2 }]} />
                                 )}
                                 {/* Year badges */}
                                 {AVAILABLE_YEARS.length > 1 && (
@@ -185,6 +203,13 @@ export default function HolidaysScreen() {
                             <WarningNotice
                                 title={holidaysTr.noDates}
                                 text={holidaysTr.noDatesText}
+                                chips={[
+                                    {
+                                        icon: internetConnection ? "wifi" : "wifi-off",
+                                        label: internetConnection ? tr.labels.chipOnline : tr.labels.chipOffline,
+                                        ok: internetConnection,
+                                    },
+                                ]}
                                 buttonText={isLoading ? tr.labels.loading : tr.buttons.retry}
                                 buttonIcon={<Ionicons name="refresh" size={18} color={theme.accent} />}
                                 onPress={handleRetry}
@@ -216,12 +241,12 @@ const styles = StyleSheet.create({
         marginBottom: 10,
     },
 
-    // Header
-    headerCard: {
+    // Header with a second row: tighter padding
+    stackedHeader: {
         paddingTop: 18,
         paddingBottom: 14,
     },
-    headerDivider: {
+    stackedDivider: {
         marginTop: 20.5,
     },
 

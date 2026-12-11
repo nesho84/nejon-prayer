@@ -51,8 +51,8 @@ async function fetchHolidaysForHijriYear(hijriYear: number): Promise<AladhanHoli
 }
 
 // ------------------------------------------------------------
-// Fetch and normalize all known holidays for the current and next Hijri year.
-// Fetched once per year — covers the full Gregorian year ahead.
+// Fetch and normalize all known holidays of the last, current and next Gregorian year.
+// Fetched once per year.
 // Returns { ramadan_start: ["2027-02-08", "2028-01-28"], ... }
 // ------------------------------------------------------------
 export async function getYearlyHolidays(): Promise<{ holidays: YearlyHolidays; complete: boolean }> {
@@ -71,7 +71,7 @@ export async function getYearlyHolidays(): Promise<{ holidays: YearlyHolidays; c
     const gToHRes = await fetch(`https://api.aladhan.com/v1/gToH/${dd}-${mm}-${yyyy}`, { signal: controller.signal });
 
     // gToH network call resolved — clear its 10s abort timer now so it can't
-    // fire (a no-op) while the three year fetches below run on their own timeouts.
+    // fire (a no-op) while the year fetches below run on their own timeouts.
     clearTimeout(timeout);
 
     if (!gToHRes.ok) {
@@ -81,12 +81,12 @@ export async function getYearlyHolidays(): Promise<{ holidays: YearlyHolidays; c
     const gToHData: AladhanGToHResponse = await gToHRes.json();
     const hijriYear = parseInt(gToHData.data.hijri.year);
 
-    // Previous, current and next Hijri year — prev covers Jan–Jun holidays
-    // that fall in the current Gregorian year
+    // Hijri years are shorter: four of them cover the Gregorian years
     const results = await Promise.allSettled([
       fetchHolidaysForHijriYear(hijriYear - 1),
       fetchHolidaysForHijriYear(hijriYear),
       fetchHolidaysForHijriYear(hijriYear + 1),
+      fetchHolidaysForHijriYear(hijriYear + 2),
     ]);
 
     // If every year failed, treat it as a hard failure — don't cache an empty map
@@ -94,11 +94,9 @@ export async function getYearlyHolidays(): Promise<{ holidays: YearlyHolidays; c
       throw new Error("All Hijri-year holiday fetches failed");
     }
 
-    const [prevYear, thisYear, nextYear] = results.map((r) =>
-      r.status === "fulfilled" ? r.value : []
-    );
+    const days = results.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
 
-    // Complete only when all three Hijri years resolved — drives whether the
+    // Complete only when all Hijri years resolved — drives whether the
     // store locks in the year or retries on next launch
     const complete = results.every((r) => r.status === "fulfilled");
 
@@ -106,7 +104,7 @@ export async function getYearlyHolidays(): Promise<{ holidays: YearlyHolidays; c
     const yearlyHolidays: YearlyHolidays = {};
     const currentGregorianYear = now.getFullYear();
 
-    [...prevYear, ...thisYear, ...nextYear].forEach((day) => {
+    days.forEach((day) => {
       const hijriMonth = day.hijri.month.number;
       const hijriDay = Number(day.hijri.day);
 
@@ -123,8 +121,8 @@ export async function getYearlyHolidays(): Promise<{ holidays: YearlyHolidays; c
       const gregorianDate = `${y}-${m}-${d}`;
       const gregYear = parseInt(y);
 
-      // Only keep dates from the current or next Gregorian year
-      if (gregYear < currentGregorianYear || gregYear > currentGregorianYear + 1) return;
+      // Keep last year's dates too: a Ramadan running past New Year needs its start
+      if (gregYear < currentGregorianYear - 1 || gregYear > currentGregorianYear + 1) return;
 
       // Append to the holiday's date list (skip duplicates from the overlapping Hijri-year fetches)
       if (!yearlyHolidays[match]) {
@@ -136,7 +134,7 @@ export async function getYearlyHolidays(): Promise<{ holidays: YearlyHolidays; c
       }
     });
 
-    console.log(`✅ [holidaysService] Normalized holidays for Hijri ${hijriYear - 1}-${hijriYear + 1} (Gregorian ${currentGregorianYear}-${currentGregorianYear + 1})`);
+    console.log(`✅ [holidaysService] Normalized holidays for Hijri ${hijriYear - 1}-${hijriYear + 2} (Gregorian ${currentGregorianYear - 1}-${currentGregorianYear + 1})`);
 
     return { holidays: yearlyHolidays, complete };
 
@@ -198,14 +196,15 @@ export function getRamadanStatus(yearlyHolidays: YearlyHolidays, today: string):
 
   // In Ramadan: started, Eid still ahead and within one month
   if (currentStart && eidDate && eidDate > today && daysBetween(currentStart, eidDate) <= 30) {
-    return { phase: "during", day: daysBetween(currentStart, today) + 1, length: daysBetween(currentStart, eidDate), eidDate };
+    return { phase: "during", startDate: currentStart, eidDate, length: daysBetween(currentStart, eidDate), day: daysBetween(currentStart, today) + 1 };
   }
 
   const startDate = starts.find((date) => date > today);
-  if (!startDate) {
+  const nextEid = startDate && getHolidayDate(yearlyHolidays, "eid_fitr", startDate);
+  if (!startDate || !nextEid) {
     return null;
   }
-  return { phase: "before", startDate, daysUntil: daysBetween(today, startDate) };
+  return { phase: "before", startDate, eidDate: nextEid, length: daysBetween(startDate, nextEid), daysUntil: daysBetween(today, startDate) };
 }
 
 // ------------------------------------------------------------

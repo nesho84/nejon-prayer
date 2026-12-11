@@ -27,6 +27,11 @@ jest.mock('@sentry/react-native', () => ({
   addBreadcrumb: jest.fn(),
   init: jest.fn(),
 }));
+let mockScreenOptions: any;
+jest.mock('expo-router', () => ({
+  router: { navigate: jest.fn() },
+  Stack: { Screen: ({ options }: any) => { mockScreenOptions = options; return null; } },
+}));
 jest.mock('expo-status-bar', () => ({ StatusBar: () => null }));
 jest.mock('expo-navigation-bar', () => ({
   NavigationBar: { setStyle: jest.fn() },
@@ -134,6 +139,7 @@ describe('RamadanScreen', () => {
     render(<RamadanScreen />);
     expect(screen.getByText('Ramadan Guidance')).toBeTruthy();
     expect(screen.queryByText('Until Ramadan')).toBeNull();
+    expect(mockScreenOptions.headerRight).toBeUndefined();
   });
 
   it('renders the countdown to Ramadan', () => {
@@ -141,6 +147,7 @@ describe('RamadanScreen', () => {
     useHolidaysStore.setState({ yearlyHolidays: { ramadan_start: ['2027-02-08'], eid_fitr: ['2027-03-09'] } });
     render(<RamadanScreen />);
     expect(screen.getByText('Until Ramadan')).toBeTruthy();
+    expect(mockScreenOptions.headerRight).toBeDefined();
     expect(screen.getByText(/^66/)).toBeTruthy();
     expect(screen.getByText(' days')).toBeTruthy();
     expect(screen.getByText('Starts: Monday, 08 February 2027')).toBeTruthy();

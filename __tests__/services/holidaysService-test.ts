@@ -117,11 +117,11 @@ describe('getRamadanStatus', () => {
   });
 
   it('counts down to the next Ramadan', () => {
-    expect(getRamadanStatus(holidays, '2026-12-04')).toEqual({ phase: 'before', startDate: '2027-02-08', daysUntil: 66 });
+    expect(getRamadanStatus(holidays, '2026-12-04')).toEqual({ phase: 'before', startDate: '2027-02-08', eidDate: '2027-03-09', length: 29, daysUntil: 66 });
   });
 
   it('shows day 1 on the first day of Ramadan', () => {
-    expect(getRamadanStatus(holidays, '2027-02-08')).toEqual({ phase: 'during', day: 1, length: 29, eidDate: '2027-03-09' });
+    expect(getRamadanStatus(holidays, '2027-02-08')).toEqual({ phase: 'during', startDate: '2027-02-08', eidDate: '2027-03-09', length: 29, day: 1 });
   });
 
   it('shows the current day during Ramadan', () => {
@@ -173,9 +173,10 @@ function holidayDay(hijriMonth: number, hijriDay: number, gregorianDate: string)
   };
 }
 
-// Hijri 1446 (prev): one too-old date (dropped) + one that lands early in 2026 (kept)
+// Hijri 1446 (prev): one too-old date (dropped), one from last year (kept) + one that lands early in 2026 (kept)
 const PREV = [
-  holidayDay(12, 10, '08-06-2025'), // eid_adha  → 2025  OUT (too old)
+  holidayDay(1, 10, '16-07-2024'),  // ashura    → 2024  OUT (too old)
+  holidayDay(12, 10, '08-06-2025'), // eid_adha  → 2025  IN (last year)
   holidayDay(1, 1, '02-01-2026'),   // hijri_new_year → 2026  IN (prev-year boundary catch)
 ];
 // Hijri 1447 (this): the bulk + one non-matching day (ignored)
@@ -191,7 +192,12 @@ const NEXT = [
   holidayDay(12, 10, '16-05-2028'), // eid_adha      → 2028  OUT (too far)
 ];
 
-type YearOpts = { prev?: 'reject'; cur?: 'reject'; next?: 'reject' };
+// Hijri 1449 (after next): ends in 2027
+const AFTER_NEXT = [
+  holidayDay(1, 1, '06-06-2027'),   // hijri_new_year → 2027  IN
+];
+
+type YearOpts = { prev?: 'reject'; cur?: 'reject'; next?: 'reject'; afterNext?: 'reject' };
 
 function mockFetchRouting(opts: YearOpts = {}) {
   (globalThis.fetch as jest.Mock).mockImplementation((url: string) => {
@@ -202,11 +208,13 @@ function mockFetchRouting(opts: YearOpts = {}) {
       return opts.cur === 'reject' ? Promise.reject(new Error('this fail')) : jsonResponse({ data: THIS });
     if (url.includes('/islamicHolidaysByHijriYear/1448'))
       return opts.next === 'reject' ? Promise.reject(new Error('next fail')) : jsonResponse({ data: NEXT });
+    if (url.includes('/islamicHolidaysByHijriYear/1449'))
+      return opts.afterNext === 'reject' ? Promise.reject(new Error('after next fail')) : jsonResponse({ data: AFTER_NEXT });
     return Promise.reject(new Error('unexpected url: ' + url));
   });
 }
 
-// getYearlyHolidays — fetch, normalize, filter to current + next Gregorian year
+// getYearlyHolidays — fetch, normalize, filter to last + current + next Gregorian year
 describe('getYearlyHolidays', () => {
   beforeEach(() => {
     jest.useFakeTimers();
@@ -219,20 +227,32 @@ describe('getYearlyHolidays', () => {
     jest.restoreAllMocks();
   });
 
-  it('filters prev/this/next Hijri years to the current+next Gregorian year, merging dates', async () => {
+  it('filters prev/this/next Hijri years to the last+current+next Gregorian year, merging dates', async () => {
     mockFetchRouting();
     const { holidays, complete } = await getYearlyHolidays();
 
     expect(complete).toBe(true);
-    // prev-Hijri-year date that lands early in the current Gregorian year is kept
-    expect(holidays.hijri_new_year).toEqual(['2026-01-02']);
+    // early in the current Gregorian year (previous Hijri year) + late in the next one (after next)
+    expect(holidays.hijri_new_year).toEqual(['2026-01-02', '2027-06-06']);
     // same holiday from this + next Hijri year merges into one chronological list
     expect(holidays.ramadan_start).toEqual(['2026-02-18', '2027-02-08']);
     expect(holidays.eid_fitr).toEqual(['2026-03-20']);
-    // 2025 (too old) and 2028 (too far) eid_adha dates are dropped
-    expect(holidays.eid_adha).toEqual(['2026-05-28']);
-    // a Hijri day that matches no known holiday is ignored
+    // last year's eid_adha stays; 2028 (too far) is dropped
+    expect(holidays.eid_adha).toEqual(['2025-06-08', '2026-05-28']);
+    // 2024 (too old) is dropped
     expect(holidays.ashura).toBeUndefined();
+  });
+
+  it('keeps a Ramadan that runs past New Year', async () => {
+    jest.setSystemTime(new Date('2031-01-10T12:00:00Z'));
+    (globalThis.fetch as jest.Mock).mockImplementation((url: string) => {
+      if (url.includes('/gToH/')) return jsonResponse({ data: { hijri: { year: '1452' } } });
+      if (url.includes('/1452')) return jsonResponse({ data: [holidayDay(9, 1, '26-12-2030'), holidayDay(10, 1, '24-01-2031')] });
+      return jsonResponse({ data: [] });
+    });
+
+    const { holidays } = await getYearlyHolidays();
+    expect(getRamadanStatus(holidays, '2031-01-10')).toMatchObject({ phase: 'during', day: 16, length: 29 });
   });
 
   it('keeps successful years when one Hijri-year fetch fails (allSettled)', async () => {
@@ -244,11 +264,11 @@ describe('getYearlyHolidays', () => {
     expect(holidays.ramadan_start).toEqual(['2026-02-18']);
     expect(holidays.eid_fitr).toEqual(['2026-03-20']);
     // prev-year data still merged in
-    expect(holidays.hijri_new_year).toEqual(['2026-01-02']);
+    expect(holidays.hijri_new_year).toEqual(['2026-01-02', '2027-06-06']);
   });
 
   it('throws when every Hijri-year fetch fails', async () => {
-    mockFetchRouting({ prev: 'reject', cur: 'reject', next: 'reject' });
+    mockFetchRouting({ prev: 'reject', cur: 'reject', next: 'reject', afterNext: 'reject' });
     await expect(getYearlyHolidays()).rejects.toThrow('All Hijri-year holiday fetches failed');
   });
 

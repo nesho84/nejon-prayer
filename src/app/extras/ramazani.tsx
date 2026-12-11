@@ -1,6 +1,6 @@
 import AppCard from "@/components/AppCard";
 import AppLayout from "@/components/AppLayout";
-import { globalStyles, LINE_1PX } from "@/constants/styles";
+import { globalStyles, HIT_SLOP_8, LINE_1PX } from "@/constants/styles";
 import { RAMAZANI_TR } from "@/constants/translations/ramazani.tr";
 import { getRamadanStatus } from "@/services/holidaysService";
 import { useHolidaysStore } from "@/store/holidaysStore";
@@ -12,6 +12,7 @@ import { copyText, shareText } from "@/utils/system";
 import { Feather } from "@react-native-vector-icons/feather/static";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
+import { router, Stack } from "expo-router";
 import { Fragment, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -227,6 +228,20 @@ export default function RamadanScreen() {
     // Main Content
     return (
         <AppLayout>
+            {/* Settings icon (only with dates) */}
+            <Stack.Screen
+                options={{
+                    headerRight: countdown.value ? () => (
+                        <Pressable
+                            style={({ pressed }) => [globalStyles.iconButton, { marginRight: -8 }, pressed && { backgroundColor: theme.pressed }]}
+                            hitSlop={HIT_SLOP_8}
+                            onPress={() => router.navigate('/(modals)/holidaySettings')}
+                        >
+                            <Ionicons name="settings-outline" size={24} color={theme.text2} />
+                        </Pressable>
+                    ) : undefined,
+                }}
+            />
             <ScrollView
                 style={[globalStyles.scrollContainer, { backgroundColor: theme.bg }]}
                 contentContainerStyle={[
@@ -239,9 +254,8 @@ export default function RamadanScreen() {
                 <AppCard
                     style={[
                         globalStyles.headerCard,
-                        styles.headerCard,
-                        countdown.value ? styles.countdownCard : {},
-                        { borderColor: theme.violet, backgroundImage: `linear-gradient(160deg, ${theme.violet}40 0%, ${theme.card} 70%)` },
+                        countdown.value ? styles.stackedHeader : {},
+                        { borderColor: theme.violet, marginHorizontal: 0, marginBottom: 0, backgroundImage: `linear-gradient(160deg, ${theme.violet}40 0%, ${theme.card} 70%)` },
                     ]}
                 >
                     <View style={globalStyles.headerRow}>
@@ -379,12 +393,8 @@ export default function RamadanScreen() {
 }
 
 const styles = StyleSheet.create({
-    headerCard: {
-        marginHorizontal: 0,
-        marginBottom: 0,
-    },
-    // Tighter padding
-    countdownCard: {
+    // Header with a second row: tighter padding
+    stackedHeader: {
         paddingTop: 20,
         paddingBottom: 14,
     },

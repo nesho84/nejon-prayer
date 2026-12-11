@@ -1,11 +1,11 @@
 import HolidaysScreen from '@/app/extras/holidays';
-import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
 import { useHolidaysStore } from '@/store/holidaysStore';
 import { useLanguageStore } from '@/store/languageStore';
 import { useModalStore } from '@/store/modalStore';
 import { useThemeStore } from '@/store/themeStore';
 import { YearlyHolidays } from '@/types/holiday.types';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { StyleSheet } from 'react-native';
 import { ReactTestInstance } from 'react-test-renderer';
 
@@ -14,7 +14,10 @@ jest.mock('@/store/storage', () => ({
 }));
 // holidaysStore → deviceSettingsStore → react-native-notify-kit (native, unavailable in jest).
 jest.mock('@/store/deviceSettingsStore', () => ({
-  useDeviceSettingsStore: { getState: jest.fn() },
+  useDeviceSettingsStore: Object.assign(
+    jest.fn((selector: any) => selector({ internetConnection: false })),
+    { getState: jest.fn() }
+  ),
 }));
 // system.ts (shareText) imports react-native-notify-kit directly, which is native/unavailable in jest.
 jest.mock('react-native-notify-kit', () => ({ __esModule: true, default: {} }));
@@ -41,6 +44,11 @@ jest.mock('react-native-gesture-handler', () => {
     GestureDetector: ({ children }: any) => children,
   };
 });
+let mockScreenOptions: any;
+jest.mock('expo-router', () => ({
+  router: { navigate: jest.fn() },
+  Stack: { Screen: ({ options }: any) => { mockScreenOptions = options; return null; } },
+}));
 jest.mock('expo-status-bar', () => ({ StatusBar: () => null }));
 jest.mock('expo-navigation-bar', () => ({ NavigationBar: { setStyle: jest.fn() } }));
 jest.mock('@react-native-vector-icons/material-design-icons/static', () => {
@@ -108,22 +116,30 @@ describe('HolidaysScreen', () => {
     expect(screen.getByText('Islamic Holidays')).toBeTruthy();
   });
 
-  it('shows the retry box instead of the footer when the dates are not downloaded', async () => {
-    const syncDeviceSettings = jest.fn(() => Promise.resolve());
+  it('shows the retry box instead of the footer when the dates are not downloaded', () => {
     const loadHolidays = jest.fn();
-    (useDeviceSettingsStore.getState as jest.Mock).mockReturnValue({ syncDeviceSettings });
     setHolidays(null);
     useHolidaysStore.setState({ loadHolidays });
     render(<HolidaysScreen />);
 
     expect(screen.getByText('Islamic holidays not downloaded')).toBeTruthy();
+    expect(screen.getByText('Offline')).toBeTruthy();
     expect(screen.queryByText(/based on the Hijri calendar/)).toBeNull();
 
-    await act(async () => {
-      fireEvent.press(screen.getByText('Retry'));
-    });
-    expect(syncDeviceSettings).toHaveBeenCalledTimes(1);
+    fireEvent.press(screen.getByText('Retry'));
     expect(loadHolidays).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the settings icon only when there are dates', () => {
+    setHolidays(null);
+    const { unmount } = render(<HolidaysScreen />);
+    expect(mockScreenOptions.headerRight).toBeUndefined();
+    unmount();
+
+    setHolidays({ ramadan_start: ['2027-02-08'], eid_fitr: ['2027-03-09'] });
+    render(<HolidaysScreen />);
+    fireEvent.press(render(mockScreenOptions.headerRight()).getByTestId('icon-settings-outline'));
+    expect(router.navigate).toHaveBeenCalledWith('/(modals)/holidaySettings');
   });
 
   it('hides year badges when only one year is available', () => {
@@ -157,6 +173,14 @@ describe('HolidaysScreen', () => {
     expect(StyleSheet.flatten(past.props.style).opacity).toBeUndefined();
     expect(StyleSheet.flatten(pastContent.props.style).opacity).toBe(0.3);
     expect(StyleSheet.flatten(upcomingContent.props.style).opacity).toBeUndefined();
+  });
+
+  it('shows both dates of a holiday that falls twice in one year', () => {
+    jest.setSystemTime(new Date('2030-01-01T12:00:00Z'));
+    setHolidays({ ramadan_start: ['2030-01-05', '2030-12-26'] });
+    render(<HolidaysScreen />);
+    expect(screen.getByText('05.01.2030')).toBeTruthy();
+    expect(screen.getByText('26.12.2030')).toBeTruthy();
   });
 
   it('sorts holidays chronologically regardless of input order', () => {

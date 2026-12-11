@@ -1,4 +1,4 @@
-import { formatDate, formatDateAndTime, formatDateKeyLong, formatHoursMinutes, getMinutesUntil, isTimePast, keyToDate, toDateKey } from '@/utils/datetime';
+import { formatDate, formatDateAndTime, formatDateKeyLong, formatHoursMinutes, getMinutesUntil, isTimePast, keyToDate, shiftDateKey, toDateKey } from '@/utils/datetime';
 
 describe('toDateKey', () => {
   it('formats a date correctly', () => {
@@ -24,6 +24,14 @@ describe('keyToDate', () => {
     expect(date.getFullYear()).toBe(2024);
     expect(date.getMonth()).toBe(0); // January
     expect(date.getDate()).toBe(5);
+  });
+});
+
+describe('shiftDateKey', () => {
+  it('moves the date both ways, across months and years', () => {
+    expect(shiftDateKey('2027-02-27', 3)).toBe('2027-03-02');
+    expect(shiftDateKey('2027-01-01', -1)).toBe('2026-12-31');
+    expect(shiftDateKey('2027-02-08', 0)).toBe('2027-02-08');
   });
 });
 
