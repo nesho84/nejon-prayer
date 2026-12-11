@@ -291,7 +291,7 @@ export default function PrayerTimingsScreen() {
                                     {prayersError || tr.labels.prayersError}
                                 </Text>
                                 <TouchableOpacity
-                                    style={[globalStyles.modalButton, { backgroundColor: theme.overlay, borderColor: theme.borderButton, marginTop: 8 }]}
+                                    style={[globalStyles.modalButton, { backgroundColor: theme.overlay, borderColor: theme.borderButton, marginTop: 8 }, styles.retryButton]}
                                     onPress={retryPrayerTimes}
                                     disabled={prayersLoading}
                                     activeOpacity={0.6}
@@ -299,11 +299,13 @@ export default function PrayerTimingsScreen() {
                                     {prayersLoading ? (
                                         <ActivityIndicator size="small" color={theme.text} />
                                     ) : (
-                                        <Ionicons name="refresh" size={18} color={theme.text} />
+                                        <>
+                                            <Ionicons name="refresh" size={18} color={theme.text} />
+                                            <Text style={[globalStyles.modalButtonText, { color: theme.text }]}>
+                                                {tr.buttons.retry || "Retry"}
+                                            </Text>
+                                        </>
                                     )}
-                                    <Text style={[globalStyles.modalButtonText, { color: theme.text }]}>
-                                        {tr.buttons.retry || "Retry"}
-                                    </Text>
                                 </TouchableOpacity>
                             </View>
                         )}
@@ -415,6 +417,10 @@ const styles = StyleSheet.create({
         paddingVertical: 60,
         alignItems: 'center',
         gap: 16,
+    },
+    // Keeps the width while the spinner replaces the text
+    retryButton: {
+        minWidth: 120,
     },
     noDataText: {
         fontSize: 14,
