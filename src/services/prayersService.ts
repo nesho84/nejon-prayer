@@ -1,3 +1,4 @@
+import { PRAYERS_API_URL } from '@/constants/links';
 import { AppLocation } from '@/types/location.types';
 import { ALL_PRAYERS, PrayerTimes, YearlyPrayerTimes } from '@/types/prayer.types';
 
@@ -136,7 +137,7 @@ export async function getYearlyPrayerTimes(location: AppLocation, year: number, 
         const method = getMethodForCountry(countryCode);
 
         // Aladhan API URL with method selected by country and ONE_SEVENTH latitude adjustment
-        const url = `https://api.aladhan.com/v1/calendar/${year}?latitude=${latitude}&longitude=${longitude}&method=${method}&latitudeAdjustmentMethod=${ALADHAN_LATITUDE_ADJUSTMENT}`;
+        const url = `${PRAYERS_API_URL}/calendar/${year}?latitude=${latitude}&longitude=${longitude}&method=${method}&latitudeAdjustmentMethod=${ALADHAN_LATITUDE_ADJUSTMENT}`;
 
         // Fetch yearly calendar with AbortController (30s timeout for larger payload)
         const controller = new AbortController();

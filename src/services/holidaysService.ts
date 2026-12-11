@@ -1,3 +1,4 @@
+import { HOLIDAYS_API_URL } from "@/constants/links";
 import { ALL_HOLIDAYS, HOLIDAY_CONFIG, HOLIDAY_HIJRI_DATES, HolidayName, RamadanStatus, UPCOMING_HOLIDAYS, UpcomingHoliday, YearlyHolidays } from "@/types/holiday.types";
 import { keyToDate, shiftDateKey } from "@/utils/datetime";
 
@@ -28,7 +29,7 @@ async function fetchHolidaysForHijriYear(hijriYear: number): Promise<AladhanHoli
     const controller = new AbortController();
     timeout = setTimeout(() => controller.abort(), 15000);
 
-    const response = await fetch(`https://api.aladhan.com/v1/islamicHolidaysByHijriYear/${hijriYear}`, { signal: controller.signal });
+    const response = await fetch(`${HOLIDAYS_API_URL}/islamicHolidaysByHijriYear/${hijriYear}`, { signal: controller.signal });
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
@@ -77,7 +78,7 @@ export async function getYearlyHolidays(): Promise<{ holidays: YearlyHolidays; c
     const mm = String(now.getMonth() + 1).padStart(2, "0");
     const yyyy = now.getFullYear();
 
-    const gToHRes = await fetch(`https://api.aladhan.com/v1/gToH/${dd}-${mm}-${yyyy}`, { signal: controller.signal });
+    const gToHRes = await fetch(`${HOLIDAYS_API_URL}/gToH/${dd}-${mm}-${yyyy}`, { signal: controller.signal });
 
     // gToH network call resolved — clear its 10s abort timer now so it can't
     // fire (a no-op) while the year fetches below run on their own timeouts.
