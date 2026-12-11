@@ -281,11 +281,14 @@ export default function SettingsScreen() {
     // Ad privacy — reopens Google's consent form
     // ------------------------------------------------------------
     const handleAdPrivacy = async () => {
+        setLocalLoading(true);
         try {
             await useAdsStore.getState().openPrivacyOptions();
         } catch (err) {
             console.error("Ad privacy options error:", err);
             Alert.alert(tr.labels.error, tr.labels.adPrivacyError);
+        } finally {
+            setLocalLoading(false);
         }
     };
 
@@ -785,6 +788,7 @@ export default function SettingsScreen() {
                         <TouchableOpacity
                             style={[styles.wideButton, { backgroundColor: theme.info + '20' }]}
                             onPress={handleAdPrivacy}
+                            disabled={localLoading}
                             activeOpacity={0.6}
                         >
                             <MaterialDesignIcons name="shield-account-outline" size={18} color={theme.info} />

@@ -6,7 +6,7 @@ import { useLocationStore } from '@/store/locationStore';
 import { useNotificationsStore } from '@/store/notificationsStore';
 import { usePrayersStore } from '@/store/prayersStore';
 import { useThemeStore } from '@/store/themeStore';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 
 jest.mock('@/store/storage', () => ({
@@ -244,6 +244,22 @@ describe('SettingsScreen — ad privacy', () => {
     fireEvent.press(screen.getByText('Manage ad consent'));
 
     await waitFor(() => expect(mockOpen).toHaveBeenCalledTimes(1));
+  });
+
+  it('opens the consent form only once, however often it is tapped', async () => {
+    let closeForm = () => {};
+    const mockOpen = jest.fn(() => new Promise<void>((resolve) => { closeForm = resolve; }));
+    useAdsStore.setState({ privacyOptionsRequired: true, openPrivacyOptions: mockOpen });
+
+    render(<SettingsScreen />);
+    for (let i = 0; i < 3; i++) fireEvent.press(screen.getByText('Manage ad consent'));
+    expect(mockOpen).toHaveBeenCalledTimes(1);
+
+    // Closed: the button works again
+    await act(async () => { closeForm(); });
+    fireEvent.press(screen.getByText('Manage ad consent'));
+    expect(mockOpen).toHaveBeenCalledTimes(2);
+    await act(async () => { closeForm(); });
   });
 
   it('alerts when the consent form cannot be opened', async () => {
