@@ -17,7 +17,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams } from "expo-router";
 import { useCallback, useRef, useState } from "react";
-import { Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 export default function PrayerTimingsScreen() {
     // Stores
@@ -28,6 +28,7 @@ export default function PrayerTimingsScreen() {
     const timeZone = useLocationStore((state) => state.timeZone);
     const yearlyPrayerTimes = usePrayersStore((state) => state.yearlyPrayerTimes);
     const prayersError = usePrayersStore((state) => state.prayersError);
+    const prayersLoading = usePrayersStore((state) => state.isLoading);
     const retryPrayerTimes = usePrayersStore((state) => state.retryPrayerTimes);
     const tracking = usePrayersTrackingStore((state) => state.tracking);
     const markPrayed = usePrayersTrackingStore((state) => state.markPrayed);
@@ -292,9 +293,14 @@ export default function PrayerTimingsScreen() {
                                 <TouchableOpacity
                                     style={[globalStyles.modalButton, { backgroundColor: theme.overlay, borderColor: theme.borderButton, marginTop: 8 }]}
                                     onPress={retryPrayerTimes}
+                                    disabled={prayersLoading}
                                     activeOpacity={0.6}
                                 >
-                                    <Ionicons name="refresh" size={18} color={theme.text} />
+                                    {prayersLoading ? (
+                                        <ActivityIndicator size="small" color={theme.text} />
+                                    ) : (
+                                        <Ionicons name="refresh" size={18} color={theme.text} />
+                                    )}
                                     <Text style={[globalStyles.modalButtonText, { color: theme.text }]}>
                                         {tr.buttons.retry || "Retry"}
                                     </Text>

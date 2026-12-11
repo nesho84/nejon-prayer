@@ -3,6 +3,8 @@ import { showStoreReviewModal } from '@/components/StoreReviewModal';
 import { canShowStoreReview } from '@/hooks/useAutoModalsSync';
 import { useLanguageStore } from '@/store/languageStore';
 import { useLocationStore } from '@/store/locationStore';
+import { getYearlyPrayerTimes } from '@/services/prayersService';
+import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
 import { usePrayersStore } from '@/store/prayersStore';
 import { usePrayersTrackingStore } from '@/store/prayersTrackingStore';
 import { useThemeStore } from '@/store/themeStore';
@@ -98,6 +100,7 @@ const mockLocation = { lat: 51.5, lng: -0.1, city: 'London' } as any;
 // Real actions captured before any test spies on them — those spies outlive their tests
 const realMarkPrayed = usePrayersTrackingStore.getState().markPrayed;
 const realUnmarkPrayed = usePrayersTrackingStore.getState().unmarkPrayed;
+const realRetryPrayerTimes = usePrayersStore.getState().retryPrayerTimes;
 
 beforeEach(() => {
   useThemeStore.setState({ theme: mockTheme, resolvedTheme: 'light' as any });
@@ -295,6 +298,26 @@ describe('PrayerTimingsScreen — no prayer times', () => {
     fireEvent.press(screen.getByText('Retry'));
 
     await waitFor(() => expect(retryPrayerTimes).toHaveBeenCalledTimes(1));
+  });
+
+  it('Retry downloads only once, however often it is tapped', async () => {
+    let failDownload = () => {};
+    (getYearlyPrayerTimes as jest.Mock).mockReturnValue(new Promise((_, reject) => {
+      failDownload = () => reject(new Error('Network request failed'));
+    }));
+    useDeviceSettingsStore.setState({ internetConnection: true } as any);
+    usePrayersStore.setState({ yearlyPrayerTimes: null, retryPrayerTimes: realRetryPrayerTimes } as any);
+    render(<PrayerTimingsScreen />);
+    await waitFor(() => expect(screen.getByText('Retry')).toBeTruthy());
+
+    for (let i = 0; i < 5; i++) fireEvent.press(screen.getByText('Retry'));
+    expect(getYearlyPrayerTimes).toHaveBeenCalledTimes(1);
+
+    // Failed: the button works again
+    await act(async () => { failDownload(); });
+    fireEvent.press(screen.getByText('Retry'));
+    expect(getYearlyPrayerTimes).toHaveBeenCalledTimes(2);
+    await act(async () => { failDownload(); });
   });
 });
 
