@@ -228,6 +228,8 @@ describe('HolidaysScreen', () => {
     const { Share } = require('react-native');
     Share.share = jest.fn(() => Promise.resolve({ action: Share.sharedAction }));
     setHolidays({ eid_fitr: ['2026-12-10'] });
+    // Past the share lock of the share test before
+    jest.setSystemTime(new Date('2026-06-16T12:00:05Z'));
     render(<HolidaysScreen />);
 
     await act(async () => {

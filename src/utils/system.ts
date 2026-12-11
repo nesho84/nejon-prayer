@@ -87,6 +87,10 @@ export const openStoreListing = async (): Promise<void> => {
   }
 };
 
+// Share taps within this time after a share are ignored
+const SHARE_LOCK_MS = 1000;
+let lastShareAt = 0;
+
 // ------------------------------------------------------------
 // Share text via the native share sheet.
 // Builds a "title\n\nbody" message (just the title if body is empty).
@@ -94,6 +98,12 @@ export const openStoreListing = async (): Promise<void> => {
 // Returns true if the user actually shared, false on dismiss/error.
 // ------------------------------------------------------------
 export const shareText = async (title: string, body: string, dialogTitle?: string): Promise<boolean> => {
+  // Android resolves as soon as the share sheet opens, so fast taps would open several
+  if (Date.now() - lastShareAt < SHARE_LOCK_MS) {
+    return false;
+  }
+  lastShareAt = Date.now();
+
   try {
     const result = await Share.share(
       { title, message: body ? `${title}\n\n${body}` : title },

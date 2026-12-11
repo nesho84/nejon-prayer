@@ -80,6 +80,8 @@ describe('AboutScreen', () => {
 
   it('shares the website instead of a Play Store link on iOS', async () => {
     (Platform as { OS: string }).OS = 'ios';
+    // Past the share lock of the share test before
+    jest.useFakeTimers({ now: Date.now() + 2000 });
     const { Share } = require('react-native');
     Share.share = jest.fn(() => Promise.resolve({ action: 'sharedAction' }));
     render(<AboutScreen />);
@@ -88,6 +90,7 @@ describe('AboutScreen', () => {
       expect.objectContaining({ message: expect.stringContaining('nejon.net') }),
       expect.anything()
     );
+    jest.useRealTimers();
   });
 
   it('no longer links to PayPal', () => {
