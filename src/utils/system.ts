@@ -6,12 +6,6 @@ import { Linking, Platform, Share } from "react-native";
 import notifee from "react-native-notify-kit";
 
 // ------------------------------------------------------------
-// Internal state
-// ------------------------------------------------------------
-// When the last share started (shareText ignores taps within 1s)
-let lastShareAt = 0;
-
-// ------------------------------------------------------------
 // Open Battery Optimization settings
 // Android: deep-link to the exact settings screen if possible, else fall back to notifee's picker
 // iOS: no equivalent — open the app's general settings page
@@ -99,6 +93,7 @@ export const openStoreListing = async (): Promise<void> => {
 // dialogTitle is the Android chooser-sheet heading (defaults to title).
 // Returns true if the user actually shared, false on dismiss/error.
 // ------------------------------------------------------------
+let lastShareAt = 0; // when the last share started, for the 1s tap lock
 export const shareText = async (title: string, body: string, dialogTitle?: string): Promise<boolean> => {
   // Android resolves as soon as the share sheet opens, so fast taps would open several
   if (Date.now() - lastShareAt < 1000) {
