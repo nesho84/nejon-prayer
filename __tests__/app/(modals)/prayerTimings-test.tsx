@@ -11,6 +11,7 @@ import { useThemeStore } from '@/store/themeStore';
 import { toDateKey } from '@/utils/datetime';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
+import { ActivityIndicator } from 'react-native';
 
 jest.mock('@/components/StoreReviewModal', () => ({ showStoreReviewModal: jest.fn() }));
 jest.mock('@/hooks/useAutoModalsSync', () => ({ canShowStoreReview: jest.fn(() => true) }));
@@ -310,7 +311,10 @@ describe('PrayerTimingsScreen — no prayer times', () => {
     render(<PrayerTimingsScreen />);
     await waitFor(() => expect(screen.getByText('Retry')).toBeTruthy());
 
-    for (let i = 0; i < 5; i++) fireEvent.press(screen.getByText('Retry'));
+    fireEvent.press(screen.getByText('Retry'));
+    // Locked: the spinner replaces the text, taps on it do nothing
+    const spinner = screen.UNSAFE_getByType(ActivityIndicator);
+    for (let i = 0; i < 4; i++) fireEvent.press(spinner);
     expect(getYearlyPrayerTimes).toHaveBeenCalledTimes(1);
 
     // Failed: the button works again
