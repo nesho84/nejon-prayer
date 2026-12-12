@@ -253,7 +253,7 @@ const ModalSheet = forwardRef<ModalSheetRef, Props>(({
 
         {/* Tap outside sheet to dismiss */}
         {!staticMode && (
-          <Pressable style={StyleSheet.absoluteFill} onPress={animatedClose} />
+          <Pressable style={StyleSheet.absoluteFill} onPress={animatedClose} accessible={false} />
         )}
 
         <GestureDetector gesture={gesture}>

@@ -330,7 +330,11 @@ export default function QiblaCompass({
                 <View style={[styles.warning, { backgroundColor: '#f44336' }]}>
                     <Ionicons name="refresh" size={20} color="#fff" />
                     <Text style={styles.warningText}>{tr.labels.compassWarning2}</Text>
-                    <TouchableOpacity onPress={() => setShowCalibration(false)}>
+                    <TouchableOpacity
+                        onPress={() => setShowCalibration(false)}
+                        accessibilityRole="button"
+                        accessibilityLabel={tr.labels.a11yClose}
+                    >
                         <Ionicons name="close" size={20} color="#fff" style={{ marginLeft: 8 }} />
                     </TouchableOpacity>
                 </View>

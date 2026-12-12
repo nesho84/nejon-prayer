@@ -1,3 +1,4 @@
+import { useLanguageStore } from "@/store/languageStore";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { Image as ExpoImage } from "expo-image";
 import { AssetRegistry, Image, ImageRequireSource, ImageURISource, Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -26,6 +27,7 @@ const isSvgSource = (source: ImageRequireSource | ImageURISource) => {
 export default function ImageViewer({ visible, source, onClose }: Props) {
     // Safe area insets
     const insets = useSafeAreaInsets();
+    const tr = useLanguageStore((state) => state.tr);
     const bottomInset = insets.bottom + 24;
 
     // Layout
@@ -158,6 +160,8 @@ export default function ImageViewer({ visible, source, onClose }: Props) {
                         style={({ pressed }) => [styles.closeButton, { bottom: bottomInset }, { opacity: pressed ? 0.5 : 1 }]}
                         hitSlop={12}
                         onPress={handleClose}
+                        accessibilityRole="button"
+                        accessibilityLabel={tr.labels.a11yClose}
                     >
                         <Ionicons name="close" size={28} color="rgba(255, 255, 255, 0.5)" />
                     </Pressable>
