@@ -42,7 +42,7 @@ const mockTheme = {
   islamicGreen: '#0a0', pink: '#f6a', accent: '#07a', accentLight: '#cef', text2: '#333',
 } as any;
 
-const mockTr = { labels: { days: 'days' } } as any;
+const mockTr = { labels: { days: 'days', a11yInfo: 'Info' }, buttons: { share: 'Share', shared: 'Shared!' } } as any;
 
 function setHolidays(yearlyHolidays: YearlyHolidays | null) {
   useHolidaysStore.setState({ yearlyHolidays });

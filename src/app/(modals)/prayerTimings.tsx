@@ -188,6 +188,8 @@ export default function PrayerTimingsScreen() {
                         {/* Left Arrow */}
                         <Pressable
                             onPress={() => changeDate(-1)}
+                            accessibilityRole="button"
+                            accessibilityLabel={tr.labels.a11yPrevious}
                             style={({ pressed }) => [globalStyles.iconButton, pressed && { backgroundColor: theme.pressed }]}
                         >
                             <Ionicons name="chevron-back" size={28} style={styles.arrowBack} color={isFirstDayOfYear ? theme.placeholder : theme.accent} />
@@ -229,6 +231,8 @@ export default function PrayerTimingsScreen() {
                         {/* Right Arrow */}
                         <Pressable
                             onPress={() => changeDate(1)}
+                            accessibilityRole="button"
+                            accessibilityLabel={tr.labels.a11yNext}
                             style={({ pressed }) => [globalStyles.iconButton, pressed && { backgroundColor: theme.pressed }]}
                         >
                             <Ionicons name="chevron-forward" size={28} style={styles.arrowForward} color={isLastDayOfYear ? theme.placeholder : theme.accent} />

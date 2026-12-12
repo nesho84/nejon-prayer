@@ -162,6 +162,8 @@ export default function PrayerRow({
           activeOpacity={0.3}
           hitSlop={8}
           onPress={isLocked ? handleLockedPress : onTrackingPress}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: isPrayed }} // no `disabled`: it would block the locked tap that flashes red
         >
           {rowContent}
         </TouchableOpacity>
@@ -180,6 +182,8 @@ export default function PrayerRow({
           activeOpacity={0.3}
           hitSlop={8}
           onPress={onNotifIconPress}
+          accessibilityRole="button"
+          accessibilityLabel={`${tr.labels.notificationSettings}: ${tr.prayers[prayerName as keyof typeof tr.prayers] || prayerName}`}
         >
           <View style={[styles.notifIcon, { backgroundColor: theme.surfaceBg }]}>
             {renderNotifIcon()}

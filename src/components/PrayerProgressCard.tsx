@@ -182,6 +182,8 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
               onPress={() => setMonthsBack(monthsBack + 1)}
               disabled={monthsBack === MAX_MONTHS_BACK}
               hitSlop={HIT_SLOP_8}
+              accessibilityRole="button"
+              accessibilityLabel={tr.labels.a11yPrevious}
             >
               <Ionicons name="chevron-back" size={22} style={styles.arrowBack} color={monthsBack === MAX_MONTHS_BACK ? theme.placeholder : theme.textSecondary} />
             </Pressable>
@@ -193,6 +195,8 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
               onPress={() => setMonthsBack(monthsBack - 1)}
               disabled={monthsBack === 0}
               hitSlop={HIT_SLOP_8}
+              accessibilityRole="button"
+              accessibilityLabel={tr.labels.a11yNext}
             >
               <Ionicons name="chevron-forward" size={22} style={styles.arrowForward} color={monthsBack === 0 ? theme.placeholder : theme.textSecondary} />
             </Pressable>

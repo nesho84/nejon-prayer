@@ -135,6 +135,8 @@ const HolidaysCard = React.memo(({ holiday, style, dimmed, testID }: Props) => {
             style={({ pressed }) => [globalStyles.iconButton, pressed && { backgroundColor: theme.pressed }]}
             hitSlop={HIT_SLOP_8}
             onPress={showInfo}
+            accessibilityRole="button"
+            accessibilityLabel={tr.labels.a11yInfo}
           >
             <Feather name="info" size={21} color={theme.placeholder} />
           </Pressable>
@@ -143,6 +145,8 @@ const HolidaysCard = React.memo(({ holiday, style, dimmed, testID }: Props) => {
             style={({ pressed }) => [globalStyles.iconButton, pressed && { backgroundColor: theme.pressed }]}
             hitSlop={HIT_SLOP_8}
             onPress={handleShare}
+            accessibilityRole="button"
+            accessibilityLabel={isShared ? tr.buttons.shared : tr.buttons.share}
           >
             <Feather name={isShared ? "check" : "share-2"} size={18} color={isShared ? theme.success : theme.placeholder} />
           </Pressable>
