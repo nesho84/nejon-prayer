@@ -1,4 +1,4 @@
-import { getTriggerTime, getVibrationChannelId, handleNotificationEvent, scheduleNotificationsService } from '@/services/notificationsService';
+import { cancelAllNotifications, getTriggerTime, getVibrationChannelId, handleNotificationEvent, scheduleNotificationsService } from '@/services/notificationsService';
 import { startSound, stopSound } from '@/services/soundService';
 import notifee, { EventType } from 'react-native-notify-kit';
 
@@ -17,6 +17,7 @@ jest.mock('react-native-notify-kit', () => ({
   __esModule: true,
   default: {
     getTriggerNotifications: jest.fn(() => Promise.resolve([])),
+    getTriggerNotificationIds: jest.fn(() => Promise.resolve([])),
     cancelTriggerNotification: jest.fn(() => Promise.resolve()),
     getNotificationSettings: jest.fn(() => Promise.resolve({ android: { alarm: 'enabled' } })),
     createTriggerNotification: jest.fn(() => Promise.resolve()),
@@ -38,6 +39,8 @@ jest.mock('react-native-notify-kit', () => ({
 const mockCreateTrigger = notifee.createTriggerNotification as jest.Mock;
 const mockCancelDisplayed = notifee.cancelDisplayedNotification as jest.Mock;
 const mockIsChannelBlocked = notifee.isChannelBlocked as jest.Mock;
+const mockGetTriggerIds = notifee.getTriggerNotificationIds as jest.Mock;
+const mockCancelTrigger = notifee.cancelTriggerNotification as jest.Mock;
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -324,6 +327,28 @@ describe('scheduleNotificationsService — scheduledFor diagnostic', () => {
 
     const [notification, trigger] = callFor('prayer-event')!;
     expect(notification.data.scheduledFor).toBe(new Date(trigger.timestamp).toLocaleString('en-GB'));
+  });
+});
+
+describe('cancelAllNotifications', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('cancels the planned notifications by id and keeps snoozed reminders', async () => {
+    mockGetTriggerIds.mockResolvedValueOnce([
+      'prayer-fajr', 'prayer-event-imsak', 'special-friday', 'special-eid_fitr', 'quote-2026-12-12',
+      'prayer-reminder-for-Fajr-1765500000000',
+    ]);
+    await cancelAllNotifications();
+    expect(mockCancelTrigger.mock.calls.map((c) => c[0])).toEqual([
+      'prayer-fajr', 'prayer-event-imsak', 'special-friday', 'special-eid_fitr', 'quote-2026-12-12',
+    ]);
+  });
+
+  it('never reads the saved notifications (unreadable after an Android upgrade)', async () => {
+    await cancelAllNotifications();
+    expect(notifee.getTriggerNotifications).not.toHaveBeenCalled();
   });
 });
 

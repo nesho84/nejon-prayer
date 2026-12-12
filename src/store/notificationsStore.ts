@@ -14,6 +14,7 @@ import {
 } from '@/types/notification.types';
 import { toDateKey } from '@/utils/datetime';
 import * as Sentry from '@sentry/react-native';
+import { Platform } from 'react-native';
 import notifee, { AuthorizationStatus } from 'react-native-notify-kit';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
@@ -124,7 +125,9 @@ export const useNotificationsStore = create<NotificationsState>()(
               language,
               volume: notifSettings.volume,
               vibration: notifSettings.vibration,
-              snooze: notifSettings.snooze
+              snooze: notifSettings.snooze,
+              // A new Android version can drop the planned notifications
+              osVersion: Platform.Version
             });
 
             // 2. Compare with last scheduled hash to avoid unnecessary rescheduling

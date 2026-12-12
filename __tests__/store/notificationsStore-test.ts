@@ -4,6 +4,7 @@ import { useNotificationsStore } from '@/store/notificationsStore';
 import { usePrayersStore } from '@/store/prayersStore';
 import { PrayerTimes } from '@/types/prayer.types';
 import * as Sentry from '@sentry/react-native';
+import { Platform } from 'react-native';
 import notifee from 'react-native-notify-kit';
 
 jest.mock('@/store/storage', () => ({
@@ -115,6 +116,16 @@ describe('notificationsStore — syncNotifications', () => {
     await useNotificationsStore.getState().syncNotifications();
     await useNotificationsStore.getState().syncNotifications();
     expect(mockSchedule).toHaveBeenCalledTimes(1);
+  });
+
+  it('reschedules after an Android upgrade although nothing else changed', async () => {
+    mockSchedule.mockResolvedValue(undefined);
+    const version = jest.spyOn(Platform, 'Version', 'get').mockReturnValue(35);
+    await useNotificationsStore.getState().syncNotifications();
+    version.mockReturnValue(36);
+    await useNotificationsStore.getState().syncNotifications();
+    expect(mockSchedule).toHaveBeenCalledTimes(2);
+    version.mockRestore();
   });
 
   it('sets isLoading to false after completion', async () => {

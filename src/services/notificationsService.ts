@@ -163,13 +163,13 @@ export async function createNotificationCategories(tr: Translations) {
 // Cancel all scheduled notifications
 // ------------------------------------------------------------
 export async function cancelAllNotifications() {
-  const notifTypes = ['prayer', 'prayer-event', 'special'];
+  // Snoozed reminders ('prayer-reminder-for-…') are kept
+  const idPrefixes = ['prayer-', 'special-', 'quote-'];
   try {
-    const scheduled = await notifee.getTriggerNotifications();
-    for (const n of scheduled) {
-      const ntype = n.notification.data?.type;
-      const notificationId = n.notification.id;
-      if (typeof ntype === 'string' && notifTypes.includes(ntype) && notificationId) {
+    // Ids only: the saved notifications can't be read after an Android upgrade
+    const ids = await notifee.getTriggerNotificationIds();
+    for (const notificationId of ids) {
+      if (idPrefixes.some((prefix) => notificationId.startsWith(prefix)) && !notificationId.startsWith('prayer-reminder-')) {
         await notifee.cancelTriggerNotification(notificationId);
       }
     }
