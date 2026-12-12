@@ -237,6 +237,32 @@ describe('SettingsScreen', () => {
   });
 });
 
+describe('SettingsScreen — refresh with location off', () => {
+  it('downloads the times for the saved place without asking for the location', async () => {
+    const mockReload = jest.fn();
+    const mockLoad = jest.fn();
+    usePrayersStore.setState({ reloadPrayerTimes: mockReload, loadPrayerTimes: mockLoad } as any);
+    useDeviceSettingsStore.setState({ locationPermission: false } as any);
+
+    render(<SettingsScreen />);
+    fireEvent.press(screen.getByTestId('icon-refresh'));
+
+    await waitFor(() => expect(mockLoad).toHaveBeenCalledWith(true));
+    expect(mockReload).not.toHaveBeenCalled();
+  });
+
+  it('still asks for the location from Update Location', async () => {
+    const mockReload = jest.fn();
+    usePrayersStore.setState({ reloadPrayerTimes: mockReload } as any);
+    useDeviceSettingsStore.setState({ locationPermission: false } as any);
+
+    render(<SettingsScreen />);
+    fireEvent.press(screen.getByText('Refresh Location'));
+
+    await waitFor(() => expect(mockReload).toHaveBeenCalledTimes(1));
+  });
+});
+
 describe('SettingsScreen — ad privacy', () => {
   it('hides the Ad privacy card when Google does not require it', () => {
     render(<SettingsScreen />);

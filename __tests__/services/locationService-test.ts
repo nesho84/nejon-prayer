@@ -218,6 +218,18 @@ describe('getUserLocation', () => {
     expect(Sentry.captureException).not.toHaveBeenCalled();
   });
 
+  it('asks only once and shows no error after "No thanks" to turning location on', async () => {
+    (Location.requestForegroundPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'granted', canAskAgain: true });
+    (NetInfo.fetch as jest.Mock).mockResolvedValue({ isConnected: true });
+    (Location.getCurrentPositionAsync as jest.Mock).mockRejectedValue(new Error('Location request failed due to unsatisfied device settings'));
+
+    const result = await getUserLocation(null);
+
+    expect(result).toBeNull();
+    expect(Location.getCurrentPositionAsync).toHaveBeenCalledTimes(1);
+    expect(Alert.alert).not.toHaveBeenCalled();
+  });
+
   it('captures exception to Sentry and returns null on unexpected error', async () => {
     (Location.requestForegroundPermissionsAsync as jest.Mock)
       .mockImplementation(() => { throw new Error('native crash'); });

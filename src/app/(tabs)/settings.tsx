@@ -145,7 +145,12 @@ export default function SettingsScreen() {
     const handlePrayersRefresh = async () => {
         setLocalLoading(true);
         try {
-            await usePrayersStore.getState().reloadPrayerTimes();
+            // Location off: download the times for the saved place instead of asking to turn it on
+            if (!locationPermission && location) {
+                await usePrayersStore.getState().loadPrayerTimes(true);
+            } else {
+                await usePrayersStore.getState().reloadPrayerTimes();
+            }
         } catch (err) {
             console.warn("Prayers refresh failed:", err);
         } finally {

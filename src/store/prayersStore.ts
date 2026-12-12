@@ -23,7 +23,7 @@ interface PrayersState {
   yearlyPrayerTimes: YearlyPrayerTimes | null;
   fetchedYear: number | null;
   fetchedCountry: string | null;  // country code the saved year was downloaded for (it picks the calculation method)
-  loadPrayerTimes: () => Promise<void>;
+  loadPrayerTimes: (forceDownload?: boolean) => Promise<void>;
   reloadPrayerTimes: () => Promise<void>;
   retryPrayerTimes: () => Promise<void>;
 }
@@ -50,8 +50,8 @@ export const usePrayersStore = create<PrayersState>()(
       fetchedYear: null,
       fetchedCountry: null,
 
-      // Load prayer times (uses existing location)
-      loadPrayerTimes: async () => {
+      // Load prayer times (uses existing location). forceDownload skips this year's saved times
+      loadPrayerTimes: async (forceDownload = false) => {
         set({ prayersError: null, prayersOutdated: false, showOutdatedWarning: false });
         const location = useLocationStore.getState().location;
 
@@ -83,7 +83,7 @@ export const usePrayersStore = create<PrayersState>()(
           // @Edge Case (Dec 31): this early return never fetches next year, so "tomorrow" (Jan 1)
           // has no data and Jan 1 notifications use Dec 31 times until the first online reload.
           // A year downloaded for another country (or before the country was known) is downloaded again
-          if (yearlyPrayerTimes && fetchedYear === currentYear && fetchedCountry === countryCode) {
+          if (!forceDownload && yearlyPrayerTimes && fetchedYear === currentYear && fetchedCountry === countryCode) {
             const todaysTimes = yearlyPrayerTimes[todayKey] ?? null;
             if (todaysTimes) {
               set({
@@ -194,9 +194,7 @@ export const usePrayersStore = create<PrayersState>()(
           // The saved location is current now, so the "you have moved" warning is stale
           useLocationStore.getState().resetLocationCheck();
 
-          // Force fresh yearly fetch
-          set({ fetchedYear: null });
-          await get().loadPrayerTimes();
+          await get().loadPrayerTimes(true);
 
         } catch (err) {
           console.error('❌ [prayersStore] Location error:', err);

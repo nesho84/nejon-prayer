@@ -70,6 +70,10 @@ export async function getUserLocation(tr: Translations | null): Promise<Location
         try {
             loc = await Location.getCurrentPositionAsync(locationOptions);
         } catch (err) {
+            // "No thanks" in Android's turn-on-location dialog: the user decided, so no second dialog and no error
+            if (String(err).includes('unsatisfied device settings')) {
+                return null;
+            }
             console.log('First location attempt failed, requesting permission again...', err);
 
             // Request permission again...

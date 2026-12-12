@@ -59,6 +59,9 @@ const PRAYER_TIMES: PrayerTimes = {
 
 const YEARLY: YearlyPrayerTimes = { [TODAY]: PRAYER_TIMES };
 
+// Kept before any test replaces it with a mock through setState
+const realLoadPrayerTimes = usePrayersStore.getState().loadPrayerTimes;
+
 const TR_MOCK = { labels: { locationSet: 'Set location', noInternet: 'No internet', prayersError: 'Error', locationError: 'Location error' } };
 
 beforeEach(() => {
@@ -414,6 +417,31 @@ describe('prayersStore — reloadPrayerTimes and the "you have moved" warning', 
 
     expect(setLocation).not.toHaveBeenCalled();
     expect(resetLocationCheck).toHaveBeenCalledTimes(1);
+  });
+
+  it('downloads again although this year is saved', async () => {
+    (getUserLocation as jest.Mock).mockResolvedValue(NEW_LOCATION);
+    mockLocationGetState.mockReturnValue({ location: { latitude: 48.2, longitude: 16.3 }, timeZone: { countryCode: 'AT' }, setLocation, resetLocationCheck });
+    mockDeviceGetState.mockReturnValue({ internetConnection: true });
+    mockGetYearly.mockResolvedValue(YEARLY);
+    usePrayersStore.setState({ loadPrayerTimes: realLoadPrayerTimes, yearlyPrayerTimes: YEARLY, fetchedYear: YEAR, fetchedCountry: 'AT' });
+
+    await usePrayersStore.getState().reloadPrayerTimes();
+
+    expect(mockGetYearly).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps this year\'s saved times current when the download fails offline', async () => {
+    (getUserLocation as jest.Mock).mockResolvedValue(NEW_LOCATION);
+    mockLocationGetState.mockReturnValue({ location: { latitude: 48.2, longitude: 16.3 }, timeZone: { countryCode: 'AT' }, setLocation, resetLocationCheck });
+    mockDeviceGetState.mockReturnValue({ internetConnection: false });
+    usePrayersStore.setState({ loadPrayerTimes: realLoadPrayerTimes, yearlyPrayerTimes: YEARLY, fetchedYear: YEAR, fetchedCountry: 'AT' });
+
+    await usePrayersStore.getState().reloadPrayerTimes();
+
+    expect(usePrayersStore.getState().prayerTimes).toEqual(PRAYER_TIMES);
+    expect(usePrayersStore.getState().prayersOutdated).toBe(false);
+    expect(usePrayersStore.getState().fetchedYear).toBe(YEAR);
   });
 
   it('keeps the warning when the location cannot be read', async () => {
