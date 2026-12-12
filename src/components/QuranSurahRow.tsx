@@ -136,6 +136,8 @@ const QuranSurahRow = React.memo(({
             <TouchableOpacity
               style={styles.playerButton}
               onPress={() => onStop(surah)}
+              accessibilityRole="button"
+              accessibilityLabel={`${tr.labels.a11yStop}: ${surah.transliteration}`}
             >
               <Ionicons
                 name="stop-circle"
@@ -150,6 +152,8 @@ const QuranSurahRow = React.memo(({
             style={styles.playerButton}
             onPress={() => onPlayPauseReplay(surah)}
             disabled={isBufferingActive}
+            accessibilityRole="button"
+            accessibilityLabel={`${isPlaying && !hasFinished && !hasError ? tr.labels.a11yPause : tr.labels.a11yPlay}: ${surah.transliteration}`}
           >
             {playButtonIcon()}
           </TouchableOpacity>

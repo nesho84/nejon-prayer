@@ -229,6 +229,8 @@ export default function QuranTabScreen() {
             style={({ pressed }) => [globalStyles.iconButton, pressed && { backgroundColor: theme.pressed }]}
             hitSlop={HIT_SLOP_8}
             onPress={() => router.navigate('/quran/ayahs-fav')}
+            accessibilityRole="button"
+            accessibilityLabel={tr.labels.ayahsFavorites}
           >
             <Ionicons name="bookmarks-outline" size={22} color={theme.textSecondary} />
           </Pressable>
@@ -236,6 +238,8 @@ export default function QuranTabScreen() {
             style={({ pressed }) => [globalStyles.iconButton, pressed && { backgroundColor: theme.pressed }]}
             hitSlop={HIT_SLOP_8}
             onPress={() => router.navigate('/(modals)/quranSettings')}
+            accessibilityRole="button"
+            accessibilityLabel={tr.labels.quranSettingsTitle}
           >
             <Ionicons name="settings-outline" size={24} color={theme.textSecondary} />
           </Pressable>
@@ -260,7 +264,11 @@ export default function QuranTabScreen() {
           clearButtonMode="while-editing"
         />
         {searchQuery.length > 0 && (
-          <TouchableOpacity onPress={() => setSearchQuery("")}>
+          <TouchableOpacity
+            onPress={() => setSearchQuery("")}
+            accessibilityRole="button"
+            accessibilityLabel={tr.labels.a11yClearSearch}
+          >
             <Ionicons name="close-circle" size={18} color={theme.placeholder} />
           </TouchableOpacity>
         )}

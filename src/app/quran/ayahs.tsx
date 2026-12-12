@@ -160,6 +160,7 @@ export default function AyahsScreen() {
         verse={item}
         translation={ayahTranslation}
         theme={theme}
+        tr={tr}
         arabicFontSize={arabicFontSize}
         translationFontSize={translationFontSize}
         arabicFontKey={arabicFontKey}
@@ -184,7 +185,7 @@ export default function AyahsScreen() {
       />
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [surahIdNum, surahNameStr, mode, theme, arabicFontSize, translationFontSize, arabicFontKey, selectedAyah, translationMap, setLastRead, setLastKhatam, favoriteAyahs, toggleAyahFavorite, isAyahFavorite]);
+  }, [surahIdNum, surahNameStr, mode, theme, tr, arabicFontSize, translationFontSize, arabicFontKey, selectedAyah, translationMap, setLastRead, setLastKhatam, favoriteAyahs, toggleAyahFavorite, isAyahFavorite]);
 
   // ------------------------------------------------------------
   // Share the Khatam celebration
@@ -348,6 +349,8 @@ export default function AyahsScreen() {
                 hitSlop={HIT_SLOP_8}
                 disabled={isLoadingAyahs}
                 onPress={() => router.navigate('/(modals)/quranSettings')}
+                accessibilityRole="button"
+                accessibilityLabel={tr.labels.quranSettingsTitle}
               >
                 <Ionicons name="settings-outline" size={24} color={theme.text2} />
               </Pressable>
