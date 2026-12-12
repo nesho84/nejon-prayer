@@ -2,9 +2,9 @@ import { LINE_1PX } from "@/constants/styles";
 import { useLanguageStore } from "@/store/languageStore";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { router, useIsFocused } from 'expo-router';
-import { Accelerometer, Magnetometer } from 'expo-sensors';
+import { Accelerometer, DeviceMotion, Magnetometer } from 'expo-sensors';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, StyleSheet, Text, TouchableOpacity, Vibration, View } from 'react-native';
+import { Animated, Dimensions, Platform, StyleSheet, Text, TouchableOpacity, Vibration, View } from 'react-native';
 
 interface Props {
     loading: boolean;
@@ -47,6 +47,7 @@ export default function QiblaCompass({
     // Refs
     const accelRef = useRef({ x: 0, y: 0, z: 0 });
     const headingHistoryRef = useRef<number[]>([]);
+    const screenRotationRef = useRef(0);
 
     // ------------------------------------------------------------
     // Calculate distance using Haversine formula
@@ -132,6 +133,30 @@ export default function QiblaCompass({
     }, [isFocused]);
 
     // ------------------------------------------------------------
+    // Track the screen rotation (0, 90, 180, -90) so the heading follows the top of the screen
+    // ------------------------------------------------------------
+    useEffect(() => {
+        if (!isFocused) return;
+
+        DeviceMotion.setUpdateInterval(500);
+        const sub = DeviceMotion.addListener(({ orientation }) => {
+            if (Platform.OS !== 'ios') {
+                screenRotationRef.current = orientation;
+                return;
+            }
+            // iOS gives how the phone is held: opposite sign, and 0 while it lies flat
+            const { width, height } = Dimensions.get('window');
+            if (width < height) {
+                screenRotationRef.current = 0;
+            } else if (orientation === 90 || orientation === -90) {
+                screenRotationRef.current = -orientation;
+            }
+        });
+
+        return () => sub.remove();
+    }, [isFocused]);
+
+    // ------------------------------------------------------------
     // Monitor compass heading with magnetometer
     // ------------------------------------------------------------
     useEffect(() => {
@@ -155,9 +180,8 @@ export default function QiblaCompass({
                 const Xh = mx * Math.cos(pitch) + mz * Math.sin(pitch);
                 const Yh = mx * Math.sin(roll) * Math.sin(pitch) + my * Math.cos(roll) - mz * Math.sin(roll) * Math.cos(pitch);
 
-                // heading (azimuth) in degrees, normalized 0..360
-                let heading = Math.atan2(-Xh, Yh) * (180 / Math.PI);
-                if (heading < 0) heading += 360;
+                // heading (azimuth) of the screen's top: the phone's top plus the screen rotation
+                const heading = (Math.atan2(-Xh, Yh) * (180 / Math.PI) + screenRotationRef.current + 360) % 360;
 
                 // smooth & set
                 setCompassHeading(smoothHeading(heading));
