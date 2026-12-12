@@ -99,9 +99,10 @@ export async function getYearlyHolidays(): Promise<{ holidays: YearlyHolidays; c
       fetchHolidaysForHijriYear(hijriYear + 2),
     ]);
 
-    // If every year failed, treat it as a hard failure — don't cache an empty map
+    // If every year failed, treat it as a hard failure — don't cache an empty map.
+    // Pass on the real error, so the store can tell a dropped connection from a bug
     if (results.every((r) => r.status === "rejected")) {
-      throw new Error("All Hijri-year holiday fetches failed");
+      throw (results[0] as PromiseRejectedResult).reason;
     }
 
     const days = results.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
