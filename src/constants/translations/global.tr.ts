@@ -872,7 +872,7 @@ export const GLOBAL_TR = {
             locationDeniedTitle: "Lejo qasjen e lokacionit",
             locationDeniedMessage: "Ju lutemi lejoni qasjen e lokacionit për të përcaktuar qytetin tuaj dhe për të shfaqur oraret e sakta të lutjeve.",
             gpsOfflineWarningTitle: "Nuk ka lidhje interneti",
-            gpsOfflineWarningMessage: "Pa internet, GPS-i është më i ngadaltë dhe funksionon vetëm jashtë. Nëse dështon, provoni përsëri.\n\nPër rezultate më të shpejta, lidheni së pari me internet.",
+            gpsOfflineWarningMessage: "Pa internet, GPS-i është më i ngadaltë dhe funksionon vetëm jashtë. Nëse dështon, provoni përsëri.\n\nPër rezultate më të shpejta, lidhuni së pari me internet.",
             // Holidays
             daysUntil: "pas",
             days: "ditë",
