@@ -193,6 +193,8 @@ describe('RamadanScreen', () => {
   });
 
   it('shares a tip under the card title, with its title and description', async () => {
+    // Past the share lock of the share test before
+    jest.useFakeTimers({ now: Date.now() + 2000 });
     const { Share } = require('react-native');
     Share.share = jest.fn(() => Promise.resolve({ action: Share.sharedAction }));
     render(<RamadanScreen />);
