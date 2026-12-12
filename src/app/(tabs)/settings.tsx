@@ -1,4 +1,5 @@
 import AppCard from "@/components/AppCard";
+import AppError from "@/components/AppError";
 import AppLayout from "@/components/AppLayout";
 import AppLoading from "@/components/AppLoading";
 import CustomPicker from "@/components/CustomPicker";
@@ -336,12 +337,14 @@ export default function SettingsScreen() {
     // Error state
     if (deviceSettingsError) {
         return (
-            <View style={[styles.errorContainer, { backgroundColor: theme.bg }]}>
-                <View style={styles.errorBanner}>
-                    <Ionicons name="settings-outline" size={80} color={theme.primary} />
-                </View>
-                <Text style={[styles.errorText, { color: theme.text2 }]}>{tr.labels.deviceSettingsError}</Text>
-            </View>
+            <AppError
+                icon="settings-outline"
+                iconColor={theme.primary}
+                message={tr.labels.deviceSettingsError}
+                buttonText={tr.buttons.retry}
+                buttonColor={theme.primary}
+                onPress={() => useDeviceSettingsStore.getState().syncDeviceSettings()}
+            />
         );
     }
 
@@ -956,23 +959,5 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: '600',
         opacity: 0.8,
-    },
-
-    // Error / Empty States
-    errorContainer: {
-        flex: 1,
-        padding: 24,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    errorBanner: {
-        marginBottom: 32,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    errorText: {
-        fontSize: 16,
-        textAlign: 'center',
-        marginBottom: 20,
     },
 });

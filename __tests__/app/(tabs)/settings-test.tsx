@@ -127,7 +127,7 @@ const mockTr = {
     adPrivacyButton: 'Manage ad consent',
     adPrivacyError: 'Ad privacy error',
   },
-  buttons: { cancel: 'Cancel', openSettings: 'Open Settings' },
+  buttons: { cancel: 'Cancel', openSettings: 'Open Settings', retry: 'Retry' },
 } as any;
 
 const readyDeviceSettings = {
@@ -186,6 +186,14 @@ describe('SettingsScreen', () => {
     useDeviceSettingsStore.setState({ ...readyDeviceSettings, deviceSettingsError: 'Some error' } as any);
     render(<SettingsScreen />);
     expect(screen.getByText('Settings Error')).toBeTruthy();
+  });
+
+  it('reads the device settings again on Retry', () => {
+    const syncDeviceSettings = jest.fn();
+    useDeviceSettingsStore.setState({ ...readyDeviceSettings, deviceSettingsError: 'Some error', syncDeviceSettings } as any);
+    render(<SettingsScreen />);
+    fireEvent.press(screen.getByText('Retry'));
+    expect(syncDeviceSettings).toHaveBeenCalledTimes(1);
   });
 
   it('renders Theme and Language sections in main content', () => {
