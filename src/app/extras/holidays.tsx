@@ -133,6 +133,8 @@ export default function HolidaysScreen() {
                             style={({ pressed }) => [globalStyles.iconButton, { marginRight: -8 }, pressed && { backgroundColor: theme.pressed }]}
                             hitSlop={HIT_SLOP_8}
                             onPress={() => router.navigate('/(modals)/holidaySettings')}
+                            accessibilityRole="button"
+                            accessibilityLabel={holidaysTr.settingsTitle}
                         >
                             <Ionicons name="settings-outline" size={24} color={theme.text2} />
                         </Pressable>

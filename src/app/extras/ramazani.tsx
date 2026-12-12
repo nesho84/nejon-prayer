@@ -1,6 +1,7 @@
 import AppCard from "@/components/AppCard";
 import AppLayout from "@/components/AppLayout";
 import { globalStyles, HIT_SLOP_8, LINE_1PX } from "@/constants/styles";
+import { HOLIDAYS_TR } from "@/constants/translations/holidays.tr";
 import { RAMAZANI_TR } from "@/constants/translations/ramazani.tr";
 import { getRamadanStatus } from "@/services/holidaysService";
 import { useHolidaysStore } from "@/store/holidaysStore";
@@ -50,6 +51,7 @@ export default function RamadanScreen() {
     const language = useLanguageStore((state) => state.language);
     const yearlyHolidays = useHolidaysStore((state) => state.yearlyHolidays);
     const ramazaniTr = RAMAZANI_TR[language] ?? RAMAZANI_TR.en;
+    const holidaysTr = HOLIDAYS_TR[language] ?? HOLIDAYS_TR.en;
 
     // Prayers store (keeps today in sync after midnight)
     const prayerTimesDate = usePrayersStore((state) => state.prayerTimesDate);
@@ -236,6 +238,8 @@ export default function RamadanScreen() {
                             style={({ pressed }) => [globalStyles.iconButton, { marginRight: -8 }, pressed && { backgroundColor: theme.pressed }]}
                             hitSlop={HIT_SLOP_8}
                             onPress={() => router.navigate('/(modals)/holidaySettings')}
+                            accessibilityRole="button"
+                            accessibilityLabel={holidaysTr.settingsTitle}
                         >
                             <Ionicons name="settings-outline" size={24} color={theme.text2} />
                         </Pressable>

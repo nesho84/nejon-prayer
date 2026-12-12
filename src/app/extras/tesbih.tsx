@@ -197,6 +197,8 @@ export default function TesbihScreen() {
                         style={({ pressed }) => [styles.controlBtn, pressed && { backgroundColor: theme.pressed }]}
                         hitSlop={HIT_SLOP_8}
                         onPress={decrementTotal}
+                        accessibilityRole="button"
+                        accessibilityLabel={tr.labels.a11yDecrease}
                     >
                         <MaterialDesignIcons name="minus" size={24} color={theme.text2} />
                     </Pressable>
@@ -209,6 +211,8 @@ export default function TesbihScreen() {
                         style={({ pressed }) => [styles.controlBtn, pressed && { backgroundColor: theme.pressed }]}
                         hitSlop={HIT_SLOP_8}
                         onPress={incrementTotal}
+                        accessibilityRole="button"
+                        accessibilityLabel={tr.labels.a11yIncrease}
                     >
                         <MaterialDesignIcons name="plus" size={24} color={theme.text2} />
                     </Pressable>
@@ -217,6 +221,8 @@ export default function TesbihScreen() {
                         style={({ pressed }) => [styles.controlBtn, pressed && { backgroundColor: theme.pressed }]}
                         hitSlop={HIT_SLOP_8}
                         onPress={handleReset}
+                        accessibilityRole="button"
+                        accessibilityLabel={tr.labels.a11yReset}
                     >
                         <MaterialDesignIcons name="reload" size={26} color={theme.primary} />
                     </Pressable>

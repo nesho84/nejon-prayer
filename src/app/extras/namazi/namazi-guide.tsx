@@ -130,6 +130,8 @@ export default function NamaziGuideScreen() {
                     style={({ pressed }) => [styles.stepImageContainer, { backgroundColor: theme.bg, opacity: pressed ? 0.85 : 1 }]}
                     android_ripple={{ color: theme.overlayLight, borderless: false }}
                     onPress={() => setViewerSource(item.image!)}
+                    accessibilityRole="button"
+                    accessibilityLabel={tr.labels.a11yEnlargeImage}
                 >
                     <View style={styles.stepImageWrap}>
                         <Image source={item.image} style={styles.stepImage} contentFit="contain" />
