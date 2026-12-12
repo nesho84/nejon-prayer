@@ -121,6 +121,9 @@ Prayer calculation method is auto-selected by **country** — the ISO country co
 device's reverse-geocoded location is mapped (via `COUNTRY_METHOD_MAP` in `prayersService.ts`)
 to the closest local authority's method (e.g. Diyanet/13 for Turkey & the Balkans, Egyptian/5
 for Egypt, ISNA/2 for US/Canada), falling back to **MWL (method 3)** for unlisted countries.
+The saved year remembers the country it was downloaded for (`fetchedCountry`); a position found
+offline gets its country looked up before the download, and a year saved for another country is
+downloaded again.
 A **One-Seventh of the Night** latitude adjustment is always applied so high-latitude Fajr/Isha
 stay reasonable in summer.
 

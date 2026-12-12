@@ -22,6 +22,7 @@ interface PrayersState {
   isReady: boolean;
   yearlyPrayerTimes: YearlyPrayerTimes | null;
   fetchedYear: number | null;
+  fetchedCountry: string | null;  // country code the saved year was downloaded for (it picks the calculation method)
   loadPrayerTimes: () => Promise<void>;
   reloadPrayerTimes: () => Promise<void>;
   retryPrayerTimes: () => Promise<void>;
@@ -47,6 +48,7 @@ export const usePrayersStore = create<PrayersState>()(
       isReady: false,
       yearlyPrayerTimes: null,
       fetchedYear: null,
+      fetchedCountry: null,
 
       // Load prayer times (uses existing location)
       loadPrayerTimes: async () => {
@@ -54,7 +56,6 @@ export const usePrayersStore = create<PrayersState>()(
 
         try {
           const location = useLocationStore.getState().location;
-          const countryCode = useLocationStore.getState().timeZone?.countryCode ?? "";
           const internetConnection = useDeviceSettingsStore.getState().internetConnection;
           const tr = useLanguageStore.getState().tr;
 
@@ -64,17 +65,25 @@ export const usePrayersStore = create<PrayersState>()(
             return;
           }
 
+          // A position found offline has no country yet: look it up before choosing the calculation method
+          if (internetConnection && useLocationStore.getState().timeZone?.offline) {
+            set({ isLoading: true });
+            await useLocationStore.getState().refreshAddress();
+          }
+          const countryCode = useLocationStore.getState().timeZone?.countryCode ?? "";
+
           // Compute today's date key
           const now = new Date();
           const currentYear = now.getFullYear();
           const todayKey = toDateKey(now);
 
-          const { yearlyPrayerTimes, fetchedYear, lastFetchedAt } = get();
+          const { yearlyPrayerTimes, fetchedYear, fetchedCountry, lastFetchedAt } = get();
 
           // Already have data for this year — derive today's times locally
           // @Edge Case (Dec 31): this early return never fetches next year, so "tomorrow" (Jan 1)
           // has no data and Jan 1 notifications use Dec 31 times until the first online reload.
-          if (yearlyPrayerTimes && fetchedYear === currentYear) {
+          // A year downloaded for another country (or before the country was known) is downloaded again
+          if (yearlyPrayerTimes && fetchedYear === currentYear && fetchedCountry === countryCode) {
             const todaysTimes = yearlyPrayerTimes[todayKey] ?? null;
             if (todaysTimes) {
               set({
@@ -84,8 +93,6 @@ export const usePrayersStore = create<PrayersState>()(
                 showOutdatedWarning: lastFetchedAt === null || Date.now() - lastFetchedAt > OUTDATED_WARNING_MS,
               });
               console.log('💾 [prayersStore] Prayer times loaded from storage');
-
-              if (internetConnection) await useLocationStore.getState().refreshAddress();
               return;
             }
           }
@@ -101,6 +108,7 @@ export const usePrayersStore = create<PrayersState>()(
               set({
                 yearlyPrayerTimes: yearly,
                 fetchedYear: currentYear,
+                fetchedCountry: countryCode,
                 prayerTimes: yearly[todayKey] ?? null,
                 prayerTimesDate: todayKey,
                 lastFetchedDate: new Date().toLocaleString('en-GB'),
@@ -109,8 +117,6 @@ export const usePrayersStore = create<PrayersState>()(
               });
 
               console.log('🌐 [prayersStore] Yearly prayer times fetched&loaded from API');
-
-              await useLocationStore.getState().refreshAddress();
               return;
             } catch (err) {
               console.warn("⚠️ Failed to fetch yearly prayer times:", err);
@@ -208,6 +214,7 @@ export const usePrayersStore = create<PrayersState>()(
         lastFetchedAt: state.lastFetchedAt,
         yearlyPrayerTimes: state.yearlyPrayerTimes,
         fetchedYear: state.fetchedYear,
+        fetchedCountry: state.fetchedCountry,
       }),
       onRehydrateStorage: () => (state) => {
         if (state) {
