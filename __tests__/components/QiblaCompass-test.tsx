@@ -1,6 +1,6 @@
 import QiblaCompass from '@/components/QiblaCompass';
 import { act, render, screen, waitFor } from '@testing-library/react-native';
-import { Dimensions, Platform } from 'react-native';
+import { Dimensions, Platform, StyleSheet } from 'react-native';
 
 jest.mock('@/store/storage', () => ({
   mmkvStorage: { getItem: jest.fn(() => null), setItem: jest.fn(), removeItem: jest.fn() },
@@ -191,5 +191,21 @@ describe('QiblaCompass — no compass sensor', () => {
   it('shows the compass when the sensor is there', async () => {
     await showHeading30(0);
     expect(screen.queryByText(/no compass sensor/)).toBeNull();
+  });
+});
+
+describe('QiblaCompass — layout', () => {
+  const rootDirection = () => StyleSheet.flatten((screen.toJSON() as any).props.style).flexDirection;
+
+  it('landscape: texts beside the compass, so it fits without scrolling', async () => {
+    setWindow(800, 400);
+    await showHeading30(0);
+    expect(rootDirection()).toBe('row');
+  });
+
+  it('portrait: texts above and below the compass', async () => {
+    setWindow(400, 800);
+    await showHeading30(0);
+    expect(rootDirection()).toBeUndefined();
   });
 });

@@ -5,7 +5,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { router, useIsFocused } from 'expo-router';
 import { Accelerometer, DeviceMotion, Magnetometer } from 'expo-sensors';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Dimensions, Platform, StyleSheet, Text, TouchableOpacity, Vibration, View } from 'react-native';
+import { Animated, Dimensions, Platform, StyleSheet, Text, TouchableOpacity, useWindowDimensions, Vibration, View } from 'react-native';
 
 interface Props {
     loading: boolean;
@@ -38,6 +38,8 @@ export default function QiblaCompass({
 
     // Local state
     const isFocused = useIsFocused();
+    const { width, height } = useWindowDimensions();
+    const isLandscape = width > height;
     const [compassHeading, setCompassHeading] = useState(0);
     const [magnetometerAccuracy, setMagnetometerAccuracy] = useState('unknown');
     const [showCalibration, setShowCalibration] = useState(false);
@@ -302,8 +304,20 @@ export default function QiblaCompass({
         );
     }
 
+    // Direction & Location Display: above the compass, or beside it in landscape
+    const headingDisplay = (
+        <>
+            <Text style={[styles.degreeText, isLandscape && styles.degreeTextLandscape, { color: isAligned ? color : textColor }]}>
+                {Math.round(compassHeading) % 360}°
+            </Text>
+            <Text style={[styles.locationText, { color: textColor }]}>
+                {timeZone || ""}
+            </Text>
+        </>
+    );
+
     return (
-        <View style={[styles.container, { backgroundColor: bgColor }]}>
+        <View style={[styles.container, isLandscape && styles.containerLandscape, { backgroundColor: bgColor }]}>
 
             {/* Warning Banners */}
             {!isFlat && (
@@ -330,16 +344,10 @@ export default function QiblaCompass({
                 </View>
             )}
 
-            {/* Direction & Location Display */}
-            <Text style={[styles.degreeText, { color: isAligned ? color : textColor }]}>
-                {Math.round(compassHeading) % 360}°
-            </Text>
-            <Text style={[styles.locationText, { color: textColor }]}>
-                {timeZone || ""}
-            </Text>
+            {!isLandscape && headingDisplay}
 
             {/* Compass */}
-            <View style={styles.compassContainer}>
+            <View style={[styles.compassContainer, isLandscape && styles.compassContainerLandscape]}>
                 {/* Rotating background circle */}
                 <Animated.View style={[styles.compassCircle, {
                     borderColor: isAligned ? color : '#555',
@@ -371,50 +379,54 @@ export default function QiblaCompass({
                 <View style={[styles.needleDot, { backgroundColor: "#333" }]} />
             </View>
 
-            {/* Info Row */}
-            <View style={styles.infoRow}>
-                <View style={styles.infoItem}>
-                    <Ionicons name="navigate" size={20} color={color} />
-                    <Text style={[styles.infoText, { color: textColor }]}>
-                        {Math.round(qiblaDirection) % 360}°
-                    </Text>
-                </View>
-                <View style={styles.infoItem}>
-                    <Ionicons name="map-outline" size={20} color={color} />
-                    <Text style={[styles.infoText, { color: textColor }]}>
-                        {distanceToKaaba.toLocaleString()} km
-                    </Text>
-                </View>
-            </View>
+            <View style={styles.infoColumn}>
+                {isLandscape && headingDisplay}
 
-            {/* Accuracy Indicator */}
-            <View style={styles.accuracyRow}>
-                <View style={[styles.accuracyDot, {
-                    backgroundColor: magnetometerAccuracy === 'high' ? '#4CAF50' :
-                        magnetometerAccuracy === 'medium' ? '#ff9800' : '#f44336'
-                }]} />
-                <Text style={[styles.accuracyText, { color: textColor }]}>
-                    {tr.labels.accuracy}: {magnetometerAccuracy}
-                </Text>
-            </View>
-
-            {/* Instruction for alignment */}
-            <View style={styles.alignBadgeContainer}>
-                {isAligned ? (
-                    <View style={[styles.alignBadge, { backgroundColor: color + '22', borderColor: color }]}>
-                        <Ionicons name="checkmark-circle" size={18} color={color} />
-                        <Text style={[styles.alignBadgeText, { color }]}>
-                            {tr.labels.compasAligned}
+                {/* Info Row */}
+                <View style={styles.infoRow}>
+                    <View style={styles.infoItem}>
+                        <Ionicons name="navigate" size={20} color={color} />
+                        <Text style={[styles.infoText, { color: textColor }]}>
+                            {Math.round(qiblaDirection) % 360}°
                         </Text>
                     </View>
-                ) : (
-                    <View style={[styles.alignBadge, { borderColor }]}>
-                        <Ionicons name="arrow-forward" size={18} color="#f44336" />
-                        <Text style={[styles.instructionText, { color: textColor }]}>
-                            {tr.labels.compasNotAligned}
+                    <View style={styles.infoItem}>
+                        <Ionicons name="map-outline" size={20} color={color} />
+                        <Text style={[styles.infoText, { color: textColor }]}>
+                            {distanceToKaaba.toLocaleString()} km
                         </Text>
                     </View>
-                )}
+                </View>
+
+                {/* Accuracy Indicator */}
+                <View style={styles.accuracyRow}>
+                    <View style={[styles.accuracyDot, {
+                        backgroundColor: magnetometerAccuracy === 'high' ? '#4CAF50' :
+                            magnetometerAccuracy === 'medium' ? '#ff9800' : '#f44336'
+                    }]} />
+                    <Text style={[styles.accuracyText, { color: textColor }]}>
+                        {tr.labels.accuracy}: {magnetometerAccuracy}
+                    </Text>
+                </View>
+
+                {/* Instruction for alignment */}
+                <View style={styles.alignBadgeContainer}>
+                    {isAligned ? (
+                        <View style={[styles.alignBadge, { backgroundColor: color + '22', borderColor: color }]}>
+                            <Ionicons name="checkmark-circle" size={18} color={color} />
+                            <Text style={[styles.alignBadgeText, { color }]}>
+                                {tr.labels.compasAligned}
+                            </Text>
+                        </View>
+                    ) : (
+                        <View style={[styles.alignBadge, { borderColor }]}>
+                            <Ionicons name="arrow-forward" size={18} color="#f44336" />
+                            <Text style={[styles.instructionText, { color: textColor }]}>
+                                {tr.labels.compasNotAligned}
+                            </Text>
+                        </View>
+                    )}
+                </View>
             </View>
 
         </View>
@@ -429,6 +441,13 @@ const styles = StyleSheet.create({
         paddingTop: 12,
         paddingHorizontal: 24,
     },
+    containerLandscape: {
+        flexDirection: 'row',
+        gap: 48,
+    },
+    infoColumn: {
+        alignItems: 'center',
+    },
 
     // Info top
     degreeText: {
@@ -436,6 +455,9 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         marginTop: 48,
         marginBottom: 4,
+    },
+    degreeTextLandscape: {
+        marginTop: 0,
     },
     locationText: {
         fontSize: 15,
@@ -452,6 +474,9 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         marginBottom: 30,
         position: 'relative',
+    },
+    compassContainerLandscape: {
+        marginBottom: 0,
     },
     compassCircle: {
         width: 280,
