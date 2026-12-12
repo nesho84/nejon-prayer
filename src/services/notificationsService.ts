@@ -29,6 +29,7 @@ interface ScheduleParams {
   language: Language;
   tr: Translations;
   hasAlarm?: boolean;
+  pendingIds?: string[]; // waiting notifications, read before the cancel
 }
 
 const PRAYERS = MAIN_PRAYERS as PrayerType[];
@@ -49,8 +50,8 @@ const VIBRATION_CHANNEL_IDS: Record<string, string> = {
 export async function scheduleNotificationsService(params: ScheduleParams) {
   // Note: Channels created in useNotificationsSync on app load
   try {
-    // Cancel all existing notifications
-    await cancelAllNotifications();
+    // Cancel all existing notifications (remember what was still waiting)
+    params.pendingIds = await cancelAllNotifications();
 
     // Get current notification settings and set exact alarm permission (Android 12+)
     const ns = await notifee.getNotificationSettings();
@@ -162,7 +163,7 @@ export async function createNotificationCategories(tr: Translations) {
 // ------------------------------------------------------------
 // Cancel all scheduled notifications
 // ------------------------------------------------------------
-export async function cancelAllNotifications() {
+export async function cancelAllNotifications(): Promise<string[]> {
   // Snoozed reminders ('prayer-reminder-for-…') are kept
   const idPrefixes = ['prayer-', 'special-', 'quote-'];
   try {
@@ -174,9 +175,11 @@ export async function cancelAllNotifications() {
       }
     }
     console.log('🔴 All existing notifications cancelled');
+    return ids;
   } catch (err) {
     console.error("❌ Failed to cancel notifications", err);
     Sentry.captureException(err);
+    return [];
   }
 }
 
@@ -583,6 +586,11 @@ async function scheduleSpecialNotifications(params: ScheduleParams) {
     const now = new Date();
     const currentHour = now.getHours();
 
+    // Today's quote already shown: it left the waiting list, while later days are still there
+    const pendingIds = params.pendingIds ?? [];
+    const shownToday = pendingIds.some((id) => id.startsWith('quote-'))
+      && !pendingIds.includes(`quote-${toDateKey(now)}`);
+
     // Shuffle all quotes but schedule only 7 — re-armed by the background sync on any delivered notification
     const DAYS_TO_SCHEDULE = 7;
 
@@ -595,6 +603,9 @@ async function scheduleSpecialNotifications(params: ScheduleParams) {
       let hour;
 
       if (i === 0) {
+        if (shownToday) {
+          continue;
+        }
         // TODAY: Try shuffled times first (for variety)
         hour = shuffledTimes.find(h => h > currentHour);
 

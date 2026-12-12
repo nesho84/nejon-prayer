@@ -359,6 +359,52 @@ describe('scheduleNotificationsService — Friday reminder', () => {
   });
 });
 
+describe('scheduleNotificationsService — Daily quote', () => {
+  // Saturday 12 Dec 2026, 15:30: 16, 18, 20 and 22 are still ahead today
+  const NOW = new Date(2026, 11, 12, 15, 30, 0);
+  const LATER_DAYS = ['quote-2026-12-13', 'quote-2026-12-14', 'quote-2026-12-18'];
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.setSystemTime(NOW);
+  });
+
+  function quoteParams() {
+    const params = buildParams({ holidaysEnabled: false });
+    params.config.specials = { DailyQuote: { enabled: true } };
+    return params;
+  }
+
+  function quoteIds() {
+    return mockCreateTrigger.mock.calls.filter((c) => c[0]?.data?.subType === 'daily-quote').map((c) => c[0].id);
+  }
+
+  it('plans today while today\'s quote is still waiting', async () => {
+    mockGetTriggerIds.mockResolvedValueOnce(['quote-2026-12-12', ...LATER_DAYS]);
+    await scheduleNotificationsService(quoteParams());
+
+    expect(quoteIds()).toContain('quote-2026-12-12');
+    expect(quoteIds()).toHaveLength(7);
+  });
+
+  // A shown one-time notification leaves the waiting list; a replan after it used to plan a second one
+  it('skips today once today\'s quote has been shown', async () => {
+    mockGetTriggerIds.mockResolvedValueOnce(LATER_DAYS);
+    await scheduleNotificationsService(quoteParams());
+
+    expect(quoteIds()).not.toContain('quote-2026-12-12');
+    expect(quoteIds()[0]).toBe('quote-2026-12-13');
+    expect(quoteIds()).toHaveLength(6);
+  });
+
+  it('plans today when quotes were not planned before (just turned on)', async () => {
+    mockGetTriggerIds.mockResolvedValueOnce(['prayer-fajr', 'special-friday']);
+    await scheduleNotificationsService(quoteParams());
+
+    expect(quoteIds()).toContain('quote-2026-12-12');
+  });
+});
+
 describe('scheduleNotificationsService — scheduledFor diagnostic', () => {
   const NOW = new Date(2026, 5, 16, 12, 0, 0);
 
