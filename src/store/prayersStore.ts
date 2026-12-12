@@ -70,7 +70,8 @@ export const usePrayersStore = create<PrayersState>()(
             set({ isLoading: true });
             await useLocationStore.getState().refreshAddress();
           }
-          const countryCode = useLocationStore.getState().timeZone?.countryCode ?? "";
+          // Still unknown (lookup failed): keep the saved year's country, not the general method
+          const countryCode = useLocationStore.getState().timeZone?.countryCode || get().fetchedCountry || "";
 
           // Compute today's date key
           const now = new Date();

@@ -1,4 +1,4 @@
-import { getUserLocation, hasLocationChanged, watchMagneticDeclination } from '@/services/locationService';
+import { getTimeZoneInfo, getUserLocation, hasLocationChanged, watchMagneticDeclination } from '@/services/locationService';
 import { LocationData } from '@/types/location.types';
 import NetInfo from '@react-native-community/netinfo';
 import * as Sentry from '@sentry/react-native';
@@ -246,6 +246,25 @@ describe('getUserLocation', () => {
     expect(result).not.toBeNull();
     expect(result?.location).toEqual({ latitude: 48.2085, longitude: 16.3721 });
     expect(result?.fullAddress).toContain('Vienna');
+  });
+});
+
+// A saved position is turned into an address with location services off too (needs only the permission)
+describe('getTimeZoneInfo', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('finds the country with location services off', async () => {
+    (Location.hasServicesEnabledAsync as jest.Mock).mockResolvedValue(false);
+    (NetInfo.fetch as jest.Mock).mockResolvedValue({ isConnected: true });
+    (Location.reverseGeocodeAsync as jest.Mock).mockResolvedValue([{
+      city: 'Vienna', country: 'Austria', isoCountryCode: 'AT', region: 'Vienna',
+    }]);
+
+    const timeZone = await getTimeZoneInfo({ latitude: 48.2085, longitude: 16.3721 });
+
+    expect(timeZone).toMatchObject({ countryCode: 'AT', offline: false });
   });
 });
 

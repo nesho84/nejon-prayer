@@ -237,6 +237,21 @@ describe('prayersStore — calculation method follows the country', () => {
     expect(usePrayersStore.getState().fetchedCountry).toBe('AT');
   });
 
+  // Seen on the phone: offline update, then online with the lookup failing → general method, Akshami 7 min early
+  it('keeps the saved country when the country of a position found offline cannot be looked up', async () => {
+    mockLocationGetState.mockReturnValue({ location: LOCATION, timeZone: { offline: true, countryCode: '' }, refreshAddress: jest.fn() });
+    mockDeviceGetState.mockReturnValue({ internetConnection: true });
+    mockGetYearly.mockResolvedValue(YEARLY);
+    usePrayersStore.setState({ yearlyPrayerTimes: YEARLY, fetchedYear: YEAR, fetchedCountry: 'AT' });
+
+    await usePrayersStore.getState().loadPrayerTimes();
+    expect(mockGetYearly).not.toHaveBeenCalled();
+
+    await usePrayersStore.getState().loadPrayerTimes(true);
+    expect(mockGetYearly).toHaveBeenCalledWith(LOCATION, YEAR, 'AT');
+    expect(usePrayersStore.getState().fetchedCountry).toBe('AT');
+  });
+
   it('downloads again when the saved year was downloaded before the country was known', async () => {
     mockLocationGetState.mockReturnValue({ location: LOCATION, timeZone: { countryCode: 'AT' }, refreshAddress: jest.fn() });
     mockDeviceGetState.mockReturnValue({ internetConnection: true });

@@ -136,13 +136,7 @@ export const hasLocationChanged = (
 // Helper: for reverse-geocoding
 // ------------------------------------------------------------
 async function fetchReverseGeocode(coordinates: Cords) {
-    // Validate location services
-    const locationEnabled = await Location.hasServicesEnabledAsync();
-    if (!locationEnabled) {
-        console.warn("⚠️ Location services are disabled");
-        return null;
-    }
-
+    // No location services check: turning a saved position into an address needs only the permission
     if (!coordinates?.latitude || !coordinates?.longitude) {
         console.warn("⚠️ Invalid location coordinates", coordinates);
         return null;
