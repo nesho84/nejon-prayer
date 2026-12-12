@@ -47,7 +47,10 @@ jest.mock('expo-haptics', () => ({
 jest.mock('@react-native-community/slider', () => {
   const React = require('react');
   const { View } = require('react-native');
-  return { __esModule: true, default: ({ testID }: any) => React.createElement(View, { testID: testID ?? 'slider' }) };
+  return {
+    __esModule: true,
+    default: ({ testID, onSlidingComplete }: any) => React.createElement(View, { testID: testID ?? 'slider', onSlidingComplete }),
+  };
 });
 jest.mock('@/components/CustomPicker', () => {
   const React = require('react');
@@ -260,6 +263,38 @@ describe('SettingsScreen — refresh with location off', () => {
     fireEvent.press(screen.getByText('Refresh Location'));
 
     await waitFor(() => expect(mockReload).toHaveBeenCalledTimes(1));
+  });
+});
+
+describe('SettingsScreen — volume slider', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('saves the last volume once the slider rests', () => {
+    const setSettings = jest.fn();
+    useNotificationsStore.setState({ setSettings } as any);
+
+    render(<SettingsScreen />);
+    fireEvent(screen.getByTestId('slider'), 'slidingComplete', 0.5);
+    fireEvent(screen.getByTestId('slider'), 'slidingComplete', 0.3);
+    act(() => jest.advanceTimersByTime(500));
+
+    expect(setSettings).toHaveBeenCalledTimes(1);
+    expect(setSettings).toHaveBeenCalledWith({ volume: 0.3 });
+    expect(screen.queryByTestId('loading-Updating Settings')).toBeNull();
+  });
+
+  it('saves nothing when the slider goes back to the saved volume in time', () => {
+    const setSettings = jest.fn();
+    useNotificationsStore.setState({ setSettings } as any);
+
+    render(<SettingsScreen />);
+    fireEvent(screen.getByTestId('slider'), 'slidingComplete', 0.5);
+    fireEvent(screen.getByTestId('slider'), 'slidingComplete', 1.0);
+    act(() => jest.advanceTimersByTime(500));
+
+    expect(setSettings).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('loading-Updating Settings')).toBeNull();
   });
 });
 

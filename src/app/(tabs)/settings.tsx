@@ -197,7 +197,15 @@ export default function SettingsScreen() {
     // Change Notification Sound Volume
     // ------------------------------------------------------------
     const handleVolume = async (value: number) => {
-        if (notifSettings?.volume === Number(value.toFixed(2))) return; // no change
+        if (notifSettings?.volume === Number(value.toFixed(2))) { // no change
+            // Back to the saved value: drop the save still waiting
+            if (saveTimeout.current) {
+                clearTimeout(saveTimeout.current);
+                saveTimeout.current = null;
+                setLocalLoading(false);
+            }
+            return;
+        }
 
         setLocalLoading(true);
 
@@ -206,6 +214,7 @@ export default function SettingsScreen() {
 
         // Schedule save after debounce
         saveTimeout.current = setTimeout(async () => {
+            saveTimeout.current = null;
             try {
                 // Save notifSettings
                 useNotificationsStore.getState().setSettings({ volume: Number(value.toFixed(1)) });
