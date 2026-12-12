@@ -84,6 +84,7 @@ export const GLOBAL_TR = {
             compassWarning1: "Hold device flat",
             compassWarning2: "Move device in figure-8 motion to calibrate",
             compassWarning3: "Move away from electronics",
+            compassUnavailable: "This device has no compass sensor, so the Qibla direction can't be shown.",
             // Prayer Times
             prayerTimesStatus: "Prayer times status",
             prayerTimesOutdated: "⚠️ Prayer times are outdated. Tap the reload icon above to refresh.",
@@ -349,6 +350,7 @@ export const GLOBAL_TR = {
             compassWarning1: "Gerät flach halten",
             compassWarning2: "Bewegen Sie das Gerät zum Kalibrieren in einer 8-förmigen Bewegung",
             compassWarning3: "Weg von der Elektronik",
+            compassUnavailable: "Dieses Gerät hat keinen Kompasssensor, daher kann die Qibla-Richtung nicht angezeigt werden.",
             // Prayer Times
             prayerTimesStatus: "Status der Gebetszeiten",
             prayerTimesOutdated: "⚠️ Die Gebetszeiten sind nicht aktuell. Tippe auf das Reload-Symbol oben, um sie zu aktualisieren.",
@@ -614,6 +616,7 @@ export const GLOBAL_TR = {
             compassWarning1: "Tenez l'appareil à plat",
             compassWarning2: "Déplacez l'appareil en mouvement de 8 pour calibrer",
             compassWarning3: "Éloignez-vous des appareils électroniques",
+            compassUnavailable: "Cet appareil n'a pas de capteur de boussole, la direction de la Qibla ne peut donc pas être affichée.",
             // Prayer Times
             prayerTimesStatus: "Statut des horaires de prière",
             prayerTimesOutdated: "⚠️ Les horaires de prière ne sont pas à jour. Appuyez sur l'icône de rechargement ci-dessus pour actualiser.",
@@ -879,6 +882,7 @@ export const GLOBAL_TR = {
             compassWarning1: "Mbajeni pajisjen drejt (rrafshët)",
             compassWarning2: "Zhvendos pajisjen në lëvizjen e figurës 8 për të kalibruar",
             compassWarning3: "Largohuni nga elektronika",
+            compassUnavailable: "Kjo pajisje nuk ka busull, ndaj drejtimi i Kibles nuk mund të shfaqet.",
             // Prayer Times
             prayerTimesStatus: "Gjendja e kohëve të lutjeve",
             prayerTimesOutdated: "⚠️ Oraret e namazit nuk janë përditësuar. Shtyp ikonën e rifreskimit lart.",
@@ -1139,6 +1143,7 @@ export const GLOBAL_TR = {
             compassWarning1: "Držite uređaj ravno",
             compassWarning2: "Pomičite uređaj u obliku osmice za kalibraciju",
             compassWarning3: "Udaljite se od elektronike",
+            compassUnavailable: "Ovaj uređaj nema senzor kompasa, pa se smjer Kible ne može prikazati.",
             prayerTimesStatus: "Status vremena namaza",
             prayerTimesOutdated: "⚠️ Vremena namaza nisu ažurna. Dodirnite ikonu za ponovno učitavanje iznad.",
             prayerTimesReloadHint: "ℹ️ Vremena namaza su starija od mjesec dana. Dodirnite ikonu za ponovno učitavanje iznad da ih ažurirate.",
@@ -1387,6 +1392,7 @@ export const GLOBAL_TR = {
             compassWarning1: "Држете го уредот рамно",
             compassWarning2: "Движете го уредот во форма на осмица за калибрација",
             compassWarning3: "Оддалечете се од електроника",
+            compassUnavailable: "Овој уред нема сензор за компас, па насоката на Кибла не може да се прикаже.",
             prayerTimesStatus: "Статус на времиња на намаз",
             prayerTimesOutdated: "⚠️ Времињата на намаз не се ажурирани. Допрете на иконата за повторно вчитување погоре.",
             prayerTimesReloadHint: "ℹ️ Времињата на намаз се постари од еден месец. Допрете на иконата за повторно вчитување погоре за да ги ажурирате.",
@@ -1640,6 +1646,7 @@ export const GLOBAL_TR = {
             compassWarning1: "Cihazınızı düz tutun (yatay)",
             compassWarning2: "Kalibrasyon için cihazı 8 şeklinde hareket ettirin",
             compassWarning3: "Elektronik cihazlardan uzak durun",
+            compassUnavailable: "Bu cihazda pusula sensörü yok, bu yüzden kıble yönü gösterilemiyor.",
             // Prayer Times
             prayerTimesStatus: "Namaz vakitleri durumu",
             prayerTimesOutdated: "⚠️ Namaz vakitleri güncel değil. Güncellemek için yukarıdaki yenileme simgesine basın.",
@@ -1905,6 +1912,7 @@ export const GLOBAL_TR = {
             compassWarning1: "أمسك الجهاز بشكل مستوٍ",
             compassWarning2: "حرّك الجهاز على شكل رقم 8 للمعايرة",
             compassWarning3: "ابتعد عن الأجهزة الإلكترونية",
+            compassUnavailable: "لا يحتوي هذا الجهاز على مستشعر بوصلة، لذا لا يمكن عرض اتجاه القبلة.",
             // Prayer Times
             prayerTimesStatus: "حالة أوقات الصلاة",
             prayerTimesOutdated: "⚠️ أوقات الصلاة غير محدَّثة. اضغط على أيقونة التحديث في الأعلى.",

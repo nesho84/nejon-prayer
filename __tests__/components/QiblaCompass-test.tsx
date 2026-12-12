@@ -178,3 +178,18 @@ describe('QiblaCompass — true north', () => {
     expect(screen.getByText('30°')).toBeTruthy();
   });
 });
+
+describe('QiblaCompass — no compass sensor', () => {
+  it('explains that the direction cannot be shown', async () => {
+    const { Magnetometer } = require('expo-sensors');
+    Magnetometer.isAvailableAsync.mockResolvedValueOnce(false);
+    render(<QiblaCompass loading={false} latitude={48.2} longitude={16.37} timeZone="Wien" />);
+    expect(await screen.findByText(/no compass sensor/)).toBeTruthy();
+    expect(screen.getByTestId('icon-compass-outline')).toBeTruthy();
+  });
+
+  it('shows the compass when the sensor is there', async () => {
+    await showHeading30(0);
+    expect(screen.queryByText(/no compass sensor/)).toBeNull();
+  });
+});

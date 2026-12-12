@@ -44,6 +44,7 @@ export default function QiblaCompass({
     const [distanceToKaaba, setDistanceToKaaba] = useState(0);
     const [isFlat, setIsFlat] = useState(true);
     const [isAligned, setIsAligned] = useState(false);
+    const [hasCompass, setHasCompass] = useState(true);
 
     // Refs
     const accelRef = useRef({ x: 0, y: 0, z: 0 });
@@ -188,7 +189,10 @@ export default function QiblaCompass({
         let sub: any;
         const subscribe = async () => {
             const available = await Magnetometer.isAvailableAsync();
-            if (!available) return;
+            if (!available) {
+                setHasCompass(false);
+                return;
+            }
 
             Magnetometer.setUpdateInterval(100);
             sub = Magnetometer.addListener((mag) => {
@@ -264,6 +268,18 @@ export default function QiblaCompass({
                 <Ionicons name="compass" size={80} color={color} />
                 <Text style={[styles.msgText, { color: textColor, marginTop: 16 }]}>
                     {tr.labels.loadingSettings}
+                </Text>
+            </View>
+        );
+    }
+
+    // No compass sensor
+    if (!hasCompass) {
+        return (
+            <View style={[styles.container, { backgroundColor: bgColor }]}>
+                <Ionicons name="compass-outline" size={80} color="#ff6b6b" />
+                <Text style={[styles.errorSubText, { color: textColor, marginTop: 8 }]}>
+                    {tr.labels.compassUnavailable}
                 </Text>
             </View>
         );
