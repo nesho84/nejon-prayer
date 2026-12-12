@@ -105,6 +105,11 @@ export const usePrayersStore = create<PrayersState>()(
             try {
               const yearly = await getYearlyPrayerTimes(location, currentYear, countryCode);
 
+              // The location changed during the download (Settings refresh): the newer load writes instead
+              if (useLocationStore.getState().location !== location) {
+                return;
+              }
+
               set({
                 yearlyPrayerTimes: yearly,
                 fetchedYear: currentYear,
@@ -122,6 +127,10 @@ export const usePrayersStore = create<PrayersState>()(
               console.warn("⚠️ Failed to fetch yearly prayer times:", err);
               if (!EXPECTED_FETCH_ERROR.test(String(err))) {
                 Sentry.captureException(err);
+              }
+              // Same as above: saved data must not overwrite what a load for the new location wrote
+              if (useLocationStore.getState().location !== location) {
+                return;
               }
             }
           }
