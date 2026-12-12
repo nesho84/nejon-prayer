@@ -191,6 +191,8 @@ export const usePrayersStore = create<PrayersState>()(
             );
             console.log("📍 [prayersStore] Location updated to:", newLocation.location);
           }
+          // The saved location is current now, so the "you have moved" warning is stale
+          useLocationStore.getState().resetLocationCheck();
 
           // Force fresh yearly fetch
           set({ fetchedYear: null });

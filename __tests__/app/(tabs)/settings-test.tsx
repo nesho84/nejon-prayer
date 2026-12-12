@@ -223,17 +223,17 @@ describe('SettingsScreen', () => {
     expect(screen.getByText('You seem to have moved')).toBeTruthy();
   });
 
-  it('resets the location check after updating the location', async () => {
+  // The store clears the warning once the new location is known (prayersStore-test)
+  it('reloads the location from Update Location and from the refresh icon', async () => {
     const mockReload = jest.fn();
-    const mockReset = jest.fn();
     usePrayersStore.setState({ reloadPrayerTimes: mockReload } as any);
-    useLocationStore.setState({ locationChanged: true, resetLocationCheck: mockReset } as any);
 
     render(<SettingsScreen />);
     fireEvent.press(screen.getByText('Refresh Location'));
+    await waitFor(() => expect(mockReload).toHaveBeenCalledTimes(1));
 
-    await waitFor(() => expect(mockReset).toHaveBeenCalled());
-    expect(mockReload).toHaveBeenCalled();
+    fireEvent.press(screen.getByTestId('icon-refresh'));
+    await waitFor(() => expect(mockReload).toHaveBeenCalledTimes(2));
   });
 });
 

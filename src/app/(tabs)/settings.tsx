@@ -132,8 +132,6 @@ export default function SettingsScreen() {
         setLocalLoading(true);
         try {
             await usePrayersStore.getState().reloadPrayerTimes();
-            // Clear the "you have travelled" warning and re-arm the check for the next foreground
-            useLocationStore.getState().resetLocationCheck();
         } catch (err) {
             console.warn("Prayers refresh failed:", err);
         } finally {

@@ -1,3 +1,4 @@
+import { getUserLocation, hasLocationChanged } from '@/services/locationService';
 import { getYearlyPrayerTimes } from '@/services/prayersService';
 import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
 import { useLanguageStore } from '@/store/languageStore';
@@ -381,6 +382,46 @@ describe('prayersStore — a location update during a download', () => {
 
     expect(usePrayersStore.getState().prayerTimes?.Maghrib).toBe('16:07');
     expect(usePrayersStore.getState().fetchedYear).toBe(YEAR);
+  });
+});
+
+describe('prayersStore — reloadPrayerTimes and the "you have moved" warning', () => {
+  const NEW_LOCATION = { location: { latitude: 42, longitude: 21.4 }, fullAddress: 'Skopje', timeZone: { countryCode: 'MK' } };
+  let setLocation: jest.Mock;
+  let resetLocationCheck: jest.Mock;
+
+  beforeEach(() => {
+    setLocation = jest.fn();
+    resetLocationCheck = jest.fn();
+    mockLocationGetState.mockReturnValue({ location: { latitude: 48.2, longitude: 16.3 }, setLocation, resetLocationCheck });
+    usePrayersStore.setState({ loadPrayerTimes: jest.fn() });
+  });
+
+  it('clears the warning once the new location is saved', async () => {
+    (getUserLocation as jest.Mock).mockResolvedValue(NEW_LOCATION);
+    (hasLocationChanged as jest.Mock).mockReturnValueOnce(true);
+
+    await usePrayersStore.getState().reloadPrayerTimes();
+
+    expect(setLocation).toHaveBeenCalledWith(NEW_LOCATION.location, 'Skopje', NEW_LOCATION.timeZone);
+    expect(resetLocationCheck).toHaveBeenCalledTimes(1);
+  });
+
+  it('clears the warning when the phone is still at the saved place', async () => {
+    (getUserLocation as jest.Mock).mockResolvedValue(NEW_LOCATION);
+
+    await usePrayersStore.getState().reloadPrayerTimes();
+
+    expect(setLocation).not.toHaveBeenCalled();
+    expect(resetLocationCheck).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the warning when the location cannot be read', async () => {
+    (getUserLocation as jest.Mock).mockResolvedValue(null);
+
+    await usePrayersStore.getState().reloadPrayerTimes();
+
+    expect(resetLocationCheck).not.toHaveBeenCalled();
   });
 });
 
