@@ -11,6 +11,15 @@ jest.mock('@react-native-vector-icons/ionicons/static', () => {
 });
 jest.mock('expo-router', () => ({ router: { navigate: jest.fn() }, useIsFocused: () => true }));
 
+// The test sends the declination itself
+let mockSendDeclination: ((degrees: number) => void) | undefined;
+jest.mock('@/services/locationService', () => ({
+  watchMagneticDeclination: jest.fn(async (onDeclination: (degrees: number) => void) => {
+    mockSendDeclination = onDeclination;
+    return { remove: jest.fn() };
+  }),
+}));
+
 // Each sensor keeps its latest listener so a test can send readings
 const mockListeners: Record<string, (data: any) => void> = {};
 jest.mock('expo-sensors', () => {
@@ -145,5 +154,27 @@ describe('QiblaCompass — readings around north', () => {
   it('shows 359.7° as 0°, never 360°', async () => {
     await showReadings(359.7);
     expect(screen.getByText('0°')).toBeTruthy();
+  });
+});
+
+describe('QiblaCompass — true north', () => {
+  beforeEach(() => setPlatform('android'));
+
+  it('adds the declination to the magnetic heading', async () => {
+    render(<QiblaCompass loading={false} latitude={48.2} longitude={16.37} timeZone="Wien" />);
+    await waitFor(() => expect(mockListeners.mag).toBeDefined());
+    await waitFor(() => expect(mockSendDeclination).toBeDefined());
+    act(() => {
+      mockSendDeclination?.(5.7);
+      mockListeners.accel({ x: 0, y: 0, z: 1 });
+      mockListeners.motion({ orientation: 0 });
+      mockListeners.mag({ x: -20, y: 34.64, z: 0 });
+    });
+    expect(screen.getByText('36°')).toBeTruthy();
+  });
+
+  it('stays on magnetic north until a declination arrives', async () => {
+    await showHeading30(0);
+    expect(screen.getByText('30°')).toBeTruthy();
   });
 });

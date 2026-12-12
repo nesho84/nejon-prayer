@@ -1,4 +1,4 @@
-import { getUserLocation, hasLocationChanged } from '@/services/locationService';
+import { getUserLocation, hasLocationChanged, watchMagneticDeclination } from '@/services/locationService';
 import { LocationData } from '@/types/location.types';
 import NetInfo from '@react-native-community/netinfo';
 import * as Sentry from '@sentry/react-native';
@@ -13,6 +13,8 @@ jest.mock('@sentry/react-native', () => ({
 
 jest.mock('expo-location', () => ({
   requestForegroundPermissionsAsync: jest.fn(),
+  getForegroundPermissionsAsync: jest.fn(),
+  watchHeadingAsync: jest.fn(),
   getCurrentPositionAsync: jest.fn(),
   hasServicesEnabledAsync: jest.fn(),
   reverseGeocodeAsync: jest.fn(),
@@ -240,5 +242,52 @@ describe('getUserLocation', () => {
     expect(result).not.toBeNull();
     expect(result?.location).toEqual({ latitude: 48.2085, longitude: 16.3721 });
     expect(result?.fullAddress).toContain('Vienna');
+  });
+});
+
+describe('watchMagneticDeclination', () => {
+  const subscription = { remove: jest.fn() };
+  let sendHeading: (heading: { trueHeading: number; magHeading: number }) => void;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (Location.getForegroundPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'granted' });
+    (Location.watchHeadingAsync as jest.Mock).mockImplementation(async (callback) => {
+      sendHeading = callback;
+      return subscription;
+    });
+  });
+
+  it('reports true minus magnetic north', async () => {
+    const onDeclination = jest.fn();
+    await expect(watchMagneticDeclination(onDeclination)).resolves.toBe(subscription);
+    sendHeading({ trueHeading: 210.4, magHeading: 204.7 });
+    expect(onDeclination.mock.calls[0][0]).toBeCloseTo(5.7);
+  });
+
+  it('works across north (east and west)', async () => {
+    const onDeclination = jest.fn();
+    await watchMagneticDeclination(onDeclination);
+    sendHeading({ trueHeading: 2, magHeading: 358 });
+    sendHeading({ trueHeading: 357, magHeading: 1 });
+    expect(onDeclination.mock.calls.map(([degrees]) => degrees)).toEqual([4, -4]);
+  });
+
+  it('skips readings before the phone knows its position (-1)', async () => {
+    const onDeclination = jest.fn();
+    await watchMagneticDeclination(onDeclination);
+    sendHeading({ trueHeading: -1, magHeading: 204.7 });
+    expect(onDeclination).not.toHaveBeenCalled();
+  });
+
+  it('does not watch without location permission', async () => {
+    (Location.getForegroundPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'denied' });
+    await expect(watchMagneticDeclination(jest.fn())).resolves.toBeNull();
+    expect(Location.watchHeadingAsync).not.toHaveBeenCalled();
+  });
+
+  it('returns null when the heading is unavailable', async () => {
+    (Location.watchHeadingAsync as jest.Mock).mockRejectedValue(new Error('Heading unavailable'));
+    await expect(watchMagneticDeclination(jest.fn())).resolves.toBeNull();
   });
 });

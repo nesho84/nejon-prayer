@@ -251,3 +251,22 @@ export async function formatUserAddress(coordinates: Cords): Promise<string | nu
         return null;
     }
 }
+
+// ------------------------------------------------------------
+// Reports how far true north is from magnetic north here (east positive); null without location permission
+// ------------------------------------------------------------
+export async function watchMagneticDeclination(onDeclination: (degrees: number) => void): Promise<Location.LocationSubscription | null> {
+    try {
+        const { status } = await Location.getForegroundPermissionsAsync();
+        if (status !== "granted") return null;
+
+        return await Location.watchHeadingAsync(({ trueHeading, magHeading }) => {
+            // -1 until the phone knows its position
+            if (trueHeading < 0) return;
+            onDeclination(((trueHeading - magHeading + 540) % 360) - 180);
+        });
+    } catch (err) {
+        console.warn("⚠️ Magnetic declination unavailable:", err);
+        return null;
+    }
+}

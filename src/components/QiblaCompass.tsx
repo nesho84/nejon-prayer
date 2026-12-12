@@ -1,4 +1,5 @@
 import { LINE_1PX } from "@/constants/styles";
+import { watchMagneticDeclination } from "@/services/locationService";
 import { useLanguageStore } from "@/store/languageStore";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { router, useIsFocused } from 'expo-router';
@@ -48,6 +49,7 @@ export default function QiblaCompass({
     const accelRef = useRef({ x: 0, y: 0, z: 0 });
     const headingHistoryRef = useRef<number[]>([]);
     const screenRotationRef = useRef(0);
+    const declinationRef = useRef(0);
 
     // ------------------------------------------------------------
     // Calculate distance using Haversine formula
@@ -160,6 +162,24 @@ export default function QiblaCompass({
     }, [isFocused]);
 
     // ------------------------------------------------------------
+    // Correct magnetic north to true north (stays magnetic until the phone knows its position)
+    // ------------------------------------------------------------
+    useEffect(() => {
+        if (!isFocused) return;
+
+        let sub: { remove: () => void } | null = null;
+        const subscribe = async () => {
+            sub = await watchMagneticDeclination((degrees) => {
+                declinationRef.current = degrees;
+            });
+        };
+
+        subscribe();
+
+        return () => sub?.remove();
+    }, [isFocused]);
+
+    // ------------------------------------------------------------
     // Monitor compass heading with magnetometer
     // ------------------------------------------------------------
     useEffect(() => {
@@ -183,8 +203,8 @@ export default function QiblaCompass({
                 const Xh = mx * Math.cos(pitch) + mz * Math.sin(pitch);
                 const Yh = mx * Math.sin(roll) * Math.sin(pitch) + my * Math.cos(roll) - mz * Math.sin(roll) * Math.cos(pitch);
 
-                // heading (azimuth) of the screen's top: the phone's top plus the screen rotation
-                const heading = (Math.atan2(-Xh, Yh) * (180 / Math.PI) + screenRotationRef.current + 360) % 360;
+                // heading (azimuth) of the screen's top from true north: the phone's top, the screen rotation and the declination
+                const heading = (Math.atan2(-Xh, Yh) * (180 / Math.PI) + screenRotationRef.current + declinationRef.current + 720) % 360;
 
                 // smooth & set
                 setCompassHeading(smoothHeading(heading));
