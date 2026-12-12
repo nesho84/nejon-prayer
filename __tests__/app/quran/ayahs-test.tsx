@@ -189,6 +189,13 @@ describe('AyahsScreen', () => {
     render(<AyahsScreen />);
     expect(screen.getByText('Next Surah')).toBeTruthy();
   });
+
+  it('asks the store in Arabic too, so an old error is cleared', () => {
+    useLanguageStore.setState({ language: 'ar' as any });
+    useQuranStore.setState({ isQuranReady: true } as any);
+    render(<AyahsScreen />);
+    expect(useQuranStore.getState().fetchAyahs).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('AyahsScreen khatam completion', () => {

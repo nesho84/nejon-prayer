@@ -93,6 +93,72 @@ describe('quranStore — fetchAyahs', () => {
   });
 });
 
+describe('quranStore — fetchAyahs keeps the newest surah', () => {
+  // A download that finishes when the test says so
+  const pending = () => {
+    let finish: (value: unknown) => void = () => {};
+    let fail: (err: Error) => void = () => {};
+    const promise = new Promise((resolve, reject) => { finish = resolve; fail = reject; });
+    return { promise, finish, fail };
+  };
+  const SURAH_B = [{ id: 1, text: 'B 1' }];
+
+  it('shows the translation of the surah opened last when an older download finishes later', async () => {
+    const a = pending();
+    mockFetchAyahs.mockReturnValueOnce(a.promise).mockResolvedValueOnce(SURAH_B);
+    const first = useQuranStore.getState().fetchAyahs(2);
+    await useQuranStore.getState().fetchAyahs(1);
+    a.finish(MOCK_AYAHS);
+    await first;
+    expect(useQuranStore.getState().ayahs).toEqual(SURAH_B);
+  });
+
+  it('keeps loading until the newest download is done', async () => {
+    const a = pending();
+    const b = pending();
+    mockFetchAyahs.mockReturnValueOnce(a.promise).mockReturnValueOnce(b.promise);
+    const first = useQuranStore.getState().fetchAyahs(2);
+    const second = useQuranStore.getState().fetchAyahs(1);
+    a.finish(MOCK_AYAHS);
+    await first;
+    expect(useQuranStore.getState().isLoadingAyahs).toBe(true);
+    b.finish(SURAH_B);
+    await second;
+    expect(useQuranStore.getState().isLoadingAyahs).toBe(false);
+  });
+
+  it('does not show an older failed download as an error over the newer surah', async () => {
+    const a = pending();
+    mockFetchAyahs.mockReturnValueOnce(a.promise).mockResolvedValueOnce(SURAH_B);
+    const first = useQuranStore.getState().fetchAyahs(2);
+    await useQuranStore.getState().fetchAyahs(1);
+    a.fail(new Error('network error'));
+    await first;
+    expect(useQuranStore.getState().ayahsError).toBeNull();
+    expect(useQuranStore.getState().ayahs).toEqual(SURAH_B);
+  });
+
+  it('Arabic clears an old error, so Retry works', async () => {
+    useQuranStore.setState({ ayahsError: new Error('network error') });
+    mockLanguageGetState.mockReturnValue({ language: 'ar' });
+    await useQuranStore.getState().fetchAyahs(1);
+    expect(useQuranStore.getState().ayahsError).toBeNull();
+  });
+
+  it('Arabic drops a translation still downloading', async () => {
+    const a = pending();
+    mockFetchAyahs.mockReturnValueOnce(a.promise);
+    const first = useQuranStore.getState().fetchAyahs(2);
+    mockLanguageGetState.mockReturnValue({ language: 'ar' });
+    await useQuranStore.getState().fetchAyahs(2);
+    expect(useQuranStore.getState().isLoadingAyahs).toBe(false);
+    a.fail(new Error('network error'));
+    await first;
+    expect(useQuranStore.getState().ayahsError).toBeNull();
+    expect(useQuranStore.getState().isLoadingAyahs).toBe(false);
+  });
+});
+
 describe('quranStore — reading position', () => {
   it('setLastRead stores surah and ayah position', () => {
     useQuranStore.getState().setLastRead(2, 'Al-Baqara', 5);

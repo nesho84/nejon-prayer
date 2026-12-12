@@ -87,10 +87,10 @@ export default function AyahsScreen() {
     [ayahs]);
 
   // ------------------------------------------------------------
-  // Fetch translation when ready or language changes (skipped for Arabic)
+  // Fetch translation when ready or language changes (Arabic only clears an old error)
   // ------------------------------------------------------------
   useEffect(() => {
-    if (!isQuranReady || language === "ar") return;
+    if (!isQuranReady) return;
 
     // FlashList will remount after fetch; re-enable scroll-to-last-read
     hasScrolledRef.current = false;
