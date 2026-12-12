@@ -316,10 +316,9 @@ export default function QiblaCompass({
         </>
     );
 
-    return (
-        <View style={[styles.container, isLandscape && styles.containerLandscape, { backgroundColor: bgColor }]}>
-
-            {/* Warning Banners */}
+    // Warning Banners: floating above the compass, or at the top of the texts in landscape
+    const warnings = (
+        <View style={isLandscape ? styles.warningsLandscape : styles.warnings}>
             {!isFlat && (
                 <View style={[styles.warning, { backgroundColor: '#ff9800' }]}>
                     <Ionicons name="phone-portrait-outline" size={20} color="#fff" />
@@ -343,6 +342,13 @@ export default function QiblaCompass({
                     <Text style={styles.warningText}>{tr.labels.compassWarning3}</Text>
                 </View>
             )}
+        </View>
+    );
+
+    return (
+        <View style={[styles.container, isLandscape && styles.containerLandscape, { backgroundColor: bgColor }]}>
+
+            {!isLandscape && warnings}
 
             {!isLandscape && headingDisplay}
 
@@ -380,6 +386,7 @@ export default function QiblaCompass({
             </View>
 
             <View style={styles.infoColumn}>
+                {isLandscape && warnings}
                 {isLandscape && headingDisplay}
 
                 {/* Info Row */}
@@ -623,11 +630,18 @@ const styles = StyleSheet.create({
     },
 
     // Error / Text
-    warning: {
+    warnings: {
         position: 'absolute',
         top: 10,
         left: 20,
         right: 20,
+        zIndex: 1,
+    },
+    warningsLandscape: {
+        alignSelf: 'stretch',
+    },
+    warning: {
+        marginBottom: 8,
         padding: 12,
         borderRadius: 8,
         flexDirection: 'row',

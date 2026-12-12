@@ -203,9 +203,48 @@ describe('QiblaCompass — layout', () => {
     expect(rootDirection()).toBe('row');
   });
 
+  // Phone held upright: the "hold it flat" warning shows; its group decides where it sits
+  const warningGroupPosition = async () => {
+    render(<QiblaCompass loading={false} latitude={48.2} longitude={16.37} timeZone="Wien" />);
+    await waitFor(() => expect(mockListeners.mag).toBeDefined());
+    act(() => mockListeners.accel({ x: 0, y: 1, z: 0 }));
+    // Nearest floating ancestor of the warning, if any
+    let node = (await screen.findByText('Hold device flat')).parent;
+    while (node) {
+      if (StyleSheet.flatten(node.props.style)?.position === 'absolute') {
+        return 'absolute';
+      }
+      node = node.parent;
+    }
+    return undefined;
+  };
+
+  it('landscape: warnings sit above the texts, not over the compass', async () => {
+    setWindow(800, 400);
+    expect(await warningGroupPosition()).toBeUndefined();
+  });
+
+  it('portrait: warnings float above the heading', async () => {
+    setWindow(400, 800);
+    expect(await warningGroupPosition()).toBe('absolute');
+  });
+
   it('portrait: texts above and below the compass', async () => {
     setWindow(400, 800);
     await showHeading30(0);
     expect(rootDirection()).toBeUndefined();
+  });
+});
+
+describe('QiblaCompass — direction to the Kaaba (published values)', () => {
+  it.each([
+    ['Vienna', 48.2082, 16.3738, '137°'],
+    ['London', 51.5074, -0.1278, '119°'],
+    ['New York', 40.7128, -74.006, '58°'],
+    ['Jakarta', -6.2088, 106.8456, '295°'],
+  ])('%s', async (_city, latitude, longitude, direction) => {
+    render(<QiblaCompass loading={false} latitude={latitude} longitude={longitude} timeZone="" />);
+    await waitFor(() => expect(mockListeners.mag).toBeDefined());
+    expect(screen.getByText(direction)).toBeTruthy();
   });
 });
