@@ -397,6 +397,8 @@ export default function PrayerNotificationScreen() {
                                                                 playPreview(sound.file, sound.id);
                                                             }
                                                         }}
+                                                        accessibilityRole="button"
+                                                        accessibilityLabel={`${playingId === sound.id ? tr.labels.a11yStop : tr.labels.a11yPlay}: ${sound.name}`}
                                                     >
                                                         <Ionicons
                                                             name={(playingId === sound.id) ? "stop-circle" : "play-circle"}

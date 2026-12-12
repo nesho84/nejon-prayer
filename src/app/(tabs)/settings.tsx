@@ -518,6 +518,8 @@ export default function SettingsScreen() {
                                 style={({ pressed }) => [globalStyles.iconButton, { padding: 4, margin: -4 }, pressed && { backgroundColor: theme.pressed }]}
                                 hitSlop={HIT_SLOP_8}
                                 onPress={handlePrayersRefresh}
+                                accessibilityRole="button"
+                                accessibilityLabel={tr.labels.a11yRefresh}
                             >
                                 <Ionicons name="refresh" size={24} color={theme.accent} />
                             </Pressable>)}
