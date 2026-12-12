@@ -25,6 +25,8 @@ type SyncResult = 'rescheduled' | 'skipped' | 'failed';
 // Coalescing mutex — one sync at a time; calls during an active sync queue exactly one re-run
 let syncInProgress: Promise<SyncResult> | null = null;
 let syncQueued = false;
+// Android 14 and older don't restore alarms after a force-stop: plan once per app start
+let plannedThisStart = Platform.OS !== 'android' || Platform.Version >= 35;
 
 interface NotificationsState {
   notifSettings: NotifSettings;
@@ -131,7 +133,7 @@ export const useNotificationsStore = create<NotificationsState>()(
             });
 
             // 2. Compare with last scheduled hash to avoid unnecessary rescheduling
-            if (get().lastScheduledHash === currentHash) {
+            if (plannedThisStart && get().lastScheduledHash === currentHash) {
               console.log('⏸️ [notificationsStore] Notification unchanged, skipping reschedule');
               return 'skipped';
             }
@@ -151,6 +153,7 @@ export const useNotificationsStore = create<NotificationsState>()(
 
               // 4. Save hash after successful scheduling
               set({ lastScheduledHash: currentHash });
+              plannedThisStart = true;
               return 'rescheduled';
             } catch (err) {
               console.error('❌ Failed to schedule notifications:', err);

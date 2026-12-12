@@ -193,3 +193,41 @@ describe('notificationsStore — syncNotifications concurrency', () => {
     expect(Sentry.captureException).toHaveBeenCalled();
   });
 });
+
+// A fresh app start on an Android version, with the hash of the last planning saved
+const startApp = (version: number, savedHash: string | null) => {
+  let store = useNotificationsStore;
+  let schedule = mockSchedule;
+  jest.isolateModules(() => {
+    const { Platform: FreshPlatform } = require('react-native');
+    Object.defineProperty(FreshPlatform, 'OS', { value: 'android', configurable: true });
+    Object.defineProperty(FreshPlatform, 'Version', { value: version, configurable: true });
+    require('@/store/prayersStore').usePrayersStore.getState.mockReturnValue({ prayerTimes: PRAYER_TIMES, yearlyPrayerTimes: null });
+    require('@/store/languageStore').useLanguageStore.getState.mockReturnValue({ language: 'en', tr: TR_MOCK });
+    schedule = require('@/services/notificationsService').scheduleNotificationsService;
+    schedule.mockClear();
+    schedule.mockResolvedValue(undefined);
+    store = require('@/store/notificationsStore').useNotificationsStore;
+  });
+  store.setState({ lastScheduledHash: savedHash });
+  return { store, schedule };
+};
+
+describe('notificationsStore — plan once per app start (force-stop)', () => {
+  it('Android 14: plans again after a fresh start although nothing changed', async () => {
+    const first = startApp(34, null);
+    await first.store.getState().syncNotifications();
+    const again = startApp(34, first.store.getState().lastScheduledHash);
+    await again.store.getState().syncNotifications();
+    await again.store.getState().syncNotifications();
+    expect(again.schedule).toHaveBeenCalledTimes(1);
+  });
+
+  it('Android 15: skips after a fresh start when nothing changed', async () => {
+    const first = startApp(35, null);
+    await first.store.getState().syncNotifications();
+    const again = startApp(35, first.store.getState().lastScheduledHash);
+    await again.store.getState().syncNotifications();
+    expect(again.schedule).not.toHaveBeenCalled();
+  });
+});
