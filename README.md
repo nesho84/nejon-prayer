@@ -4,7 +4,7 @@
 
 Nejon Prayer is a React Native / Expo app for Muslim daily practice. Its main features:
 
-- **Prayer times** — fetched once per year from [aladhan.com](https://aladhan.com/prayer-times-api) and cached locally. The calculation method is auto-selected by latitude (Balkans/Turkey vs global fallback).
+- **Prayer times** — fetched once per year from [aladhan.com](https://aladhan.com/prayer-times-api) and cached locally. The calculation method is auto-selected by country (see "External APIs" below).
 - **Prayer notifications** — per-prayer scheduling via `react-native-notify-kit`. Each prayer supports enable/disable, time offset (early/late), and custom azan sound. Special notifications for Friday Jumu'ah and daily quotes.
 - **Prayer tracking** — mark each prayer as prayed, 30-day rolling history.
 - **Quran reader** — Arabic text with transliteration loaded locally from a bundled JSON. Translations fetched per-surah from [alquran.cloud](https://alquran.cloud/api). Audio playback via `expo-audio`.
