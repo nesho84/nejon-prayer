@@ -110,3 +110,40 @@ describe('QiblaCompass — heading follows the top of the screen (iOS: how the p
     expect(screen.getByText('120°')).toBeTruthy();
   });
 });
+
+describe('QiblaCompass — readings around north', () => {
+  // Phone lying flat, its top pointing to the given heading
+  const reading = (heading: number) => {
+    const rad = (heading * Math.PI) / 180;
+    return { x: -40 * Math.sin(rad), y: 40 * Math.cos(rad), z: 0 };
+  };
+
+  const showReadings = async (...headings: number[]) => {
+    render(<QiblaCompass loading={false} latitude={48.2} longitude={16.37} timeZone="Wien" />);
+    await waitFor(() => expect(mockListeners.mag).toBeDefined());
+    act(() => {
+      mockListeners.accel({ x: 0, y: 0, z: 1 });
+      mockListeners.motion({ orientation: 0 });
+      for (const heading of headings) {
+        mockListeners.mag(reading(heading));
+      }
+    });
+  };
+
+  beforeEach(() => setPlatform('android'));
+
+  it('averages 359° and 1° to 0°, not 180°', async () => {
+    await showReadings(359, 1);
+    expect(screen.getByText('0°')).toBeTruthy();
+  });
+
+  it('averages 350°, 355° and 15° to 0°', async () => {
+    await showReadings(350, 355, 15);
+    expect(screen.getByText('0°')).toBeTruthy();
+  });
+
+  it('shows 359.7° as 0°, never 360°', async () => {
+    await showReadings(359.7);
+    expect(screen.getByText('0°')).toBeTruthy();
+  });
+});

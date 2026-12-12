@@ -100,8 +100,11 @@ export default function QiblaCompass({
         if (headingHistoryRef.current.length > MAX_HISTORY) {
             headingHistoryRef.current.shift();
         }
-        const sum = headingHistoryRef.current.reduce((a, b) => a + b, 0);
-        return sum / headingHistoryRef.current.length;
+        // Average as angles: 359° and 1° give 0°, not 180°
+        const toRad = (deg: number) => (deg * Math.PI) / 180;
+        const sin = headingHistoryRef.current.reduce((a, b) => a + Math.sin(toRad(b)), 0);
+        const cos = headingHistoryRef.current.reduce((a, b) => a + Math.cos(toRad(b)), 0);
+        return (Math.atan2(sin, cos) * (180 / Math.PI) + 360) % 360;
     };
 
     // ------------------------------------------------------------
@@ -293,7 +296,7 @@ export default function QiblaCompass({
 
             {/* Direction & Location Display */}
             <Text style={[styles.degreeText, { color: isAligned ? color : textColor }]}>
-                {Math.round(compassHeading)}°
+                {Math.round(compassHeading) % 360}°
             </Text>
             <Text style={[styles.locationText, { color: textColor }]}>
                 {timeZone || ""}
@@ -337,7 +340,7 @@ export default function QiblaCompass({
                 <View style={styles.infoItem}>
                     <Ionicons name="navigate" size={20} color={color} />
                     <Text style={[styles.infoText, { color: textColor }]}>
-                        {Math.round(qiblaDirection)}°
+                        {Math.round(qiblaDirection) % 360}°
                     </Text>
                 </View>
                 <View style={styles.infoItem}>
