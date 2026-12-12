@@ -440,10 +440,10 @@ async function scheduleSpecialNotifications(params: ScheduleParams) {
     // Subtract 1 hour only when anchored to a real Dhuhr time ----
     if (match) triggerTime.setTime(triggerTime.getTime() - 60 * 60 * 1000);
 
-    // Handle "already passed today" case with grace window
-    const GRACE_MS = 60 * 1000; // 1 minute tolerance
-    if (daysUntilFriday === 0 && triggerTime.getTime() < now.getTime() - GRACE_MS) {
-      // Too far in the past → schedule next week
+    // Passed or under 2 min away → next week. A past time is refused and would stop the
+    // holidays and quotes below; the buffer matches getTriggerTime (no second reminder after a resync)
+    const BUFFER_MS = 120 * 1000; // 2 min
+    if (daysUntilFriday === 0 && triggerTime.getTime() - now.getTime() <= BUFFER_MS) {
       triggerTime.setDate(triggerTime.getDate() + 7);
     }
 

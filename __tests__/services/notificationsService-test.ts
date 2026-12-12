@@ -299,6 +299,66 @@ describe('scheduleNotificationsService — Islamic holiday reminders', () => {
   });
 });
 
+describe('scheduleNotificationsService — Friday reminder', () => {
+  // Friday 11 Dec 2026, Dhuhr 12:30 → reminder at 11:30
+  const FRIDAY_1130 = new Date(2026, 11, 11, 11, 30, 0, 0);
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    // Like the real notify-kit: a time in the past is refused
+    mockCreateTrigger.mockImplementation((_n: any, trigger: any) => (
+      trigger.timestamp <= Date.now() ? Promise.reject(new Error('timestamp must be in the future')) : Promise.resolve()
+    ));
+  });
+
+  afterEach(() => {
+    mockCreateTrigger.mockImplementation(() => Promise.resolve());
+  });
+
+  function fridayParams() {
+    const params = buildParams({ holidaysEnabled: false });
+    params.config.specials = { Friday: { enabled: true }, DailyQuote: { enabled: true } };
+    return params;
+  }
+
+  function fridayTrigger() {
+    return mockCreateTrigger.mock.calls.find((c) => c[0]?.id === 'special-friday')?.[1];
+  }
+
+  function quoteCalls() {
+    return mockCreateTrigger.mock.calls.filter((c) => c[0]?.data?.subType === 'daily-quote');
+  }
+
+  it('moves to next Friday half a minute after the reminder, and the quotes still get planned', async () => {
+    jest.setSystemTime(new Date(2026, 11, 11, 11, 30, 30));
+    await scheduleNotificationsService(fridayParams());
+
+    expect(fridayTrigger().timestamp).toBe(new Date(2026, 11, 18, 11, 30, 0, 0).getTime());
+    expect(quoteCalls().length).toBeGreaterThan(0);
+  });
+
+  it('moves to next Friday when the reminder is under 2 min away', async () => {
+    jest.setSystemTime(new Date(2026, 11, 11, 11, 29, 0));
+    await scheduleNotificationsService(fridayParams());
+
+    expect(fridayTrigger().timestamp).toBe(new Date(2026, 11, 18, 11, 30, 0, 0).getTime());
+  });
+
+  it('keeps today when the reminder is still ahead', async () => {
+    jest.setSystemTime(new Date(2026, 11, 11, 11, 0, 0));
+    await scheduleNotificationsService(fridayParams());
+
+    expect(fridayTrigger().timestamp).toBe(FRIDAY_1130.getTime());
+  });
+
+  it('plans this week\'s Friday on other days', async () => {
+    jest.setSystemTime(new Date(2026, 11, 9, 20, 0, 0)); // Wednesday
+    await scheduleNotificationsService(fridayParams());
+
+    expect(fridayTrigger().timestamp).toBe(FRIDAY_1130.getTime());
+  });
+});
+
 describe('scheduleNotificationsService — scheduledFor diagnostic', () => {
   const NOW = new Date(2026, 5, 16, 12, 0, 0);
 
