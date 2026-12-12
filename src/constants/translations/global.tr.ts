@@ -167,7 +167,7 @@ export const GLOBAL_TR = {
             deviceSettingsError: "Failed to load settings.",
             prayersError: "Prayer times could not be loaded. Please check your internet connection.",
             quranSurahsError: "Failed to load surahs. Please check your internet connection.",
-            quranAyahsError: "Failed to load ayahs. Please check your internet connection.",
+            quranAyahsError: "The translations could not be loaded. Please check your internet connection.",
             // Prayer times Settings
             calendarTitle: "Prayer Times Calendar",
             calendarSubtitle: "View prayer times for selected date",
@@ -433,7 +433,7 @@ export const GLOBAL_TR = {
             deviceSettingsError: "Einstellungen konnten nicht geladen werden.",
             prayersError: "Gebetszeiten konnten nicht geladen werden. Bitte überprüfen Sie Ihre Internetverbindung.",
             quranSurahsError: "Surahs konnten nicht geladen werden. Bitte überprüfen Sie Ihre Internetverbindung.",
-            quranAyahsError: "Ayahs konnten nicht geladen werden. Bitte überprüfen Sie Ihre Internetverbindung.",
+            quranAyahsError: "Die Übersetzungen konnten nicht geladen werden. Bitte überprüfen Sie Ihre Internetverbindung.",
             // Prayer times Settings
             calendarTitle: "Gebetszeiten-Kalender",
             calendarSubtitle: "Gebetszeiten für ausgewähltes Datum anzeigen",
@@ -699,7 +699,7 @@ export const GLOBAL_TR = {
             deviceSettingsError: "Échec du chargement des paramètres.",
             prayersError: "Les horaires de prière n'ont pas pu être chargés. Veuillez vérifier votre connexion Internet.",
             quranSurahsError: "Échec du chargement des sourates. Veuillez vérifier votre connexion Internet.",
-            quranAyahsError: "Échec du chargement des versets. Veuillez vérifier votre connexion Internet.",
+            quranAyahsError: "Les traductions n'ont pas pu être chargées. Veuillez vérifier votre connexion Internet.",
             // Prayer times Settings
             calendarTitle: "Calendrier des horaires de prière",
             calendarSubtitle: "Voir les horaires de prière pour la date sélectionnée",
@@ -965,7 +965,7 @@ export const GLOBAL_TR = {
             deviceSettingsError: "Cilësimet nuk mund të ngarkohen.",
             prayersError: "Kohët e lutjeve nuk mund të ngarkohen. Ju lutemi kontrolloni lidhjen tuaj të internetit.",
             quranSurahsError: "Suret nuk mund të ngarkohen. Ju lutemi kontrolloni lidhjen tuaj të internetit.",
-            quranAyahsError: "Ajetet nuk mund të ngarkohen. Ju lutemi kontrolloni lidhjen tuaj të internetit.",
+            quranAyahsError: "Përkthimet nuk mund të ngarkohen. Ju lutemi kontrolloni lidhjen tuaj të internetit.",
             // Prayer times Settings
             calendarTitle: "Kalendari i kohëve të Namazit",
             calendarSubtitle: "Kohët e Namazit sipas datës së caktuar",
@@ -1219,7 +1219,7 @@ export const GLOBAL_TR = {
             deviceSettingsError: "Nije uspjelo učitavanje postavki.",
             prayersError: "Vremena namaza nisu mogla biti učitana. Molimo provjerite internet vezu.",
             quranSurahsError: "Nije uspjelo učitavanje sura. Molimo provjerite internet vezu.",
-            quranAyahsError: "Nije uspjelo učitavanje ajeta. Molimo provjerite internet vezu.",
+            quranAyahsError: "Nije uspjelo učitavanje prijevoda. Molimo provjerite internet vezu.",
             calendarTitle: "Kalendar vremena namaza",
             calendarSubtitle: "Pogledajte vremena namaza za odabrani datum",
             short: "Kratko",
@@ -1468,7 +1468,7 @@ export const GLOBAL_TR = {
             deviceSettingsError: "Неуспешно вчитување на поставките.",
             prayersError: "Времињата на намаз не можеа да бидат вчитани. Проверете ја вашата интернет врска.",
             quranSurahsError: "Неуспешно вчитување на сурите. Проверете ја вашата интернет врска.",
-            quranAyahsError: "Неуспешно вчитување на ајетите. Проверете ја вашата интернет врска.",
+            quranAyahsError: "Неуспешно вчитување на преводите. Проверете ја вашата интернет врска.",
             calendarTitle: "Календар на времиња на намаз",
             calendarSubtitle: "Видете ги времињата на намаз за избраниот датум",
             short: "Кратко",
@@ -1729,7 +1729,7 @@ export const GLOBAL_TR = {
             deviceSettingsError: "Ayarlar yüklenemedi.",
             prayersError: "Namaz vakitleri yüklenemedi. Lütfen internet bağlantınızı kontrol edin.",
             quranSurahsError: "Sureler yüklenemedi. Lütfen internet bağlantınızı kontrol edin.",
-            quranAyahsError: "Ayetler yüklenemedi. Lütfen internet bağlantınızı kontrol edin.",
+            quranAyahsError: "Meal yüklenemedi. Lütfen internet bağlantınızı kontrol edin.",
             // Prayer times Settings
             calendarTitle: "Namaz Vakitleri Takvimi",
             calendarSubtitle: "Belirli bir tarihe göre namaz vakitleri",
@@ -1995,7 +1995,7 @@ export const GLOBAL_TR = {
             deviceSettingsError: "فشل في تحميل الإعدادات.",
             prayersError: "تعذر تحميل أوقات الصلاة. يرجى التحقق من اتصال الإنترنت.",
             quranSurahsError: "تعذر تحميل السور. يرجى التحقق من اتصال الإنترنت.",
-            quranAyahsError: "تعذر تحميل الآيات. يرجى التحقق من اتصال الإنترنت.",
+            quranAyahsError: "تعذر تحميل الترجمات. يرجى التحقق من اتصال الإنترنت.",
             // Prayer times Settings
             calendarTitle: "تقويم أوقات الصلاة",
             calendarSubtitle: "أوقات الصلاة لتاريخ معين",

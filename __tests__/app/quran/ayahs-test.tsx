@@ -1,6 +1,7 @@
 import AyahsScreen from '@/app/quran/ayahs';
 import { showStoreReviewModal } from '@/components/StoreReviewModal';
 import { canShowStoreReview } from '@/hooks/useAutoModalsSync';
+import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
 import { APPLE_STORE_URL, GOOGLE_PLAY_URL } from '@/constants/links';
 import { useLanguageStore } from '@/store/languageStore';
 import { useModalStore } from '@/store/modalStore';
@@ -71,11 +72,6 @@ jest.mock('@/components/AppLoading', () => {
 jest.mock('@/utils/system', () => ({
   shareText: jest.fn(() => Promise.resolve(true)),
 }));
-jest.mock('@/components/AppError', () => {
-  const React = require('react');
-  const { View } = require('react-native');
-  return ({ message }: any) => React.createElement(View, { testID: `error-${message}` });
-});
 
 const mockTheme = {
   bg: '#fff', text: '#111', text2: '#555', textMuted: '#888',
@@ -88,6 +84,8 @@ const mockTr = {
   labels: {
     loading: 'Loading',
     quranAyahsError: 'Failed to load ayahs',
+    chipOnline: 'Online',
+    chipOffline: 'Offline',
     nextSurah: 'Next Surah',
     khatamFinish: 'Complete Khatam',
     khatamCompleteTitle: 'Khatam Complete!',
@@ -173,10 +171,26 @@ describe('AyahsScreen', () => {
     expect(screen.getByTestId('loading-Loading')).toBeTruthy();
   });
 
-  it('shows error state when ayahsError is set', () => {
+  it('keeps the Arabic text and shows a notice when the translation fails', () => {
+    useQuranStore.setState({ ayahsError: 'Failed to load ayahs' } as any);
+    useDeviceSettingsStore.setState({ internetConnection: false } as any);
+    render(<AyahsScreen />);
+    expect(screen.getByText('Failed to load ayahs')).toBeTruthy();
+    expect(screen.getByText('Offline')).toBeTruthy();
+    expect(screen.getByTestId('ayah-1')).toBeTruthy();
+    expect(screen.getByTestId('ayah-2')).toBeTruthy();
+  });
+
+  it('loads the translation again on Retry', () => {
     useQuranStore.setState({ ayahsError: 'Failed to load ayahs' } as any);
     render(<AyahsScreen />);
-    expect(screen.getByTestId('error-Failed to load ayahs')).toBeTruthy();
+    fireEvent.press(screen.getByText('Retry'));
+    expect(useQuranStore.getState().fetchAyahs).toHaveBeenCalledWith(2);
+  });
+
+  it('shows no notice when the translation loaded', () => {
+    render(<AyahsScreen />);
+    expect(screen.queryByText('Failed to load ayahs')).toBeNull();
   });
 
   it('renders ayah rows from the surah', () => {

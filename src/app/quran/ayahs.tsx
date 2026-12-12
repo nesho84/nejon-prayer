@@ -1,11 +1,12 @@
-import AppError from '@/components/AppError';
 import AppLayout from '@/components/AppLayout';
 import AppLoading from '@/components/AppLoading';
 import QuranAyahRow from '@/components/QuranAyahRow';
 import { showStoreReviewModal } from '@/components/StoreReviewModal';
+import WarningNotice from '@/components/WarningNotice';
 import { APPLE_STORE_URL, GOOGLE_PLAY_URL } from '@/constants/links';
 import { globalStyles, HIT_SLOP_8, LINE_1PX } from '@/constants/styles';
 import { canShowStoreReview } from '@/hooks/useAutoModalsSync';
+import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
 import { useLanguageStore } from '@/store/languageStore';
 import { useModalStore } from '@/store/modalStore';
 import { useQuranStore } from '@/store/quranStore';
@@ -34,6 +35,7 @@ export default function AyahsScreen() {
   const theme = useThemeStore((state) => state.theme);
   const language = useLanguageStore((state) => state.language);
   const tr = useLanguageStore((state) => state.tr);
+  const internetConnection = useDeviceSettingsStore((state) => state.internetConnection);
 
   // Quran Store
   const ayahs = useQuranStore((state) => state.ayahs);
@@ -331,17 +333,6 @@ export default function AyahsScreen() {
     return <AppLoading text={tr.labels.loading} />;
   }
 
-  // Error state
-  if (ayahsError) {
-    return (
-      <AppError
-        message={tr.labels.quranAyahsError}
-        buttonText={tr.buttons.retry}
-        onPress={() => fetchAyahs(surahIdNum)}
-      />
-    );
-  }
-
   return (
     <AppLayout>
 
@@ -364,6 +355,26 @@ export default function AyahsScreen() {
           ),
         }}
       />
+
+      {/* Translation failed (offline): the Arabic text is local, so only this notice is shown.
+          Above the list, so scrolling to the last-read ayah can't hide it */}
+      {!!ayahsError && (
+        <View style={styles.translationNotice}>
+          <WarningNotice
+            text={tr.labels.quranAyahsError}
+            chips={[
+              {
+                icon: internetConnection ? "wifi" : "wifi-off",
+                label: internetConnection ? tr.labels.chipOnline : tr.labels.chipOffline,
+                ok: internetConnection,
+              },
+            ]}
+            buttonText={tr.buttons.retry}
+            buttonIcon={<Ionicons name="refresh" size={18} color={theme.accent} />}
+            onPress={() => fetchAyahs(surahIdNum)}
+          />
+        </View>
+      )}
 
       {/* AYAHS List */}
       <FlashList
@@ -390,6 +401,12 @@ export default function AyahsScreen() {
 }
 
 const styles = StyleSheet.create({
+  // Translation error notice (12px from the edges, like the footer card)
+  translationNotice: {
+    marginHorizontal: 5,
+    marginBottom: 12, // the list's top padding scrolls away on a jump to the last-read ayah
+  },
+
   // Khatam celebration modal
   modalIconCircle: {
     width: 64,
