@@ -53,17 +53,10 @@ export async function getUserLocation(tr: Translations | null): Promise<Location
             );
         }
 
-        // Adjust accuracy and timeout based on connectivity
+        // Adjust accuracy based on connectivity. There is no timeout option: without a fix Android gives up after ~30 s
         const locationOptions = isConnected
-            ? {
-                accuracy: Location.Accuracy.Highest,
-                timeout: 8000,
-            }
-            : {
-                accuracy: Location.Accuracy.Balanced, // Use Balanced offline
-                timeout: 15000, // Give more time for pure GPS fix
-                maximumAge: 10000, // Allow cached location up to 10s old
-            };
+            ? { accuracy: Location.Accuracy.Highest }
+            : { accuracy: Location.Accuracy.Balanced }; // Use Balanced offline
 
         // Get current position
         let loc;
@@ -74,15 +67,8 @@ export async function getUserLocation(tr: Translations | null): Promise<Location
             if (String(err).includes('unsatisfied device settings')) {
                 return null;
             }
-            console.log('First location attempt failed, requesting permission again...', err);
-
-            // Request permission again...
-            const retryPermission = await Location.requestForegroundPermissionsAsync();
-            if (retryPermission.status !== 'granted') {
-                throw new Error('Permission denied on retry');
-            }
-            // Try getting location again after permission re-request
-            loc = await Location.getCurrentPositionAsync(locationOptions);
+            // No second try: it would wait the same ~30 s for a fix that is not there
+            throw err;
         }
 
         if (!loc?.coords) {

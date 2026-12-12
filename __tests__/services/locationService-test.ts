@@ -169,33 +169,25 @@ describe('getUserLocation', () => {
     expect(Alert.alert).toHaveBeenCalledWith('Error', 'Failed to get location.');
   });
 
-  it('retries GPS on first failure and returns data on second success', async () => {
-    (Location.requestForegroundPermissionsAsync as jest.Mock)
-      .mockResolvedValueOnce({ status: 'granted', canAskAgain: true })
-      .mockResolvedValueOnce({ status: 'granted', canAskAgain: true });
-    (NetInfo.fetch as jest.Mock).mockResolvedValue({ isConnected: true });
+  // A second try waited another ~30 s for the same missing fix
+  it('tries GPS only once and shows the error when there is no fix', async () => {
+    (Location.requestForegroundPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'granted', canAskAgain: true });
+    (NetInfo.fetch as jest.Mock).mockResolvedValue({ isConnected: false });
     (Location.getCurrentPositionAsync as jest.Mock)
-      .mockImplementationOnce(() => { throw new Error('GPS timeout'); })
-      .mockResolvedValueOnce({ coords: { latitude: 48.2085, longitude: 16.3721 } });
-    (Location.hasServicesEnabledAsync as jest.Mock).mockResolvedValue(true);
-    (Location.reverseGeocodeAsync as jest.Mock).mockResolvedValue([{
-      city: 'Vienna', country: 'Austria', isoCountryCode: 'AT', region: 'Vienna',
-    }]);
+      .mockRejectedValueOnce(new Error('Current location is unavailable. Make sure that location services are enabled'));
 
     const result = await getUserLocation(null);
 
-    expect(Location.getCurrentPositionAsync).toHaveBeenCalledTimes(2);
-    expect(result).not.toBeNull();
-    expect(result?.location).toEqual({ latitude: 48.2085, longitude: 16.3721 });
+    expect(result).toBeNull();
+    expect(Location.getCurrentPositionAsync).toHaveBeenCalledTimes(1);
+    expect(Location.requestForegroundPermissionsAsync).toHaveBeenCalledTimes(1);
+    expect(Alert.alert).toHaveBeenCalledWith('Error', 'Failed to get location.');
   });
 
-  it('returns null when retry permission is denied after first GPS failure', async () => {
-    (Location.requestForegroundPermissionsAsync as jest.Mock)
-      .mockResolvedValueOnce({ status: 'granted', canAskAgain: true })
-      .mockResolvedValueOnce({ status: 'denied', canAskAgain: false });
+  it('reports an unknown GPS error to Sentry', async () => {
+    (Location.requestForegroundPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'granted', canAskAgain: true });
     (NetInfo.fetch as jest.Mock).mockResolvedValue({ isConnected: true });
-    (Location.getCurrentPositionAsync as jest.Mock)
-      .mockImplementationOnce(() => { throw new Error('GPS timeout'); });
+    (Location.getCurrentPositionAsync as jest.Mock).mockRejectedValueOnce(new Error('GPS timeout'));
 
     const result = await getUserLocation(null);
 
