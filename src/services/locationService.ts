@@ -49,7 +49,7 @@ export async function getUserLocation(tr: Translations | null): Promise<Location
         if (!isConnected) {
             Alert.alert(
                 tr?.labels.gpsOfflineWarningTitle ?? "No Internet Connection",
-                tr?.labels.gpsOfflineWarningMessage ?? "Without internet, GPS may take several minutes and only works outdoors.\n\nFor faster results, connect to internet first.",
+                tr?.labels.gpsOfflineWarningMessage ?? "Without internet, GPS is slower and only works outdoors. If it fails, try again.\n\nFor faster results, connect to internet first.",
             );
         }
 

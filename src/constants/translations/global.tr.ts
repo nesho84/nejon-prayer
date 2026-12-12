@@ -74,7 +74,7 @@ export const GLOBAL_TR = {
             locationDeniedTitle: "Location Access Needed",
             locationDeniedMessage: "Please allow location access to detect your city and display the correct prayer times.",
             gpsOfflineWarningTitle: "No Internet Connection",
-            gpsOfflineWarningMessage: "Without internet, GPS may take several minutes and only works outdoors.\n\nFor faster results, connect to internet first.",
+            gpsOfflineWarningMessage: "Without internet, GPS is slower and only works outdoors. If it fails, try again.\n\nFor faster results, connect to internet first.",
             // Holidays
             daysUntil: "in",
             days: "days",
@@ -340,7 +340,7 @@ export const GLOBAL_TR = {
             locationDeniedTitle: "Standortzugriff Erforderlich",
             locationDeniedMessage: "Bitte erlauben Sie den Standortzugriff, um Ihre Stadt zu erkennen und genaue Gebetszeiten anzuzeigen.",
             gpsOfflineWarningTitle: "Keine Internetverbindung",
-            gpsOfflineWarningMessage: "Ohne Internet kann GPS mehrere Minuten dauern und funktioniert nur im Freien.\n\nUm schnellere Ergebnisse zu erzielen, stellen Sie zuerst eine Verbindung zum Internet her.",
+            gpsOfflineWarningMessage: "Ohne Internet ist GPS langsamer und funktioniert nur im Freien. Wenn es fehlschlägt, versuchen Sie es erneut.\n\nUm schnellere Ergebnisse zu erzielen, stellen Sie zuerst eine Verbindung zum Internet her.",
             // Holidays
             daysUntil: "in",
             days: "Tage",
@@ -606,7 +606,7 @@ export const GLOBAL_TR = {
             locationDeniedTitle: "Accès à la localisation requis",
             locationDeniedMessage: "Veuillez autoriser l'accès à la localisation pour détecter votre ville et afficher les horaires de prière corrects.",
             gpsOfflineWarningTitle: "Pas de connexion Internet",
-            gpsOfflineWarningMessage: "Sans Internet, le GPS peut prendre plusieurs minutes et ne fonctionne qu'en extérieur.\n\nPour des résultats plus rapides, connectez-vous d'abord à Internet.",
+            gpsOfflineWarningMessage: "Sans Internet, le GPS est plus lent et ne fonctionne qu'en extérieur. En cas d'échec, réessayez.\n\nPour des résultats plus rapides, connectez-vous d'abord à Internet.",
             // Holidays
             daysUntil: "dans",
             days: "jours",
@@ -872,7 +872,7 @@ export const GLOBAL_TR = {
             locationDeniedTitle: "Lejo qasjen e lokacionit",
             locationDeniedMessage: "Ju lutemi lejoni qasjen e lokacionit për të përcaktuar qytetin tuaj dhe për të shfaqur oraret e sakta të lutjeve.",
             gpsOfflineWarningTitle: "Nuk ka lidhje interneti",
-            gpsOfflineWarningMessage: "Pa internet, GPS-i mund të zgjasë disa minuta dhe funksionon vetëm jashtë.\n\nPër rezultate më të shpejta, lidheni së pari me internet.",
+            gpsOfflineWarningMessage: "Pa internet, GPS-i është më i ngadaltë dhe funksionon vetëm jashtë. Nëse dështon, provoni përsëri.\n\nPër rezultate më të shpejta, lidheni së pari me internet.",
             // Holidays
             daysUntil: "pas",
             days: "ditë",
@@ -1133,7 +1133,7 @@ export const GLOBAL_TR = {
             locationDeniedTitle: "Potreban pristup lokaciji",
             locationDeniedMessage: "Molimo dozvolite pristup lokaciji za detekciju vašeg grada i prikaz ispravnih vremena namaza.",
             gpsOfflineWarningTitle: "Nema internet veze",
-            gpsOfflineWarningMessage: "Bez interneta, GPS može potrajati nekoliko minuta i radi samo na otvorenom.\n\nZa brže rezultate, prvo se povežite na internet.",
+            gpsOfflineWarningMessage: "Bez interneta, GPS je sporiji i radi samo na otvorenom. Ako ne uspije, pokušajte ponovo.\n\nZa brže rezultate, prvo se povežite na internet.",
             // Holidays
             daysUntil: "za",
             days: "dana",
@@ -1382,7 +1382,7 @@ export const GLOBAL_TR = {
             locationDeniedTitle: "Потребен пристап до локација",
             locationDeniedMessage: "Дозволете пристап до локацијата за откривање на вашиот град и приказ на точните времиња на намаз.",
             gpsOfflineWarningTitle: "Нема интернет врска",
-            gpsOfflineWarningMessage: "Без интернет, GPS може да потрае неколку минути и работи само на отворено.\n\nЗа побрзи резултати, прво поврзете се на интернет.",
+            gpsOfflineWarningMessage: "Без интернет, GPS е побавен и работи само на отворено. Ако не успее, обидете се повторно.\n\nЗа побрзи резултати, прво поврзете се на интернет.",
             // Holidays
             daysUntil: "za",
             days: "дена",
@@ -1636,7 +1636,7 @@ export const GLOBAL_TR = {
             locationDeniedTitle: "Konum Erişimine İzin Ver",
             locationDeniedMessage: "Lütfen konum erişimine izin verin, böylece şehrinizi belirleyebilir ve doğru namaz vakitlerini gösterebiliriz.",
             gpsOfflineWarningTitle: "İnternet Bağlantısı Yok",
-            gpsOfflineWarningMessage: "İnternet olmadan GPS birkaç dakika sürebilir ve sadece dışarıda çalışır.\n\nDaha hızlı sonuçlar için önce internete bağlanın.",
+            gpsOfflineWarningMessage: "İnternet olmadan GPS daha yavaştır ve sadece dışarıda çalışır. Başarısız olursa tekrar deneyin.\n\nDaha hızlı sonuçlar için önce internete bağlanın.",
             // Holidays
             daysUntil: "in",
             days: "gün",
@@ -1902,7 +1902,7 @@ export const GLOBAL_TR = {
             locationDeniedTitle: "الوصول إلى الموقع مطلوب",
             locationDeniedMessage: "يرجى السماح بالوصول إلى الموقع لاكتشاف مدينتك وعرض أوقات الصلاة الصحيحة.",
             gpsOfflineWarningTitle: "لا يوجد اتصال بالإنترنت",
-            gpsOfflineWarningMessage: "بدون إنترنت قد يستغرق GPS عدة دقائق ولا يعمل إلا في الأماكن المفتوحة.\n\nلنتائج أسرع، اتصل بالإنترنت أولًا.",
+            gpsOfflineWarningMessage: "بدون إنترنت يكون GPS أبطأ ولا يعمل إلا في الأماكن المفتوحة. إذا فشل، حاول مرة أخرى.\n\nلنتائج أسرع، اتصل بالإنترنت أولًا.",
             // Holidays
             daysUntil: "في",
             days: "يوم",
