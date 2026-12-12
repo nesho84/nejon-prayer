@@ -126,4 +126,19 @@ describe('deviceSettingsStore — syncDeviceSettings', () => {
     expect(s.deviceSettingsError).toBe('location unavailable');
     expect(s.isReady).toBe(true);
   });
+
+  it('clears an earlier failure on the next success', async () => {
+    mockHasServices.mockImplementationOnce(() => { throw new Error('location unavailable'); });
+    mockNetInfo.mockResolvedValue({ isConnected: true, isInternetReachable: true });
+    mockGetSettings.mockResolvedValue({ authorizationStatus: AuthorizationStatus.AUTHORIZED, android: { alarm: AndroidNotificationSetting.ENABLED } });
+    mockBatteryOpt.mockResolvedValue(false);
+
+    await useDeviceSettingsStore.getState().syncDeviceSettings();
+    expect(useDeviceSettingsStore.getState().deviceSettingsError).toBe('location unavailable');
+
+    mockHasServices.mockResolvedValue(true);
+    await useDeviceSettingsStore.getState().syncDeviceSettings();
+    expect(useDeviceSettingsStore.getState().deviceSettingsError).toBeNull();
+    expect(useDeviceSettingsStore.getState().notificationPermission).toBe(true);
+  });
 });

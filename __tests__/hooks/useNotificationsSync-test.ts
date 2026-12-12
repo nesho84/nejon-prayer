@@ -29,6 +29,7 @@ jest.mock('@/store/languageStore', () => ({ useLanguageStore: jest.fn() }));
 let deviceReady: boolean;
 let notificationsReady: boolean;
 let notificationPermission: boolean;
+let deviceSettingsError: string | null;
 let mockSyncNotifications: jest.Mock;
 let mockSetState: jest.Mock;
 
@@ -37,11 +38,12 @@ beforeEach(() => {
   deviceReady = true;
   notificationsReady = true;
   notificationPermission = true;
+  deviceSettingsError = null;
   mockSyncNotifications = jest.fn();
   mockSetState = jest.fn();
 
   (useDeviceSettingsStore as unknown as jest.Mock).mockImplementation((selector: Function) =>
-    selector({ isReady: deviceReady, notificationPermission })
+    selector({ isReady: deviceReady, notificationPermission, deviceSettingsError })
   );
   (useNotificationsStore as unknown as jest.Mock).mockImplementation((selector: Function) =>
     selector({ isReady: notificationsReady })
@@ -95,6 +97,16 @@ describe('useNotificationsSync', () => {
     renderHook(() => useNotificationsSync());
     expect(cancelAllNotifications).not.toHaveBeenCalled();
     expect(mockSetState).toHaveBeenCalledWith({ lastScheduledHash: null });
+  });
+
+  // A failed read leaves notificationPermission at its default false: unknown, not denied
+  it('does not cancel or clear the hash when the settings read failed', () => {
+    notificationPermission = false;
+    deviceSettingsError = 'Notification settings unavailable';
+    renderHook(() => useNotificationsSync());
+    expect(cancelAllNotifications).not.toHaveBeenCalled();
+    expect(mockSetState).not.toHaveBeenCalled();
+    expect(mockSyncNotifications).not.toHaveBeenCalled();
   });
 
   it('does not clear the hash before the device settings are read', () => {

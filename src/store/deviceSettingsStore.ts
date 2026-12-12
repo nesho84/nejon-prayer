@@ -46,13 +46,14 @@ export const useDeviceSettingsStore = create<DeviceSettingsState>((set, get) => 
       const alarmEnabled = notifeeSettings.android?.alarm === AndroidNotificationSetting.ENABLED;
 
 
-      // Create a new settings object
+      // Create a new settings object (a success also clears an earlier failure)
       const newSettings = {
         locationPermission: locationEnabled,
         internetConnection: internetEnabled,
         notificationPermission: notificationsEnabled,
         alarmPermission: alarmEnabled,
         batteryOptimization: batteryOptimizationEnabled,
+        deviceSettingsError: null,
       };
 
       // Only update if something changed
@@ -62,7 +63,8 @@ export const useDeviceSettingsStore = create<DeviceSettingsState>((set, get) => 
         currentSettings.internetConnection !== newSettings.internetConnection ||
         currentSettings.notificationPermission !== newSettings.notificationPermission ||
         currentSettings.alarmPermission !== newSettings.alarmPermission ||
-        currentSettings.batteryOptimization !== newSettings.batteryOptimization;
+        currentSettings.batteryOptimization !== newSettings.batteryOptimization ||
+        currentSettings.deviceSettingsError !== newSettings.deviceSettingsError;
 
       if (hasChanged) {
         set(newSettings);
