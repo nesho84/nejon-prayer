@@ -882,7 +882,7 @@ export const GLOBAL_TR = {
             compassWarning1: "Mbajeni pajisjen drejt (rrafshët)",
             compassWarning2: "Zhvendos pajisjen në lëvizjen e figurës 8 për të kalibruar",
             compassWarning3: "Largohuni nga elektronika",
-            compassUnavailable: "Kjo pajisje nuk ka busull, ndaj drejtimi i Kibles nuk mund të shfaqet.",
+            compassUnavailable: "Pajisja juaj nuk ka sensor busulle, ndaj drejtimi i Kiblës nuk mund të shfaqet.",
             // Prayer Times
             prayerTimesStatus: "Gjendja e kohëve të lutjeve",
             prayerTimesOutdated: "⚠️ Oraret e namazit nuk janë përditësuar. Shtyp ikonën e rifreskimit lart.",
