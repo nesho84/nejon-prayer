@@ -137,7 +137,7 @@ export const useLocationStore = create<LocationState>()(
         }
       },
 
-      // Hides the warning and clears the throttle. Called from Settings after the user updates
+      // Hides the warning and clears the throttle. Called by reloadPrayerTimes once it has read
       // the location, so the next foreground re-checks against the new coordinates.
       resetLocationCheck: () => {
         set({ locationChanged: false, lastLocationCheck: null });
