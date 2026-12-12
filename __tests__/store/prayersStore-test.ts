@@ -346,6 +346,27 @@ describe('prayersStore — a location update during a download', () => {
     expect(usePrayersStore.getState().prayerTimes?.Maghrib).toBe('16:40');
   });
 
+  it('keeps the spinner while the newer load still downloads', async () => {
+    const state: any = { location: OLD_PLACE, timeZone: { countryCode: 'AT' }, refreshAddress: jest.fn() };
+    mockLocationGetState.mockImplementation(() => state);
+    mockDeviceGetState.mockReturnValue({ internetConnection: true });
+    const old = pending();
+    const newer = pending();
+    mockGetYearly.mockReturnValueOnce(old.promise).mockReturnValueOnce(newer.promise);
+
+    const first = usePrayersStore.getState().loadPrayerTimes();
+    state.location = NEW_PLACE;
+    state.timeZone = { countryCode: 'TR' };
+    const second = usePrayersStore.getState().loadPrayerTimes();
+    old.finish(OLD_YEAR);
+    await first;
+    expect(usePrayersStore.getState().isLoading).toBe(true);
+
+    newer.finish(NEW_YEAR);
+    await second;
+    expect(usePrayersStore.getState().isLoading).toBe(false);
+  });
+
   it('keeps a slower download for the same location (the internet dropped meanwhile)', async () => {
     mockLocationGetState.mockReturnValue({ location: OLD_PLACE, timeZone: { countryCode: 'AT' }, refreshAddress: jest.fn() });
     mockDeviceGetState.mockReturnValue({ internetConnection: true });

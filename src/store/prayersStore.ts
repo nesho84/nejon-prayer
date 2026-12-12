@@ -53,9 +53,9 @@ export const usePrayersStore = create<PrayersState>()(
       // Load prayer times (uses existing location)
       loadPrayerTimes: async () => {
         set({ prayersError: null, prayersOutdated: false, showOutdatedWarning: false });
+        const location = useLocationStore.getState().location;
 
         try {
-          const location = useLocationStore.getState().location;
           const internetConnection = useDeviceSettingsStore.getState().internetConnection;
           const tr = useLanguageStore.getState().tr;
 
@@ -160,7 +160,10 @@ export const usePrayersStore = create<PrayersState>()(
           Sentry.captureException(err);
           set({ prayersError: err instanceof Error ? err.message : "An unexpected error occurred." });
         } finally {
-          set({ isLoading: false });
+          // A load dropped for an old location leaves the spinner to the newer load
+          if (useLocationStore.getState().location === location) {
+            set({ isLoading: false });
+          }
         }
       },
 
