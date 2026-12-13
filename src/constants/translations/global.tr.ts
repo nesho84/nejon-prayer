@@ -373,7 +373,7 @@ export const GLOBAL_TR = {
             prayerTimesReloadHint: "ℹ️ Die Gebetszeiten sind älter als ein Monat. Tippe auf das Reload-Symbol oben, um sie zu aktualisieren.",
             prayerTimesOutdatedShort: "Die Gebetszeiten sind nicht aktuell. Tippe, um die Einstellungen zu öffnen.",
             locationChanged: "⚠️ Du scheinst dich von deinem gespeicherten Standort entfernt zu haben. Die Gebetszeiten könnten falsch sein. Tippe oben auf 'Standort aktualisieren'.",
-            locationChangedShort: "Du bist weit von deinem gespeicherten Standort entfernt. Gebetszeiten könnten falsch sein. Tippe, um die Einstellungen zu öffnen.",
+            locationChangedShort: "Du bist weit vom gespeicherten Standort entfernt. Gebetszeiten könnten falsch sein. Tippe für die Einstellungen.",
             loaded: "🟢  Geladen",
             notLoaded: "🔴  Nicht Geladen",
             // Notifications
@@ -655,7 +655,7 @@ export const GLOBAL_TR = {
             prayerTimesReloadHint: "ℹ️ Les horaires de prière datent de plus d'un mois. Appuyez sur l'icône de rechargement ci-dessus pour les actualiser.",
             prayerTimesOutdatedShort: "Les horaires de prière ne sont pas à jour. Appuyez pour ouvrir les paramètres.",
             locationChanged: "⚠️ Vous semblez vous être éloigné de votre localisation enregistrée. Les horaires de prière peuvent être erronés. Appuyez sur 'Mettre à jour la localisation' ci-dessus.",
-            locationChangedShort: "Vous semblez loin de votre localisation enregistrée. Les horaires peuvent être erronés. Appuyez pour ouvrir les paramètres.",
+            locationChangedShort: "Vous semblez loin de votre localisation enregistrée. Les horaires peuvent être faux. Appuyez pour les paramètres.",
             loaded: "🟢  Chargé",
             notLoaded: "🔴  Non chargé",
             // Notifications
@@ -1478,7 +1478,7 @@ export const GLOBAL_TR = {
             prayerTimesReloadHint: "ℹ️ Времињата на намаз се постари од еден месец. Допрете на иконата за повторно вчитување погоре за да ги ажурирате.",
             prayerTimesOutdatedShort: "Времињата на намаз не се ажурирани. Допрете за отворање поставки.",
             locationChanged: "⚠️ Изгледа дека сте се оддалечиле од зачуваната локација. Времињата на намаз може да се неточни. Допрете 'Ажурирај локација' погоре.",
-            locationChangedShort: "Изгледа дека сте се оддалечиле од зачуваната локација. Времињата на намаз може да се неточни. Допрете за отворање поставки.",
+            locationChangedShort: "Се чини дека сте далеку од зачуваната локација. Времињата на намаз може да се неточни. Допрете за поставки.",
             loaded: "🟢  Вчитано",
             notLoaded: "🔴  Не е вчитано",
             prayerNotifBody: "Време е за намаз",
