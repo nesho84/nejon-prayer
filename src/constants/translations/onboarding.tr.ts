@@ -43,17 +43,17 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
   // Deutsch
   // ------------------------------------------------------------
   de: {
-    languageTitle: "Wählen Sie Ihre Sprache",
-    languageSubtitle: "Wählen Sie Ihre bevorzugte Sprache, um fortzufahren",
+    languageTitle: "Wähle deine Sprache",
+    languageSubtitle: "Wähle deine bevorzugte Sprache, um fortzufahren",
     next: "Weiter",
-    locationSubtitle: "Aktivieren Sie den Standort für genaue Gebetszeiten in Ihrer Region.",
+    locationSubtitle: "Aktiviere den Standort für genaue Gebetszeiten in deiner Region.",
     allowLocation: "Standort erlauben",
-    permissionsSubtitle: "Passen Sie diese Einstellungen an, damit Gebetserinnerungen pünktlich ankommen.",
-    batteryBody: "Deaktivieren Sie die Akkuoptimierung, damit Erinnerungen pünktlich ankommen.",
-    alarmBody: "Aktivieren Sie exakte Alarme für pünktliche Gebetserinnerungen.",
+    permissionsSubtitle: "Passe diese Einstellungen an, damit Gebetserinnerungen pünktlich ankommen.",
+    batteryBody: "Deaktiviere die Akkuoptimierung, damit Erinnerungen pünktlich ankommen.",
+    alarmBody: "Aktiviere exakte Alarme für pünktliche Gebetserinnerungen.",
     finish: "Fertig",
-    notificationsError: "Benachrichtigungen konnten nicht angefragt werden. Bitte versuchen Sie es erneut.",
-    finishError: "Einrichtung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
+    notificationsError: "Benachrichtigungen konnten nicht angefragt werden. Bitte versuche es erneut.",
+    finishError: "Einrichtung konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
   },
 
   // ------------------------------------------------------------
