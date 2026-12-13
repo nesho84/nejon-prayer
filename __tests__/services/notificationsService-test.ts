@@ -1,4 +1,5 @@
 import { cancelAllNotifications, getTriggerTime, getVibrationChannelId, handleNotificationEvent, scheduleNotificationsService } from '@/services/notificationsService';
+import { pausePlayback } from '@/services/quranAudioService';
 import { startSound, stopSound } from '@/services/soundService';
 import notifee, { EventType } from 'react-native-notify-kit';
 
@@ -11,6 +12,10 @@ jest.mock('@sentry/react-native', () => ({
 jest.mock('@/services/soundService', () => ({
   startSound: jest.fn(),
   stopSound: jest.fn(),
+}));
+
+jest.mock('@/services/quranAudioService', () => ({
+  pausePlayback: jest.fn(),
 }));
 
 jest.mock('react-native-notify-kit', () => ({
@@ -498,6 +503,34 @@ describe('handleNotificationEvent', () => {
     await handleNotificationEvent(EventType.DELIVERED, notification, undefined, 'background');
 
     expect(startSound).not.toHaveBeenCalled();
+  });
+
+  it('on DELIVERED, a prayer pauses the Quran recitation', async () => {
+    const notification = { id: 'prayer-dhuhr', data: { type: 'prayer', prayerName: 'Dhuhr', sound: 'azan_short.mp3', volume: 0.5 } };
+    await handleNotificationEvent(EventType.DELIVERED, notification, undefined, 'background');
+
+    expect(pausePlayback).toHaveBeenCalledTimes(1);
+  });
+
+  it('on DELIVERED, a snoozed reminder pauses the Quran recitation', async () => {
+    const notification = { id: 'prayer-reminder-for-Dhuhr-1', data: { type: 'prayer-reminder', prayerName: 'Dhuhr', sound: 'alarm1.mp3', volume: 0.5 } };
+    await handleNotificationEvent(EventType.DELIVERED, notification, undefined, 'background', { volume: 0.5, vibration: 'short', snooze: 5 });
+
+    expect(pausePlayback).toHaveBeenCalledTimes(1);
+  });
+
+  it('on DELIVERED, an event pauses the Quran recitation', async () => {
+    const notification = { id: 'prayer-event-sunrise', data: { type: 'prayer-event', sound: 'alarm1.mp3', volume: 0.5 } };
+    await handleNotificationEvent(EventType.DELIVERED, notification, undefined, 'background');
+
+    expect(pausePlayback).toHaveBeenCalledTimes(1);
+  });
+
+  it('on DELIVERED, a silent prayer (volume 0) does not pause the Quran recitation', async () => {
+    const notification = { id: 'prayer-dhuhr', data: { type: 'prayer', prayerName: 'Dhuhr', sound: 'azan_short.mp3', volume: 0 } };
+    await handleNotificationEvent(EventType.DELIVERED, notification, undefined, 'background');
+
+    expect(pausePlayback).not.toHaveBeenCalled();
   });
 
   it('on DISMISSED, stops the sound but does not cancel any displayed notification', async () => {

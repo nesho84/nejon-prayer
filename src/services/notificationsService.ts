@@ -4,6 +4,7 @@ import { SOUNDS } from "@/constants/sounds";
 import { HOLIDAYS_TR } from "@/constants/translations/holidays.tr";
 import { QUOTES_TR } from "@/constants/translations/quotes.tr";
 import { getHolidayDate } from "@/services/holidaysService";
+import { pausePlayback } from "@/services/quranAudioService";
 import { startSound, stopSound } from "@/services/soundService";
 import { HOLIDAY_CONFIG, UPCOMING_HOLIDAYS, YearlyHolidays } from "@/types/holiday.types";
 import { Language, Translations } from '@/types/language.types';
@@ -719,13 +720,21 @@ export async function handleNotificationEvent(
       // Actions based on notification type
       // eslint-disable-next-line eqeqeq
       if (notifType == 'prayer' || notifType == 'prayer-event') {
+        // The sound pauses a running Quran recitation, the user starts it again
+        if (sound && volume > 0) {
+          pausePlayback();
+        }
         if (sound) await startSound(sound, volume);
       }
       // prayer-reminder fires minutes after snooze — its data.volume may be stale.
       // Read fresh from notifSettings instead.
       // eslint-disable-next-line eqeqeq
       else if (notifType == 'prayer-reminder') {
-        if (sound) await startSound(sound, notifSettings?.volume ?? volume);
+        const reminderVolume = notifSettings?.volume ?? volume;
+        if (sound && reminderVolume > 0) {
+          pausePlayback();
+        }
+        if (sound) await startSound(sound, reminderVolume);
       }
       break;
 

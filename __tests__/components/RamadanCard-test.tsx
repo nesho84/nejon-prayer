@@ -18,6 +18,7 @@ jest.mock('react-native-notify-kit', () => ({
   AuthorizationStatus: { AUTHORIZED: 1 },
 }));
 jest.mock('react-native-sound', () => ({ __esModule: true, default: function () { } }));
+jest.mock('@/services/quranAudioService', () => ({ pausePlayback: jest.fn() }));
 jest.mock('@react-native-community/netinfo', () => ({
   addEventListener: jest.fn(() => jest.fn()),
   fetch: jest.fn(() => Promise.resolve({ isConnected: true })),
