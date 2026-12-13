@@ -987,7 +987,7 @@ export const GLOBAL_TR = {
             tesbih: "Tesbih",
             tesbihDesc: "Numërues digjital për tesbih",
             quran: "Kur'ani Fisnik",
-            quranDesc: "Lexo dhe exploro Kur'anin",
+            quranDesc: "Lexo dhe eksploro Kur'anin",
             ramadan: "Ramazani",
             ramadanDesc: "Agjërimi dhe rregullat e Ramazanit",
             holidays: "Festat Islame",
