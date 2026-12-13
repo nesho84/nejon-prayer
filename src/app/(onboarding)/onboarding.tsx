@@ -202,8 +202,8 @@ export default function OnboardingScreen() {
               {onboardingTr.locationSubtitle}
             </Text>
             {locationServices && locationPermission && (
-              <View style={styles.statusBadge}>
-                <Ionicons name="checkmark-circle" size={20} color={theme.success} />
+              <View style={[styles.statusBadge, { backgroundColor: theme.success + '22', borderColor: theme.success }]}>
+                <Ionicons name="checkmark-circle" size={18} color={theme.success} />
                 <Text style={[styles.statusBadgeText, { color: theme.success }]}>{tr.labels.chipLocationOn}</Text>
               </View>
             )}
@@ -369,6 +369,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 20,
+    borderWidth: LINE_1PX,
     marginBottom: 24,
   },
   statusBadgeText: {
