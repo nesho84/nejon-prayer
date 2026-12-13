@@ -11,6 +11,7 @@ import { useQuranAudioStore } from "@/store/quranAudioStore";
 import { useQuranStore } from "@/store/quranStore";
 import { useThemeStore } from "@/store/themeStore";
 import { Surah } from '@/types/quran.types';
+import { matchesSurahSearch } from "@/utils/search";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { useAudioPlayerStatus } from "expo-audio";
@@ -18,27 +19,6 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, TextInput, TextInputInstance, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-// One simple spelling for the search and the names, so local spellings ("bekare", "ihlas", "šems") find the surah
-function simplifySurahName(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "") // ë→e, š→s, ç→c, â→a, İ→i
-    .replace(/ı/g, "i")
-    .replace(/xh|dz/g, "y") // Albanian xh, Bosnian dž
-    .replace(/[^a-z0-9]/g, "") // spaces, hyphens, apostrophes
-    .replace(/kh/g, "h")
-    .replace(/gh/g, "g")
-    .replace(/sh/g, "s")
-    .replace(/dh/g, "z")
-    .replace(/th/g, "s")
-    .replace(/q/g, "k")
-    .replace(/[jc]/g, "y") // Turkish c
-    .replace(/[wv]/g, "u")
-    .replace(/e/g, "a")
-    .replace(/(.)\1+/g, "$1") // double letters
-    .replace(/ah$/, "a");
-}
 
 export default function QuranTabScreen() {
   // Stores
@@ -159,15 +139,7 @@ export default function QuranTabScreen() {
     if (!surahs) return [];
     if (!searchQuery.trim()) return surahs;
 
-    const q = searchQuery.toLowerCase().trim();
-    const simpleQ = simplifySurahName(q);
-    return surahs.filter((surah) =>
-      surah.id === activeSurahId ||
-      surah.transliteration.toLowerCase().includes(q) ||
-      (simpleQ !== "" && simplifySurahName(surah.transliteration).includes(simpleQ)) ||
-      surah.name.includes(q) ||
-      String(surah.id).includes(q)
-    );
+    return surahs.filter((surah) => surah.id === activeSurahId || matchesSurahSearch(surah, searchQuery));
   }, [surahs, searchQuery, activeSurahId]);
 
   // ------------------------------------------------------------
