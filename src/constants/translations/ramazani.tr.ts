@@ -293,7 +293,7 @@ export const RAMAZANI_TR: Record<Language, RamazaniTranslations> = {
     tipTitle2: "Ruaje Agjërimin",
     tipDesc2: "Kujdes nga prishja e agjërimit gjatë ditëve të Ramazanit pa ndonjë përjashtim të ligjshëm islam, sepse kjo është prej mëkateve të mëdha.",
     tipTitle3: "Fitimi Hallall",
-    tipDesc3: "Sigurohu që ushqimi juaj, pijet dhe veshja juaj të jenë nga fitimi hallall, në mënyrë që veprat dhe lutjet tuaja të jenë të pranuara. Kujdes mos po lëni anash hallallet dhe po e prishni agjërimin me haram.",
+    tipDesc3: "Sigurohu që ushqimi, pijet dhe veshja jote të jenë nga fitimi hallall, që veprat dhe lutjet e tua të pranohen. Kujdes mos i lësh anash hallallet dhe ta prishësh agjërimin me haram.",
     tipTitle4: "Ushqe Agjëruesin",
     tipDesc4: "Jep ushqim njerëzve që agjërojnë në mënyrë që të fitosh sevapin e tyre të agjërimit.",
     tipTitle5: "Pesë Namazet",
