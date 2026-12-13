@@ -38,12 +38,24 @@ describe('matchesSurahSearch', () => {
     ['xhumua', 62, "Al-Jumu'ah"],
     ['tevbe', 9, 'At-Tawbah'],
     ['kevser', 108, 'Al-Kawthar'],
+    ['Јасин', 36, 'Ya-Sin'],
+    ['Бекаре', 2, 'Al-Baqarah'],
+    ['Шемс', 91, 'Ash-Shams'],
   ])('finds "%s" in surah %i (%s)', (query, id, name) => {
     expect(matchesSurahSearch(surah(id, name), query)).toBe(true);
   });
 
   it('still finds a name while it is being typed', () => {
     expect(matchesSurahSearch(surah(112, 'Al-Ikhlas'), 'ik')).toBe(true);
+  });
+
+  it.each([
+    ['hix', 15, 'Al-Hijr'],
+    ['hid', 15, 'Al-Hijr'],
+    ['tekat', 102, 'At-Takathur'],
+    ['фат', 48, 'Al-Fath'],
+  ])('still finds "%s" halfway through xh, dž or th in surah %i (%s)', (query, id, name) => {
+    expect(matchesSurahSearch(surah(id, name), query)).toBe(true);
   });
 
   it('finds a surah by its Arabic name and its number', () => {
