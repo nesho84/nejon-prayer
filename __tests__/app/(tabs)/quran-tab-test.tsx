@@ -150,6 +150,25 @@ describe('QuranTabScreen', () => {
     expect(screen.getByTestId('surah-1')).toBeTruthy();
     expect(screen.queryByTestId('surah-2')).toBeNull();
   });
+
+  it.each([
+    ['al baqarah', 2],
+    ['bekare', 2],
+    ['bakara', 2],
+    ['fatiha', 1],
+    ['ali imran', 3],
+  ])('finds a surah by a common spelling: %s', (query, id) => {
+    render(<QuranTabScreen />);
+    fireEvent.changeText(screen.getByPlaceholderText('Search...'), query);
+    expect(screen.getByTestId(`surah-${id}`)).toBeTruthy();
+    expect(screen.queryAllByTestId(/^surah-\d+$/)).toHaveLength(1);
+  });
+
+  it('finds nothing for an unknown name', () => {
+    render(<QuranTabScreen />);
+    fireEvent.changeText(screen.getByPlaceholderText('Search...'), 'xyz');
+    expect(screen.queryAllByTestId(/^surah-\d+$/)).toHaveLength(0);
+  });
 });
 
 describe('QuranTabScreen — playback handlers', () => {
