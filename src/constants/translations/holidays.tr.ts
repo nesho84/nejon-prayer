@@ -91,9 +91,9 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     noDates: "Islamische Feiertage nicht geladen",
     noDatesText: "Internet einschalten, dann auf Wiederholen tippen.",
     settingsTitle: "Einstellungen für islamische Feiertage",
-    settingsSubtitle: "Passen Sie die Termine an Ihr Land an",
+    settingsSubtitle: "Passe die Termine an dein Land an",
     settingsDates: "Ramadan und Eid",
-    settingsNote: "Beginnt der Ramadan bei Ihnen früher oder später, ändern Sie es hier. Laylat al-Qadr, Eid al-Fitr und die Erinnerungen verschieben sich mit.",
+    settingsNote: "Beginnt der Ramadan bei dir früher oder später, ändere es hier. Laylat al-Qadr, Eid al-Fitr und die Erinnerungen verschieben sich mit.",
     holidays: {
       hijri_new_year: {
         name: "Islamisches Neujahr",
