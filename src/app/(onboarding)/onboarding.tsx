@@ -188,7 +188,7 @@ export default function OnboardingScreen() {
               style={[styles.button, { backgroundColor: theme.primary }]}
               onPress={() => handleLanguage()}
             >
-              <Text style={[styles.buttonText, { color: theme.white }]}>{tr.labels.a11yNext}</Text>
+              <Text style={[styles.buttonText, { color: theme.white }]}>{onboardingTr.next}</Text>
             </TouchableOpacity>
           </>
         )}

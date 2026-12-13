@@ -73,7 +73,7 @@ describe('OnboardingScreen', () => {
     useLanguageStore.getState().setLanguage('sq');
     render(<OnboardingScreen />);
     expect(screen.getByText('Zgjidh gjuhën')).toBeTruthy();
-    fireEvent.press(screen.getByText('Tjetra'));
+    fireEvent.press(screen.getByText('Vazhdo'));
     await waitFor(() => {
       expect(screen.getByText('Aktivizo qasjen e lokacionit')).toBeTruthy();
     });

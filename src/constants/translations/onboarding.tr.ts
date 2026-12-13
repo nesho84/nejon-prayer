@@ -4,6 +4,7 @@ export type OnboardingTranslations = {
   // Step 1: language
   languageTitle: string;
   languageSubtitle: string;
+  next: string;
 
   // Step 2: location
   locationSubtitle: string;
@@ -27,6 +28,7 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
   en: {
     languageTitle: "Choose Your Language",
     languageSubtitle: "Select your preferred language to continue",
+    next: "Next",
     locationSubtitle: "Enable location to get accurate prayer times for your area.",
     allowLocation: "Allow Location",
     permissionsSubtitle: "Adjust these settings so prayer reminders arrive on time.",
@@ -43,6 +45,7 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
   de: {
     languageTitle: "Wählen Sie Ihre Sprache",
     languageSubtitle: "Wählen Sie Ihre bevorzugte Sprache, um fortzufahren",
+    next: "Weiter",
     locationSubtitle: "Aktivieren Sie den Standort für genaue Gebetszeiten in Ihrer Region.",
     allowLocation: "Standort erlauben",
     permissionsSubtitle: "Passen Sie diese Einstellungen an, damit Gebetserinnerungen pünktlich ankommen.",
@@ -59,6 +62,7 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
   fr: {
     languageTitle: "Choisissez votre langue",
     languageSubtitle: "Sélectionnez votre langue pour continuer",
+    next: "Suivant",
     locationSubtitle: "Activez la localisation pour des horaires de prière précis dans votre région.",
     allowLocation: "Autoriser la localisation",
     permissionsSubtitle: "Ajustez ces réglages pour recevoir vos rappels de prière à l'heure.",
@@ -75,6 +79,7 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
   sq: {
     languageTitle: "Zgjidh gjuhën",
     languageSubtitle: "Zgjidh gjuhën për të vazhduar",
+    next: "Vazhdo",
     locationSubtitle: "Aktivizo lokacionin për kohë të sakta të namazit në vendin tënd.",
     allowLocation: "Lejo lokacionin",
     permissionsSubtitle: "Rregullo këto cilësime, që kujtesat e namazit të vijnë në kohë.",
@@ -91,6 +96,7 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
   bs: {
     languageTitle: "Odaberite jezik",
     languageSubtitle: "Odaberite željeni jezik za nastavak",
+    next: "Dalje",
     locationSubtitle: "Omogućite lokaciju za tačna vremena namaza u vašem mjestu.",
     allowLocation: "Dozvoli lokaciju",
     permissionsSubtitle: "Podesite ove postavke da podsjetnici za namaz stižu na vrijeme.",
@@ -107,6 +113,7 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
   mk: {
     languageTitle: "Изберете јазик",
     languageSubtitle: "Изберете го посакуваниот јазик за да продолжите",
+    next: "Понатаму",
     locationSubtitle: "Овозможете ја локацијата за точни времиња на намаз во вашето место.",
     allowLocation: "Дозволи локација",
     permissionsSubtitle: "Прилагодете ги овие поставки за потсетниците за намаз да стигнуваат навреме.",
@@ -123,6 +130,7 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
   tr: {
     languageTitle: "Dilinizi Seçin",
     languageSubtitle: "Devam etmek için tercih ettiğiniz dili seçin",
+    next: "İleri",
     locationSubtitle: "Bölgeniz için doğru namaz vakitleri almak üzere konumu etkinleştirin.",
     allowLocation: "Konuma İzin Ver",
     permissionsSubtitle: "Namaz hatırlatmalarının zamanında gelmesi için bu ayarları yapın.",
@@ -139,6 +147,7 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
   ar: {
     languageTitle: "اختر لغتك",
     languageSubtitle: "اختر لغتك المفضلة للمتابعة",
+    next: "التالي",
     locationSubtitle: "فعّل الموقع للحصول على مواقيت صلاة دقيقة لمنطقتك.",
     allowLocation: "السماح بالموقع",
     permissionsSubtitle: "اضبط هذه الإعدادات لتصلك تذكيرات الصلاة في وقتها.",
