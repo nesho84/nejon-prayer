@@ -1,0 +1,200 @@
+# Builds and releases
+
+How to build, sign, version and ship Nejon Prayer, and how to keep its packages up to date.
+
+## Build modes
+
+| Mode | Hot reload | Native modules | Use |
+| --- | --- | --- | --- |
+| Expo Go | yes | no | quick JS checks only |
+| Dev client | yes | yes | daily development |
+| Local release APK/AAB | no | yes | testing release behaviour, Play upload |
+| EAS build | no | yes | production builds for the stores |
+
+Tip: turn on Quick Boot in the AVD Manager and keep emulators on an SSD; they start much faster.
+
+### Expo Go
+
+```bash
+npx expo start   # then press 'a'
+```
+
+Native modules (`react-native-mmkv`, `react-native-notify-kit`, `react-native-nitro-modules`, sensors) don't work in Expo Go, so most of the app doesn't either.
+
+### Dev client
+
+```bash
+npx expo prebuild --clean   # regenerate android/ (after native config changes)
+npx expo run:android        # build the debug APK and install it
+npx expo start              # Metro; the dev client connects to it
+```
+
+- Rebuild with `npx expo run:android` only when native code or config changes. JS changes reach the phone through Fast Refresh.
+- Manual install: `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`.
+
+### Local release build (signed like EAS)
+
+```bash
+npm run build:aab   # AAB for Play Console
+npm run build:apk   # APK for a phone or testers
+```
+
+| Command | Output | Use |
+| --- | --- | --- |
+| `build:aab` | `android/app/build/outputs/bundle/release/app-release.aab` | Play upload (Play takes only AABs) |
+| `build:apk` | `android/app/build/outputs/apk/release/app-release.apk` | `adb install -r <apk>`, testers |
+
+- **What they run:** both run `scripts/build-release.js`, which does `expo prebuild --clean` and then Gradle (`bundleRelease` / `assembleRelease`), with `.env.local` loaded if present.
+- **No tokens are needed.** Prebuild asks before going on if there are uncommitted changes.
+- **Build and install in one step:** `npx expo run:android --variant release`.
+- **Switching a phone between key types:** the dev client is signed with the debug key and release builds with the upload key. Android won't update an app signed with another key, so switching a phone between them needs `adb uninstall com.nejon.nejonprayer` first, which deletes the app data. The Play version is signed by Google, so it needs an uninstall too.
+- **Live ads:** a local release build shows live ads, so don't tap them (see [architecture.md](architecture.md), Ads).
+
+### EAS build (production only)
+
+Test builds run locally. EAS is used only for production builds.
+
+```bash
+npm install -g eas-cli
+eas login
+eas build --profile production --platform android   # .aab for Play
+```
+
+`eas.json` also has `development`, `release-apk`, `preview`, `ios-sim` and `ios-device` profiles. Each profile has its own update channel.
+
+## Signing
+
+Local release builds are signed with the same **upload key** as EAS, so Play accepts AABs built on this PC. The key exists in three places: Expo's servers (for `eas build`), this project folder (for local builds) and a personal backup.
+
+| File | Holds | Git |
+| --- | --- | --- |
+| `credentials.json` | keystore path, alias, passwords | ignored |
+| `credentials/android/keystore.jks` | the upload key | ignored |
+
+**One-time setup** (interactive, in a terminal):
+
+```bash
+eas credentials -p android
+# → production → "credentials.json: Upload/Download credentials between EAS servers and your local json"
+# → "Download credentials from EAS to credentials.json"
+```
+
+**How it works:** `src/plugins/withReleaseSigning.js` adds a block to the generated `android/app/build.gradle` that reads `credentials.json` at build time, so no password is copied into generated files. Without the file (on EAS, for example) nothing changes. `eas.json` keeps the default `credentialsSource: "remote"`.
+
+**Check a build's signature.** The SHA-1 must match Play Console → Test and release → App integrity → **Upload key certificate** (not the App signing key, which is Google's).
+
+```powershell
+keytool -printcert -jarfile android\app\build\outputs\bundle\release\app-release.aab
+& "$env:LOCALAPPDATA\Android\Sdk\build-tools\37.0.0\apksigner.bat" verify --print-certs android\app\build\outputs\apk\release\app-release.apk
+```
+
+APKs use the v2/v3 signature scheme, which `keytool` can't always read, so check APKs with `apksigner`.
+
+**Rules:**
+- Never commit `credentials.json` or the `.jks`. Keep a backup in a password manager.
+- If the upload key is reset, update both copies: the local files, and EAS through `eas credentials` → "Upload credentials from credentials.json to EAS".
+- A lost upload key can be recovered: Play App Signing lets Google reset it (72-hour wait).
+
+## Versions
+
+- **Version:** a patch bump that rolls over after 9 (2.3.9 → 2.4.0).
+- **Build number:** `versionCode` (Android) and `buildNumber` (iOS) go up by 1 for every store build and are always equal.
+- **One commit,** "New Version X (code)", changes `app.json`, `package.json` and package-lock's own two version fields. Then add an annotated tag X.
+- `eas.json` uses `appVersionSource: "local"`, so EAS takes these numbers from `app.json`.
+- **OTA updates don't change** the version or the build number.
+
+## OTA updates (EAS Update)
+
+`expo-updates` checks for an update on start (`checkAutomatically: "ON_LOAD"`) and applies it on the next start. Only JS and assets can change this way.
+
+- **The runtime version** follows the app version (`runtimeVersion.policy: "appVersion"`). An update reaches only installs of the same version.
+- **Publish only to a version that is live on Play.** A git tag doesn't mean a version is released; check Play Console first.
+- **No mid-session reload:** nothing reloads the app while it's open, because that would restart onboarding, a modal or a purchase.
+- **Native changes** (packages, permissions, plugins, `app.json` native config) need a new build.
+
+```bash
+eas update --branch production --platform android --message "fix: description"
+```
+
+## Error tracking (Sentry)
+
+Sentry runs in its minimal form: only `Sentry.init` in `src/app/_layout.tsx` (`enabled: !__DEV__`), plus `Sentry.captureException` for unexpected errors.
+
+- **What it catches:** crashes, meaning uncaught JS errors and native crashes (`init` starts the native SDK too). It can't catch a crash before JS has loaded.
+- **Releases:** events are grouped by release, read from the installed app (`com.nejon.nejonprayer@<version>+<code>`).
+- **What's not reported:**
+  - Expected conditions: location off, offline or timeouts, server errors (HTTP 5xx).
+  - These are matched by error **message**, because release builds minify class names.
+  - The background handlers in `index.ts` don't use Sentry at all.
+- **No config plugin, Metro wrapper, `Sentry.wrap` or auth token.** Builds (local, EAS, OTA) need nothing from Sentry.
+- **No source maps or ProGuard mappings are uploaded,** so stack traces stay minified. Messages stay readable, and that's usually enough.
+  - To get readable traces back, add three things: the `@sentry/react-native/expo` plugin in `app.json`, `getSentryExpoConfig` in `metro.config.js`, and a `SENTRY_AUTH_TOKEN` (in `.env.local` and as an EAS secret).
+
+The Metro "router-store … rore.js" warning and the Sentry upgrade rule are in CLAUDE.md.
+
+## Android permissions
+
+| Permission | Why |
+| --- | --- |
+| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | the position for prayer times and the Qibla |
+| `POST_NOTIFICATIONS` | prayer notifications |
+| `SCHEDULE_EXACT_ALARM` / `USE_EXACT_ALARM` | notifications at the exact minute (Android 12+) |
+| `FOREGROUND_SERVICE` / `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Quran audio in the background |
+| `WAKE_LOCK` | keeps the phone awake while audio plays |
+| `VIBRATE` | notification vibration |
+| `MODIFY_AUDIO_SETTINGS` | azan volume |
+| `INTERNET` / `ACCESS_NETWORK_STATE` | the APIs and the internet status |
+
+- **Battery optimization:** the app checks it (`notifee.isBatteryOptimizationEnabled()`) and can ask the user to turn it off, which some phone makers need for exact alarms.
+- **Permissions added by packages:** they can list permissions the app never asks for.
+  - Today: microphone (`expo-audio`), drawing over other apps (Expo's template) and physical activity (`expo-sensors`).
+  - These go away with the next native build (L19 in the [roadmap](roadmap.md)).
+  - After adding a package, check the release manifest for new permissions.
+
+## Logs
+
+```bash
+adb logcat -c                                  # clear
+adb logcat -s ReactNativeJS                    # the app's console output
+adb logcat *:S ReactNative:V ReactNativeJS:V   # React Native only
+adb logcat -v time *:E *:F                     # errors with time
+```
+
+iOS: Xcode → Window → Devices and Simulators → View Device Logs.
+
+## Common build errors
+
+### `Unable to delete file '...classes.jar'` (Windows file lock)
+
+```
+Execution failed for task ':expo-modules-core:bundleLibCompileToJarDebug'.
+> Unable to delete file '...\classes.jar'
+```
+
+A Gradle daemon or Java process still holds a file from an earlier build.
+
+```bash
+cd android && ./gradlew --stop && cd ..
+taskkill /F /IM java.exe        # in a normal terminal, not Git Bash
+npx expo run:android
+```
+
+## Updating packages
+
+**Rules:**
+- Expo SDK and core packages: `npx expo upgrade`, never through npm.
+- Add or change packages with `npx expo install`, so versions match the SDK. Check with `npx expo install --check` and `npx expo-doctor`.
+- Dev dependencies and pure JS packages can be updated freely.
+- Native packages: minor and patch updates only, then test a dev client and a release build.
+- Keep `react-test-renderer` at the exact `react` version.
+- To keep a package off Expo's list, add it to `expo.install.exclude` in `package.json`. That makes expo-doctor skip it, so prefer staying on Expo's version.
+
+**Monthly checklist:**
+1. Commit everything first.
+2. `npx ncu --dep dev`, then `npx ncu`, to see what's outdated.
+3. Update dev dependencies, then JS-only packages, then native packages (minor/patch).
+4. `npx expo install --check`, `npx expo-doctor`, `npx expo start -c`.
+5. `npm test`, `npx tsc --noEmit`, `npm run lint`.
+6. Test the dev client and a local release build on the phone.
+
+If Metro times out on connect: `npx expo start -c --tunnel`.
