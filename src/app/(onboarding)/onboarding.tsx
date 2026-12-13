@@ -146,7 +146,7 @@ export default function OnboardingScreen() {
 
   // Loading state
   if (localLoading) {
-    return <AppLoading />;
+    return <AppLoading text={tr.labels.loading} />;
   }
 
   return (
