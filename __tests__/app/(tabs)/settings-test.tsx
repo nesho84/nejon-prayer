@@ -130,6 +130,7 @@ const mockTr = {
 const readyDeviceSettings = {
   isReady: true,
   deviceSettingsError: null,
+  locationServices: true,
   locationPermission: true,
   notificationPermission: true,
   batteryOptimization: true,
@@ -239,7 +240,7 @@ describe('SettingsScreen — refresh with location off', () => {
     const mockReload = jest.fn();
     const mockLoad = jest.fn();
     usePrayersStore.setState({ reloadPrayerTimes: mockReload, loadPrayerTimes: mockLoad } as any);
-    useDeviceSettingsStore.setState({ locationPermission: false } as any);
+    useDeviceSettingsStore.setState({ locationServices: false } as any);
 
     render(<SettingsScreen />);
     fireEvent.press(screen.getByTestId('icon-refresh'));
@@ -251,7 +252,7 @@ describe('SettingsScreen — refresh with location off', () => {
   it('still asks for the location from Update Location', async () => {
     const mockReload = jest.fn();
     usePrayersStore.setState({ reloadPrayerTimes: mockReload } as any);
-    useDeviceSettingsStore.setState({ locationPermission: false } as any);
+    useDeviceSettingsStore.setState({ locationServices: false } as any);
 
     render(<SettingsScreen />);
     fireEvent.press(screen.getByText('Refresh Location'));

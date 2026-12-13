@@ -47,7 +47,7 @@ export default function SettingsScreen() {
     const surface = useThemeStore((state) => state.surface);
     const language = useLanguageStore((state) => state.language);
     const tr = useLanguageStore((state) => state.tr);
-    const locationPermission = useDeviceSettingsStore((state) => state.locationPermission);
+    const locationServices = useDeviceSettingsStore((state) => state.locationServices);
     const notificationPermission = useDeviceSettingsStore((state) => state.notificationPermission);
     const batteryOptimization = useDeviceSettingsStore((state) => state.batteryOptimization);
     const alarmPermission = useDeviceSettingsStore((state) => state.alarmPermission);
@@ -144,7 +144,7 @@ export default function SettingsScreen() {
         setLocalLoading(true);
         try {
             // Location off: download the times for the saved place instead of asking to turn it on
-            if (!locationPermission && location) {
+            if (!locationServices && location) {
                 await usePrayersStore.getState().loadPrayerTimes(true);
             } else {
                 await usePrayersStore.getState().reloadPrayerTimes();
@@ -443,10 +443,10 @@ export default function SettingsScreen() {
                             {tr.labels.location}
                         </Text>
                         <MaterialIcons
-                            name={locationPermission ? "location-on" : "location-off"}
+                            name={locationServices ? "location-on" : "location-off"}
                             size={24}
                             style={{ marginVertical: -2 }} // keeps the title row as tall as a plain title
-                            color={locationPermission ? theme.accent : theme.border} />
+                            color={locationServices ? theme.accent : theme.border} />
                     </View>
 
                     {/* Divider */}

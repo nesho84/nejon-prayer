@@ -30,6 +30,7 @@ export default function OnboardingScreen() {
   const fullAddress = useLocationStore((state) => state.fullAddress);
   const timeZone = useLocationStore((state) => state.timeZone);
   const setLocation = useLocationStore((state) => state.setLocation);
+  const locationServices = useDeviceSettingsStore((state) => state.locationServices);
   const locationPermission = useDeviceSettingsStore((state) => state.locationPermission);
   const notificationPermission = useDeviceSettingsStore((state) => state.notificationPermission);
   const batteryOptimization = useDeviceSettingsStore((state) => state.batteryOptimization);
@@ -200,7 +201,7 @@ export default function OnboardingScreen() {
             <Text style={[styles.subtitle, { color: theme.textMuted }]}>
               {onboardingTr.locationSubtitle}
             </Text>
-            {locationPermission && (
+            {locationServices && locationPermission && (
               <View style={styles.statusBadge}>
                 <Ionicons name="checkmark-circle" size={20} color={theme.success} />
                 <Text style={[styles.statusBadgeText, { color: theme.success }]}>{tr.labels.chipLocationOn}</Text>
@@ -211,7 +212,7 @@ export default function OnboardingScreen() {
               onPress={requestLocation}
             >
               <Text style={[styles.buttonText, { color: theme.white }]}>
-                {locationPermission ? tr.buttons.continue : onboardingTr.allowLocation}
+                {locationServices && locationPermission ? tr.buttons.continue : onboardingTr.allowLocation}
               </Text>
             </TouchableOpacity>
           </>

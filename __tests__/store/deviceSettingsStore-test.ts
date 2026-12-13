@@ -10,6 +10,7 @@ jest.mock('react-native', () => ({
 
 jest.mock('expo-location', () => ({
   hasServicesEnabledAsync: jest.fn(),
+  getForegroundPermissionsAsync: jest.fn(),
 }));
 
 jest.mock('@react-native-community/netinfo', () => ({
@@ -27,14 +28,17 @@ jest.mock('react-native-notify-kit', () => ({
 }));
 
 const mockHasServices = Location.hasServicesEnabledAsync as jest.Mock;
+const mockPermission = Location.getForegroundPermissionsAsync as jest.Mock;
 const mockNetInfo = NetInfo.fetch as jest.Mock;
 const mockGetSettings = notifee.getNotificationSettings as jest.Mock;
 const mockBatteryOpt = notifee.isBatteryOptimizationEnabled as jest.Mock;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockPermission.mockResolvedValue({ status: 'granted' });
   useDeviceSettingsStore.setState({
     internetConnection: false,
+    locationServices: false,
     locationPermission: false,
     notificationPermission: false,
     alarmPermission: false,
@@ -48,6 +52,7 @@ describe('deviceSettingsStore — initial state', () => {
   it('starts with all permissions false and isReady false', () => {
     const s = useDeviceSettingsStore.getState();
     expect(s.internetConnection).toBe(false);
+    expect(s.locationServices).toBe(false);
     expect(s.locationPermission).toBe(false);
     expect(s.notificationPermission).toBe(false);
     expect(s.isReady).toBe(false);
@@ -66,6 +71,7 @@ describe('deviceSettingsStore — syncDeviceSettings', () => {
     const s = useDeviceSettingsStore.getState();
 
     expect(s.isReady).toBe(true);
+    expect(s.locationServices).toBe(true);
     expect(s.locationPermission).toBe(true);
     expect(s.internetConnection).toBe(true);
     expect(s.notificationPermission).toBe(true);
@@ -87,6 +93,7 @@ describe('deviceSettingsStore — syncDeviceSettings', () => {
     await useDeviceSettingsStore.getState().syncDeviceSettings();
     const s = useDeviceSettingsStore.getState();
 
+    expect(s.locationServices).toBe(true);
     expect(s.locationPermission).toBe(true);
     expect(s.internetConnection).toBe(true);
     expect(s.notificationPermission).toBe(true);
@@ -97,6 +104,7 @@ describe('deviceSettingsStore — syncDeviceSettings', () => {
 
   it('correctly reflects denied permissions', async () => {
     mockHasServices.mockResolvedValue(false);
+    mockPermission.mockResolvedValue({ status: 'denied' });
     mockNetInfo.mockResolvedValue({ isConnected: false, isInternetReachable: false });
     mockGetSettings.mockResolvedValue({
       authorizationStatus: AuthorizationStatus.DENIED,
@@ -107,6 +115,7 @@ describe('deviceSettingsStore — syncDeviceSettings', () => {
     await useDeviceSettingsStore.getState().syncDeviceSettings();
     const s = useDeviceSettingsStore.getState();
 
+    expect(s.locationServices).toBe(false);
     expect(s.locationPermission).toBe(false);
     expect(s.internetConnection).toBe(false);
     expect(s.notificationPermission).toBe(false);
@@ -140,5 +149,33 @@ describe('deviceSettingsStore — syncDeviceSettings', () => {
     await useDeviceSettingsStore.getState().syncDeviceSettings();
     expect(useDeviceSettingsStore.getState().deviceSettingsError).toBeNull();
     expect(useDeviceSettingsStore.getState().notificationPermission).toBe(true);
+  });
+
+  it('keeps the location switch and the app permission apart', async () => {
+    mockHasServices.mockResolvedValue(true);
+    mockPermission.mockResolvedValue({ status: 'undetermined' });
+    mockNetInfo.mockResolvedValue({ isConnected: true, isInternetReachable: true });
+    mockGetSettings.mockResolvedValue({ authorizationStatus: AuthorizationStatus.AUTHORIZED, android: { alarm: AndroidNotificationSetting.ENABLED } });
+    mockBatteryOpt.mockResolvedValue(false);
+
+    await useDeviceSettingsStore.getState().syncDeviceSettings();
+    const s = useDeviceSettingsStore.getState();
+
+    expect(s.locationServices).toBe(true);
+    expect(s.locationPermission).toBe(false);
+  });
+
+  it('updates when only the location permission changes', async () => {
+    mockHasServices.mockResolvedValue(true);
+    mockNetInfo.mockResolvedValue({ isConnected: true, isInternetReachable: true });
+    mockGetSettings.mockResolvedValue({ authorizationStatus: AuthorizationStatus.AUTHORIZED, android: { alarm: AndroidNotificationSetting.ENABLED } });
+    mockBatteryOpt.mockResolvedValue(false);
+
+    await useDeviceSettingsStore.getState().syncDeviceSettings();
+    expect(useDeviceSettingsStore.getState().locationPermission).toBe(true);
+
+    mockPermission.mockResolvedValue({ status: 'denied' });
+    await useDeviceSettingsStore.getState().syncDeviceSettings();
+    expect(useDeviceSettingsStore.getState().locationPermission).toBe(false);
   });
 });

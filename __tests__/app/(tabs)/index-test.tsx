@@ -105,6 +105,7 @@ beforeEach(() => {
   useDeviceSettingsStore.setState({
     isReady: true,
     internetConnection: true,
+    locationServices: true,
     locationPermission: true,
     notificationPermission: true,
   } as any);
@@ -153,7 +154,7 @@ describe('HomeScreen', () => {
 
   // loadPrayerTimes clears prayerTimes and sets locationSet when there is no location
   it('shows the placeholder when there is no location', () => {
-    useDeviceSettingsStore.setState({ isReady: true, locationPermission: false } as any);
+    useDeviceSettingsStore.setState({ isReady: true, locationServices: false } as any);
     useLocationStore.setState({ isReady: true, location: null } as any);
     usePrayersStore.setState({ prayerTimes: null, prayersError: 'Please set your location' } as any);
     render(<HomeScreen />);
