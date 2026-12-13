@@ -2,6 +2,7 @@ import AppLayout from "@/components/AppLayout";
 import AppLoading from "@/components/AppLoading";
 import CustomPicker from "@/components/CustomPicker";
 import { globalStyles, LINE_1PX } from "@/constants/styles";
+import { ONBOARDING_TR } from "@/constants/translations/onboarding.tr";
 import { getUserLocation } from "@/services/locationService";
 import { useDeviceSettingsStore } from "@/store/deviceSettingsStore";
 import { useLanguageStore } from "@/store/languageStore";
@@ -24,6 +25,7 @@ export default function OnboardingScreen() {
   const language = useLanguageStore((state) => state.language);
   const tr = useLanguageStore((state) => state.tr);
   const setLanguage = useLanguageStore((state) => state.setLanguage);
+  const onboardingTr = ONBOARDING_TR[language] ?? ONBOARDING_TR.en;
   const location = useLocationStore((state) => state.location);
   const fullAddress = useLocationStore((state) => state.fullAddress);
   const timeZone = useLocationStore((state) => state.timeZone);
@@ -64,7 +66,7 @@ export default function OnboardingScreen() {
       }
     } catch (err) {
       console.error("Language change error:", err);
-      Alert.alert("Error", "Failed to save language setting.");
+      Alert.alert(tr.labels.error, tr.labels.languageError);
     } finally {
       setLocalLoading(false);
     }
@@ -92,7 +94,7 @@ export default function OnboardingScreen() {
       setStep(3);
     } catch (err) {
       console.error("❌ Location access error:", err);
-      Alert.alert("Error", "Failed to get location. Please try again.");
+      Alert.alert(tr.labels.error, tr.labels.locationError);
     } finally {
       setLocalLoading(false);
     }
@@ -108,14 +110,11 @@ export default function OnboardingScreen() {
     try {
       const settings = await notifee.requestPermission();
       if (settings.authorizationStatus === AuthorizationStatus.DENIED) {
-        Alert.alert(
-          "Notifications Needed",
-          "Prayer time reminders will not be delivered until notifications are enabled. You may activate them later in Settings."
-        );
+        Alert.alert(tr.labels.notificationsDisabled, tr.labels.notificationsDisabledMessage);
       }
     } catch (err) {
       console.error("❌ Notification access error:", err);
-      Alert.alert("Error", "Failed to request notifications. Please try again.");
+      Alert.alert(tr.labels.error, onboardingTr.notificationsError);
     } finally {
       setLocalLoading(false);
     }
@@ -141,7 +140,7 @@ export default function OnboardingScreen() {
       // Stack.Protected will auto-redirect to (tabs) when onboarding becomes true
     } catch (err) {
       console.error("❌ Onboarding error:", err);
-      Alert.alert("Error", "Failed to finish onboarding. Please try again.");
+      Alert.alert(tr.labels.error, onboardingTr.finishError);
     } finally {
       setLocalLoading(false);
     }
@@ -169,9 +168,9 @@ export default function OnboardingScreen() {
             <View style={styles.banner}>
               <Ionicons name="language" size={80} color={theme.primary} />
             </View>
-            <Text style={[styles.title, { color: theme.text }]}>Choose Your Language</Text>
+            <Text style={[styles.title, { color: theme.text }]}>{onboardingTr.languageTitle}</Text>
             <Text style={[styles.subtitle, { color: theme.textMuted }]}>
-              Select your preferred language to continue
+              {onboardingTr.languageSubtitle}
             </Text>
             <View style={styles.inputArea}>
               <CustomPicker
@@ -189,7 +188,7 @@ export default function OnboardingScreen() {
               style={[styles.button, { backgroundColor: theme.primary }]}
               onPress={() => handleLanguage()}
             >
-              <Text style={[styles.buttonText, { color: theme.white }]}>Next</Text>
+              <Text style={[styles.buttonText, { color: theme.white }]}>{tr.labels.a11yNext}</Text>
             </TouchableOpacity>
           </>
         )}
@@ -200,14 +199,14 @@ export default function OnboardingScreen() {
             <View style={styles.banner}>
               <Ionicons name="location-outline" size={80} color={theme.primary} />
             </View>
-            <Text style={[styles.title, { color: theme.text }]}>Enable Location</Text>
+            <Text style={[styles.title, { color: theme.text }]}>{tr.labels.locationAccessTitle}</Text>
             <Text style={[styles.subtitle, { color: theme.textMuted }]}>
-              Enable location to get accurate prayer times for your area.
+              {onboardingTr.locationSubtitle}
             </Text>
             {locationPermission && (
               <View style={styles.statusBadge}>
                 <Ionicons name="checkmark-circle" size={20} color={theme.success} />
-                <Text style={[styles.statusBadgeText, { color: theme.success }]}>Location enabled</Text>
+                <Text style={[styles.statusBadgeText, { color: theme.success }]}>{tr.labels.chipLocationOn}</Text>
               </View>
             )}
             <TouchableOpacity
@@ -215,7 +214,7 @@ export default function OnboardingScreen() {
               onPress={requestLocation}
             >
               <Text style={[styles.buttonText, { color: theme.white }]}>
-                {locationPermission ? "Continue" : "Allow Location"}
+                {locationPermission ? tr.buttons.continue : onboardingTr.allowLocation}
               </Text>
             </TouchableOpacity>
           </>
@@ -227,9 +226,9 @@ export default function OnboardingScreen() {
             <View style={styles.banner}>
               <Ionicons name="alarm-outline" size={80} color={theme.primary} />
             </View>
-            <Text style={[styles.title, { color: theme.text }]}>Stay Updated</Text>
+            <Text style={[styles.title, { color: theme.text }]}>{tr.labels.notifReminderTitle}</Text>
             <Text style={[styles.subtitle, { color: theme.textMuted }]}>
-              Allow these so prayer reminders reach you on time.
+              {onboardingTr.permissionsSubtitle}
             </Text>
 
             <View style={[styles.permissionGroup, { backgroundColor: theme.overlayLight, borderColor: theme.border }]}>
@@ -244,10 +243,10 @@ export default function OnboardingScreen() {
                 </View>
                 <View style={styles.permissionText}>
                   <Text style={[styles.permissionTitle, { color: theme.text }]}>
-                    Notifications
+                    {tr.labels.notifications}
                   </Text>
                   <Text style={[styles.permissionBody, { color: theme.text2 }]}>
-                    Get notified for upcoming prayer times.
+                    {tr.labels.notifReminderPrayers}
                   </Text>
                 </View>
                 <Ionicons
@@ -272,10 +271,10 @@ export default function OnboardingScreen() {
                     </View>
                     <View style={styles.permissionText}>
                       <Text style={[styles.permissionTitle, { color: theme.text }]}>
-                        Battery Optimization
+                        {tr.labels.batteryOptTitle}
                       </Text>
                       <Text style={[styles.permissionBody, { color: theme.text2 }]}>
-                        Disable battery optimization so reminders arrive on time.
+                        {onboardingTr.batteryBody}
                       </Text>
                     </View>
                     <Ionicons
@@ -298,10 +297,10 @@ export default function OnboardingScreen() {
                     </View>
                     <View style={styles.permissionText}>
                       <Text style={[styles.permissionTitle, { color: theme.text }]}>
-                        Alarms & Reminders
+                        {tr.labels.alarmAccessTitle}
                       </Text>
                       <Text style={[styles.permissionBody, { color: theme.text2 }]}>
-                        Enable exact alarms for precise prayer reminders.
+                        {onboardingTr.alarmBody}
                       </Text>
                     </View>
                     <Ionicons
@@ -318,7 +317,7 @@ export default function OnboardingScreen() {
               style={[styles.button, { backgroundColor: theme.primary, marginTop: 24 }]}
               onPress={finishOnboarding}
             >
-              <Text style={[styles.buttonText, { color: theme.white }]}>Finish</Text>
+              <Text style={[styles.buttonText, { color: theme.white }]}>{onboardingTr.finish}</Text>
             </TouchableOpacity>
           </>
         )}

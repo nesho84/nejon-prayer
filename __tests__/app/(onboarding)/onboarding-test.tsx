@@ -1,4 +1,5 @@
 import OnboardingScreen from '@/app/(onboarding)/onboarding';
+import { GLOBAL_TR } from '@/constants/translations/global.tr';
 import { useLanguageStore } from '@/store/languageStore';
 import { useOnboardingStore } from '@/store/onboardingStore';
 import { useThemeStore } from '@/store/themeStore';
@@ -55,7 +56,7 @@ const mockTheme = {
 
 beforeEach(() => {
   useThemeStore.setState({ theme: mockTheme, resolvedTheme: 'light' as any });
-  useLanguageStore.setState({ language: 'en' as any });
+  useLanguageStore.setState({ language: 'en' as any, tr: GLOBAL_TR.en });
   useOnboardingStore.setState({ onboardingComplete: false } as any);
   jest.clearAllMocks();
 });
@@ -68,11 +69,21 @@ describe('OnboardingScreen', () => {
     expect(screen.getByText('Next')).toBeTruthy();
   });
 
+  it('shows the chosen language on every step', async () => {
+    useLanguageStore.getState().setLanguage('sq');
+    render(<OnboardingScreen />);
+    expect(screen.getByText('Zgjidh gjuhën')).toBeTruthy();
+    fireEvent.press(screen.getByText('Tjetra'));
+    await waitFor(() => {
+      expect(screen.getByText('Aktivizo qasjen e lokacionit')).toBeTruthy();
+    });
+  });
+
   it('advances to step 2 when Next is pressed', async () => {
     render(<OnboardingScreen />);
     fireEvent.press(screen.getByText('Next'));
     await waitFor(() => {
-      expect(screen.getByText('Enable Location')).toBeTruthy();
+      expect(screen.getByText('Enable Location Access')).toBeTruthy();
       expect(screen.getByText('Allow Location')).toBeTruthy();
     });
   });
@@ -83,7 +94,7 @@ describe('OnboardingScreen', () => {
     await waitFor(() => screen.getByText('Allow Location'));
     fireEvent.press(screen.getByText('Allow Location'));
     await waitFor(() => {
-      expect(screen.getByText('Stay Updated')).toBeTruthy();
+      expect(screen.getByText('Never miss a reminder')).toBeTruthy();
       expect(screen.getByText('Notifications')).toBeTruthy();
       expect(screen.getByText('Finish')).toBeTruthy();
     });

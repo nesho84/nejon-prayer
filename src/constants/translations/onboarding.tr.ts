@@ -1,0 +1,151 @@
+import { Language } from "@/types/language.types";
+
+export type OnboardingTranslations = {
+  // Step 1: language
+  languageTitle: string;
+  languageSubtitle: string;
+
+  // Step 2: location
+  locationSubtitle: string;
+  allowLocation: string;
+
+  // Step 3: permissions
+  permissionsSubtitle: string;
+  batteryBody: string;
+  alarmBody: string;
+  finish: string;
+
+  // Alerts
+  notificationsError: string;
+  finishError: string;
+};
+
+export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
+  // ------------------------------------------------------------
+  // English
+  // ------------------------------------------------------------
+  en: {
+    languageTitle: "Choose Your Language",
+    languageSubtitle: "Select your preferred language to continue",
+    locationSubtitle: "Enable location to get accurate prayer times for your area.",
+    allowLocation: "Allow Location",
+    permissionsSubtitle: "Adjust these settings so prayer reminders arrive on time.",
+    batteryBody: "Disable battery optimization so reminders arrive on time.",
+    alarmBody: "Enable exact alarms for precise prayer reminders.",
+    finish: "Finish",
+    notificationsError: "Failed to request notifications. Please try again.",
+    finishError: "Failed to finish onboarding. Please try again.",
+  },
+
+  // ------------------------------------------------------------
+  // Deutsch
+  // ------------------------------------------------------------
+  de: {
+    languageTitle: "Wählen Sie Ihre Sprache",
+    languageSubtitle: "Wählen Sie Ihre bevorzugte Sprache, um fortzufahren",
+    locationSubtitle: "Aktivieren Sie den Standort für genaue Gebetszeiten in Ihrer Region.",
+    allowLocation: "Standort erlauben",
+    permissionsSubtitle: "Passen Sie diese Einstellungen an, damit Gebetserinnerungen pünktlich ankommen.",
+    batteryBody: "Deaktivieren Sie die Akkuoptimierung, damit Erinnerungen pünktlich ankommen.",
+    alarmBody: "Aktivieren Sie exakte Alarme für pünktliche Gebetserinnerungen.",
+    finish: "Fertig",
+    notificationsError: "Benachrichtigungen konnten nicht angefragt werden. Bitte versuchen Sie es erneut.",
+    finishError: "Einrichtung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
+  },
+
+  // ------------------------------------------------------------
+  // Français
+  // ------------------------------------------------------------
+  fr: {
+    languageTitle: "Choisissez votre langue",
+    languageSubtitle: "Sélectionnez votre langue pour continuer",
+    locationSubtitle: "Activez la localisation pour des horaires de prière précis dans votre région.",
+    allowLocation: "Autoriser la localisation",
+    permissionsSubtitle: "Ajustez ces réglages pour recevoir vos rappels de prière à l'heure.",
+    batteryBody: "Désactivez l'optimisation de la batterie pour que les rappels arrivent à l'heure.",
+    alarmBody: "Activez les alarmes exactes pour des rappels de prière précis.",
+    finish: "Terminer",
+    notificationsError: "Impossible de demander les notifications. Veuillez réessayer.",
+    finishError: "Impossible de terminer la configuration. Veuillez réessayer.",
+  },
+
+  // ------------------------------------------------------------
+  // Shqip
+  // ------------------------------------------------------------
+  sq: {
+    languageTitle: "Zgjidh gjuhën",
+    languageSubtitle: "Zgjidh gjuhën për të vazhduar",
+    locationSubtitle: "Aktivizo lokacionin për kohë të sakta të namazit në vendin tënd.",
+    allowLocation: "Lejo lokacionin",
+    permissionsSubtitle: "Rregullo këto cilësime, që kujtesat e namazit të vijnë në kohë.",
+    batteryBody: "Çaktivizo optimizimin e baterisë, që kujtesat të mos vonohen.",
+    alarmBody: "Lejo alarmet e sakta për kujtesa pa vonesë.",
+    finish: "Përfundo",
+    notificationsError: "Njoftimet nuk u aktivizuan. Provo përsëri.",
+    finishError: "Konfigurimi nuk përfundoi. Provo përsëri.",
+  },
+
+  // ------------------------------------------------------------
+  // Bosanski
+  // ------------------------------------------------------------
+  bs: {
+    languageTitle: "Odaberite jezik",
+    languageSubtitle: "Odaberite željeni jezik za nastavak",
+    locationSubtitle: "Omogućite lokaciju za tačna vremena namaza u vašem mjestu.",
+    allowLocation: "Dozvoli lokaciju",
+    permissionsSubtitle: "Podesite ove postavke da podsjetnici za namaz stižu na vrijeme.",
+    batteryBody: "Isključite optimizaciju baterije da podsjetnici stignu na vrijeme.",
+    alarmBody: "Uključite tačne alarme za precizne podsjetnike za namaz.",
+    finish: "Završi",
+    notificationsError: "Obavještenja se ne mogu zatražiti. Pokušajte ponovo.",
+    finishError: "Podešavanje nije završeno. Pokušajte ponovo.",
+  },
+
+  // ------------------------------------------------------------
+  // Македонски
+  // ------------------------------------------------------------
+  mk: {
+    languageTitle: "Изберете јазик",
+    languageSubtitle: "Изберете го посакуваниот јазик за да продолжите",
+    locationSubtitle: "Овозможете ја локацијата за точни времиња на намаз во вашето место.",
+    allowLocation: "Дозволи локација",
+    permissionsSubtitle: "Прилагодете ги овие поставки за потсетниците за намаз да стигнуваат навреме.",
+    batteryBody: "Исклучете ја оптимизацијата на батеријата за потсетниците да стигнат навреме.",
+    alarmBody: "Вклучете точни аларми за прецизни потсетници за намаз.",
+    finish: "Заврши",
+    notificationsError: "Известувањата не може да се побараат. Обидете се повторно.",
+    finishError: "Поставувањето не е завршено. Обидете се повторно.",
+  },
+
+  // ------------------------------------------------------------
+  // Türkçe
+  // ------------------------------------------------------------
+  tr: {
+    languageTitle: "Dilinizi Seçin",
+    languageSubtitle: "Devam etmek için tercih ettiğiniz dili seçin",
+    locationSubtitle: "Bölgeniz için doğru namaz vakitleri almak üzere konumu etkinleştirin.",
+    allowLocation: "Konuma İzin Ver",
+    permissionsSubtitle: "Namaz hatırlatmalarının zamanında gelmesi için bu ayarları yapın.",
+    batteryBody: "Hatırlatmaların zamanında gelmesi için pil optimizasyonunu kapatın.",
+    alarmBody: "Hassas namaz hatırlatmaları için tam zamanlı alarmları etkinleştirin.",
+    finish: "Bitir",
+    notificationsError: "Bildirim izni istenemedi. Lütfen tekrar deneyin.",
+    finishError: "Kurulum tamamlanamadı. Lütfen tekrar deneyin.",
+  },
+
+  // ------------------------------------------------------------
+  // Arabic
+  // ------------------------------------------------------------
+  ar: {
+    languageTitle: "اختر لغتك",
+    languageSubtitle: "اختر لغتك المفضلة للمتابعة",
+    locationSubtitle: "فعّل الموقع للحصول على مواقيت صلاة دقيقة لمنطقتك.",
+    allowLocation: "السماح بالموقع",
+    permissionsSubtitle: "اضبط هذه الإعدادات لتصلك تذكيرات الصلاة في وقتها.",
+    batteryBody: "أوقف تحسين البطارية حتى تصل التذكيرات في وقتها.",
+    alarmBody: "فعّل المنبهات الدقيقة لتذكيرات صلاة دقيقة.",
+    finish: "إنهاء",
+    notificationsError: "تعذّر طلب الإشعارات. حاول مرة أخرى.",
+    finishError: "تعذّر إكمال الإعداد. حاول مرة أخرى.",
+  },
+};
