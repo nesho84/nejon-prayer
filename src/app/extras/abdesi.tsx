@@ -91,7 +91,7 @@ export default function AbdesiScreen() {
                 </Pressable>
             )}
         </AppCard>
-    ), [theme]);
+    ), [theme, tr]);
 
     // Main Content
     return (
