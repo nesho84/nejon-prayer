@@ -100,7 +100,6 @@ export default function SettingsScreen() {
             console.log("✅ Theme changed to:", value);
         } catch (err) {
             console.error("Theme change error:", err);
-            Alert.alert(tr.labels.error, tr.labels.themeError);
         } finally {
             setLocalLoading(false);
         }
@@ -119,7 +118,6 @@ export default function SettingsScreen() {
             console.log("🌐 Language changed to:", value);
         } catch (err) {
             console.error("Language change error:", err);
-            Alert.alert(tr.labels.error, tr.labels.languageError);
         } finally {
             setLocalLoading(false);
         }
@@ -223,7 +221,6 @@ export default function SettingsScreen() {
                 console.log("🌐 Sound Volume changed to:", Number(value.toFixed(1)));
             } catch (err) {
                 console.error("Sound volume change error:", err);
-                Alert.alert(tr.labels.error, tr.labels.volumeError);
             } finally {
                 setLocalLoading(false);
             }
@@ -244,7 +241,6 @@ export default function SettingsScreen() {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         } catch (err) {
             console.error("Vibration change error:", err);
-            Alert.alert(tr.labels.error, tr.labels.vibrationError);
         } finally {
             setLocalLoading(false);
         }
@@ -265,7 +261,6 @@ export default function SettingsScreen() {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         } catch (err) {
             console.error("Snooze timeout change error:", err);
-            Alert.alert(tr.labels.error, tr.labels.snoozeError);
         } finally {
             setLocalLoading(false);
         }
@@ -284,7 +279,6 @@ export default function SettingsScreen() {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         } catch (err) {
             console.error("Friday Reminder change error:", err);
-            Alert.alert(tr.labels.error, tr.labels.specialNotificationError);
         } finally {
             setLocalLoading(false);
         }

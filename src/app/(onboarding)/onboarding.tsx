@@ -66,7 +66,6 @@ export default function OnboardingScreen() {
       }
     } catch (err) {
       console.error("Language change error:", err);
-      Alert.alert(tr.labels.error, tr.labels.languageError);
     } finally {
       setLocalLoading(false);
     }
@@ -94,7 +93,6 @@ export default function OnboardingScreen() {
       setStep(3);
     } catch (err) {
       console.error("❌ Location access error:", err);
-      Alert.alert(tr.labels.error, tr.labels.locationError);
     } finally {
       setLocalLoading(false);
     }
@@ -140,7 +138,6 @@ export default function OnboardingScreen() {
       // Stack.Protected will auto-redirect to (tabs) when onboarding becomes true
     } catch (err) {
       console.error("❌ Onboarding error:", err);
-      Alert.alert(tr.labels.error, onboardingTr.finishError);
     } finally {
       setLocalLoading(false);
     }

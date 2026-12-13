@@ -18,7 +18,6 @@ export type OnboardingTranslations = {
 
   // Alerts
   notificationsError: string;
-  finishError: string;
 };
 
 export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
@@ -36,7 +35,6 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
     alarmBody: "Enable exact alarms for precise prayer reminders.",
     finish: "Finish",
     notificationsError: "Failed to request notifications. Please try again.",
-    finishError: "Failed to finish onboarding. Please try again.",
   },
 
   // ------------------------------------------------------------
@@ -53,7 +51,6 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
     alarmBody: "Aktiviere exakte Alarme für pünktliche Gebetserinnerungen.",
     finish: "Fertig",
     notificationsError: "Benachrichtigungen konnten nicht angefragt werden. Bitte versuche es erneut.",
-    finishError: "Einrichtung konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
   },
 
   // ------------------------------------------------------------
@@ -70,7 +67,6 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
     alarmBody: "Activez les alarmes exactes pour des rappels de prière précis.",
     finish: "Terminer",
     notificationsError: "Impossible de demander les notifications. Veuillez réessayer.",
-    finishError: "Impossible de terminer la configuration. Veuillez réessayer.",
   },
 
   // ------------------------------------------------------------
@@ -87,7 +83,6 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
     alarmBody: "Lejo alarmet e sakta për kujtesa pa vonesë.",
     finish: "Përfundo",
     notificationsError: "Njoftimet nuk u aktivizuan. Provo përsëri.",
-    finishError: "Konfigurimi nuk përfundoi. Provo përsëri.",
   },
 
   // ------------------------------------------------------------
@@ -104,7 +99,6 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
     alarmBody: "Uključite tačne alarme za precizne podsjetnike za namaz.",
     finish: "Završi",
     notificationsError: "Obavještenja se ne mogu zatražiti. Pokušajte ponovo.",
-    finishError: "Podešavanje nije završeno. Pokušajte ponovo.",
   },
 
   // ------------------------------------------------------------
@@ -121,7 +115,6 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
     alarmBody: "Вклучете точни аларми за прецизни потсетници за намаз.",
     finish: "Заврши",
     notificationsError: "Известувањата не може да се побараат. Обидете се повторно.",
-    finishError: "Поставувањето не е завршено. Обидете се повторно.",
   },
 
   // ------------------------------------------------------------
@@ -138,7 +131,6 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
     alarmBody: "Hassas namaz hatırlatmaları için tam zamanlı alarmları etkinleştirin.",
     finish: "Bitir",
     notificationsError: "Bildirim izni istenemedi. Lütfen tekrar deneyin.",
-    finishError: "Kurulum tamamlanamadı. Lütfen tekrar deneyin.",
   },
 
   // ------------------------------------------------------------
@@ -155,6 +147,5 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
     alarmBody: "فعّل المنبهات الدقيقة لتذكيرات صلاة دقيقة.",
     finish: "إنهاء",
     notificationsError: "تعذّر طلب الإشعارات. حاول مرة أخرى.",
-    finishError: "تعذّر إكمال الإعداد. حاول مرة أخرى.",
   },
 };
