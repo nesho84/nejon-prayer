@@ -1,6 +1,6 @@
 
 import { getMethodForCountry, getYearlyPrayerTimes } from '@/services/prayersService';
-import { AppLocation } from '@/types/location.types';
+import { Cords } from '@/types/location.types';
 
 // Minimal Aladhan API response factory
 function makeAladhanResponse(dateStr: string, timings: Record<string, string>) {
@@ -16,7 +16,7 @@ function makeAladhanResponse(dateStr: string, timings: Record<string, string>) {
   };
 }
 
-const VALID_LOCATION: AppLocation = { latitude: 48.2, longitude: 16.37 };
+const VALID_LOCATION: Cords = { latitude: 48.2, longitude: 16.37 };
 
 describe('getMethodForCountry', () => {
   it('returns 13 for Turkey (Diyanet)', () => {
@@ -95,7 +95,7 @@ describe('getYearlyPrayerTimes', () => {
   });
 
   it('throws when coordinates are not numbers', async () => {
-    const bad = { latitude: 'bad', longitude: 16.37 } as unknown as AppLocation;
+    const bad = { latitude: 'bad', longitude: 16.37 } as unknown as Cords;
     await expect(getYearlyPrayerTimes(bad, 2026, 'AT')).rejects.toThrow('Invalid location coordinates');
   });
 

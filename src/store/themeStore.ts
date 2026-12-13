@@ -1,20 +1,19 @@
 import { DARK_COLORS, LIGHT_COLORS } from "@/constants/colors";
 import { mmkvStorage } from "@/store/storage";
-import { SurfaceId, SURFACE_THEMES, ThemeColors } from "@/types/theme.types";
+import { SurfaceId, SURFACE_THEMES, Theme, ThemeColors } from "@/types/theme.types";
 import { Appearance } from "react-native";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-type ThemeMode = "light" | "dark" | "system";
 type ResolvedTheme = "light" | "dark";
 
 interface ThemeState {
-  themeMode: ThemeMode;
+  themeMode: Theme;
   theme: ThemeColors;
   resolvedTheme: ResolvedTheme;
   surface: SurfaceId;
   isReady: boolean;
-  setTheme: (themeMode: ThemeMode) => void;
+  setTheme: (themeMode: Theme) => void;
   setSurface: (id: SurfaceId) => void;
   applySystemTheme: (isDark: boolean) => void;
 }
