@@ -63,7 +63,12 @@ What's next, what was decided, and what comes later. Most of it comes from the a
    - The release build lists three permissions the app never asks for: microphone, drawing over other apps and physical activity.
    - Fix: `recordAudioAndroid: false` for `expo-audio`, and `blockedPermissions` for `ACTIVITY_RECOGNITION` and `SYSTEM_ALERT_WINDOW`.
 2. **The open decisions** below.
-3. **L40, the Extras pass:** read the code, then test on the phone in portrait and landscape, offline, after a language change, with large text and with fast taps. Already seen: Tesbih in landscape cuts off its counter circle.
+3. **L40, the Extras pass:** code read and phone pass done (14 Dec 2026). Left to fix:
+   - Tesbih in landscape cuts off its counter circle. Fix it the way Qibla was fixed (051c17c): circle beside the controls in landscape.
+   - L44: copying or sharing a second item within 2 s (copy) or 10 s (share) clears its label early (Ajete & Hadithe, Ramazani, Namazet tjera).
+   - L45: the Rekat table breaks from font size 1.5 (names split mid-word, corner labels overlap).
+   - L46, outside Extras: Home at font size 2.0 (the countdown wraps, side labels cut off).
+   - Passed: landscape on the other screens, Supporter offline, German at 1.3, 40 fast Tesbih taps counted exactly, a triple tap opens one screen.
 4. **Release 2.4.3 (63):** a new build, not an OTA. Only when the developer says.
 
 ### Parked, start only when named
