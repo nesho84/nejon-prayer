@@ -112,8 +112,37 @@ APKs use the v2/v3 signature scheme, which `keytool` can't always read, so check
 - **No mid-session reload:** nothing reloads the app while it's open, because that would restart onboarding, a modal or a purchase.
 - **Native changes** (packages, permissions, plugins, `app.json` native config) need a new build.
 
+### Channels (configured in `app.json` + `eas.json`)
+
+| Channel | Purpose |
+|---|---|
+| `production` | Live store builds |
+| `preview` | Internal QA builds |
+| `development` | Dev client builds |
+| `release-apk` | Internal release APKs |
+| `ios-sim` | iOS simulator builds |
+| `ios-device` | iOS device builds |
+
+### Publishing an Update
+
+> Do **not** bump `version` or `versionCode` for OTA — those are for store releases only.
+
 ```bash
+# All platforms
+eas update --branch production --platform all --message "fix: description"
+
+# Android only
 eas update --branch production --platform android --message "fix: description"
+```
+
+### Setup (one-time)
+
+```bash
+npm install -g eas-cli
+eas login
+npx expo install expo-updates
+eas update:configure         # injects updates.url and runtimeVersion into app.json
+eas channel:create production
 ```
 
 ## Error tracking (Sentry)
@@ -179,22 +208,78 @@ taskkill /F /IM java.exe        # in a normal terminal, not Git Bash
 npx expo run:android
 ```
 
-## Updating packages
+## Dependency Update Workflow
 
-**Rules:**
-- Expo SDK and core packages: `npx expo upgrade`, never through npm.
-- Add or change packages with `npx expo install`, so versions match the SDK. Check with `npx expo install --check` and `npx expo-doctor`.
-- Dev dependencies and pure JS packages can be updated freely.
-- Native packages: minor and patch updates only, then test a dev client and a release build.
-- Keep `react-test-renderer` at the exact `react` version.
-- To keep a package off Expo's list, add it to `expo.install.exclude` in `package.json`. That makes expo-doctor skip it, so prefer staying on Expo's version.
+### Workflow A — Careful (recommended for native-heavy projects)
 
-**Monthly checklist:**
-1. Commit everything first.
-2. `npx ncu --dep dev`, then `npx ncu`, to see what's outdated.
-3. Update dev dependencies, then JS-only packages, then native packages (minor/patch).
-4. `npx expo install --check`, `npx expo-doctor`, `npx expo start -c`.
-5. `npm test`, `npx tsc --noEmit`, `npm run lint`.
-6. Test the dev client and a local release build on the phone.
+```bash
+# 0. Backup
+git add . && git commit -m "Backup before update"
 
-If Metro times out on connect: `npx expo start -c --tunnel`.
+# 1. Check outdated
+npx ncu --dep dev   # devDependencies only
+npx ncu             # all packages
+
+# 2. Update devDependencies (safe)
+npx ncu --dep dev -u && npm install
+
+# 3. Update native packages — patch/minor only
+npm install @react-native-picker/picker@latest   # example
+
+# 4. Clear caches and verify
+rm -rf node_modules android package-lock.json
+npm cache clean --force
+npm install
+npx expo-doctor
+npx expo start -c
+```
+
+> If `SocketTimeoutException` on Metro connect: `npx expo start -c --tunnel`
+
+### Workflow B — Expo-first (simpler)
+
+```bash
+# 0. Backup
+git add . && git commit -m "Backup before update"
+
+# 1. Update all packages
+npx npm-check-updates -u && npm install
+
+# 2. Let Expo fix compatibility
+npx expo-doctor
+npx expo install --check
+
+# 3. Clear caches
+rm -rf node_modules android package-lock.json
+npm cache clean --force
+npm install && npx expo start -c
+```
+
+If a package causes `expo-doctor` errors and you want to pin it, add to `package.json`:
+
+```json
+"expo": {
+  "install": {
+    "exclude": ["@react-native-picker/picker"]
+  }
+}
+```
+
+### Rules of Thumb
+
+| Package Type | Update Rule |
+|---|---|
+| DevDependencies | Update freely |
+| Pure JS packages | Update freely |
+| Native/community packages | Minor/patch only — test builds |
+| Expo SDK & core | `npx expo upgrade` only — never via npm |
+
+### Monthly Checklist
+
+1. Backup
+2. Update devDependencies
+3. Update JS-only runtime libs
+4. Update native packages carefully (minor/patch)
+5. Clear caches & run `expo-doctor`
+6. Test dev client + release build
+7. Upgrade Expo SDK when ready (`npx expo upgrade`)
