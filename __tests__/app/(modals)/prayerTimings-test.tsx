@@ -87,14 +87,11 @@ const mockPrayerTimes = {
   Asr: '16:45', Maghrib: '19:30', Isha: '21:00',
 };
 
-// Every date the tests open: today, yesterday and the fixed date of the fake-timer tests
-const mockYearlyTimes = () => {
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  return Object.fromEntries(
-    [toDateKey(), toDateKey(yesterday), '2026-05-28'].map((key) => [key, mockPrayerTimes])
+// Every date the tests open: today and the fixed dates of the fake-timer tests
+const mockYearlyTimes = () =>
+  Object.fromEntries(
+    [toDateKey(), '2026-05-27', '2026-05-28'].map((key) => [key, mockPrayerTimes])
   ) as any;
-};
 
 const mockLocation = { lat: 51.5, lng: -0.1, city: 'London' } as any;
 
@@ -153,6 +150,8 @@ describe('PrayerTimingsScreen', () => {
   };
 
   it('marking a past-day prayer calls markPrayed (calendar source) and fires a Medium haptic', async () => {
+    jest.useFakeTimers({ advanceTimers: true });
+    jest.setSystemTime(new Date('2026-05-28T12:00:00')); // fixed day, so yesterday is always in the same year
     const markPrayed = jest.spyOn(usePrayersTrackingStore.getState(), 'markPrayed').mockResolvedValue(false as any);
 
     render(<PrayerTimingsScreen />);
@@ -164,9 +163,12 @@ describe('PrayerTimingsScreen', () => {
 
     expect(markPrayed).toHaveBeenCalledWith('Fajr', yesterdayKey(), 'calendar');
     expect(Haptics.impactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Medium);
+    jest.useRealTimers();
   });
 
   it('tapping an already-prayed past-day prayer calls unmarkPrayed', async () => {
+    jest.useFakeTimers({ advanceTimers: true });
+    jest.setSystemTime(new Date('2026-05-28T12:00:00')); // fixed day, so yesterday is always in the same year
     usePrayersTrackingStore.setState({ tracking: { [yesterdayKey()]: { Fajr: { status: 'prayed' } } } } as any);
     const unmarkPrayed = jest.spyOn(usePrayersTrackingStore.getState(), 'unmarkPrayed').mockImplementation(() => {});
 
@@ -178,6 +180,7 @@ describe('PrayerTimingsScreen', () => {
     await act(async () => { fireEvent.press(screen.getByText('Fajr')); });
 
     expect(unmarkPrayed).toHaveBeenCalledWith('Fajr', yesterdayKey(), 'calendar');
+    jest.useRealTimers();
   });
 
   it('tapping a future prayer today warns instead of marking', async () => {
@@ -232,8 +235,14 @@ describe('PrayerTimingsScreen — store review trigger', () => {
   };
 
   beforeEach(() => {
+    jest.useFakeTimers({ advanceTimers: true });
+    jest.setSystemTime(new Date('2026-05-28T12:00:00')); // fixed day, so yesterday is always in the same year
     (showStoreReviewModal as jest.Mock).mockClear();
     usePrayersTrackingStore.setState({ markPrayed: realMarkPrayed, unmarkPrayed: realUnmarkPrayed } as any);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   it("opens the modal on a past day's 3rd prayer", async () => {
