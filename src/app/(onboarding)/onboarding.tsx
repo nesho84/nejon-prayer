@@ -202,7 +202,7 @@ export default function OnboardingScreen() {
               {onboardingTr.locationSubtitle}
             </Text>
             {locationServices && locationPermission && (
-              <View style={[styles.statusBadge, { backgroundColor: theme.success + '22', borderColor: theme.success }]}>
+              <View style={[styles.statusBadge, { backgroundColor: theme.success + '22', borderColor: theme.border }]}>
                 <Ionicons name="checkmark-circle" size={18} color={theme.success} />
                 <Text style={[styles.statusBadgeText, { color: theme.success }]}>{tr.labels.chipLocationOn}</Text>
               </View>
