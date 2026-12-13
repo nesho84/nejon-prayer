@@ -1,6 +1,7 @@
 import { LINE_1PX } from "@/constants/styles";
 import { watchMagneticDeclination } from "@/services/locationService";
 import { useLanguageStore } from "@/store/languageStore";
+import { distanceKm } from "@/utils/location";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { router, useIsFocused } from 'expo-router';
 import { Accelerometer, DeviceMotion, Magnetometer } from 'expo-sensors';
@@ -55,22 +56,6 @@ export default function QiblaCompass({
     const declinationRef = useRef(0);
 
     // ------------------------------------------------------------
-    // Calculate distance using Haversine formula
-    // ------------------------------------------------------------
-    const calculateDistance = (lat1: number, lng1: number, lat2: number, lng2: number) => {
-        const toRad = (deg: number) => (deg * Math.PI) / 180;
-        const R = 6371; // Earth's radius in km
-
-        const dLat = toRad(lat2 - lat1);
-        const dLng = toRad(lng2 - lng1);
-        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-            Math.sin(dLng / 2) * Math.sin(dLng / 2);
-        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        return R * c;
-    };
-
-    // ------------------------------------------------------------
     // Calculate Qibla direction (bearing from user to Kaaba)
     // ------------------------------------------------------------
     const calculateQiblaDirection = (userLat: number, userLng: number) => {
@@ -117,7 +102,7 @@ export default function QiblaCompass({
     // ------------------------------------------------------------
     useEffect(() => {
         if (latitude && longitude) {
-            const dist = calculateDistance(latitude, longitude, KAABA_LAT, KAABA_LNG);
+            const dist = distanceKm({ latitude, longitude }, { latitude: KAABA_LAT, longitude: KAABA_LNG });
             // Intentional: store computed distance when coordinates change.
             // eslint-disable-next-line react-hooks/set-state-in-effect
             setDistanceToKaaba(Math.round(dist));
