@@ -52,7 +52,9 @@ const QuranSurahRow = React.memo(({
 
     if (hasError) return <MaterialDesignIcons name="reload-alert" size={34} color={theme.danger} />;
 
-    if (hasFinished) return <Ionicons name="reload-circle" size={34} color={isActive ? theme.accent : theme.text2} />;
+    if (hasFinished) {
+      return <Ionicons name="reload-circle" size={34} color={isActive ? theme.accent : theme.text2} />;
+    }
 
     return (
       <Ionicons
