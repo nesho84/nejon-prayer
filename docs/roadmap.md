@@ -81,7 +81,7 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 
 | Item | What | Options |
 | --- | --- | --- |
-| L28 | Some Qibla states can't be shown on demand: no compass sensor, and the three warnings. | Debug previews like the existing ones, or leave |
+| L28 | Some states can't be shown on demand, so screenshots need a short code change: Qibla (no compass sensor, the three warnings), Settings "Could not read the device settings", Festat Islame without dates, the Quran tab without surahs, and the surah screen without translations. Home without prayer times already has a debug switch. | Debug previews like the existing ones, or leave |
 
 ## Left on purpose
 
