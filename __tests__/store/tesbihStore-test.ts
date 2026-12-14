@@ -69,18 +69,13 @@ describe('tesbihStore — setPreset', () => {
 });
 
 describe('tesbihStore — incrementTotal / decrementTotal', () => {
-  it('increments totalCount by 1 and resets count and laps', () => {
+  it.each([
+    ['incrementTotal', 11],
+    ['decrementTotal', 9],
+  ] as const)('%s changes totalCount by 1 and resets count and laps', (action, total) => {
     useTesbihStore.setState({ totalCount: 10, count: 3, laps: 1 });
-    useTesbihStore.getState().incrementTotal();
-    expect(useTesbihStore.getState().totalCount).toBe(11);
-    expect(useTesbihStore.getState().count).toBe(0);
-    expect(useTesbihStore.getState().laps).toBe(0);
-  });
-
-  it('decrements totalCount by 1 and resets count and laps', () => {
-    useTesbihStore.setState({ totalCount: 10, count: 3, laps: 1 });
-    useTesbihStore.getState().decrementTotal();
-    expect(useTesbihStore.getState().totalCount).toBe(9);
+    useTesbihStore.getState()[action]();
+    expect(useTesbihStore.getState().totalCount).toBe(total);
     expect(useTesbihStore.getState().count).toBe(0);
     expect(useTesbihStore.getState().laps).toBe(0);
   });
