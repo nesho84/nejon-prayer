@@ -285,6 +285,7 @@ export default function QiblaCompass({
                 message={tr.labels.locationOff}
                 buttonText={tr.labels.goToSettings}
                 buttonColor={color}
+                buttonIcon="settings-outline"
                 onPress={() => router.navigate("/(tabs)/settings")}
             />
         );

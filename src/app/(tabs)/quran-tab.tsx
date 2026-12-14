@@ -311,6 +311,7 @@ export default function QuranTabScreen() {
         message={tr.labels.quranSurahsError}
         buttonText={tr.buttons.retry}
         buttonColor={theme.danger}
+        buttonIcon="refresh"
         onPress={() => useQuranStore.getState().loadFullQuran()}
       />
     );

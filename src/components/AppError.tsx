@@ -10,6 +10,7 @@ interface Props {
     message?: string;
     buttonText?: string;
     buttonColor?: string;
+    buttonIcon?: IoniconsIconName;
     onPress?: () => void;
 }
 
@@ -19,6 +20,7 @@ export default function AppError({
     message = 'Something went wrong.',
     buttonText = 'Try Again',
     buttonColor,
+    buttonIcon,
     onPress,
 }: Props) {
     // Stores
@@ -46,6 +48,7 @@ export default function AppError({
                         onPress={onPress}
                         activeOpacity={0.8}
                     >
+                        {buttonIcon && <Ionicons name={buttonIcon} size={18} color={buttonTint} />}
                         <Text style={[styles.errorButtonText, { color: buttonTint }]}>
                             {buttonText}
                         </Text>
@@ -80,6 +83,8 @@ const styles = StyleSheet.create({
         marginTop: 10,
     },
     errorButton: {
+        flexDirection: 'row',
+        gap: 6,
         alignItems: 'center',
         justifyContent: 'center',
         height: 50,
