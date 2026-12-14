@@ -1,4 +1,4 @@
-import { getTimeZoneInfo, getUserLocation, hasLocationChanged, watchMagneticDeclination } from '@/services/locationService';
+import { getAddressInfo, getUserLocation, hasLocationChanged, watchMagneticDeclination } from '@/services/locationService';
 import { LocationData } from '@/types/location.types';
 import NetInfo from '@react-native-community/netinfo';
 import * as Sentry from '@sentry/react-native';
@@ -247,24 +247,81 @@ describe('getUserLocation', () => {
     expect(result?.location).toEqual({ latitude: 48.2085, longitude: 16.3721 });
     expect(result?.fullAddress).toContain('Vienna');
   });
+
+  // Two lookups could disagree: a failed first one left "Lat/Lon" that the repair never fixed
+  it('looks the address up once, so the address and the country agree', async () => {
+    (Location.requestForegroundPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'granted', canAskAgain: true });
+    (NetInfo.fetch as jest.Mock).mockResolvedValue({ isConnected: true });
+    (Location.getCurrentPositionAsync as jest.Mock).mockResolvedValue({ coords: { latitude: 48.2085, longitude: 16.3721 } });
+    // Only the first lookup works
+    let lookups = 0;
+    (Location.reverseGeocodeAsync as jest.Mock).mockImplementation(async () => {
+      lookups += 1;
+      if (lookups > 1) {
+        throw new Error('UNAVAILABLE');
+      }
+      return [{ city: 'Vienna', country: 'Austria', isoCountryCode: 'AT', region: 'Vienna' }];
+    });
+
+    const result = await getUserLocation(null);
+
+    expect(Location.reverseGeocodeAsync).toHaveBeenCalledTimes(1);
+    expect(result?.fullAddress).toContain('Vienna');
+    expect(result?.timeZone).toMatchObject({ countryCode: 'AT', offline: false });
+  });
 });
 
 // A saved position is turned into an address with location services off too (needs only the permission)
-describe('getTimeZoneInfo', () => {
+describe('getAddressInfo', () => {
+  const COORDS = { latitude: 48.2085, longitude: 16.3721 };
+  const VIENNA = { city: 'Vienna', country: 'Austria', isoCountryCode: 'AT', region: 'Vienna' };
+
   beforeEach(() => {
     jest.clearAllMocks();
+    (NetInfo.fetch as jest.Mock).mockResolvedValue({ isConnected: true });
   });
 
   it('finds the country with location services off', async () => {
     (Location.hasServicesEnabledAsync as jest.Mock).mockResolvedValue(false);
-    (NetInfo.fetch as jest.Mock).mockResolvedValue({ isConnected: true });
-    (Location.reverseGeocodeAsync as jest.Mock).mockResolvedValue([{
-      city: 'Vienna', country: 'Austria', isoCountryCode: 'AT', region: 'Vienna',
-    }]);
+    (Location.reverseGeocodeAsync as jest.Mock).mockResolvedValue([VIENNA]);
 
-    const timeZone = await getTimeZoneInfo({ latitude: 48.2085, longitude: 16.3721 });
+    const { timeZone } = await getAddressInfo(COORDS);
 
     expect(timeZone).toMatchObject({ countryCode: 'AT', offline: false });
+  });
+
+  // expo-location 58 never answers on Android 13+ when Google's lookup fails
+  it('counts a lookup that never answers as offline after 10 s', async () => {
+    jest.useFakeTimers();
+    try {
+      (Location.reverseGeocodeAsync as jest.Mock).mockReturnValue(new Promise(() => { }));
+
+      const pending = getAddressInfo(COORDS);
+      await jest.advanceTimersByTimeAsync(10_000);
+      const { fullAddress, timeZone } = await pending;
+
+      expect(fullAddress).toBe('Lat: 48.2085, Lon: 16.3721');
+      expect(timeZone).toMatchObject({ countryCode: '', offline: true });
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('keeps an answer that comes just before the limit', async () => {
+    jest.useFakeTimers();
+    try {
+      (Location.reverseGeocodeAsync as jest.Mock).mockReturnValue(
+        new Promise((resolve) => setTimeout(() => resolve([VIENNA]), 9_999))
+      );
+
+      const pending = getAddressInfo(COORDS);
+      await jest.advanceTimersByTimeAsync(10_000);
+      const { timeZone } = await pending;
+
+      expect(timeZone).toMatchObject({ countryCode: 'AT', offline: false });
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });
 

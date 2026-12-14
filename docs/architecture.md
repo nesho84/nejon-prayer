@@ -109,6 +109,8 @@ Hooks that return data (`useNextPrayer`) are plain `useX` hooks used inside a sc
 
 Every download has a time limit (`AbortController`). A failed download never overwrites good saved data.
 
+The address lookup asks Google once for both the address and the country, with a 10 s limit: on Android 13+ expo-location 58 never answers when the lookup fails (fixed in 59, expo/expo#50657). Measured on a Pixel 7a, a working lookup answers in 0.1–0.4 s. One that runs out counts as offline, and `refreshAddress` repairs it on the next online load.
+
 ### Prayer times
 
 - **The method follows the country.** The ISO code from the reverse-geocoded position is mapped in `COUNTRY_METHOD_MAP` (`prayersService.ts`) to the nearest local authority: Diyanet (13) for Turkey and the Balkans, Egyptian (5) for Egypt, ISNA (2) for the US and Canada. Countries not in the map get MWL (3).
