@@ -157,6 +157,5 @@ The audit, 11–13 December 2026, on `refactor/audit-fixes`:
 - **Home screen widget (Expo widgets):** something simple, clean and easy to maintain.
 - **Prayer times for another place:** in the prayer times modal, type a location or pick a country and city to see its times. Local state only; it needs its own API call, because the saved yearly times belong to the user's own location.
 - **Imsakija (Ramadan timetable):** pick a city, build the Ramadan timetable (every prayer time for each day) from the app's prayer time data, and export it as a branded PDF to share.
-- **What's New:** a screen or modal shown once after an app update, without getting in the way of the other auto modals.
-  - Start static: versioned notes in a `.tr.ts` file. Works offline, needs no backend, and is updated with each release.
-  - Later, optional: the existing backend for dynamic What's New content, conditional Home cards and feature visibility, managed from an admin dashboard.
+- **What's New:** a screen or modal shown once after an app update, without getting in the way of the other auto modals. Start static: versioned notes in a `.tr.ts` file. Works offline, needs no backend, and is updated with each release.
+- **Backend content (admin dashboard):** use the existing backend for dynamic What's New content, conditional Home cards and feature visibility, managed from an admin dashboard.
