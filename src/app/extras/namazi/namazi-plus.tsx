@@ -8,7 +8,7 @@ import { copyText, shareText } from "@/utils/system";
 import { Feather } from "@react-native-vector-icons/feather/static";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -28,6 +28,9 @@ export default function NamaziPlusScreen() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [sharedId, setSharedId] = useState<string | null>(null);
+  // Pending label resets: a new tap cancels the old one
+  const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sharedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Safe area insets
   const insets = useSafeAreaInsets();
@@ -57,7 +60,10 @@ export default function NamaziPlusScreen() {
   const handleShare = async (id: string, title: string, body: string) => {
     if (await shareText(title, body)) {
       setSharedId(id);
-      setTimeout(() => setSharedId(null), 10000);
+      if (sharedTimer.current) {
+        clearTimeout(sharedTimer.current);
+      }
+      sharedTimer.current = setTimeout(() => setSharedId(null), 10000);
     }
   };
 
@@ -67,7 +73,10 @@ export default function NamaziPlusScreen() {
   const handleCopy = async (id: string, title: string, body: string) => {
     if (await copyText(title, body)) {
       setCopiedId(id);
-      setTimeout(() => setCopiedId(null), 2000);
+      if (copiedTimer.current) {
+        clearTimeout(copiedTimer.current);
+      }
+      copiedTimer.current = setTimeout(() => setCopiedId(null), 2000);
     }
   };
 

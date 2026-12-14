@@ -93,6 +93,22 @@ describe('QuotesScreen', () => {
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith(`Quotes\n\n${quotes[0]}`);
   });
 
+  it('keeps the second quote Copied for its full 2 s when two are copied quickly', async () => {
+    render(<QuotesScreen />);
+    await act(async () => {
+      fireEvent.press(screen.getAllByText('Copy')[0]);
+    });
+    act(() => jest.advanceTimersByTime(1500));
+    // Quote 1 shows Copied, so index 0 is now quote 2
+    await act(async () => {
+      fireEvent.press(screen.getAllByText('Copy')[0]);
+    });
+    act(() => jest.advanceTimersByTime(1000));
+    expect(screen.getByText('Copied')).toBeTruthy();
+    act(() => jest.advanceTimersByTime(1000));
+    expect(screen.queryByText('Copied')).toBeNull();
+  });
+
   it('invokes the native share sheet when Share is pressed', async () => {
     const { Share } = require('react-native');
     Share.share = jest.fn(() => Promise.resolve({ action: 'sharedAction' }));

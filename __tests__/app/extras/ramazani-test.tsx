@@ -192,6 +192,22 @@ describe('RamadanScreen', () => {
     expect(Clipboard.setStringAsync).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the second dua Copied for its full 2 s when two are copied quickly', async () => {
+    render(<RamadanScreen />);
+    await act(async () => {
+      fireEvent.press(screen.getAllByText('Copy')[0]);
+    });
+    act(() => jest.advanceTimersByTime(1500));
+    // Dua 1 shows Copied, so index 0 is now dua 2
+    await act(async () => {
+      fireEvent.press(screen.getAllByText('Copy')[0]);
+    });
+    act(() => jest.advanceTimersByTime(1000));
+    expect(screen.getByText('Copied')).toBeTruthy();
+    act(() => jest.advanceTimersByTime(1000));
+    expect(screen.queryByText('Copied')).toBeNull();
+  });
+
   it('shares a tip under the card title, with its title and description', async () => {
     // Past the share lock of the share test before
     jest.useFakeTimers({ now: Date.now() + 2000 });

@@ -94,6 +94,23 @@ describe('NamaziPlusScreen', () => {
     expect(screen.getByText('Copied')).toBeTruthy();
   });
 
+  it('keeps the second prayer Copied for its full 2 s when two are copied quickly', async () => {
+    render(<NamaziPlusScreen />);
+    fireEvent.press(screen.getByText(prayerNames[0]));
+    await act(async () => {
+      fireEvent.press(screen.getByText('Copy'));
+    });
+    act(() => jest.advanceTimersByTime(1500));
+    fireEvent.press(screen.getByText(prayerNames[1]));
+    await act(async () => {
+      fireEvent.press(screen.getByText('Copy'));
+    });
+    act(() => jest.advanceTimersByTime(1000));
+    expect(screen.getByText('Copied')).toBeTruthy();
+    act(() => jest.advanceTimersByTime(1000));
+    expect(screen.queryByText('Copied')).toBeNull();
+  });
+
   it('shares the open prayer with its fields', async () => {
     const { Share } = require('react-native');
     Share.share = jest.fn(() => Promise.resolve({ action: Share.sharedAction }));
