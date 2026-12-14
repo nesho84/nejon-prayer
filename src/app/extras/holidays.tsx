@@ -214,6 +214,7 @@ export default function HolidaysScreen() {
                                 buttonText={isLoading ? tr.labels.loading : tr.buttons.retry}
                                 buttonIcon={<Ionicons name="refresh" size={18} color={theme.accent} />}
                                 onPress={handleRetry}
+                                style={styles.notice}
                             />
                         }
                         ListFooterComponent={ITEMS.length > 0 ? (
@@ -271,6 +272,12 @@ const styles = StyleSheet.create({
     yearBadgeText: {
         fontSize: 15,
         fontWeight: "600",
+    },
+
+    // Empty-state notice: card spacing, not the Home strip spacing
+    notice: {
+        marginTop: 0,
+        marginHorizontal: 8,
     },
 
     // Footer card
