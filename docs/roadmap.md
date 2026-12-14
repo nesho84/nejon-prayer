@@ -55,12 +55,12 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 
 **The audit branch:**
 - `refactor/audit-fixes` was branched from `develop` at e6be8a5. Everything is pushed; nothing is merged yet.
-- Critical 1 of 1, High 5 of 5 and Medium 10 of 10 are done. Low: 32 are done, 1 is open, and L11, L12 and L43 are left on purpose.
+- Critical 1 of 1, High 5 of 5 and Medium 10 of 10 are done. Low: 32 are done, L28 is parked, and L11, L12 and L43 are left on purpose.
 
 ### Next, in order
 
 1. **L19:** done (14 Dec 2026). Microphone and physical activity are no longer requested: `recordAudioAndroid: false` for `expo-audio`, `blockedPermissions` for `ACTIVITY_RECOGNITION` (only a step counter needs it; the Qibla sensors and the dev menu's shake don't). Checked after `prebuild --clean` and a new build. `SYSTEM_ALERT_WINDOW` from Expo's template is kept: it isn't in the app's permission list.
-2. **The open decisions** below.
+2. **The open decisions:** done (14 Dec 2026). L28 is parked.
 3. **L40, the Extras pass:** done (14 Dec 2026). Tesbih in landscape now has the circle beside the controls, as Qibla does (1a573f4), at 280 px so it has space under the header (aa11e21). Its findings:
    - L44: done (5f306c9). Copying or sharing a second item no longer clears its label early; a new tap cancels the old timer.
    - Passed: landscape on the other screens, Supporter offline, German at 1.3, 40 fast Tesbih taps counted exactly, a triple tap opens one screen.
@@ -76,12 +76,11 @@ What's next, what was decided, and what comes later. Most of it comes from the a
   - It moves any prayer less than 2 minutes away to tomorrow on every replan, so a replan just before a prayer loses that day's notification.
   - Idea: inside the 2 minutes, leave that prayer's trigger untouched.
   - Edge cases to design first: the prayer turned off or its offset changed inside the window, and Android 14 or older after a force-stop.
+- **L28, debug previews for states that can only be forced in code:** Qibla (no compass sensor, the three warnings), Settings "Could not read the device settings", Festat Islame without dates, the Quran tab without surahs, and the surah screen without translations. Home without prayer times already has a debug switch.
 
 ## Open decisions
 
-| Item | What | Options |
-| --- | --- | --- |
-| L28 | Some states can't be shown on demand, so screenshots need a short code change: Qibla (no compass sensor, the three warnings), Settings "Could not read the device settings", Festat Islame without dates, the Quran tab without surahs, and the surah screen without translations. Home without prayer times already has a debug switch. | Debug previews like the existing ones, or leave |
+None.
 
 ## Left on purpose
 
