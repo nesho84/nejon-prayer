@@ -87,9 +87,6 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 | L29 | `AppError` (Quran tab, surah screen, Settings) uses a plain icon and a solid button; the other retry places use cards and tinted buttons. | Restyle it to match |
 | L30 | The large `WarningNotice` doesn't look like something is wrong: a gold box, grey text, no icon. | A warning icon and a stronger title on all three screens, only on the surah screen, or leave |
 | L43 | On 1 January the prayer times sheet can't go back to 31 December. | Allow 31 December on 1 January, or leave |
-| c1 | The Qibla screen uses fixed colours and its own style. | Move it to theme colours, or leave |
-| c2 | Selected chips look different in Quran settings, Tesbih and the notification sheet. | One chip style, or leave |
-| c3 | The Namazi guide uses text arrows (▲▼); other lists use icons. | Icons, or leave |
 
 ## Left on purpose
 
@@ -97,7 +94,7 @@ Things a review may flag as wrong, unused, repeated or unfinished, but that stay
 
 | What | Why it stays |
 | --- | --- |
-| English words in the app: Light/Dark/System, off/short/min, Qibla accuracy, "Ayah" when sharing, the About links, the time-zone name | Decided 13 December 2026: only the onboarding was translated (M8). |
+| English words in the app: Light/Dark/System, off/short/min, "Ayah" when sharing, the About links, the time-zone name | Decided 13 December 2026: only the onboarding was translated (M8). The Qibla accuracy was translated later (c1, 14 December 2026). |
 | The 3-line cap on the compact `WarningNotice` | The strip above the prayers must not grow. Long texts are shortened instead; never raise `numberOfLines`. |
 | An azan volume of 10% for new users | Intended. |
 | "sq." and "ar." before translator and reciter names | Intended. |
@@ -133,6 +130,7 @@ The audit, 11–13 December 2026, on `refactor/audit-fixes`:
 | Medium | M2 alarms lost after a force-stop (Android 14 and older); M3 Settings error never cleared; M4 Quran offline; M5 Arabic stuck on an old error; M6 location warning stays after a refresh; M7 screen-reader labels; M8 the onboarding in English; M9 Quran search; M12 refresh with location off; M13 an older download overwrote a newer location |
 | Low | L2–L8, L13, L15, L18, L19, L21–L27, L31, L33–L36, L38 (these docs), L39, L41, L42 |
 | Tests (E) | Remove (adbd4e8, 11 removed; the fonts "scales" test kept because it pins the shipped sizes); Improve (e9d61ad, incl. "Prayed" while the app is open); Consolidate (c3c1a71, eight groups as tables); Missing (c344c36: snooze, notification tap, Settings notifications switch and reset). 1145 tests |
+| Design (C) | c1 Qibla: theme colours with the same look, clearer Albanian warnings, the accuracy translated; c2 the notification sheet selects like Quran settings (dark fill, gold border and text); c3 Namazi guide: chevron icons, the surah text in an inset panel, green dots |
 | Cleanups | d1 alerts that could never show; d2 the Extras link branch; d4 a commented-out link; d6 one distance function; d7 duplicate types; d8 the unused `selectBannerVisible` (Tasker keeps its copy); d9–d10 out-of-date README and CLAUDE.md |
 
 ## Future features
