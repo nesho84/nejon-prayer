@@ -349,6 +349,7 @@ export default function SettingsScreen() {
                 message={tr.labels.deviceSettingsError}
                 buttonText={tr.buttons.retry}
                 buttonColor={theme.primary}
+                buttonIcon="refresh"
                 onPress={() => useDeviceSettingsStore.getState().syncDeviceSettings()}
             />
         );
