@@ -304,7 +304,7 @@ export default function PrayerNotificationScreen() {
                                                     styles.offsetChipRow,
                                                     { borderColor: theme.divider2 },
                                                     selectedOffset === option.offset && {
-                                                        backgroundColor: theme.accentLight,
+                                                        backgroundColor: theme.overlayLight,
                                                         borderColor: theme.accent,
                                                     }
                                                 ]}
@@ -313,7 +313,7 @@ export default function PrayerNotificationScreen() {
                                                 <Text
                                                     style={[
                                                         styles.offsetChipText,
-                                                        { color: theme.text2 },
+                                                        { color: selectedOffset === option.offset ? theme.accent : theme.text2 },
                                                     ]}
                                                 >
                                                     {/* Left: Prefix of the Label (5,15,30...) */}
@@ -352,7 +352,7 @@ export default function PrayerNotificationScreen() {
                                                     styles.soundRow,
                                                     { borderColor: theme.divider2 },
                                                     selectedSound === sound.file && {
-                                                        backgroundColor: theme.accentLight,
+                                                        backgroundColor: theme.overlayLight,
                                                         borderColor: theme.accent,
                                                     }
                                                 ]}
@@ -371,6 +371,7 @@ export default function PrayerNotificationScreen() {
                                                         style={[
                                                             styles.soundName,
                                                             { color: sound.file ? theme.text : theme.text2 },
+                                                            selectedSound === sound.file && { color: theme.accent },
                                                         ]}
                                                     >
                                                         {sound.name}
