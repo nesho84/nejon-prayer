@@ -69,7 +69,7 @@ What's next, what was decided, and what comes later. Most of it comes from the a
    - L46, outside Extras: Home with large text (side label cut from 1.5, the countdown wraps at 2.0).
    - Large-font sweep (14 Dec 2026), every screen at font size 2.0, the broken ones again at 1.5. Wrapping is fine; broken means split words, cut or overlapping text, or things off their card:
      - L47: not a bug. The tab bar shortens its labels with “…” by design, like the list subtitles.
-     - L48: Settings. From 1.5 "Hap Cilësimet" runs off the card; at 2.0 the reminder-length buttons read "1 1 2 3 6", and a switch and the "Ngarkuar" date run off the card.
+     - L48: done (2881427). Settings keeps large text on the card: labels wrap beside their switch, the link and colour rows move the link or colours to the next line, and the reminder numbers grow at most 1.3x. Albanian and German whole at 2.0.
      - L49: the About footer links are cut at 2.0.
      - L50: the prayer notification modal's save button text is cut at 2.0.
      - L51 (minor): the Tesbih instruction pill touches the screen edges at 2.0.
