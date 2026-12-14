@@ -122,7 +122,7 @@ describe('HolidaysScreen', () => {
     useHolidaysStore.setState({ loadHolidays });
     render(<HolidaysScreen />);
 
-    expect(screen.getByText('Islamic holidays not downloaded')).toBeTruthy();
+    expect(screen.getByText(/Islamic holidays could not be downloaded/)).toBeTruthy();
     expect(screen.getByText('Offline')).toBeTruthy();
     expect(screen.queryByText(/based on the Hijri calendar/)).toBeNull();
 
