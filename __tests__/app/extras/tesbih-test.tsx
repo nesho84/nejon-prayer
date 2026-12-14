@@ -25,7 +25,7 @@ jest.mock('react-native-svg', () => {
   const React = require('react');
   return {
     __esModule: true,
-    default: ({ children }: any) => React.createElement('View', { testID: 'svg' }, children),
+    default: ({ children, width }: any) => React.createElement('View', { testID: 'svg', width }, children),
     Circle: () => React.createElement('View', { testID: 'circle' }),
   };
 });
@@ -151,11 +151,13 @@ describe('TesbihScreen — layout', () => {
     setWindow(800, 400);
     render(<TesbihScreen />);
     expect(contentDirection()).toBe('row');
+    expect(screen.getByTestId('svg').props.width).toBe(280);
   });
 
   it('portrait: controls above and below the circle', () => {
     setWindow(400, 800);
     render(<TesbihScreen />);
     expect(contentDirection()).toBeUndefined();
+    expect(screen.getByTestId('svg').props.width).toBe(315);
   });
 });
