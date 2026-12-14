@@ -94,7 +94,7 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 | c3 | The Namazi guide uses text arrows (▲▼); other lists use icons. | Icons, or leave |
 | d3 | 12 theme colours are unused (`card3`, `borderCard2`, `borderCard3`, `divider3`, `iconActive`, `iconInactive`, `tab`, `tabDivider`, `tabActiveIndicator`, `highlight`, `sage`, `shadow`). They're harmless. | Remove, or keep for later |
 | d5 | The sheet header and footer are copied in several sheets. | Shared header styles in `globalStyles`, or leave |
-| E | Test advice for the 11 December suite: consolidate ~35. Missing: notification cancel and snooze, Settings actions. Done: Remove (adbd4e8, 11 removed, the fonts "scales" test kept because it pins the shipped sizes) and Improve (e9d61ad, which also covers "Prayed" while the app is open). | In progress, one part at a time |
+| E | Test advice for the 11 December suite. Missing: notification cancel and snooze, Settings actions. Done: Remove (adbd4e8, 11 removed, the fonts "scales" test kept because it pins the shipped sizes), Improve (e9d61ad, which also covers "Prayed" while the app is open) and Consolidate (c3c1a71, eight groups as tables, still 1140 tests). | In progress, one part at a time |
 
 ## Left on purpose
 
