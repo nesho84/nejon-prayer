@@ -1,6 +1,7 @@
 import { LINE_1PX } from "@/constants/styles";
 import { watchMagneticDeclination } from "@/services/locationService";
 import { useLanguageStore } from "@/store/languageStore";
+import { useThemeStore } from "@/store/themeStore";
 import { distanceKm } from "@/utils/location";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { router, useIsFocused } from 'expo-router';
@@ -36,6 +37,7 @@ export default function QiblaCompass({
 }: Props) {
     // Stores
     const tr = useLanguageStore((state) => state.tr);
+    const theme = useThemeStore((state) => state.theme);
 
     // Local state
     const isFocused = useIsFocused();
@@ -48,6 +50,12 @@ export default function QiblaCompass({
     const [isFlat, setIsFlat] = useState(true);
     const [isAligned, setIsAligned] = useState(false);
     const [hasCompass, setHasCompass] = useState(true);
+    const accuracyLabels: Record<string, string> = {
+        high: tr.labels.accuracyHigh,
+        medium: tr.labels.accuracyMedium,
+        low: tr.labels.accuracyLow,
+        unknown: tr.labels.accuracyUnknown,
+    };
 
     // Refs
     const accelRef = useRef({ x: 0, y: 0, z: 0 });
@@ -264,7 +272,7 @@ export default function QiblaCompass({
     if (!hasCompass) {
         return (
             <View style={[styles.container, { backgroundColor: bgColor }]}>
-                <Ionicons name="compass-outline" size={80} color="#ff6b6b" />
+                <Ionicons name="compass-outline" size={80} color={theme.coral} />
                 <Text style={[styles.errorSubText, { color: textColor, marginTop: 8 }]}>
                     {tr.labels.compassUnavailable}
                 </Text>
@@ -276,7 +284,7 @@ export default function QiblaCompass({
     if (!latitude || !longitude) {
         return (
             <View style={[styles.container, { backgroundColor: bgColor }]}>
-                <Ionicons name="location-outline" size={80} color="#ff6b6b" />
+                <Ionicons name="location-outline" size={80} color={theme.coral} />
                 <Text style={[styles.errorSubText, { color: textColor, marginTop: 8 }]}>
                     {tr.labels.locationOff}
                 </Text>
@@ -305,14 +313,14 @@ export default function QiblaCompass({
     const warnings = (
         <View style={isLandscape ? styles.warningsLandscape : styles.warnings}>
             {!isFlat && (
-                <View style={[styles.warning, { backgroundColor: '#ff9800' }]}>
+                <View style={[styles.warning, { backgroundColor: theme.amber }]}>
                     <Ionicons name="phone-portrait-outline" size={20} color="#fff" />
                     <Text style={styles.warningText}>{tr.labels.compassWarning1}</Text>
                 </View>
             )}
 
             {magnetometerAccuracy === 'low' && showCalibration && (
-                <View style={[styles.warning, { backgroundColor: '#f44336' }]}>
+                <View style={[styles.warning, { backgroundColor: theme.red }]}>
                     <Ionicons name="refresh" size={20} color="#fff" />
                     <Text style={styles.warningText}>{tr.labels.compassWarning2}</Text>
                     <TouchableOpacity
@@ -326,7 +334,7 @@ export default function QiblaCompass({
             )}
 
             {magnetometerAccuracy === 'medium' && (
-                <View style={[styles.warning, { backgroundColor: '#ff9800' }]}>
+                <View style={[styles.warning, { backgroundColor: theme.amber }]}>
                     <Ionicons name="magnet-outline" size={20} color="#fff" />
                     <Text style={styles.warningText}>{tr.labels.compassWarning3}</Text>
                 </View>
@@ -345,14 +353,14 @@ export default function QiblaCompass({
             <View style={[styles.compassContainer, isLandscape && styles.compassContainerLandscape]}>
                 {/* Rotating background circle */}
                 <Animated.View style={[styles.compassCircle, {
-                    borderColor: isAligned ? color : '#555',
+                    borderColor: isAligned ? color : theme.compassRing,
                     transform: [{ rotate: `${-compassHeading}deg` }]
                 }]}>
                     {/* Aligned indicator ring */}
                     {isAligned && <View style={[styles.alignedRing, { borderColor: color }]} />}
 
                     {/* Inner circle */}
-                    <View style={styles.innerCircle} />
+                    <View style={[styles.innerCircle, { borderColor: theme.compassRing2 }]} />
 
                     {/* Cardinal directions */}
                     <View style={styles.cardinals}>
@@ -397,11 +405,11 @@ export default function QiblaCompass({
                 {/* Accuracy Indicator */}
                 <View style={styles.accuracyRow}>
                     <View style={[styles.accuracyDot, {
-                        backgroundColor: magnetometerAccuracy === 'high' ? '#4CAF50' :
-                            magnetometerAccuracy === 'medium' ? '#ff9800' : '#f44336'
+                        backgroundColor: magnetometerAccuracy === 'high' ? theme.leafGreen :
+                            magnetometerAccuracy === 'medium' ? theme.amber : theme.red
                     }]} />
                     <Text style={[styles.accuracyText, { color: textColor }]}>
-                        {tr.labels.accuracy}: {magnetometerAccuracy}
+                        {tr.labels.accuracy}: {accuracyLabels[magnetometerAccuracy]}
                     </Text>
                 </View>
 
@@ -416,7 +424,7 @@ export default function QiblaCompass({
                         </View>
                     ) : (
                         <View style={[styles.alignBadge, { borderColor }]}>
-                            <Ionicons name="arrow-forward" size={18} color="#f44336" />
+                            <Ionicons name="arrow-forward" size={18} color={theme.red} />
                             <Text style={[styles.instructionText, { color: textColor }]}>
                                 {tr.labels.compasNotAligned}
                             </Text>
@@ -490,7 +498,6 @@ const styles = StyleSheet.create({
         height: 200,
         borderRadius: 100,
         borderWidth: 2,
-        borderColor: '#666', // light gray
         opacity: 0.6,
     },
     alignedRing: {
