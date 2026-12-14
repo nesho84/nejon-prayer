@@ -1,6 +1,6 @@
 # Roadmap and decisions
 
-What's next, what was decided, and what comes later. Most of it comes from the audit of 11 December 2026, which is worked through on the branch `refactor/audit-fixes`. When the audit page and this file differ, this file wins.
+What's next, what was decided, and what comes later. Most of it comes from the audit of 11 December 2026, which was worked through on the branch `refactor/audit-fixes` and merged into `develop` on 14 December 2026. When the audit page and this file differ, this file wins.
 
 ## How we work
 
@@ -13,7 +13,7 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 
 **Git**
 
-- Claude commits only when asked. During the audit, each finished fix is committed and pushed to `refactor/audit-fixes`. "Commit and push so I can review" means a new feature branch.
+- Claude commits only when asked. During the audit, each finished fix was committed and pushed to `refactor/audit-fixes`. "Commit and push so I can review" means a new feature branch.
 - Commit messages are short: `type(scope): text`. The scope names the exact module (`prayer-progress`, not `prayers`). No attribution lines.
 - Releases: a patch bump that rolls over after 9 (2.3.9 → 2.4.0), with versionCode and buildNumber +1. Make one "New Version X (code)" commit that includes package-lock's own version fields, and an annotated tag X. See [release.md](release.md).
 - Use EAS only for production builds; test builds run locally (`npx expo run:android`). The developer runs long builds (prebuild, gradle, release) in their own terminal.
@@ -54,7 +54,7 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 - `develop` has unreleased work since then: the Ramazani hub (countdown header, tips, voluntary fasts, iftar duas), the Ramadan card on Home, holiday date settings, days in a row and month arrows in prayer progress, more celebration milestones, copy and share in Namazi+, and the debug ads toggle.
 
 **The audit branch:**
-- `refactor/audit-fixes` was branched from `develop` at e6be8a5. Everything is pushed; nothing is merged yet.
+- `refactor/audit-fixes` was branched from `develop` at e6be8a5 and merged into `develop` on 14 December 2026 (d5ca122).
 - Critical 1 of 1, High 5 of 5 and Medium 10 of 10 are done. Low: 32 are done, L28 is parked, and L11, L12 and L43 are left on purpose.
 
 ### Next, in order
