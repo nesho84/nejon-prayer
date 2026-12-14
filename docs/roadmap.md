@@ -65,16 +65,11 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 2. **The open decisions** below.
 3. **L40, the Extras pass:** done (14 Dec 2026). Tesbih in landscape now has the circle beside the controls, as Qibla does (1a573f4). Its findings:
    - L44: done (5f306c9). Copying or sharing a second item no longer clears its label early; a new tap cancels the old timer.
-   - Large text (L45, L46, L48–L51): parked, see below. L47, the tab bar "…", is not a bug.
    - Passed: landscape on the other screens, Supporter offline, German at 1.3, 40 fast Tesbih taps counted exactly, a triple tap opens one screen.
 4. **Release 2.4.3 (63):** a new build, not an OTA. Only when the developer says.
 
 ### Parked, start only when named
 
-- **Large text, a future feature only for the screens that look bad** (parked 14 Dec 2026, the developer's call: it kept adding complexity):
-  - Findings: L45 the Rekat table, L46 the Home countdown card, L48 Settings, L49 the About footer, L50 every modal sheet footer (one shared `modalButton` style with a fixed height), L51 the Tesbih pill.
-  - Two fixes were made and reverted; they stay in history: fbf3a54 (table, 1.3x cap) and 2881427 (Settings wraps).
-  - Learned: wrapping is fine; broken means split words, cut or overlapping text, or things off their card. Cap only short labels in fixed slots (`maxFontSizeMultiplier`) and let the rest wrap. No shrink-to-fit, no app-wide cap. Check German at 2.0 (long compound words). German keeps "Pflicht".
 - **A review for H7-type flaws:**
   - This is code reading, not re-testing. For each fix that saves a value or skips work because of one, ask which other states it can meet: offline, location off, fresh install, killed. Also ask which other fixes it can meet.
   - First: H1/H7 (`fetchedCountry`), C1 (the cancel reads ids) and L6 (`pendingIds`).
@@ -149,3 +144,7 @@ The audit, 11–13 December 2026, on `refactor/audit-fixes`:
 - **H5, monthly history summary:** the prayer history keeps 403 days (`KEEP_DAYS`). The summary has to ship before the first days are deleted, about 13 months after the release with days in a row.
 - **iOS:** native notification sounds (`.caf` files, the `@TODO (iOS)` notes in `sounds.ts` and `notificationsService.ts`), Supporter purchases, the App Store id in `links.ts`, and a check that the rounded section cards keep their shadow.
 - **Calculation preferences:** let the user choose the method, the latitude adjustment and other settings (`@TODO` in `prayersService.ts`).
+- **Large system text:** many people raise the phone's font size, and some screens then look broken: words split mid-word, text is cut or overlaps, or things run off their card.
+  - Seen at font size 1.5–2.0: the Rekat table, the Home countdown card, Settings (rows with a link or switch, the reminder numbers, the "Ngarkuar" date), the About footer links, the footer buttons of every modal sheet (one shared `modalButton` style with a fixed height) and the Tesbih instruction pill in portrait.
+  - Fix only the screens that look bad. Wrapping onto more lines is fine, and the tab bar's "…" is built in.
+  - From a first try (fbf3a54 table, 2881427 Settings, both reverted, kept in history): cap only short labels in fixed slots (`maxFontSizeMultiplier`) and let the rest wrap; no shrink-to-fit, no app-wide cap; check German at 2.0 (long compound words); German keeps "Pflicht".
