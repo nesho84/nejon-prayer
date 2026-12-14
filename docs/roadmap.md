@@ -55,7 +55,7 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 
 **The audit branch:**
 - `refactor/audit-fixes` was branched from `develop` at e6be8a5. Everything is pushed; nothing is merged yet.
-- Critical 1 of 1, High 5 of 5 and Medium 10 of 10 are done. Low: 31 are done and 5 are open.
+- Critical 1 of 1, High 5 of 5 and Medium 10 of 10 are done. Low: 32 are done, 3 are open, and L12 is left on purpose.
 
 ### Next, in order
 
@@ -82,9 +82,7 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 | Item | What | Options |
 | --- | --- | --- |
 | L11 | In December, Festat Islame opens on a long list of past, pale dates. | Open at the next holiday, or leave |
-| L12 | The Albanian Namazi guide has 60 texts, other languages 91. The missing ones are optional fields that stay hidden when empty. | Write the 31 texts, or confirm it's on purpose |
 | L28 | Some Qibla states can't be shown on demand: no compass sensor, and the three warnings. | Debug previews like the existing ones, or leave |
-| L30 | The large `WarningNotice` doesn't look like something is wrong: a gold box, grey text, no icon. | A warning icon and a stronger title on all three screens, only on the surah screen, or leave |
 | L43 | On 1 January the prayer times sheet can't go back to 31 December. | Allow 31 December on 1 January, or leave |
 
 ## Left on purpose
@@ -93,6 +91,7 @@ Things a review may flag as wrong, unused, repeated or unfinished, but that stay
 
 | What | Why it stays |
 | --- | --- |
+| Albanian has fewer texts in Namazet tjera (L12: 60, other languages 91) | The missing ones are optional fields that stay hidden when empty. Decided 13 and 14 December 2026. |
 | English words in the app: Light/Dark/System, off/short/min, "Ayah" when sharing, the About links, the time-zone name | Decided 13 December 2026: only the onboarding was translated (M8). The Qibla accuracy was translated later (c1, 14 December 2026). |
 | The 3-line cap on the compact `WarningNotice` | The strip above the prayers must not grow. Long texts are shortened instead; never raise `numberOfLines`. |
 | An azan volume of 10% for new users | Intended. |
@@ -127,7 +126,7 @@ The audit, 11–13 December 2026, on `refactor/audit-fixes`:
 | Critical | C1 a crash on start for phones upgraded from Android 15 or older to 16 |
 | High | H1 wrong prayer method after an offline setup; H2 calendar showed another day's times on fast taps; H3 one surah's translation under another; H6 the Qibla in landscape, true north, averaging, no-sensor message; H7 the country lost after an offline location update |
 | Medium | M2 alarms lost after a force-stop (Android 14 and older); M3 Settings error never cleared; M4 Quran offline; M5 Arabic stuck on an old error; M6 location warning stays after a refresh; M7 screen-reader labels; M8 the onboarding in English; M9 Quran search; M12 refresh with location off; M13 an older download overwrote a newer location |
-| Low | L2–L8, L13, L15, L18, L19, L21–L27, L29 the shared error screen restyled (bordered card, tinted icon and button, theme colours, button only with an action), L31, L33–L36, L38 (these docs), L39, L41, L42, L52 Qibla uses the shared error screen |
+| Low | L2–L8, L13, L15, L18, L19, L21–L27, L29 the shared error screen restyled (bordered card, tinted icon and button, theme colours, button only with an action), L31, L33–L36, L38 (these docs), L39, L41, L42, L30 the warning notices: icon box, one text without a title, "downloaded" wording, centered chips, aligned button icons; L52 Qibla uses the shared error screen |
 | Tests (E) | Remove (adbd4e8, 11 removed; the fonts "scales" test kept because it pins the shipped sizes); Improve (e9d61ad, incl. "Prayed" while the app is open); Consolidate (c3c1a71, eight groups as tables); Missing (c344c36: snooze, notification tap, Settings notifications switch and reset). 1145 tests |
 | Design (C) | c1 Qibla: theme colours with the same look, clearer Albanian warnings, the accuracy translated; c2 the notification sheet selects like Quran settings (dark fill, gold border and text); c3 Namazi guide: chevron icons, the surah text in an inset panel, green dots |
 | Cleanups | d1 alerts that could never show; d2 the Extras link branch; d4 a commented-out link; d6 one distance function; d7 duplicate types; d8 the unused `selectBannerVisible` (Tasker keeps its copy); d9–d10 out-of-date README and CLAUDE.md |
