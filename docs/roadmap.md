@@ -92,7 +92,6 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 | c1 | The Qibla screen uses fixed colours and its own style. | Move it to theme colours, or leave |
 | c2 | Selected chips look different in Quran settings, Tesbih and the notification sheet. | One chip style, or leave |
 | c3 | The Namazi guide uses text arrows (▲▼); other lists use icons. | Icons, or leave |
-| d5 | The sheet header and footer are copied in several sheets. | Shared header styles in `globalStyles`, or leave |
 | E | Test advice for the 11 December suite. Missing: notification cancel and snooze, Settings actions. Done: Remove (adbd4e8, 11 removed, the fonts "scales" test kept because it pins the shipped sizes), Improve (e9d61ad, which also covers "Prayed" while the app is open) and Consolidate (c3c1a71, eight groups as tables, still 1140 tests). | In progress, one part at a time |
 
 ## Left on purpose
@@ -112,7 +111,6 @@ Things a review may flag as wrong, unused, repeated or unfinished, but that stay
 | `ModalSheet`'s `closeIcon`, which no caller turns on | Removed from the audit by the developer. |
 | The `reset-project` script | Expo's default project command. |
 | A debug toggle that fakes travel (L32) | Dropped: the debug strip toggle and the tests already cover it. |
-| `selectBannerVisible` | Shared ads code; Tasker uses it. |
 | Every try/catch with `console.error` in the Settings and onboarding handlers | Decided with d1: they read better, even where nothing can throw today. |
 | One GPS attempt without internet (~33 s), not a longer wait | L4/L35: a longer wait undid L4, and without internet no times can be downloaded anyway. The warning text says it. |
 | One GPS attempt, no retry in `getUserLocation`'s catch | The retry (ask the permission again, try GPS again) was added on 9 January 2026 (75c596f, Expo SDK 54) because the first try often failed right after "Allow"; L4 removed it. Checked on 13 December 2026: 20 "Allow" rounds on Android 17 (phone) and Android 13 (emulator), in the onboarding and Settings, all found the position on the first try. The only failure found (indoors, mobile data only, location just turned on) failed on the retry too, so the retry would only delay the error from ~35 s to ~70 s. If "fails right after Allow" is ever reported again: retry only after a fast failure. |
@@ -120,6 +118,7 @@ Things a review may flag as wrong, unused, repeated or unfinished, but that stay
 | Night holidays (Miraxh, Berat, Kadr) as the API gives them; no "Start of the Three Holy Months" | Decided 11 December 2026. Only Regaib is calculated. |
 | Large system text cuts the sheet footer on small screens | Dropped: large text cuts things in the whole app, not only there. |
 | Quote hours are random | By design. |
+| Sheet header and footer styles copied in each sheet (d5) | Removed from the audit by the developer. |
 | Theme colours no screen uses yet (`card3`, `borderCard2`, `borderCard3`, `divider3`, `iconActive`, `iconInactive`, `tab`, `tabDivider`, `tabActiveIndicator`, `highlight`, `sage`, `shadow`) | By design (d3, removed from the audit 14 December 2026). |
 | Known holes of L6 and C1 | Accepted, no extra code: L6 can show a second quote when quotes are turned off and on the same day after the quote; C1 can't read a reminder that is pending during an Android upgrade. |
 | Supporter: a failed Play query never revokes the entitlement | Play is the source of truth; an error is not an answer. |
@@ -137,7 +136,7 @@ The audit, 11–13 December 2026, on `refactor/audit-fixes`:
 | High | H1 wrong prayer method after an offline setup; H2 calendar showed another day's times on fast taps; H3 one surah's translation under another; H6 the Qibla in landscape, true north, averaging, no-sensor message; H7 the country lost after an offline location update |
 | Medium | M2 alarms lost after a force-stop (Android 14 and older); M3 Settings error never cleared; M4 Quran offline; M5 Arabic stuck on an old error; M6 location warning stays after a refresh; M7 screen-reader labels; M8 the onboarding in English; M9 Quran search; M12 refresh with location off; M13 an older download overwrote a newer location |
 | Low | L2–L8, L13, L15, L18, L21–L27, L31, L33–L36, L38 (these docs), L39, L41, L42 |
-| Cleanups | d1 alerts that could never show; d2 the Extras link branch; d4 a commented-out link; d6 one distance function; d7 duplicate types; d9–d10 out-of-date README and CLAUDE.md |
+| Cleanups | d1 alerts that could never show; d2 the Extras link branch; d4 a commented-out link; d6 one distance function; d7 duplicate types; d8 the unused `selectBannerVisible` (Tasker keeps its copy); d9–d10 out-of-date README and CLAUDE.md |
 
 ## Future features
 
