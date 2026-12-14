@@ -37,27 +37,17 @@ describe('CelebrationFx', () => {
     expect(screen.getAllByText('⭐')).toHaveLength(5);
   });
 
-  it('renders the rain variant without crashing', () => {
-    const { toJSON } = render(<CelebrationFx variant="rain" />);
+  // Rain dots and rise bubbles carry no text; with no variant one is picked at random
+  it.each([
+    ['rain', true],
+    ['burst', false],
+    ['rise', true],
+    [undefined, false],
+  ] as const)('renders the %s variant', (variant, textless) => {
+    const { toJSON } = render(<CelebrationFx variant={variant} />);
     expect(toJSON()).toBeTruthy();
-    // rain dots carry no text
-    expect(screen.queryByText('✨')).toBeNull();
-  });
-
-  it('renders the burst variant without crashing', () => {
-    const { toJSON } = render(<CelebrationFx variant="burst" />);
-    expect(toJSON()).toBeTruthy();
-  });
-
-  it('renders the rise variant without crashing', () => {
-    const { toJSON } = render(<CelebrationFx variant="rise" />);
-    expect(toJSON()).toBeTruthy();
-    // rise bubbles carry no text
-    expect(screen.queryByText('✨')).toBeNull();
-  });
-
-  it('renders a valid variant when none is provided', () => {
-    const { toJSON } = render(<CelebrationFx />);
-    expect(toJSON()).toBeTruthy();
+    if (textless) {
+      expect(screen.queryByText('✨')).toBeNull();
+    }
   });
 });

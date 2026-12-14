@@ -120,11 +120,6 @@ describe('canShowStoreReview', () => {
     expect(canShowStoreReview()).toBe(true);
   });
 
-  it('never shows on iOS', () => {
-    Object.defineProperty(Platform, 'OS', { value: 'ios', writable: true, configurable: true });
-    expect(canShowStoreReview()).toBe(false);
-  });
-
   it('cannot show within 7 days of "Later", and can after', () => {
     useAutoModalsStore.setState({ storeReviewNextShowAt: NOW + DAY_MS });
     expect(canShowStoreReview()).toBe(false);
@@ -132,13 +127,12 @@ describe('canShowStoreReview', () => {
     expect(canShowStoreReview()).toBe(true);
   });
 
-  it('never shows once done', () => {
-    useAutoModalsStore.setState({ storeReviewDone: true });
-    expect(canShowStoreReview()).toBe(false);
-  });
-
-  it('cannot show while another modal is open', () => {
-    useModalStore.setState({ visible: true });
+  it.each([
+    ['on iOS', () => Object.defineProperty(Platform, 'OS', { value: 'ios', writable: true, configurable: true })],
+    ['once done', () => useAutoModalsStore.setState({ storeReviewDone: true })],
+    ['while another modal is open', () => useModalStore.setState({ visible: true })],
+  ])('never shows %s', (_case, setup) => {
+    setup();
     expect(canShowStoreReview()).toBe(false);
   });
 

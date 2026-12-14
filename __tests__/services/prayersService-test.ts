@@ -19,28 +19,16 @@ function makeAladhanResponse(dateStr: string, timings: Record<string, string>) {
 const VALID_LOCATION: Cords = { latitude: 48.2, longitude: 16.37 };
 
 describe('getMethodForCountry', () => {
-  it('returns 13 for Turkey (Diyanet)', () => {
-    expect(getMethodForCountry('TR')).toBe(13);
-  });
-
-  it('returns 5 for Egypt', () => {
-    expect(getMethodForCountry('EG')).toBe(5);
-  });
-
-  it('returns 2 for USA (ISNA)', () => {
-    expect(getMethodForCountry('US')).toBe(2);
-  });
-
-  it('returns 4 for Saudi Arabia (Umm Al-Qura)', () => {
-    expect(getMethodForCountry('SA')).toBe(4);
-  });
-
-  it('returns 3 (MWL fallback) for an unknown country code', () => {
-    expect(getMethodForCountry('XX')).toBe(3);
-  });
-
-  it('returns 3 (MWL fallback) for an empty string', () => {
-    expect(getMethodForCountry('')).toBe(3);
+  // 13 Diyanet, 5 Egypt, 2 ISNA, 4 Umm Al-Qura, 3 MWL fallback
+  it.each([
+    ['TR', 13],
+    ['EG', 5],
+    ['US', 2],
+    ['SA', 4],
+    ['XX', 3],
+    ['', 3],
+  ])('returns the method for country "%s" (%i)', (country, method) => {
+    expect(getMethodForCountry(country)).toBe(method);
   });
 });
 

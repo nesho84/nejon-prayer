@@ -128,16 +128,13 @@ describe('TesbihScreen', () => {
     expect(useTesbihStore.getState().laps).toBe(0);
   });
 
-  it('increments totalCount when plus button is pressed', () => {
+  it.each([
+    ['plus', 11],
+    ['minus', 9],
+  ])('changes totalCount when the %s button is pressed', (icon, total) => {
     render(<TesbihScreen />);
-    fireEvent.press(screen.getByTestId('icon-plus'));
-    expect(useTesbihStore.getState().totalCount).toBe(11);
-  });
-
-  it('decrements totalCount when minus button is pressed', () => {
-    render(<TesbihScreen />);
-    fireEvent.press(screen.getByTestId('icon-minus'));
-    expect(useTesbihStore.getState().totalCount).toBe(9);
+    fireEvent.press(screen.getByTestId(`icon-${icon}`));
+    expect(useTesbihStore.getState().totalCount).toBe(total);
   });
 });
 

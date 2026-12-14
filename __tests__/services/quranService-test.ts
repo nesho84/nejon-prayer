@@ -45,16 +45,12 @@ describe('fetchAyahsFromApi', () => {
 });
 
 describe('QURAN_TEXT_EDITIONS', () => {
-  it('has an English sahih edition', () => {
-    expect(QURAN_TEXT_EDITIONS.en.sahih).toBe('en.sahih');
-  });
-
-  it('has a Turkish diyanet edition', () => {
-    expect(QURAN_TEXT_EDITIONS.tr.diyanet).toBe('tr.diyanet');
-  });
-
-  it('has a German bubenheim edition', () => {
-    expect(QURAN_TEXT_EDITIONS.de.bubenheim).toBe('de.bubenheim');
+  it.each([
+    ['English', QURAN_TEXT_EDITIONS.en.sahih, 'en.sahih'],
+    ['Turkish', QURAN_TEXT_EDITIONS.tr.diyanet, 'tr.diyanet'],
+    ['German', QURAN_TEXT_EDITIONS.de.bubenheim, 'de.bubenheim'],
+  ])('has the %s edition', (_language, edition, id) => {
+    expect(edition).toBe(id);
   });
 });
 
