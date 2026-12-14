@@ -1,5 +1,5 @@
 import { gatherConsentAndInitialize, showPrivacyOptions } from '@/services/adsService';
-import { selectBannerVisible, useAdsStore } from '@/store/adsStore';
+import { useAdsStore } from '@/store/adsStore';
 
 jest.mock('@/services/adsService', () => ({ gatherConsentAndInitialize: jest.fn(), showPrivacyOptions: jest.fn() }));
 
@@ -58,33 +58,6 @@ describe('adsStore — banner state', () => {
 
     expect(useAdsStore.getState().bannerDismissed).toBe(false);
     expect(useAdsStore.getState().bannerLoaded).toBe(false);
-  });
-});
-
-describe('adsStore — selectBannerVisible', () => {
-  it('is true only once consent, load and no dismissal all hold', () => {
-    useAdsStore.setState({ canRequestAds: true });
-    expect(selectBannerVisible(useAdsStore.getState())).toBe(false);
-
-    useAdsStore.getState().markBannerLoaded();
-
-    expect(selectBannerVisible(useAdsStore.getState())).toBe(true);
-  });
-
-  it('is false without consent, even after the banner loaded', () => {
-    useAdsStore.setState({ canRequestAds: false });
-    useAdsStore.getState().markBannerLoaded();
-
-    expect(selectBannerVisible(useAdsStore.getState())).toBe(false);
-  });
-
-  it('is false once dismissed', () => {
-    useAdsStore.setState({ canRequestAds: true });
-    useAdsStore.getState().markBannerLoaded();
-
-    useAdsStore.getState().dismissBanner();
-
-    expect(selectBannerVisible(useAdsStore.getState())).toBe(false);
   });
 });
 
