@@ -55,7 +55,7 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 
 **The audit branch:**
 - `refactor/audit-fixes` was branched from `develop` at e6be8a5. Everything is pushed; nothing is merged yet.
-- Critical 1 of 1, High 5 of 5 and Medium 10 of 10 are done. Low: 32 are done, 3 are open, and L12 is left on purpose.
+- Critical 1 of 1, High 5 of 5 and Medium 10 of 10 are done. Low: 32 are done, 1 is open, and L11, L12 and L43 are left on purpose.
 
 ### Next, in order
 
@@ -81,9 +81,7 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 
 | Item | What | Options |
 | --- | --- | --- |
-| L11 | In December, Festat Islame opens on a long list of past, pale dates. | Open at the next holiday, or leave |
 | L28 | Some Qibla states can't be shown on demand: no compass sensor, and the three warnings. | Debug previews like the existing ones, or leave |
-| L43 | On 1 January the prayer times sheet can't go back to 31 December. | Allow 31 December on 1 January, or leave |
 
 ## Left on purpose
 
@@ -92,6 +90,8 @@ Things a review may flag as wrong, unused, repeated or unfinished, but that stay
 | What | Why it stays |
 | --- | --- |
 | Albanian has fewer texts in Namazet tjera (L12: 60, other languages 91) | The missing ones are optional fields that stay hidden when empty. Decided 13 and 14 December 2026. |
+| Festat Islame always opens on the current year, so in December the list is all past dates (L11) | Decided 14 December 2026. Opening on the next holiday's year was built and undone: too complicated for what it gives. |
+| On 1 January the prayer times sheet can't go back to 31 December (L43) | Decided 14 December 2026. Only the sheet is limited: Home marks only today, and a notification's "Done" after midnight still marks 31 December. Opening 31 December would need last year's times, which the new year's download replaces. |
 | English words in the app: Light/Dark/System, off/short/min, "Ayah" when sharing, the About links, the time-zone name | Decided 13 December 2026: only the onboarding was translated (M8). The Qibla accuracy was translated later (c1, 14 December 2026). |
 | The 3-line cap on the compact `WarningNotice` | The strip above the prayers must not grow. Long texts are shortened instead; never raise `numberOfLines`. |
 | An azan volume of 10% for new users | Intended. |
