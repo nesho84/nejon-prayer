@@ -279,7 +279,14 @@ function FeedbackForm({ startAtThanks }: { startAtThanks: boolean }) {
   // Question steps
   // ------------------------------------------------------------
   const question = FEEDBACK_QUESTIONS[questionIndex];
-  const hint = question.type === "multi" ? feedbackTr.multiHint : question.type === "rating" ? null : feedbackTr.optionalHint;
+  // Hint per question type; the rating has none
+  const hintByType: Record<FeedbackQuestion["type"], string | null> = {
+    rating: null,
+    multi: feedbackTr.multiHint,
+    single: feedbackTr.optionalHint,
+    text: feedbackTr.optionalHint,
+  };
+  const hint = hintByType[question.type];
   const nextLabel = isLastQuestion ? feedbackTr.submit : feedbackTr.next;
   const nextIcon = isLastQuestion ? "send-outline" : "chevron-forward";
 

@@ -57,6 +57,17 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
   // ------------------------------------------------------------
   // Renders a single day cell
   // ------------------------------------------------------------
+  // Future days faintest, then days outside the shown month
+  const getCellOpacity = (isFuture: boolean, isOutsideMonth: boolean) => {
+    if (isFuture) {
+      return 0.25;
+    }
+    if (isOutsideMonth) {
+      return 0.35;
+    }
+    return 0.8;
+  };
+
   const renderDayCell = (
     dateKey: string,
     dateNumber: number,
@@ -83,7 +94,7 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
     const barColor = isPast ? barColorByCount[count] : theme.placeholder;
     const borderColor = isToday ? theme.accent2 : theme.borderCard;
     const fractionColor = isToday ? theme.accent2 : theme.text2;
-    const cellOpacity = isFuture ? 0.25 : isOutsideMonth ? 0.35 : 0.8;
+    const cellOpacity = getCellOpacity(isFuture, isOutsideMonth);
     const dateNumColor = isToday ? theme.accent2 : theme.placeholder;
 
     const cellContent = (
