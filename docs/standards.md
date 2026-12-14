@@ -30,7 +30,8 @@ How the parts work together is in [architecture.md](architecture.md), testing in
 - File order: imports, types, component, `StyleSheet.create` at the bottom.
 - Inside a component: stores, local state, refs, effects and handlers, early returns, render.
 - Read stores one value at a time: `useThemeStore((state) => state.theme)`.
-- Always use braces on `if`. Don't chain ternaries; use a helper with early returns or a lookup table.
+- New code uses braces on `if`. The older one-line guards (`if (!x) return;`) stay as they are; don't rewrite them only to add braces.
+- Don't chain ternaries; use a helper with early returns or a lookup table.
 - No throwaway locals (a `let` that is set once and returned, a boolean that only renames another).
 - Comments are short and explain why.
 - `PrayersList` stays its own memoised component, because Home redraws every second.
