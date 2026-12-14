@@ -74,8 +74,9 @@ What's next, what was decided, and what comes later. Most of it comes from the a
   - Then: M2 (`plannedThisStart`), M13/L25 (the location-changed drop), M12 (`forceDownload`) and M3 (skipping the cancel on `deviceSettingsError`).
 - **The 2-minute buffer in `getTriggerTime`:**
   - It moves any prayer less than 2 minutes away to tomorrow on every replan, so a replan just before a prayer loses that day's notification.
-  - Idea: inside the 2 minutes, leave that prayer's trigger untouched.
-  - Edge cases to design first: the prayer turned off or its offset changed inside the window, and Android 14 or older after a force-stop.
+  - Idea: inside the 2 minutes, leave that prayer's trigger untouched (not cancelled, not recreated). Already fired: its repeat is tomorrow, no duplicate. Not fired yet: it still fires today.
+  - Designed 14 Dec 2026: nothing waiting for it (fresh install, Android 14 or older after a force-stop) → plan it for today as usual; turned off inside the window → cancel as usual; offset or sound changed inside the window → that one firing keeps the old setting, the next replan applies the new one. All in `notificationsService.ts` plus tests; same on Android and iOS.
+  - The Friday reminder has the same buffer (L34): weekly, so leave it unless asked.
 - **L28, debug previews for states that can only be forced in code:** Qibla (no compass sensor, the three warnings), Settings "Could not read the device settings", Festat Islame without dates, the Quran tab without surahs, and the surah screen without translations. Home without prayer times already has a debug switch.
 
 ## Open decisions
