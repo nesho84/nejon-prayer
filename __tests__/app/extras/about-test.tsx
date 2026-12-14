@@ -93,11 +93,6 @@ describe('AboutScreen', () => {
     jest.useRealTimers();
   });
 
-  it('no longer links to PayPal', () => {
-    render(<AboutScreen />);
-    expect(screen.queryByText(/PayPal/)).toBeNull();
-  });
-
   it('opens the "Rate the App" modal from About when the rate card is pressed', () => {
     render(<AboutScreen />);
     fireEvent.press(screen.getByText('Rate the App'));

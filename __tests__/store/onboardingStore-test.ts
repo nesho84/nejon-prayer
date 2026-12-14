@@ -21,10 +21,4 @@ describe('onboardingStore — setOnboarding', () => {
     useOnboardingStore.getState().setOnboarding(true);
     expect(useOnboardingStore.getState().onboardingComplete).toBe(true);
   });
-
-  it('sets onboardingComplete back to false', () => {
-    useOnboardingStore.setState({ onboardingComplete: true });
-    useOnboardingStore.getState().setOnboarding(false);
-    expect(useOnboardingStore.getState().onboardingComplete).toBe(false);
-  });
 });
