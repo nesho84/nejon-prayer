@@ -4,7 +4,7 @@ import { useTesbihStore } from '@/store/tesbihStore';
 import { useThemeStore } from '@/store/themeStore';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
-import { Vibration } from 'react-native';
+import { Dimensions, ScrollView, StyleSheet, Vibration } from 'react-native';
 
 jest.mock('@/store/storage', () => ({
   mmkvStorage: { getItem: jest.fn(() => null), setItem: jest.fn(), removeItem: jest.fn() },
@@ -138,5 +138,27 @@ describe('TesbihScreen', () => {
     render(<TesbihScreen />);
     fireEvent.press(screen.getByTestId('icon-minus'));
     expect(useTesbihStore.getState().totalCount).toBe(9);
+  });
+});
+
+describe('TesbihScreen — layout', () => {
+  const setWindow = (width: number, height: number) => {
+    jest.spyOn(Dimensions, 'get').mockReturnValue({ width, height, scale: 1, fontScale: 1 });
+  };
+  const contentDirection = () =>
+    StyleSheet.flatten(screen.UNSAFE_getByType(ScrollView).props.contentContainerStyle).flexDirection;
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('landscape: circle beside the controls, so it fits without scrolling', () => {
+    setWindow(800, 400);
+    render(<TesbihScreen />);
+    expect(contentDirection()).toBe('row');
+  });
+
+  it('portrait: controls above and below the circle', () => {
+    setWindow(400, 800);
+    render(<TesbihScreen />);
+    expect(contentDirection()).toBeUndefined();
   });
 });
