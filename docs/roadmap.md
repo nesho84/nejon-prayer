@@ -55,7 +55,7 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 
 **The audit branch:**
 - `refactor/audit-fixes` was branched from `develop` at e6be8a5. Everything is pushed; nothing is merged yet.
-- Critical 1 of 1, High 5 of 5 and Medium 10 of 10 are done. Low: 29 are done and 7 are open.
+- Critical 1 of 1, High 5 of 5 and Medium 10 of 10 are done. Low: 31 are done and 5 are open.
 
 ### Next, in order
 
@@ -84,8 +84,6 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 | L11 | In December, Festat Islame opens on a long list of past, pale dates. | Open at the next holiday, or leave |
 | L12 | The Albanian Namazi guide has 60 texts, other languages 91. The missing ones are optional fields that stay hidden when empty. | Write the 31 texts, or confirm it's on purpose |
 | L28 | Some Qibla states can't be shown on demand: no compass sensor, and the three warnings. | Debug previews like the existing ones, or leave |
-| L29 | `AppError` (Quran tab, surah screen, Settings) uses a plain icon and a solid button; the other retry places use cards and tinted buttons. Its default colours are hard-coded (`#FF3B30`, `#007AFF`). | Restyle it to match, with theme colours |
-| L52 | The Qibla screen repeats `AppError` instead of using it: "no location" (with a button) and "no compass sensor" (without one; `AppError` always shows its button). | Make the `AppError` button optional and use it on both, together with L29, or leave |
 | L30 | The large `WarningNotice` doesn't look like something is wrong: a gold box, grey text, no icon. | A warning icon and a stronger title on all three screens, only on the surah screen, or leave |
 | L43 | On 1 January the prayer times sheet can't go back to 31 December. | Allow 31 December on 1 January, or leave |
 
@@ -129,7 +127,7 @@ The audit, 11–13 December 2026, on `refactor/audit-fixes`:
 | Critical | C1 a crash on start for phones upgraded from Android 15 or older to 16 |
 | High | H1 wrong prayer method after an offline setup; H2 calendar showed another day's times on fast taps; H3 one surah's translation under another; H6 the Qibla in landscape, true north, averaging, no-sensor message; H7 the country lost after an offline location update |
 | Medium | M2 alarms lost after a force-stop (Android 14 and older); M3 Settings error never cleared; M4 Quran offline; M5 Arabic stuck on an old error; M6 location warning stays after a refresh; M7 screen-reader labels; M8 the onboarding in English; M9 Quran search; M12 refresh with location off; M13 an older download overwrote a newer location |
-| Low | L2–L8, L13, L15, L18, L19, L21–L27, L31, L33–L36, L38 (these docs), L39, L41, L42 |
+| Low | L2–L8, L13, L15, L18, L19, L21–L27, L29 the shared error screen restyled (bordered card, tinted icon and button, theme colours, button only with an action), L31, L33–L36, L38 (these docs), L39, L41, L42, L52 Qibla uses the shared error screen |
 | Tests (E) | Remove (adbd4e8, 11 removed; the fonts "scales" test kept because it pins the shipped sizes); Improve (e9d61ad, incl. "Prayed" while the app is open); Consolidate (c3c1a71, eight groups as tables); Missing (c344c36: snooze, notification tap, Settings notifications switch and reset). 1145 tests |
 | Design (C) | c1 Qibla: theme colours with the same look, clearer Albanian warnings, the accuracy translated; c2 the notification sheet selects like Quran settings (dark fill, gold border and text); c3 Namazi guide: chevron icons, the surah text in an inset panel, green dots |
 | Cleanups | d1 alerts that could never show; d2 the Extras link branch; d4 a commented-out link; d6 one distance function; d7 duplicate types; d8 the unused `selectBannerVisible` (Tasker keeps its copy); d9–d10 out-of-date README and CLAUDE.md |

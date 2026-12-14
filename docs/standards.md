@@ -63,7 +63,7 @@ How the parts work together is in [architecture.md](architecture.md), testing in
 - **Handlers keep their `try/catch`** with a `console.error`, even where nothing can throw today.
   - Show an alert only for a failure that can really happen.
   - Don't add guards for cases that can't happen today.
-- **Use `AppLoading`, `AppError` and `WarningNotice`** for loading, errors and warnings. Every error needs a way out (Retry, Back, Settings).
+- **Use `AppLoading`, `AppError` and `WarningNotice`** for loading, errors and warnings. Every error the user can fix needs a way out (Retry, Back, Settings); without `onPress` `AppError` shows no button (no compass sensor).
 
 ## 7. Navigation
 
