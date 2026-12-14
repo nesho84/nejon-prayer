@@ -37,7 +37,7 @@ const mockTheme = {
 } as any;
 
 const mockTr = {
-  buttons: { copy: 'Copy', copied: 'Copied', share: 'Share', shared: 'Shared' },
+  buttons: { copy: 'Copy', share: 'Share' },
 } as any;
 
 beforeEach(() => {
@@ -91,7 +91,17 @@ describe('NamaziPlusScreen', () => {
       fireEvent.press(screen.getByText('Copy'));
     });
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith(`${first.name}\n\n${firstBody}`);
-    expect(screen.getByText('Copied')).toBeTruthy();
+  });
+
+  it('keeps the Copy label after copying', async () => {
+    render(<NamaziPlusScreen />);
+    fireEvent.press(screen.getByText(prayerNames[0]));
+    const copyCount = screen.getAllByText('Copy').length;
+    await act(async () => {
+      fireEvent.press(screen.getAllByText('Copy')[0]);
+    });
+    act(() => jest.advanceTimersByTime(10000));
+    expect(screen.getAllByText('Copy')).toHaveLength(copyCount);
   });
 
   it('shares the open prayer with its fields', async () => {

@@ -1,10 +1,14 @@
+import AppError from "@/components/AppError";
 import { LINE_1PX } from "@/constants/styles";
+import { watchMagneticDeclination } from "@/services/locationService";
 import { useLanguageStore } from "@/store/languageStore";
+import { useThemeStore } from "@/store/themeStore";
+import { distanceKm } from "@/utils/location";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { router, useIsFocused } from 'expo-router';
-import { Accelerometer, Magnetometer } from 'expo-sensors';
+import { Accelerometer, DeviceMotion, Magnetometer } from 'expo-sensors';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, StyleSheet, Text, TouchableOpacity, Vibration, View } from 'react-native';
+import { Animated, Dimensions, Platform, StyleSheet, Text, TouchableOpacity, useWindowDimensions, Vibration, View } from 'react-native';
 
 interface Props {
     loading: boolean;
@@ -34,35 +38,31 @@ export default function QiblaCompass({
 }: Props) {
     // Stores
     const tr = useLanguageStore((state) => state.tr);
+    const theme = useThemeStore((state) => state.theme);
 
     // Local state
     const isFocused = useIsFocused();
+    const { width, height } = useWindowDimensions();
+    const isLandscape = width > height;
     const [compassHeading, setCompassHeading] = useState(0);
     const [magnetometerAccuracy, setMagnetometerAccuracy] = useState('unknown');
     const [showCalibration, setShowCalibration] = useState(false);
     const [distanceToKaaba, setDistanceToKaaba] = useState(0);
     const [isFlat, setIsFlat] = useState(true);
     const [isAligned, setIsAligned] = useState(false);
+    const [hasCompass, setHasCompass] = useState(true);
+    const accuracyLabels: Record<string, string> = {
+        high: tr.labels.accuracyHigh,
+        medium: tr.labels.accuracyMedium,
+        low: tr.labels.accuracyLow,
+        unknown: tr.labels.accuracyUnknown,
+    };
 
     // Refs
     const accelRef = useRef({ x: 0, y: 0, z: 0 });
     const headingHistoryRef = useRef<number[]>([]);
-
-    // ------------------------------------------------------------
-    // Calculate distance using Haversine formula
-    // ------------------------------------------------------------
-    const calculateDistance = (lat1: number, lng1: number, lat2: number, lng2: number) => {
-        const toRad = (deg: number) => (deg * Math.PI) / 180;
-        const R = 6371; // Earth's radius in km
-
-        const dLat = toRad(lat2 - lat1);
-        const dLng = toRad(lng2 - lng1);
-        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-            Math.sin(dLng / 2) * Math.sin(dLng / 2);
-        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        return R * c;
-    };
+    const screenRotationRef = useRef(0);
+    const declinationRef = useRef(0);
 
     // ------------------------------------------------------------
     // Calculate Qibla direction (bearing from user to Kaaba)
@@ -99,8 +99,11 @@ export default function QiblaCompass({
         if (headingHistoryRef.current.length > MAX_HISTORY) {
             headingHistoryRef.current.shift();
         }
-        const sum = headingHistoryRef.current.reduce((a, b) => a + b, 0);
-        return sum / headingHistoryRef.current.length;
+        // Average as angles: 359° and 1° give 0°, not 180°
+        const toRad = (deg: number) => (deg * Math.PI) / 180;
+        const sin = headingHistoryRef.current.reduce((a, b) => a + Math.sin(toRad(b)), 0);
+        const cos = headingHistoryRef.current.reduce((a, b) => a + Math.cos(toRad(b)), 0);
+        return (Math.atan2(sin, cos) * (180 / Math.PI) + 360) % 360;
     };
 
     // ------------------------------------------------------------
@@ -108,7 +111,7 @@ export default function QiblaCompass({
     // ------------------------------------------------------------
     useEffect(() => {
         if (latitude && longitude) {
-            const dist = calculateDistance(latitude, longitude, KAABA_LAT, KAABA_LNG);
+            const dist = distanceKm({ latitude, longitude }, { latitude: KAABA_LAT, longitude: KAABA_LNG });
             // Intentional: store computed distance when coordinates change.
             // eslint-disable-next-line react-hooks/set-state-in-effect
             setDistanceToKaaba(Math.round(dist));
@@ -132,6 +135,48 @@ export default function QiblaCompass({
     }, [isFocused]);
 
     // ------------------------------------------------------------
+    // Track the screen rotation (0, 90, 180, -90) so the heading follows the top of the screen
+    // ------------------------------------------------------------
+    useEffect(() => {
+        if (!isFocused) return;
+
+        DeviceMotion.setUpdateInterval(500);
+        const sub = DeviceMotion.addListener(({ orientation }) => {
+            if (Platform.OS !== 'ios') {
+                screenRotationRef.current = orientation;
+                return;
+            }
+            // iOS gives how the phone is held: opposite sign, and 0 while it lies flat
+            const { width, height } = Dimensions.get('window');
+            if (width < height) {
+                screenRotationRef.current = 0;
+            } else if (orientation === 90 || orientation === -90) {
+                screenRotationRef.current = -orientation;
+            }
+        });
+
+        return () => sub.remove();
+    }, [isFocused]);
+
+    // ------------------------------------------------------------
+    // Correct magnetic north to true north (stays magnetic until the phone knows its position)
+    // ------------------------------------------------------------
+    useEffect(() => {
+        if (!isFocused) return;
+
+        let sub: { remove: () => void } | null = null;
+        const subscribe = async () => {
+            sub = await watchMagneticDeclination((degrees) => {
+                declinationRef.current = degrees;
+            });
+        };
+
+        subscribe();
+
+        return () => sub?.remove();
+    }, [isFocused]);
+
+    // ------------------------------------------------------------
     // Monitor compass heading with magnetometer
     // ------------------------------------------------------------
     useEffect(() => {
@@ -140,7 +185,10 @@ export default function QiblaCompass({
         let sub: any;
         const subscribe = async () => {
             const available = await Magnetometer.isAvailableAsync();
-            if (!available) return;
+            if (!available) {
+                setHasCompass(false);
+                return;
+            }
 
             Magnetometer.setUpdateInterval(100);
             sub = Magnetometer.addListener((mag) => {
@@ -155,9 +203,8 @@ export default function QiblaCompass({
                 const Xh = mx * Math.cos(pitch) + mz * Math.sin(pitch);
                 const Yh = mx * Math.sin(roll) * Math.sin(pitch) + my * Math.cos(roll) - mz * Math.sin(roll) * Math.cos(pitch);
 
-                // heading (azimuth) in degrees, normalized 0..360
-                let heading = Math.atan2(-Xh, Yh) * (180 / Math.PI);
-                if (heading < 0) heading += 360;
+                // heading (azimuth) of the screen's top from true north: the phone's top, the screen rotation and the declination
+                const heading = (Math.atan2(-Xh, Yh) * (180 / Math.PI) + screenRotationRef.current + declinationRef.current + 720) % 360;
 
                 // smooth & set
                 setCompassHeading(smoothHeading(heading));
@@ -222,71 +269,92 @@ export default function QiblaCompass({
         );
     }
 
-    // No location set
-    if (!latitude || !longitude) {
+    // No compass sensor
+    if (!hasCompass) {
         return (
-            <View style={[styles.container, { backgroundColor: bgColor }]}>
-                <Ionicons name="location-outline" size={80} color="#ff6b6b" />
-                <Text style={[styles.errorSubText, { color: textColor, marginTop: 8 }]}>
-                    {tr.labels.locationOff}
-                </Text>
-                <TouchableOpacity
-                    style={[styles.errorButton, { backgroundColor: color }]}
-                    onPress={() => router.navigate("/(tabs)/settings")}>
-                    <Text style={styles.errorButtonText}>{tr.labels.goToSettings}</Text>
-                </TouchableOpacity>
-            </View>
+            <AppError icon="compass-outline" iconColor={theme.coral} message={tr.labels.compassUnavailable} />
         );
     }
 
-    return (
-        <View style={[styles.container, { backgroundColor: bgColor }]}>
+    // No location set
+    if (!latitude || !longitude) {
+        return (
+            <AppError
+                icon="location-outline"
+                iconColor={theme.coral}
+                message={tr.labels.locationOff}
+                buttonText={tr.labels.goToSettings}
+                buttonColor={color}
+                buttonIcon="settings-outline"
+                onPress={() => router.navigate("/(tabs)/settings")}
+            />
+        );
+    }
 
-            {/* Warning Banners */}
+    // Direction & Location Display: above the compass, or beside it in landscape
+    const headingDisplay = (
+        <>
+            <Text style={[styles.degreeText, isLandscape && styles.degreeTextLandscape, { color: isAligned ? color : textColor }]}>
+                {Math.round(compassHeading) % 360}°
+            </Text>
+            <Text style={[styles.locationText, { color: textColor }]}>
+                {timeZone || ""}
+            </Text>
+        </>
+    );
+
+    // Warning Banners: floating above the compass, or at the top of the texts in landscape
+    const warnings = (
+        <View style={isLandscape ? styles.warningsLandscape : styles.warnings}>
             {!isFlat && (
-                <View style={[styles.warning, { backgroundColor: '#ff9800' }]}>
+                <View style={[styles.warning, { backgroundColor: theme.amber }]}>
                     <Ionicons name="phone-portrait-outline" size={20} color="#fff" />
                     <Text style={styles.warningText}>{tr.labels.compassWarning1}</Text>
                 </View>
             )}
 
             {magnetometerAccuracy === 'low' && showCalibration && (
-                <View style={[styles.warning, { backgroundColor: '#f44336' }]}>
+                <View style={[styles.warning, { backgroundColor: theme.red }]}>
                     <Ionicons name="refresh" size={20} color="#fff" />
                     <Text style={styles.warningText}>{tr.labels.compassWarning2}</Text>
-                    <TouchableOpacity onPress={() => setShowCalibration(false)}>
+                    <TouchableOpacity
+                        onPress={() => setShowCalibration(false)}
+                        accessibilityRole="button"
+                        accessibilityLabel={tr.labels.a11yClose}
+                    >
                         <Ionicons name="close" size={20} color="#fff" style={{ marginLeft: 8 }} />
                     </TouchableOpacity>
                 </View>
             )}
 
             {magnetometerAccuracy === 'medium' && (
-                <View style={[styles.warning, { backgroundColor: '#ff9800' }]}>
+                <View style={[styles.warning, { backgroundColor: theme.amber }]}>
                     <Ionicons name="magnet-outline" size={20} color="#fff" />
                     <Text style={styles.warningText}>{tr.labels.compassWarning3}</Text>
                 </View>
             )}
+        </View>
+    );
 
-            {/* Direction & Location Display */}
-            <Text style={[styles.degreeText, { color: isAligned ? color : textColor }]}>
-                {Math.round(compassHeading)}°
-            </Text>
-            <Text style={[styles.locationText, { color: textColor }]}>
-                {timeZone || ""}
-            </Text>
+    return (
+        <View style={[styles.container, isLandscape && styles.containerLandscape, { backgroundColor: bgColor }]}>
+
+            {!isLandscape && warnings}
+
+            {!isLandscape && headingDisplay}
 
             {/* Compass */}
-            <View style={styles.compassContainer}>
+            <View style={[styles.compassContainer, isLandscape && styles.compassContainerLandscape]}>
                 {/* Rotating background circle */}
                 <Animated.View style={[styles.compassCircle, {
-                    borderColor: isAligned ? color : '#555',
+                    borderColor: isAligned ? color : theme.compassRing,
                     transform: [{ rotate: `${-compassHeading}deg` }]
                 }]}>
                     {/* Aligned indicator ring */}
                     {isAligned && <View style={[styles.alignedRing, { borderColor: color }]} />}
 
                     {/* Inner circle */}
-                    <View style={styles.innerCircle} />
+                    <View style={[styles.innerCircle, { borderColor: theme.compassRing2 }]} />
 
                     {/* Cardinal directions */}
                     <View style={styles.cardinals}>
@@ -308,50 +376,55 @@ export default function QiblaCompass({
                 <View style={[styles.needleDot, { backgroundColor: "#333" }]} />
             </View>
 
-            {/* Info Row */}
-            <View style={styles.infoRow}>
-                <View style={styles.infoItem}>
-                    <Ionicons name="navigate" size={20} color={color} />
-                    <Text style={[styles.infoText, { color: textColor }]}>
-                        {Math.round(qiblaDirection)}°
-                    </Text>
-                </View>
-                <View style={styles.infoItem}>
-                    <Ionicons name="map-outline" size={20} color={color} />
-                    <Text style={[styles.infoText, { color: textColor }]}>
-                        {distanceToKaaba.toLocaleString()} km
-                    </Text>
-                </View>
-            </View>
+            <View style={styles.infoColumn}>
+                {isLandscape && warnings}
+                {isLandscape && headingDisplay}
 
-            {/* Accuracy Indicator */}
-            <View style={styles.accuracyRow}>
-                <View style={[styles.accuracyDot, {
-                    backgroundColor: magnetometerAccuracy === 'high' ? '#4CAF50' :
-                        magnetometerAccuracy === 'medium' ? '#ff9800' : '#f44336'
-                }]} />
-                <Text style={[styles.accuracyText, { color: textColor }]}>
-                    {tr.labels.accuracy}: {magnetometerAccuracy}
-                </Text>
-            </View>
-
-            {/* Instruction for alignment */}
-            <View style={styles.alignBadgeContainer}>
-                {isAligned ? (
-                    <View style={[styles.alignBadge, { backgroundColor: color + '22', borderColor: color }]}>
-                        <Ionicons name="checkmark-circle" size={18} color={color} />
-                        <Text style={[styles.alignBadgeText, { color }]}>
-                            {tr.labels.compasAligned}
+                {/* Info Row */}
+                <View style={styles.infoRow}>
+                    <View style={styles.infoItem}>
+                        <Ionicons name="navigate" size={20} color={color} />
+                        <Text style={[styles.infoText, { color: textColor }]}>
+                            {Math.round(qiblaDirection) % 360}°
                         </Text>
                     </View>
-                ) : (
-                    <View style={[styles.alignBadge, { borderColor }]}>
-                        <Ionicons name="arrow-forward" size={18} color="#f44336" />
-                        <Text style={[styles.instructionText, { color: textColor }]}>
-                            {tr.labels.compasNotAligned}
+                    <View style={styles.infoItem}>
+                        <Ionicons name="map-outline" size={20} color={color} />
+                        <Text style={[styles.infoText, { color: textColor }]}>
+                            {distanceToKaaba.toLocaleString()} km
                         </Text>
                     </View>
-                )}
+                </View>
+
+                {/* Accuracy Indicator */}
+                <View style={styles.accuracyRow}>
+                    <View style={[styles.accuracyDot, {
+                        backgroundColor: magnetometerAccuracy === 'high' ? theme.leafGreen :
+                            magnetometerAccuracy === 'medium' ? theme.amber : theme.red
+                    }]} />
+                    <Text style={[styles.accuracyText, { color: textColor }]}>
+                        {tr.labels.accuracy}: {accuracyLabels[magnetometerAccuracy]}
+                    </Text>
+                </View>
+
+                {/* Instruction for alignment */}
+                <View style={styles.alignBadgeContainer}>
+                    {isAligned ? (
+                        <View style={[styles.alignBadge, { backgroundColor: color + '22', borderColor: color }]}>
+                            <Ionicons name="checkmark-circle" size={18} color={color} />
+                            <Text style={[styles.alignBadgeText, { color }]}>
+                                {tr.labels.compasAligned}
+                            </Text>
+                        </View>
+                    ) : (
+                        <View style={[styles.alignBadge, { borderColor }]}>
+                            <Ionicons name="arrow-forward" size={18} color={theme.red} />
+                            <Text style={[styles.instructionText, { color: textColor }]}>
+                                {tr.labels.compasNotAligned}
+                            </Text>
+                        </View>
+                    )}
+                </View>
             </View>
 
         </View>
@@ -366,6 +439,13 @@ const styles = StyleSheet.create({
         paddingTop: 12,
         paddingHorizontal: 24,
     },
+    containerLandscape: {
+        flexDirection: 'row',
+        gap: 48,
+    },
+    infoColumn: {
+        alignItems: 'center',
+    },
 
     // Info top
     degreeText: {
@@ -373,6 +453,9 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         marginTop: 48,
         marginBottom: 4,
+    },
+    degreeTextLandscape: {
+        marginTop: 0,
     },
     locationText: {
         fontSize: 15,
@@ -390,6 +473,9 @@ const styles = StyleSheet.create({
         marginBottom: 30,
         position: 'relative',
     },
+    compassContainerLandscape: {
+        marginBottom: 0,
+    },
     compassCircle: {
         width: 280,
         height: 280,
@@ -406,7 +492,6 @@ const styles = StyleSheet.create({
         height: 200,
         borderRadius: 100,
         borderWidth: 2,
-        borderColor: '#666', // light gray
         opacity: 0.6,
     },
     alignedRing: {
@@ -535,11 +620,18 @@ const styles = StyleSheet.create({
     },
 
     // Error / Text
-    warning: {
+    warnings: {
         position: 'absolute',
         top: 10,
         left: 20,
         right: 20,
+        zIndex: 1,
+    },
+    warningsLandscape: {
+        alignSelf: 'stretch',
+    },
+    warning: {
+        marginBottom: 8,
         padding: 12,
         borderRadius: 8,
         flexDirection: 'row',
@@ -556,22 +648,5 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: '500',
         textAlign: 'center',
-    },
-    errorButton: {
-        marginTop: 16,
-        padding: 12,
-        paddingHorizontal: 24,
-        borderRadius: 8,
-    },
-    errorButtonText: {
-        fontSize: 16,
-        fontWeight: 'bold',
-        color: '#fff',
-    },
-    errorSubText: {
-        fontSize: 14,
-        opacity: 0.7,
-        textAlign: 'center',
-        paddingHorizontal: 20,
     },
 });

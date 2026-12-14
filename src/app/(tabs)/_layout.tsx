@@ -75,10 +75,9 @@ export default function TabLayout() {
             <Tabs.Screen
                 name="extras-tab"
                 options={{
-                    title: "More",
-                    tabBarLabel: tr.labels.more,
-                    tabBarIcon: ({ focused, color, size }) =>
-                        <MaterialDesignIcons name={focused ? "apps" : "apps"} size={size} color={color} />,
+                    title: tr.labels.more,
+                    tabBarIcon: ({ color, size }) =>
+                        <MaterialDesignIcons name="apps" size={size} color={color} />,
                 }}
             />
         </Tabs>

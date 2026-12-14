@@ -4,7 +4,7 @@ import { useTesbihStore } from '@/store/tesbihStore';
 import { useThemeStore } from '@/store/themeStore';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
-import { Vibration } from 'react-native';
+import { Dimensions, ScrollView, StyleSheet, Vibration } from 'react-native';
 
 jest.mock('@/store/storage', () => ({
   mmkvStorage: { getItem: jest.fn(() => null), setItem: jest.fn(), removeItem: jest.fn() },
@@ -25,7 +25,7 @@ jest.mock('react-native-svg', () => {
   const React = require('react');
   return {
     __esModule: true,
-    default: ({ children }: any) => React.createElement('View', { testID: 'svg' }, children),
+    default: ({ children, width }: any) => React.createElement('View', { testID: 'svg', width }, children),
     Circle: () => React.createElement('View', { testID: 'circle' }),
   };
 });
@@ -128,15 +128,36 @@ describe('TesbihScreen', () => {
     expect(useTesbihStore.getState().laps).toBe(0);
   });
 
-  it('increments totalCount when plus button is pressed', () => {
+  it.each([
+    ['plus', 11],
+    ['minus', 9],
+  ])('changes totalCount when the %s button is pressed', (icon, total) => {
     render(<TesbihScreen />);
-    fireEvent.press(screen.getByTestId('icon-plus'));
-    expect(useTesbihStore.getState().totalCount).toBe(11);
+    fireEvent.press(screen.getByTestId(`icon-${icon}`));
+    expect(useTesbihStore.getState().totalCount).toBe(total);
+  });
+});
+
+describe('TesbihScreen — layout', () => {
+  const setWindow = (width: number, height: number) => {
+    jest.spyOn(Dimensions, 'get').mockReturnValue({ width, height, scale: 1, fontScale: 1 });
+  };
+  const contentDirection = () =>
+    StyleSheet.flatten(screen.UNSAFE_getByType(ScrollView).props.contentContainerStyle).flexDirection;
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('landscape: circle beside the controls, so it fits without scrolling', () => {
+    setWindow(800, 400);
+    render(<TesbihScreen />);
+    expect(contentDirection()).toBe('row');
+    expect(screen.getByTestId('svg').props.width).toBe(280);
   });
 
-  it('decrements totalCount when minus button is pressed', () => {
+  it('portrait: controls above and below the circle', () => {
+    setWindow(400, 800);
     render(<TesbihScreen />);
-    fireEvent.press(screen.getByTestId('icon-minus'));
-    expect(useTesbihStore.getState().totalCount).toBe(9);
+    expect(contentDirection()).toBeUndefined();
+    expect(screen.getByTestId('svg').props.width).toBe(315);
   });
 });

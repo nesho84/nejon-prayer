@@ -133,6 +133,8 @@ export default function HolidaysScreen() {
                             style={({ pressed }) => [globalStyles.iconButton, { marginRight: -8 }, pressed && { backgroundColor: theme.pressed }]}
                             hitSlop={HIT_SLOP_8}
                             onPress={() => router.navigate('/(modals)/holidaySettings')}
+                            accessibilityRole="button"
+                            accessibilityLabel={holidaysTr.settingsTitle}
                         >
                             <Ionicons name="settings-outline" size={24} color={theme.text2} />
                         </Pressable>
@@ -201,7 +203,6 @@ export default function HolidaysScreen() {
                         ListEmptyComponent={
                             // Dates not downloaded
                             <WarningNotice
-                                title={holidaysTr.noDates}
                                 text={holidaysTr.noDatesText}
                                 chips={[
                                     {
@@ -213,6 +214,7 @@ export default function HolidaysScreen() {
                                 buttonText={isLoading ? tr.labels.loading : tr.buttons.retry}
                                 buttonIcon={<Ionicons name="refresh" size={18} color={theme.accent} />}
                                 onPress={handleRetry}
+                                style={styles.notice}
                             />
                         }
                         ListFooterComponent={ITEMS.length > 0 ? (
@@ -270,6 +272,12 @@ const styles = StyleSheet.create({
     yearBadgeText: {
         fontSize: 15,
         fontWeight: "600",
+    },
+
+    // Empty-state notice: card spacing, not the Home strip spacing
+    notice: {
+        marginTop: 0,
+        marginHorizontal: 8,
     },
 
     // Footer card

@@ -4,6 +4,7 @@ import { SOUNDS } from "@/constants/sounds";
 import { HOLIDAYS_TR } from "@/constants/translations/holidays.tr";
 import { QUOTES_TR } from "@/constants/translations/quotes.tr";
 import { getHolidayDate } from "@/services/holidaysService";
+import { pausePlayback } from "@/services/quranAudioService";
 import { startSound, stopSound } from "@/services/soundService";
 import { HOLIDAY_CONFIG, UPCOMING_HOLIDAYS, YearlyHolidays } from "@/types/holiday.types";
 import { Language, Translations } from '@/types/language.types';
@@ -29,6 +30,7 @@ interface ScheduleParams {
   language: Language;
   tr: Translations;
   hasAlarm?: boolean;
+  pendingIds?: string[]; // waiting notifications, read before the cancel
 }
 
 const PRAYERS = MAIN_PRAYERS as PrayerType[];
@@ -49,8 +51,8 @@ const VIBRATION_CHANNEL_IDS: Record<string, string> = {
 export async function scheduleNotificationsService(params: ScheduleParams) {
   // Note: Channels created in useNotificationsSync on app load
   try {
-    // Cancel all existing notifications
-    await cancelAllNotifications();
+    // Cancel all existing notifications (remember what was still waiting)
+    params.pendingIds = await cancelAllNotifications();
 
     // Get current notification settings and set exact alarm permission (Android 12+)
     const ns = await notifee.getNotificationSettings();
@@ -162,21 +164,23 @@ export async function createNotificationCategories(tr: Translations) {
 // ------------------------------------------------------------
 // Cancel all scheduled notifications
 // ------------------------------------------------------------
-export async function cancelAllNotifications() {
-  const notifTypes = ['prayer', 'prayer-event', 'special'];
+export async function cancelAllNotifications(): Promise<string[]> {
+  // Snoozed reminders ('prayer-reminder-for-…') are kept
+  const idPrefixes = ['prayer-', 'special-', 'quote-'];
   try {
-    const scheduled = await notifee.getTriggerNotifications();
-    for (const n of scheduled) {
-      const ntype = n.notification.data?.type;
-      const notificationId = n.notification.id;
-      if (typeof ntype === 'string' && notifTypes.includes(ntype) && notificationId) {
+    // Ids only: the saved notifications can't be read after an Android upgrade
+    const ids = await notifee.getTriggerNotificationIds();
+    for (const notificationId of ids) {
+      if (idPrefixes.some((prefix) => notificationId.startsWith(prefix)) && !notificationId.startsWith('prayer-reminder-')) {
         await notifee.cancelTriggerNotification(notificationId);
       }
     }
     console.log('🔴 All existing notifications cancelled');
+    return ids;
   } catch (err) {
     console.error("❌ Failed to cancel notifications", err);
     Sentry.captureException(err);
+    return [];
   }
 }
 
@@ -440,10 +444,10 @@ async function scheduleSpecialNotifications(params: ScheduleParams) {
     // Subtract 1 hour only when anchored to a real Dhuhr time ----
     if (match) triggerTime.setTime(triggerTime.getTime() - 60 * 60 * 1000);
 
-    // Handle "already passed today" case with grace window
-    const GRACE_MS = 60 * 1000; // 1 minute tolerance
-    if (daysUntilFriday === 0 && triggerTime.getTime() < now.getTime() - GRACE_MS) {
-      // Too far in the past → schedule next week
+    // Passed or under 2 min away → next week. A past time is refused and would stop the
+    // holidays and quotes below; the buffer matches getTriggerTime (no second reminder after a resync)
+    const BUFFER_MS = 120 * 1000; // 2 min
+    if (daysUntilFriday === 0 && triggerTime.getTime() - now.getTime() <= BUFFER_MS) {
       triggerTime.setDate(triggerTime.getDate() + 7);
     }
 
@@ -583,6 +587,11 @@ async function scheduleSpecialNotifications(params: ScheduleParams) {
     const now = new Date();
     const currentHour = now.getHours();
 
+    // Today's quote already shown: it left the waiting list, while later days are still there
+    const pendingIds = params.pendingIds ?? [];
+    const shownToday = pendingIds.some((id) => id.startsWith('quote-'))
+      && !pendingIds.includes(`quote-${toDateKey(now)}`);
+
     // Shuffle all quotes but schedule only 7 — re-armed by the background sync on any delivered notification
     const DAYS_TO_SCHEDULE = 7;
 
@@ -595,6 +604,9 @@ async function scheduleSpecialNotifications(params: ScheduleParams) {
       let hour;
 
       if (i === 0) {
+        if (shownToday) {
+          continue;
+        }
         // TODAY: Try shuffled times first (for variety)
         hour = shuffledTimes.find(h => h > currentHour);
 
@@ -708,13 +720,21 @@ export async function handleNotificationEvent(
       // Actions based on notification type
       // eslint-disable-next-line eqeqeq
       if (notifType == 'prayer' || notifType == 'prayer-event') {
+        // The sound pauses a running Quran recitation, the user starts it again
+        if (sound && volume > 0) {
+          pausePlayback();
+        }
         if (sound) await startSound(sound, volume);
       }
       // prayer-reminder fires minutes after snooze — its data.volume may be stale.
       // Read fresh from notifSettings instead.
       // eslint-disable-next-line eqeqeq
       else if (notifType == 'prayer-reminder') {
-        if (sound) await startSound(sound, notifSettings?.volume ?? volume);
+        const reminderVolume = notifSettings?.volume ?? volume;
+        if (sound && reminderVolume > 0) {
+          pausePlayback();
+        }
+        if (sound) await startSound(sound, reminderVolume);
       }
       break;
 

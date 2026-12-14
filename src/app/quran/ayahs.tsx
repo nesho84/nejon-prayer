@@ -1,11 +1,12 @@
-import AppError from '@/components/AppError';
 import AppLayout from '@/components/AppLayout';
 import AppLoading from '@/components/AppLoading';
 import QuranAyahRow from '@/components/QuranAyahRow';
 import { showStoreReviewModal } from '@/components/StoreReviewModal';
+import WarningNotice from '@/components/WarningNotice';
 import { APPLE_STORE_URL, GOOGLE_PLAY_URL } from '@/constants/links';
 import { globalStyles, HIT_SLOP_8, LINE_1PX } from '@/constants/styles';
 import { canShowStoreReview } from '@/hooks/useAutoModalsSync';
+import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
 import { useLanguageStore } from '@/store/languageStore';
 import { useModalStore } from '@/store/modalStore';
 import { useQuranStore } from '@/store/quranStore';
@@ -34,6 +35,7 @@ export default function AyahsScreen() {
   const theme = useThemeStore((state) => state.theme);
   const language = useLanguageStore((state) => state.language);
   const tr = useLanguageStore((state) => state.tr);
+  const internetConnection = useDeviceSettingsStore((state) => state.internetConnection);
 
   // Quran Store
   const ayahs = useQuranStore((state) => state.ayahs);
@@ -68,6 +70,8 @@ export default function AyahsScreen() {
   const flashListRef = useRef<FlashListRef<Verse>>(null);
   const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasScrolledRef = useRef(false);
+  // Counts the Khatam once, however often its button is tapped
+  const [khatamCompleted, setKhatamCompleted] = useState(false);
   const userInteractedRef = useRef(false);
 
   // Safe area insets
@@ -85,10 +89,10 @@ export default function AyahsScreen() {
     [ayahs]);
 
   // ------------------------------------------------------------
-  // Fetch translation when ready or language changes (skipped for Arabic)
+  // Fetch translation when ready or language changes (Arabic only clears an old error)
   // ------------------------------------------------------------
   useEffect(() => {
-    if (!isQuranReady || language === "ar") return;
+    if (!isQuranReady) return;
 
     // FlashList will remount after fetch; re-enable scroll-to-last-read
     hasScrolledRef.current = false;
@@ -156,6 +160,7 @@ export default function AyahsScreen() {
         verse={item}
         translation={ayahTranslation}
         theme={theme}
+        tr={tr}
         arabicFontSize={arabicFontSize}
         translationFontSize={translationFontSize}
         arabicFontKey={arabicFontKey}
@@ -180,7 +185,7 @@ export default function AyahsScreen() {
       />
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [surahIdNum, surahNameStr, mode, theme, arabicFontSize, translationFontSize, arabicFontKey, selectedAyah, translationMap, setLastRead, setLastKhatam, favoriteAyahs, toggleAyahFavorite, isAyahFavorite]);
+  }, [surahIdNum, surahNameStr, mode, theme, tr, arabicFontSize, translationFontSize, arabicFontKey, selectedAyah, translationMap, setLastRead, setLastKhatam, favoriteAyahs, toggleAyahFavorite, isAyahFavorite]);
 
   // ------------------------------------------------------------
   // Share the Khatam celebration
@@ -208,7 +213,9 @@ export default function AyahsScreen() {
           <Pressable
             style={({ pressed }) => [styles.footerCardContent, { opacity: pressed ? 0.7 : 1 }]}
             android_ripple={{ color: theme.pressed, borderless: false }}
+            disabled={khatamCompleted}
             onPress={() => {
+              setKhatamCompleted(true);
               completeKhatam();
               const { khatamCount } = useQuranStore.getState();
               Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -320,22 +327,11 @@ export default function AyahsScreen() {
         </Pressable>
       </View>
     );
-  }, [surahIdNum, mode, theme, tr, getSurahById, setLastKhatam, completeKhatam, handleShare]);
+  }, [surahIdNum, mode, theme, tr, getSurahById, setLastKhatam, completeKhatam, handleShare, khatamCompleted]);
 
   // Loading state
   if (isLoadingAyahs) {
     return <AppLoading text={tr.labels.loading} />;
-  }
-
-  // Error state
-  if (ayahsError) {
-    return (
-      <AppError
-        message={tr.labels.quranAyahsError}
-        buttonText={tr.buttons.retry}
-        onPress={() => fetchAyahs(surahIdNum)}
-      />
-    );
   }
 
   return (
@@ -353,6 +349,8 @@ export default function AyahsScreen() {
                 hitSlop={HIT_SLOP_8}
                 disabled={isLoadingAyahs}
                 onPress={() => router.navigate('/(modals)/quranSettings')}
+                accessibilityRole="button"
+                accessibilityLabel={tr.labels.quranSettingsTitle}
               >
                 <Ionicons name="settings-outline" size={24} color={theme.text2} />
               </Pressable>
@@ -360,6 +358,26 @@ export default function AyahsScreen() {
           ),
         }}
       />
+
+      {/* Translation failed (offline): the Arabic text is local, so only this notice is shown.
+          Above the list, so scrolling to the last-read ayah can't hide it */}
+      {!!ayahsError && (
+        <View style={styles.translationNotice}>
+          <WarningNotice
+            text={tr.labels.quranAyahsError}
+            chips={[
+              {
+                icon: internetConnection ? "wifi" : "wifi-off",
+                label: internetConnection ? tr.labels.chipOnline : tr.labels.chipOffline,
+                ok: internetConnection,
+              },
+            ]}
+            buttonText={tr.buttons.retry}
+            buttonIcon={<Ionicons name="refresh" size={18} color={theme.accent} />}
+            onPress={() => fetchAyahs(surahIdNum)}
+          />
+        </View>
+      )}
 
       {/* AYAHS List */}
       <FlashList
@@ -386,6 +404,12 @@ export default function AyahsScreen() {
 }
 
 const styles = StyleSheet.create({
+  // Translation error notice (12px from the edges, like the footer card)
+  translationNotice: {
+    marginHorizontal: 5,
+    marginBottom: 12, // the list's top padding scrolls away on a jump to the last-read ayah
+  },
+
   // Khatam celebration modal
   modalIconCircle: {
     width: 64,

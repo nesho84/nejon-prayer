@@ -138,6 +138,8 @@ export default function QuranReadingCard() {
                   style={({ pressed }) => [globalStyles.iconButton, styles.resetButton, pressed && { backgroundColor: theme.pressed }]}
                   onPress={handleReset}
                   hitSlop={HIT_SLOP_8}
+                  accessibilityRole="button"
+                  accessibilityLabel={tr.labels.khatamResetTitle}
                 >
                   <Ionicons name="refresh-outline" size={18} color={theme.placeholder} />
                 </Pressable>

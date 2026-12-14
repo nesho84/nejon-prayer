@@ -72,18 +72,14 @@ describe('ExtrasTabScreen', () => {
     expect(screen.getByText('Explore Features')).toBeTruthy();
   });
 
-  it('navigates to correct route when a feature item is pressed', () => {
+  it.each([
+    ['Ablution', '/extras/abdesi'],
+    ['Beads', '/extras/tesbih'],
+  ])('navigates to its route when %s is pressed', (label, route) => {
     const { router } = require('expo-router');
     render(<ExtrasTabScreen />);
-    fireEvent.press(screen.getByText('Ablution'));
-    expect(router.navigate).toHaveBeenCalledWith('/extras/abdesi');
-  });
-
-  it('navigates to tesbih route when Beads is pressed', () => {
-    const { router } = require('expo-router');
-    render(<ExtrasTabScreen />);
-    fireEvent.press(screen.getByText('Beads'));
-    expect(router.navigate).toHaveBeenCalledWith('/extras/tesbih');
+    fireEvent.press(screen.getByText(label));
+    expect(router.navigate).toHaveBeenCalledWith(route);
   });
 });
 

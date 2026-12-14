@@ -17,7 +17,10 @@ jest.mock('@react-native-vector-icons/ionicons/static', () => {
 const mockTheme = {
   bg: '#ffffff',
   text2: '#555555',
-  white: '#ffffff',
+  card: '#f3f3f3',
+  borderCard: '#dddddd',
+  danger: '#ff0000',
+  primary: '#2563eb',
 };
 
 beforeEach(() => {
@@ -26,7 +29,7 @@ beforeEach(() => {
 
 describe('AppError', () => {
   it('renders default icon, message and button text', () => {
-    render(<AppError />);
+    render(<AppError onPress={jest.fn()} />);
     expect(screen.getByTestId('icon-alert-circle-outline')).toBeTruthy();
     expect(screen.getByText('Something went wrong.')).toBeTruthy();
     expect(screen.getByText('Try Again')).toBeTruthy();
@@ -38,6 +41,7 @@ describe('AppError', () => {
         icon="wifi-outline"
         message="No internet connection."
         buttonText="Retry"
+        onPress={jest.fn()}
       />
     );
     expect(screen.getByTestId('icon-wifi-outline')).toBeTruthy();
@@ -52,9 +56,9 @@ describe('AppError', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('does not call onPress when no handler is provided', () => {
+  it('shows no button when no handler is provided', () => {
     render(<AppError />);
-    // pressing with no onPress should not throw
-    expect(() => fireEvent.press(screen.getByText('Try Again'))).not.toThrow();
+    expect(screen.getByText('Something went wrong.')).toBeTruthy();
+    expect(screen.queryByText('Try Again')).toBeNull();
   });
 });

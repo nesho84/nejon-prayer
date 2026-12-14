@@ -1,6 +1,7 @@
 import AppCard from "@/components/AppCard";
 import AppLayout from "@/components/AppLayout";
 import { globalStyles, HIT_SLOP_8, LINE_1PX } from "@/constants/styles";
+import { HOLIDAYS_TR } from "@/constants/translations/holidays.tr";
 import { RAMAZANI_TR } from "@/constants/translations/ramazani.tr";
 import { getRamadanStatus } from "@/services/holidaysService";
 import { useHolidaysStore } from "@/store/holidaysStore";
@@ -50,14 +51,13 @@ export default function RamadanScreen() {
     const language = useLanguageStore((state) => state.language);
     const yearlyHolidays = useHolidaysStore((state) => state.yearlyHolidays);
     const ramazaniTr = RAMAZANI_TR[language] ?? RAMAZANI_TR.en;
+    const holidaysTr = HOLIDAYS_TR[language] ?? HOLIDAYS_TR.en;
 
     // Prayers store (keeps today in sync after midnight)
     const prayerTimesDate = usePrayersStore((state) => state.prayerTimesDate);
 
     // Local state
     const [expandedTipId, setExpandedTipId] = useState<number | null>(null);
-    const [copiedId, setCopiedId] = useState<number | null>(null);
-    const [sharedId, setSharedId] = useState<number | null>(null);
 
     // Safe area insets
     const insets = useSafeAreaInsets();
@@ -78,7 +78,7 @@ export default function RamadanScreen() {
     }, [ramazaniTr]);
 
     // ------------------------------------------------------------
-    // Iftar duas data; ids apart from the tips (shared copied/shared state)
+    // Iftar duas data
     // ------------------------------------------------------------
     const DUAS: DuaType[] = useMemo(() => {
         return [
@@ -146,26 +146,6 @@ export default function RamadanScreen() {
     };
 
     // ------------------------------------------------------------
-    // Share text cross-platform
-    // ------------------------------------------------------------
-    const handleShare = async (id: number, title: string, body: string) => {
-        if (await shareText(title, body)) {
-            setSharedId(id);
-            setTimeout(() => setSharedId(null), 10000);
-        }
-    };
-
-    // ------------------------------------------------------------
-    // Copy text (title + message)
-    // ------------------------------------------------------------
-    const handleCopy = async (id: number, title: string, body: string) => {
-        if (await copyText(title, body)) {
-            setCopiedId(id);
-            setTimeout(() => setCopiedId(null), 2000);
-        }
-    };
-
-    // ------------------------------------------------------------
     // Render tip row with accordion
     // ------------------------------------------------------------
     const renderTip = (tip: TipType) => {
@@ -200,22 +180,22 @@ export default function RamadanScreen() {
                         <View style={styles.actionsRow}>
                             {/* Copy button */}
                             <TouchableOpacity
-                                onPress={() => handleCopy(tip.id, ramazaniTr.tipsTitle, shareBody)}
+                                onPress={() => copyText(ramazaniTr.tipsTitle, shareBody)}
                                 style={globalStyles.actionButton}
                             >
-                                <Feather name={copiedId === tip.id ? "check" : "copy"} size={16} color={copiedId === tip.id ? theme.success : theme.actionLink} />
-                                <Text style={[globalStyles.actionText, { color: copiedId === tip.id ? theme.success : theme.actionLink }]}>
-                                    {copiedId === tip.id ? tr.buttons.copied : tr.buttons.copy}
+                                <Feather name="copy" size={16} color={theme.actionLink} />
+                                <Text style={[globalStyles.actionText, { color: theme.actionLink }]}>
+                                    {tr.buttons.copy}
                                 </Text>
                             </TouchableOpacity>
                             {/* Share button */}
                             <TouchableOpacity
-                                onPress={() => handleShare(tip.id, ramazaniTr.tipsTitle, shareBody)}
+                                onPress={() => shareText(ramazaniTr.tipsTitle, shareBody)}
                                 style={globalStyles.actionButton}
                             >
-                                <Feather name={sharedId === tip.id ? "check" : "share-2"} size={16} color={sharedId === tip.id ? theme.success : theme.actionLink} />
-                                <Text style={[globalStyles.actionText, { color: sharedId === tip.id ? theme.success : theme.actionLink }]}>
-                                    {sharedId === tip.id ? tr.buttons.shared : tr.buttons.share}
+                                <Feather name="share-2" size={16} color={theme.actionLink} />
+                                <Text style={[globalStyles.actionText, { color: theme.actionLink }]}>
+                                    {tr.buttons.share}
                                 </Text>
                             </TouchableOpacity>
                         </View>
@@ -236,6 +216,8 @@ export default function RamadanScreen() {
                             style={({ pressed }) => [globalStyles.iconButton, { marginRight: -8 }, pressed && { backgroundColor: theme.pressed }]}
                             hitSlop={HIT_SLOP_8}
                             onPress={() => router.navigate('/(modals)/holidaySettings')}
+                            accessibilityRole="button"
+                            accessibilityLabel={holidaysTr.settingsTitle}
                         >
                             <Ionicons name="settings-outline" size={24} color={theme.text2} />
                         </Pressable>
@@ -340,22 +322,22 @@ export default function RamadanScreen() {
                                     <View style={styles.actionsRow}>
                                         {/* Copy button */}
                                         <TouchableOpacity
-                                            onPress={() => handleCopy(dua.id, ramazaniTr.duaTitle, shareBody)}
+                                            onPress={() => copyText(ramazaniTr.duaTitle, shareBody)}
                                             style={globalStyles.actionButton}
                                         >
-                                            <Feather name={copiedId === dua.id ? "check" : "copy"} size={16} color={copiedId === dua.id ? theme.success : theme.actionLink} />
-                                            <Text style={[globalStyles.actionText, { color: copiedId === dua.id ? theme.success : theme.actionLink }]}>
-                                                {copiedId === dua.id ? tr.buttons.copied : tr.buttons.copy}
+                                            <Feather name="copy" size={16} color={theme.actionLink} />
+                                            <Text style={[globalStyles.actionText, { color: theme.actionLink }]}>
+                                                {tr.buttons.copy}
                                             </Text>
                                         </TouchableOpacity>
                                         {/* Share button */}
                                         <TouchableOpacity
-                                            onPress={() => handleShare(dua.id, ramazaniTr.duaTitle, shareBody)}
+                                            onPress={() => shareText(ramazaniTr.duaTitle, shareBody)}
                                             style={globalStyles.actionButton}
                                         >
-                                            <Feather name={sharedId === dua.id ? "check" : "share-2"} size={16} color={sharedId === dua.id ? theme.success : theme.actionLink} />
-                                            <Text style={[globalStyles.actionText, { color: sharedId === dua.id ? theme.success : theme.actionLink }]}>
-                                                {sharedId === dua.id ? tr.buttons.shared : tr.buttons.share}
+                                            <Feather name="share-2" size={16} color={theme.actionLink} />
+                                            <Text style={[globalStyles.actionText, { color: theme.actionLink }]}>
+                                                {tr.buttons.share}
                                             </Text>
                                         </TouchableOpacity>
                                     </View>

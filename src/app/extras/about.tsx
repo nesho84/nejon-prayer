@@ -94,6 +94,8 @@ export default function AboutScreen() {
                                 style={({ pressed }) => [globalStyles.iconButton, styles.infoIcon, pressed && { backgroundColor: theme.pressed }]}
                                 onPress={openAppInfo}
                                 hitSlop={HIT_SLOP_8}
+                                accessibilityRole="button"
+                                accessibilityLabel={tr.labels.a11yInfo}
                             >
                                 <MaterialDesignIcons name="information-outline" size={22} color={theme.text} />
                             </Pressable>

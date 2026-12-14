@@ -71,8 +71,41 @@ export default function PrayerRow({
   // Row variant
   const isCard = variant === 'card';
   // Name + time color: red while flashing locked, accent when current, else text2 (card) / text (plain); non-trackable always text2
-  const textColor = showLocked ? theme.danger : !isTrackable ? theme.text2 : isCurrent ? theme.accent : isCard ? theme.text2 : theme.text;
-  const iconColor = showLocked ? theme.danger : isTrackable && isCurrent ? theme.accent : theme.text2;
+  const getTextColor = () => {
+    if (showLocked) {
+      return theme.danger;
+    }
+    if (!isTrackable) {
+      return theme.text2;
+    }
+    if (isCurrent) {
+      return theme.accent;
+    }
+    return isCard ? theme.text2 : theme.text;
+  };
+  const textColor = getTextColor();
+
+  // Icon color: red while flashing locked, accent when current and trackable
+  const getIconColor = () => {
+    if (showLocked) {
+      return theme.danger;
+    }
+    if (isTrackable && isCurrent) {
+      return theme.accent;
+    }
+    return theme.text2;
+  };
+
+  // Card border: red while flashing locked, accent when current
+  const getCardBorderColor = () => {
+    if (showLocked) {
+      return theme.danger;
+    }
+    if (isCurrent) {
+      return theme.accentLight;
+    }
+    return theme.borderCard;
+  };
 
   // ------------------------------------------------------------
   // Tracking icon: dash (non-trackable), red lock (locked tap), empty ring, or green check.
@@ -110,7 +143,7 @@ export default function PrayerRow({
       <Text style={[styles.prayerNameText, { color: textColor }]}>
         {tr.prayers[prayerName as keyof typeof tr.prayers] || prayerName}
       </Text>
-      <PrayerIcon name={prayerName} size={TRACKING_ICON_SIZE} color={iconColor} opacity={isTrackable ? 0.7 : 1} />
+      <PrayerIcon name={prayerName} size={TRACKING_ICON_SIZE} color={getIconColor()} opacity={isTrackable ? 0.7 : 1} />
 
       {/* Xhumaja badge — Fridays only */}
       {isTrackable && prayerName === 'Dhuhr' && isFriday && (
@@ -145,7 +178,7 @@ export default function PrayerRow({
       isCard && styles.cardRow,
       isCard && {
         backgroundColor: isCurrent ? theme.accentLight : theme.card,
-        borderColor: showLocked ? theme.danger : isCurrent ? theme.accentLight : theme.borderCard,
+        borderColor: getCardBorderColor(),
       },
     ]}>
 
@@ -162,6 +195,8 @@ export default function PrayerRow({
           activeOpacity={0.3}
           hitSlop={8}
           onPress={isLocked ? handleLockedPress : onTrackingPress}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: isPrayed }} // no `disabled`: it would block the locked tap that flashes red
         >
           {rowContent}
         </TouchableOpacity>
@@ -180,6 +215,8 @@ export default function PrayerRow({
           activeOpacity={0.3}
           hitSlop={8}
           onPress={onNotifIconPress}
+          accessibilityRole="button"
+          accessibilityLabel={`${tr.labels.notificationSettings}: ${tr.prayers[prayerName as keyof typeof tr.prayers] || prayerName}`}
         >
           <View style={[styles.notifIcon, { backgroundColor: theme.surfaceBg }]}>
             {renderNotifIcon()}

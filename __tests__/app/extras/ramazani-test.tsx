@@ -61,7 +61,7 @@ const mockTheme = {
 } as any;
 
 const mockTr = {
-  buttons: { copy: 'Copy', copied: 'Copied', share: 'Share' },
+  buttons: { copy: 'Copy', share: 'Share' },
   labels: { localeDate: 'en-GB', days: 'days' },
 } as any;
 
@@ -192,7 +192,19 @@ describe('RamadanScreen', () => {
     expect(Clipboard.setStringAsync).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the Copy label after copying', async () => {
+    render(<RamadanScreen />);
+    const copyCount = screen.getAllByText('Copy').length;
+    await act(async () => {
+      fireEvent.press(screen.getAllByText('Copy')[0]);
+    });
+    act(() => jest.advanceTimersByTime(10000));
+    expect(screen.getAllByText('Copy')).toHaveLength(copyCount);
+  });
+
   it('shares a tip under the card title, with its title and description', async () => {
+    // Past the share lock of the share test before
+    jest.useFakeTimers({ now: Date.now() + 2000 });
     const { Share } = require('react-native');
     Share.share = jest.fn(() => Promise.resolve({ action: Share.sharedAction }));
     render(<RamadanScreen />);

@@ -27,26 +27,19 @@ describe('getMonthRows', () => {
     getMonthRows(JAN_15_2024).forEach(row => expect(row).toHaveLength(7));
   });
 
-  it('first item is the current month since Jan 2024 starts on Monday', () => {
-    expect(getMonthRows(JAN_15_2024)[0][0].isPrevMonth).toBe(false); // Jan 1 2024 is a Monday, no padding
-  });
-
   it('contains 31 current-month day entries for January', () => {
     const dayEntries = getMonthRows(JAN_15_2024).flat().filter(item => !item.isPrevMonth && !item.isNextMonth);
     expect(dayEntries).toHaveLength(31);
   });
 
-  it('has leading padding when month starts on a non-Monday', () => {
-    // March 2024 starts on Friday (offset = 4)
-    const rows = getMonthRows(new Date(2024, 2, 1));
-    expect(rows[0][0].isPrevMonth).toBe(true);
-    expect(rows.flat().filter(item => item.isPrevMonth)).toHaveLength(4);
-  });
-
-  it('has 6 leading padding cells when month starts on Sunday', () => {
-    // September 2024 starts on Sunday (offset = 6)
-    const rows = getMonthRows(new Date(2024, 8, 1));
-    expect(rows.flat().filter(item => item.isPrevMonth)).toHaveLength(6);
+  it.each([
+    ['Monday (Jan 2024)', JAN_15_2024, 0],
+    ['Friday (Mar 2024)', new Date(2024, 2, 1), 4],
+    ['Sunday (Sep 2024)', new Date(2024, 8, 1), 6],
+  ])('pads the start of a month that begins on %s', (_start, date, leading) => {
+    const rows = getMonthRows(date);
+    expect(rows[0][0].isPrevMonth).toBe(leading > 0);
+    expect(rows.flat().filter(item => item.isPrevMonth)).toHaveLength(leading);
   });
 
   it('first current-month day entry has date 1', () => {

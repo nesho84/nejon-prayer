@@ -1,4 +1,6 @@
 import OnboardingScreen from '@/app/(onboarding)/onboarding';
+import { GLOBAL_TR } from '@/constants/translations/global.tr';
+import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
 import { useLanguageStore } from '@/store/languageStore';
 import { useOnboardingStore } from '@/store/onboardingStore';
 import { useThemeStore } from '@/store/themeStore';
@@ -55,8 +57,9 @@ const mockTheme = {
 
 beforeEach(() => {
   useThemeStore.setState({ theme: mockTheme, resolvedTheme: 'light' as any });
-  useLanguageStore.setState({ language: 'en' as any });
+  useLanguageStore.setState({ language: 'en' as any, tr: GLOBAL_TR.en });
   useOnboardingStore.setState({ onboardingComplete: false } as any);
+  useDeviceSettingsStore.setState({ locationServices: false, locationPermission: false });
   jest.clearAllMocks();
 });
 
@@ -68,13 +71,37 @@ describe('OnboardingScreen', () => {
     expect(screen.getByText('Next')).toBeTruthy();
   });
 
+  it('shows the chosen language on every step', async () => {
+    useLanguageStore.getState().setLanguage('sq');
+    render(<OnboardingScreen />);
+    expect(screen.getByText('Zgjidh gjuhën')).toBeTruthy();
+    fireEvent.press(screen.getByText('Vazhdo'));
+    await waitFor(() => {
+      expect(screen.getByText('Aktivizo qasjen e lokacionit')).toBeTruthy();
+    });
+  });
+
   it('advances to step 2 when Next is pressed', async () => {
     render(<OnboardingScreen />);
     fireEvent.press(screen.getByText('Next'));
     await waitFor(() => {
-      expect(screen.getByText('Enable Location')).toBeTruthy();
+      expect(screen.getByText('Enable Location Access')).toBeTruthy();
       expect(screen.getByText('Allow Location')).toBeTruthy();
     });
+  });
+
+  it.each([
+    ['location on and the app allowed', true, true, true, 'Continue'],
+    ['location on but the app not allowed yet', true, false, false, 'Allow Location'],
+    ['location off but the app allowed', false, true, false, 'Allow Location'],
+    ['location off and the app not allowed', false, false, false, 'Allow Location'],
+  ])('step 2 with %s', async (_case, locationServices, locationPermission, showsBadge, button) => {
+    useDeviceSettingsStore.setState({ locationServices, locationPermission });
+    render(<OnboardingScreen />);
+    fireEvent.press(screen.getByText('Next'));
+    await waitFor(() => screen.getByText('Enable Location Access'));
+    expect(screen.queryByText('Location on') !== null).toBe(showsBadge);
+    expect(screen.getByText(button)).toBeTruthy();
   });
 
   it('advances to step 3 when Allow Location is pressed', async () => {
@@ -83,7 +110,7 @@ describe('OnboardingScreen', () => {
     await waitFor(() => screen.getByText('Allow Location'));
     fireEvent.press(screen.getByText('Allow Location'));
     await waitFor(() => {
-      expect(screen.getByText('Stay Updated')).toBeTruthy();
+      expect(screen.getByText('Never miss a reminder')).toBeTruthy();
       expect(screen.getByText('Notifications')).toBeTruthy();
       expect(screen.getByText('Finish')).toBeTruthy();
     });

@@ -1,5 +1,5 @@
 import { PRAYERS_API_URL } from '@/constants/links';
-import { AppLocation } from '@/types/location.types';
+import { Cords } from '@/types/location.types';
 import { ALL_PRAYERS, PrayerTimes, YearlyPrayerTimes } from '@/types/prayer.types';
 
 interface AladhanTimings {
@@ -120,7 +120,7 @@ export function getMethodForCountry(countryCode: string | null | undefined): num
 // Fetch a full year of prayer times from aladhan.com — once per year, on first app
 // start and on location change. Returns a flat { "YYYY-MM-DD": PrayerTimes } map.
 // ------------------------------------------------------------
-export async function getYearlyPrayerTimes(location: AppLocation, year: number, countryCode: string): Promise<YearlyPrayerTimes> {
+export async function getYearlyPrayerTimes(location: Cords, year: number, countryCode: string): Promise<YearlyPrayerTimes> {
     const { latitude, longitude } = location;
 
     // Validate coordinates

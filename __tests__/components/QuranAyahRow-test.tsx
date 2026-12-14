@@ -18,6 +18,7 @@ const mockTheme = {
   accentLight: '#e0f0ff', accent: '#007AFF', text2: '#555', text: '#111',
   divider: '#eee', card: '#fff', bg: '#fff',
 } as any;
+const mockTr = { labels: { a11yBookmark: 'Bookmark' }, buttons: { share: 'Share', copy: 'Copy' } } as any;
 
 const baseProps = {
   surahId: 2,
@@ -25,6 +26,7 @@ const baseProps = {
   verse: { id: 5, text: 'بِسْمِ اللَّهِ', transliteration: 'Bismillah' },
   translation: 'In the name of Allah',
   theme: mockTheme,
+  tr: mockTr,
   arabicFontSize: 24,
   translationFontSize: 14,
   arabicFontKey: 'system' as const,

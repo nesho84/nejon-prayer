@@ -167,6 +167,14 @@ describe('openStoreListing', () => {
 });
 
 describe('shareText', () => {
+  // Each test starts after the previous one's share lock ended
+  let now = 0;
+  beforeEach(() => {
+    now += 2000;
+    jest.useFakeTimers({ now });
+  });
+  afterEach(() => jest.useRealTimers());
+
   it('shares a "title\\n\\nbody" message and returns true when shared', async () => {
     mockShare.mockResolvedValue({ action: Share.sharedAction });
 
@@ -211,6 +219,18 @@ describe('shareText', () => {
     mockShare.mockRejectedValue(new Error('share failed'));
 
     expect(await shareText('Title', 'Body')).toBe(false);
+  });
+
+  it('opens one share window for fast repeated taps', async () => {
+    mockShare.mockResolvedValue({ action: Share.sharedAction });
+
+    await Promise.all([shareText('Title', 'Body'), shareText('Title', 'Body'), shareText('Title', 'Body')]);
+    expect(mockShare).toHaveBeenCalledTimes(1);
+
+    // A second later sharing works again
+    jest.advanceTimersByTime(1000);
+    await shareText('Title', 'Body');
+    expect(mockShare).toHaveBeenCalledTimes(2);
   });
 });
 

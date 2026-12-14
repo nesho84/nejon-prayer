@@ -52,9 +52,13 @@ const QuranSurahRow = React.memo(({
 
     if (hasError) return <MaterialDesignIcons name="reload-alert" size={34} color={theme.danger} />;
 
+    if (hasFinished) {
+      return <Ionicons name="reload-circle" size={34} color={isActive ? theme.accent : theme.text2} />;
+    }
+
     return (
       <Ionicons
-        name={hasFinished ? "reload-circle" : (isPlaying ? "pause-circle" : "play-circle")}
+        name={isPlaying ? "pause-circle" : "play-circle"}
         size={34}
         color={isActive ? theme.accent : theme.text2}
       />
@@ -136,6 +140,8 @@ const QuranSurahRow = React.memo(({
             <TouchableOpacity
               style={styles.playerButton}
               onPress={() => onStop(surah)}
+              accessibilityRole="button"
+              accessibilityLabel={`${tr.labels.a11yStop}: ${surah.transliteration}`}
             >
               <Ionicons
                 name="stop-circle"
@@ -150,6 +156,8 @@ const QuranSurahRow = React.memo(({
             style={styles.playerButton}
             onPress={() => onPlayPauseReplay(surah)}
             disabled={isBufferingActive}
+            accessibilityRole="button"
+            accessibilityLabel={`${isPlaying && !hasFinished && !hasError ? tr.labels.a11yPause : tr.labels.a11yPlay}: ${surah.transliteration}`}
           >
             {playButtonIcon()}
           </TouchableOpacity>

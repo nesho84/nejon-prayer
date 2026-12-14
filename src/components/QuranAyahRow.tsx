@@ -1,6 +1,7 @@
 import { getQuranFont, QuranFontKey } from "@/constants/fonts";
 import { globalStyles, HIT_SLOP_8, LINE_1PX } from "@/constants/styles";
 import { Verse } from '@/types/quran.types';
+import { Translations } from "@/types/language.types";
 import { ThemeColors } from "@/types/theme.types";
 import { copyText, shareText } from "@/utils/system";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
@@ -13,6 +14,7 @@ interface Props {
   verse: Verse;               // Arabic — always from local JSON
   translation: string | null; // User language — from API, null if Arabic
   theme: ThemeColors;
+  tr: Translations;
   arabicFontSize: number;
   translationFontSize: number;
   arabicFontKey: QuranFontKey;
@@ -29,6 +31,7 @@ const QuranAyahRow = React.memo(({
   verse,
   translation,
   theme,
+  tr,
   arabicFontSize,
   translationFontSize,
   arabicFontKey,
@@ -87,6 +90,8 @@ const QuranAyahRow = React.memo(({
               style={({ pressed }) => [globalStyles.iconButton, pressed && { backgroundColor: theme.pressed }]}
               hitSlop={HIT_SLOP_8}
               onPress={handleShare}
+              accessibilityRole="button"
+              accessibilityLabel={tr.buttons.share}
             >
               <Ionicons name="share-social-outline" size={22} color={theme.accent} />
             </Pressable>
@@ -95,6 +100,8 @@ const QuranAyahRow = React.memo(({
               style={({ pressed }) => [globalStyles.iconButton, pressed && { backgroundColor: theme.pressed }]}
               hitSlop={HIT_SLOP_8}
               onPress={handleCopy}
+              accessibilityRole="button"
+              accessibilityLabel={tr.buttons.copy}
             >
               <Ionicons name="copy-outline" size={22} color={theme.accent} />
             </Pressable>
@@ -103,6 +110,9 @@ const QuranAyahRow = React.memo(({
               style={({ pressed }) => [globalStyles.iconButton, pressed && { backgroundColor: theme.pressed }]}
               hitSlop={HIT_SLOP_8}
               onPress={onToggleAyahFavorite}
+              accessibilityRole="togglebutton"
+              accessibilityLabel={tr.labels.a11yBookmark}
+              accessibilityState={{ checked: isAyahFavorited }}
             >
               <Ionicons
                 name={isAyahFavorited ? "bookmark" : "bookmark-outline"}

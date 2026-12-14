@@ -11,7 +11,7 @@ jest.mock('react-native-svg', () => {
   return {
     __esModule: true,
     default: ({ children }: any) => React.createElement('View', { testID: 'svg' }, children),
-    Circle: () => React.createElement('View', { testID: 'circle' }),
+    Circle: (props: any) => React.createElement('View', { testID: 'circle', ...props }),
   };
 });
 jest.mock('@react-native-vector-icons/ionicons/static', () => {
@@ -64,8 +64,13 @@ describe('PrayerCountdownCard', () => {
     expect(toJSON()).toBeNull();
   });
 
-  it('renders SVG circle', () => {
-    render(<PrayerCountdownCard {...baseProps} />);
-    expect(screen.getByTestId('svg')).toBeTruthy();
+  it('fills the ring by the time passed, with a small gap left at the end', () => {
+    const { rerender } = render(<PrayerCountdownCard {...baseProps} />);
+    // [0] is the background ring, [1] the progress ring
+    const ring = () => screen.getAllByTestId('circle')[1].props;
+    expect(ring().strokeDashoffset).toBeCloseTo(ring().strokeDasharray * (9015 / 18000));
+
+    rerender(<PrayerCountdownCard {...baseProps} remainingSeconds={0} />);
+    expect(ring().strokeDashoffset).toBe(ring().strokeWidth);
   });
 });

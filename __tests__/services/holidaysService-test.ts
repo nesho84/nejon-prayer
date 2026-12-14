@@ -283,9 +283,10 @@ describe('getYearlyHolidays', () => {
     expect(holidays.hijri_new_year).toEqual(['2026-01-02', '2027-06-06']);
   });
 
-  it('throws when every Hijri-year fetch fails', async () => {
+  // The real error lets the store skip Sentry for a dropped connection
+  it('throws the real error when every Hijri-year fetch fails', async () => {
     mockFetchRouting({ prev: 'reject', cur: 'reject', next: 'reject', afterNext: 'reject' });
-    await expect(getYearlyHolidays()).rejects.toThrow('All Hijri-year holiday fetches failed');
+    await expect(getYearlyHolidays()).rejects.toThrow('prev fail');
   });
 
   it('dedupes the same holiday date returned by overlapping Hijri-year fetches', async () => {

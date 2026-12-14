@@ -2,6 +2,12 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Docs
+
+`docs/` holds the project documents: `roadmap.md` (how we work, next steps, open decisions, and
+**Left on purpose**: check it before proposing a change), `architecture.md`, `standards.md`,
+`testing.md` and `release.md`. Keep them current in the same change.
+
 ## Critical: Design system
 
 For any UI or new-feature work, read `.claude/skills/nejon-design/SKILL.md` first.
@@ -28,7 +34,7 @@ npx expo prebuild --clean                    # regenerate android/ after native 
 
 Native modules (`react-native-mmkv`, `react-native-notify-kit`, `react-native-nitro-modules`,
 sensors) **do not work in Expo Go** — use the dev client.
-See `README.md` for the full build/EAS/OTA/Sentry workflow.
+See `docs/release.md` for the full build/EAS/OTA/Sentry workflow.
 
 ### Quran audio (expo-audio)
 
@@ -78,7 +84,7 @@ audio after ~3 min in background.
 ## Architecture
 
 Detailed architecture (stores table, sync-hook responsibilities, external APIs, prayer-method
-selection, notification types) lives in `README.md` under "Architecture" — read it before
+selection, notification types) lives in `docs/architecture.md` — read it before
 making cross-cutting changes. Key points to internalize:
 
 - **Routing** is Expo Router (file-based). `src/app/_layout.tsx` gates the app behind
@@ -102,7 +108,7 @@ making cross-cutting changes. Key points to internalize:
 - **Supporter / Play Billing (Android only):** the entitlement lives in `supporterStore`; Play is
   the source of truth and a failed Play query must never revoke it. `src/services/billingService.ts`
   is the only file that may import `expo-iap` (generic, no product ids); the permanent Play Console
-  product ids live in `src/constants/supporter.ts`. See README "Supporter (Google Play Billing)".
+  product ids live in `src/constants/supporter.ts`. See `docs/architecture.md` "Supporter (Google Play Billing)".
 
 - **`index.ts`** registers the background handler that runs when the app is killed:
   `notifee.onBackgroundEvent` (notification delivery → `syncNotificationsInBackground`,
@@ -114,7 +120,7 @@ making cross-cutting changes. Key points to internalize:
   per feature and language (en/de/fr/sq/bs/mk/tr/ar). Supported: English, German, French, Albanian,
   Bosnian, Macedonian, Turkish, Arabic.
 
-- **`src/debug/notificationsTests.ts`** duplicates the notification payload shapes built in
+- **`src/debug/debugNotifs.ts`** duplicates the notification payload shapes built in
   `src/services/notificationsService.ts` (used by the debug panel to fire test notifications).
   It is **not** imported by or derived from that file — the two are hand-kept in sync. Any change
   to a notification's `data`/`android`/`ios` payload (channels, categories, actions, fields) must
@@ -140,7 +146,7 @@ making cross-cutting changes. Key points to internalize:
 
 Before calling a rename/removal done, `grep` the **whole repo** for every removed/renamed
 symbol, string, or id (not just the file you were editing) — this codebase has more than one
-place that duplicates a payload/shape by hand (see `notificationsTests.ts` above), and a
+place that duplicates a payload/shape by hand (see `debugNotifs.ts` above), and a
 same-directory or even same-file check will miss those siblings.
 
 ## Testing

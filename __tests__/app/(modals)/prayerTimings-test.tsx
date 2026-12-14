@@ -3,12 +3,15 @@ import { showStoreReviewModal } from '@/components/StoreReviewModal';
 import { canShowStoreReview } from '@/hooks/useAutoModalsSync';
 import { useLanguageStore } from '@/store/languageStore';
 import { useLocationStore } from '@/store/locationStore';
+import { getYearlyPrayerTimes } from '@/services/prayersService';
+import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
 import { usePrayersStore } from '@/store/prayersStore';
 import { usePrayersTrackingStore } from '@/store/prayersTrackingStore';
 import { useThemeStore } from '@/store/themeStore';
 import { toDateKey } from '@/utils/datetime';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
+import { ActivityIndicator } from 'react-native';
 
 jest.mock('@/components/StoreReviewModal', () => ({ showStoreReviewModal: jest.fn() }));
 jest.mock('@/hooks/useAutoModalsSync', () => ({ canShowStoreReview: jest.fn(() => true) }));
@@ -45,6 +48,10 @@ jest.mock('@react-native-vector-icons/ionicons/static', () => {
   const React = require('react');
   return { Ionicons: ({ name }: any) => React.createElement('View', { testID: `icon-${name}` }) };
 });
+jest.mock('@react-native-vector-icons/material-design-icons/static', () => {
+  const React = require('react');
+  return { MaterialDesignIcons: ({ name }: any) => React.createElement('View', { testID: `icon-${name}` }) };
+});
 jest.mock('@react-native-community/datetimepicker', () => () => null);
 jest.mock('expo-router', () => ({
   useLocalSearchParams: jest.fn(() => ({})),
@@ -80,20 +87,26 @@ const mockPrayerTimes = {
   Asr: '16:45', Maghrib: '19:30', Isha: '21:00',
 };
 
+// Every date the tests open: today and the fixed dates of the fake-timer tests
+const mockYearlyTimes = () =>
+  Object.fromEntries(
+    [toDateKey(), '2026-05-27', '2026-05-28'].map((key) => [key, mockPrayerTimes])
+  ) as any;
+
 const mockLocation = { lat: 51.5, lng: -0.1, city: 'London' } as any;
 
 // Real actions captured before any test spies on them — those spies outlive their tests
 const realMarkPrayed = usePrayersTrackingStore.getState().markPrayed;
 const realUnmarkPrayed = usePrayersTrackingStore.getState().unmarkPrayed;
+const realRetryPrayerTimes = usePrayersStore.getState().retryPrayerTimes;
 
 beforeEach(() => {
   useThemeStore.setState({ theme: mockTheme, resolvedTheme: 'light' as any });
   useLanguageStore.setState({ tr: mockTr, language: 'en' as any });
   useLocationStore.setState({ location: mockLocation, timeZone: { location: 'London', zoneName: 'Europe/London', offset: '+00:00' } as any });
   usePrayersTrackingStore.setState({ tracking: {} } as any);
+  usePrayersStore.setState({ yearlyPrayerTimes: mockYearlyTimes() } as any);
   jest.clearAllMocks();
-  jest.spyOn(usePrayersStore.getState(), 'getPrayerTimesForDate')
-    .mockResolvedValue(mockPrayerTimes as any);
 });
 
 describe('PrayerTimingsScreen', () => {
@@ -129,25 +142,6 @@ describe('PrayerTimingsScreen', () => {
     expect(screen.getByText('Europe/London • +00:00')).toBeTruthy();
   });
 
-  it('navigating back one day fetches prayer times for yesterday', async () => {
-    const getPrayerTimesForDate = jest.spyOn(usePrayersStore.getState(), 'getPrayerTimesForDate')
-      .mockResolvedValue(mockPrayerTimes as any);
-
-    render(<PrayerTimingsScreen />);
-    await waitFor(() => expect(screen.getByText('Fajr')).toBeTruthy());
-
-    await act(async () => {
-      fireEvent.press(screen.getByTestId('icon-chevron-back'));
-    });
-
-    await waitFor(() => {
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
-      const expectedKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
-      expect(getPrayerTimesForDate).toHaveBeenCalledWith(expectedKey);
-    });
-  });
-
   // Yesterday's date key — navigating back one day makes every trackable prayer "past" (no time-of-day flakiness)
   const yesterdayKey = () => {
     const d = new Date();
@@ -156,6 +150,8 @@ describe('PrayerTimingsScreen', () => {
   };
 
   it('marking a past-day prayer calls markPrayed (calendar source) and fires a Medium haptic', async () => {
+    jest.useFakeTimers({ advanceTimers: true });
+    jest.setSystemTime(new Date('2026-05-28T12:00:00')); // fixed day, so yesterday is always in the same year
     const markPrayed = jest.spyOn(usePrayersTrackingStore.getState(), 'markPrayed').mockResolvedValue(false as any);
 
     render(<PrayerTimingsScreen />);
@@ -167,9 +163,12 @@ describe('PrayerTimingsScreen', () => {
 
     expect(markPrayed).toHaveBeenCalledWith('Fajr', yesterdayKey(), 'calendar');
     expect(Haptics.impactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Medium);
+    jest.useRealTimers();
   });
 
   it('tapping an already-prayed past-day prayer calls unmarkPrayed', async () => {
+    jest.useFakeTimers({ advanceTimers: true });
+    jest.setSystemTime(new Date('2026-05-28T12:00:00')); // fixed day, so yesterday is always in the same year
     usePrayersTrackingStore.setState({ tracking: { [yesterdayKey()]: { Fajr: { status: 'prayed' } } } } as any);
     const unmarkPrayed = jest.spyOn(usePrayersTrackingStore.getState(), 'unmarkPrayed').mockImplementation(() => {});
 
@@ -181,6 +180,7 @@ describe('PrayerTimingsScreen', () => {
     await act(async () => { fireEvent.press(screen.getByText('Fajr')); });
 
     expect(unmarkPrayed).toHaveBeenCalledWith('Fajr', yesterdayKey(), 'calendar');
+    jest.useRealTimers();
   });
 
   it('tapping a future prayer today warns instead of marking', async () => {
@@ -235,8 +235,14 @@ describe('PrayerTimingsScreen — store review trigger', () => {
   };
 
   beforeEach(() => {
+    jest.useFakeTimers({ advanceTimers: true });
+    jest.setSystemTime(new Date('2026-05-28T12:00:00')); // fixed day, so yesterday is always in the same year
     (showStoreReviewModal as jest.Mock).mockClear();
     usePrayersTrackingStore.setState({ markPrayed: realMarkPrayed, unmarkPrayed: realUnmarkPrayed } as any);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   it("opens the modal on a past day's 3rd prayer", async () => {
@@ -288,23 +294,99 @@ describe('PrayerTimingsScreen — no prayer times', () => {
   });
 
   it('falls back to the generic error when the store has none', async () => {
-    usePrayersStore.setState({ prayersError: null } as any);
-    jest.spyOn(usePrayersStore.getState(), 'getPrayerTimesForDate').mockResolvedValue(null);
+    usePrayersStore.setState({ prayersError: null, yearlyPrayerTimes: null } as any);
     render(<PrayerTimingsScreen />);
     await waitFor(() => expect(screen.getByText('Prayer times could not be loaded')).toBeTruthy());
   });
 
-  it('Retry runs retryPrayerTimes, then reads the selected date again', async () => {
-    usePrayersStore.setState({ prayersError: 'No internet' } as any);
-    const getPrayerTimesForDate = jest.spyOn(usePrayersStore.getState(), 'getPrayerTimesForDate').mockResolvedValue(null);
+  it('Retry runs retryPrayerTimes', async () => {
+    usePrayersStore.setState({ prayersError: 'No internet', yearlyPrayerTimes: null } as any);
     const retryPrayerTimes = jest.spyOn(usePrayersStore.getState(), 'retryPrayerTimes').mockResolvedValue();
     render(<PrayerTimingsScreen />);
     await waitFor(() => expect(screen.getByText('Retry')).toBeTruthy());
-    const callsBefore = getPrayerTimesForDate.mock.calls.length;
 
     fireEvent.press(screen.getByText('Retry'));
 
     await waitFor(() => expect(retryPrayerTimes).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(getPrayerTimesForDate.mock.calls.length).toBeGreaterThan(callsBefore));
+  });
+
+  it('Retry downloads only once, however often it is tapped', async () => {
+    let failDownload = () => {};
+    (getYearlyPrayerTimes as jest.Mock).mockReturnValue(new Promise((_, reject) => {
+      failDownload = () => reject(new Error('Network request failed'));
+    }));
+    useDeviceSettingsStore.setState({ internetConnection: true } as any);
+    usePrayersStore.setState({ yearlyPrayerTimes: null, retryPrayerTimes: realRetryPrayerTimes } as any);
+    render(<PrayerTimingsScreen />);
+    await waitFor(() => expect(screen.getByText('Retry')).toBeTruthy());
+
+    fireEvent.press(screen.getByText('Retry'));
+    // Locked: the spinner replaces the text, taps on it do nothing
+    const spinner = screen.UNSAFE_getByType(ActivityIndicator);
+    for (let i = 0; i < 4; i++) fireEvent.press(spinner);
+    expect(getYearlyPrayerTimes).toHaveBeenCalledTimes(1);
+
+    // Failed: the button works again
+    await act(async () => { failDownload(); });
+    fireEvent.press(screen.getByText('Retry'));
+    expect(getYearlyPrayerTimes).toHaveBeenCalledTimes(2);
+    await act(async () => { failDownload(); });
+  });
+});
+
+describe('PrayerTimingsScreen — times belong to the selected date', () => {
+  const times = {
+    '2026-10-23': { ...mockPrayerTimes, Maghrib: '17:58' },
+    '2026-10-24': { ...mockPrayerTimes, Maghrib: '17:56' },
+    '2026-10-25': { ...mockPrayerTimes, Maghrib: '16:54' },
+  } as any;
+
+  beforeEach(() => {
+    jest.useFakeTimers({ advanceTimers: true });
+    jest.setSystemTime(new Date('2026-10-25T12:00:00'));
+    usePrayersStore.setState({ yearlyPrayerTimes: times, prayersError: null } as any);
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it('shows each date\'s own times right after every tap on the arrows', async () => {
+    render(<PrayerTimingsScreen />);
+    await waitFor(() => expect(screen.getByText('16:54')).toBeTruthy());
+
+    for (const [icon, maghrib] of [['back', '17:56'], ['back', '17:58'], ['forward', '17:56'], ['forward', '16:54']]) {
+      fireEvent.press(screen.getByTestId(`icon-chevron-${icon}`));
+      expect(screen.getByText(maghrib)).toBeTruthy();
+    }
+  });
+
+  it('does not carry a locked row\'s red lock over to another date', async () => {
+    render(<PrayerTimingsScreen />);
+    await waitFor(() => expect(screen.getByText('Isha')).toBeTruthy());
+
+    fireEvent.press(screen.getByText('Isha'));
+    expect(screen.getByTestId('icon-lock-outline')).toBeTruthy();
+    fireEvent.press(screen.getByTestId('icon-chevron-back'));
+
+    expect(screen.queryByTestId('icon-lock-outline')).toBeNull();
+  });
+
+  it('shows the date selected during a Retry download, not the one it started on', async () => {
+    let finishDownload = () => {};
+    usePrayersStore.setState({ yearlyPrayerTimes: null } as any);
+    jest.spyOn(usePrayersStore.getState(), 'retryPrayerTimes').mockImplementation(() => new Promise((resolve) => {
+      finishDownload = () => {
+        usePrayersStore.setState({ yearlyPrayerTimes: times } as any);
+        resolve();
+      };
+    }));
+    render(<PrayerTimingsScreen />);
+    await waitFor(() => expect(screen.getByText('Retry')).toBeTruthy());
+
+    fireEvent.press(screen.getByText('Retry'));
+    fireEvent.press(screen.getByTestId('icon-chevron-back'));
+    await act(async () => { jest.advanceTimersByTime(1000); });
+    await act(async () => { finishDownload(); });
+    await act(async () => { jest.advanceTimersByTime(1000); });
+
+    expect(screen.getByText('17:56')).toBeTruthy();
   });
 });

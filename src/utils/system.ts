@@ -93,7 +93,14 @@ export const openStoreListing = async (): Promise<void> => {
 // dialogTitle is the Android chooser-sheet heading (defaults to title).
 // Returns true if the user actually shared, false on dismiss/error.
 // ------------------------------------------------------------
+let lastShareAt = 0; // when the last share started, for the 1s tap lock
 export const shareText = async (title: string, body: string, dialogTitle?: string): Promise<boolean> => {
+  // Android resolves as soon as the share sheet opens, so fast taps would open several
+  if (Date.now() - lastShareAt < 1000) {
+    return false;
+  }
+  lastShareAt = Date.now();
+
   try {
     const result = await Share.share(
       { title, message: body ? `${title}\n\n${body}` : title },

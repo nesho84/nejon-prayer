@@ -235,13 +235,6 @@ export function DebugSection({ title, children }: SectionProps) {
 // ------------------------------------------------------------
 function JsonViewer({ json }: JsonViewerProps) {
   const theme = useThemeStore((s) => s.theme);
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = async () => {
-    await Clipboard.setStringAsync(json);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  };
 
   return (
     <View style={{ flex: 1 }}>
@@ -261,10 +254,10 @@ function JsonViewer({ json }: JsonViewerProps) {
       <TouchableOpacity
         style={[styles.copyBtn, { backgroundColor: theme.green + "20" }]}
         activeOpacity={0.7}
-        onPress={handleCopy}
+        onPress={() => Clipboard.setStringAsync(json)}
       >
         <Text style={[styles.copyBtnText, { color: theme.green }]}>
-          {copied ? "Copied ✓" : "Copy JSON"}
+          Copy JSON
         </Text>
       </TouchableOpacity>
     </View>

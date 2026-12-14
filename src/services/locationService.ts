@@ -49,36 +49,26 @@ export async function getUserLocation(tr: Translations | null): Promise<Location
         if (!isConnected) {
             Alert.alert(
                 tr?.labels.gpsOfflineWarningTitle ?? "No Internet Connection",
-                tr?.labels.gpsOfflineWarningMessage ?? "Without internet, GPS may take several minutes and only works outdoors.\n\nFor faster results, connect to internet first.",
+                tr?.labels.gpsOfflineWarningMessage ?? "Without internet, GPS is slower and only works outdoors. If it fails, try again.\n\nFor faster results, connect to internet first.",
             );
         }
 
-        // Adjust accuracy and timeout based on connectivity
+        // Adjust accuracy based on connectivity. There is no timeout option: without a fix Android gives up after ~30 s
         const locationOptions = isConnected
-            ? {
-                accuracy: Location.Accuracy.Highest,
-                timeout: 8000,
-            }
-            : {
-                accuracy: Location.Accuracy.Balanced, // Use Balanced offline
-                timeout: 15000, // Give more time for pure GPS fix
-                maximumAge: 10000, // Allow cached location up to 10s old
-            };
+            ? { accuracy: Location.Accuracy.Highest }
+            : { accuracy: Location.Accuracy.Balanced }; // Use Balanced offline
 
         // Get current position
         let loc;
         try {
             loc = await Location.getCurrentPositionAsync(locationOptions);
         } catch (err) {
-            console.log('First location attempt failed, requesting permission again...', err);
-
-            // Request permission again...
-            const retryPermission = await Location.requestForegroundPermissionsAsync();
-            if (retryPermission.status !== 'granted') {
-                throw new Error('Permission denied on retry');
+            // "No thanks" in Android's turn-on-location dialog: the user decided, so no second dialog and no error
+            if (String(err).includes('unsatisfied device settings')) {
+                return null;
             }
-            // Try getting location again after permission re-request
-            loc = await Location.getCurrentPositionAsync(locationOptions);
+            // No second try: it would wait the same ~30 s for a fix that is not there
+            throw err;
         }
 
         if (!loc?.coords) {
@@ -146,13 +136,7 @@ export const hasLocationChanged = (
 // Helper: for reverse-geocoding
 // ------------------------------------------------------------
 async function fetchReverseGeocode(coordinates: Cords) {
-    // Validate location services
-    const locationEnabled = await Location.hasServicesEnabledAsync();
-    if (!locationEnabled) {
-        console.warn("⚠️ Location services are disabled");
-        return null;
-    }
-
+    // No location services check: turning a saved position into an address needs only the permission
     if (!coordinates?.latitude || !coordinates?.longitude) {
         console.warn("⚠️ Invalid location coordinates", coordinates);
         return null;
@@ -248,6 +232,25 @@ export async function formatUserAddress(coordinates: Cords): Promise<string | nu
         return fullAddress;
     } catch (err) {
         console.error("❌ Reverse geocoding error:", err);
+        return null;
+    }
+}
+
+// ------------------------------------------------------------
+// Reports how far true north is from magnetic north here (east positive); null without location permission
+// ------------------------------------------------------------
+export async function watchMagneticDeclination(onDeclination: (degrees: number) => void): Promise<Location.LocationSubscription | null> {
+    try {
+        const { status } = await Location.getForegroundPermissionsAsync();
+        if (status !== "granted") return null;
+
+        return await Location.watchHeadingAsync(({ trueHeading, magHeading }) => {
+            // -1 until the phone knows its position
+            if (trueHeading < 0) return;
+            onDeclination(((trueHeading - magHeading + 540) % 360) - 180);
+        });
+    } catch (err) {
+        console.warn("⚠️ Magnetic declination unavailable:", err);
         return null;
     }
 }

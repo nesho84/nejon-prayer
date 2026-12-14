@@ -1,4 +1,5 @@
 import AppCard from "@/components/AppCard";
+import AppError from "@/components/AppError";
 import AppLayout from "@/components/AppLayout";
 import AppLoading from "@/components/AppLoading";
 import CustomPicker from "@/components/CustomPicker";
@@ -46,7 +47,7 @@ export default function SettingsScreen() {
     const surface = useThemeStore((state) => state.surface);
     const language = useLanguageStore((state) => state.language);
     const tr = useLanguageStore((state) => state.tr);
-    const locationPermission = useDeviceSettingsStore((state) => state.locationPermission);
+    const locationServices = useDeviceSettingsStore((state) => state.locationServices);
     const notificationPermission = useDeviceSettingsStore((state) => state.notificationPermission);
     const batteryOptimization = useDeviceSettingsStore((state) => state.batteryOptimization);
     const alarmPermission = useDeviceSettingsStore((state) => state.alarmPermission);
@@ -99,7 +100,6 @@ export default function SettingsScreen() {
             console.log("✅ Theme changed to:", value);
         } catch (err) {
             console.error("Theme change error:", err);
-            Alert.alert(tr.labels.error, tr.labels.themeError);
         } finally {
             setLocalLoading(false);
         }
@@ -118,7 +118,6 @@ export default function SettingsScreen() {
             console.log("🌐 Language changed to:", value);
         } catch (err) {
             console.error("Language change error:", err);
-            Alert.alert(tr.labels.error, tr.labels.languageError);
         } finally {
             setLocalLoading(false);
         }
@@ -131,8 +130,6 @@ export default function SettingsScreen() {
         setLocalLoading(true);
         try {
             await usePrayersStore.getState().reloadPrayerTimes();
-            // Clear the "you have travelled" warning and re-arm the check for the next foreground
-            useLocationStore.getState().resetLocationCheck();
         } catch (err) {
             console.warn("Prayers refresh failed:", err);
         } finally {
@@ -146,7 +143,12 @@ export default function SettingsScreen() {
     const handlePrayersRefresh = async () => {
         setLocalLoading(true);
         try {
-            await usePrayersStore.getState().reloadPrayerTimes();
+            // Location off: download the times for the saved place instead of asking to turn it on
+            if (!locationServices && location) {
+                await usePrayersStore.getState().loadPrayerTimes(true);
+            } else {
+                await usePrayersStore.getState().reloadPrayerTimes();
+            }
         } catch (err) {
             console.warn("Prayers refresh failed:", err);
         } finally {
@@ -193,7 +195,15 @@ export default function SettingsScreen() {
     // Change Notification Sound Volume
     // ------------------------------------------------------------
     const handleVolume = async (value: number) => {
-        if (notifSettings?.volume === Number(value.toFixed(2))) return; // no change
+        if (notifSettings?.volume === Number(value.toFixed(2))) { // no change
+            // Back to the saved value: drop the save still waiting
+            if (saveTimeout.current) {
+                clearTimeout(saveTimeout.current);
+                saveTimeout.current = null;
+                setLocalLoading(false);
+            }
+            return;
+        }
 
         setLocalLoading(true);
 
@@ -202,6 +212,7 @@ export default function SettingsScreen() {
 
         // Schedule save after debounce
         saveTimeout.current = setTimeout(async () => {
+            saveTimeout.current = null;
             try {
                 // Save notifSettings
                 useNotificationsStore.getState().setSettings({ volume: Number(value.toFixed(1)) });
@@ -210,7 +221,6 @@ export default function SettingsScreen() {
                 console.log("🌐 Sound Volume changed to:", Number(value.toFixed(1)));
             } catch (err) {
                 console.error("Sound volume change error:", err);
-                Alert.alert(tr.labels.error, tr.labels.volumeError);
             } finally {
                 setLocalLoading(false);
             }
@@ -231,7 +241,6 @@ export default function SettingsScreen() {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         } catch (err) {
             console.error("Vibration change error:", err);
-            Alert.alert(tr.labels.error, tr.labels.vibrationError);
         } finally {
             setLocalLoading(false);
         }
@@ -252,7 +261,6 @@ export default function SettingsScreen() {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         } catch (err) {
             console.error("Snooze timeout change error:", err);
-            Alert.alert(tr.labels.error, tr.labels.snoozeError);
         } finally {
             setLocalLoading(false);
         }
@@ -271,7 +279,6 @@ export default function SettingsScreen() {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         } catch (err) {
             console.error("Friday Reminder change error:", err);
-            Alert.alert(tr.labels.error, tr.labels.specialNotificationError);
         } finally {
             setLocalLoading(false);
         }
@@ -281,11 +288,14 @@ export default function SettingsScreen() {
     // Ad privacy — reopens Google's consent form
     // ------------------------------------------------------------
     const handleAdPrivacy = async () => {
+        setLocalLoading(true);
         try {
             await useAdsStore.getState().openPrivacyOptions();
         } catch (err) {
             console.error("Ad privacy options error:", err);
             Alert.alert(tr.labels.error, tr.labels.adPrivacyError);
+        } finally {
+            setLocalLoading(false);
         }
     };
 
@@ -333,12 +343,15 @@ export default function SettingsScreen() {
     // Error state
     if (deviceSettingsError) {
         return (
-            <View style={[styles.errorContainer, { backgroundColor: theme.bg }]}>
-                <View style={styles.errorBanner}>
-                    <Ionicons name="settings-outline" size={80} color={theme.primary} />
-                </View>
-                <Text style={[styles.errorText, { color: theme.text2 }]}>{tr.labels.deviceSettingsError}</Text>
-            </View>
+            <AppError
+                icon="settings-outline"
+                iconColor={theme.primary}
+                message={tr.labels.deviceSettingsError}
+                buttonText={tr.buttons.retry}
+                buttonColor={theme.primary}
+                buttonIcon="refresh"
+                onPress={() => useDeviceSettingsStore.getState().syncDeviceSettings()}
+            />
         );
     }
 
@@ -431,10 +444,10 @@ export default function SettingsScreen() {
                             {tr.labels.location}
                         </Text>
                         <MaterialIcons
-                            name={locationPermission ? "location-on" : "location-off"}
+                            name={locationServices ? "location-on" : "location-off"}
                             size={24}
                             style={{ marginVertical: -2 }} // keeps the title row as tall as a plain title
-                            color={locationPermission ? theme.accent : theme.border} />
+                            color={locationServices ? theme.accent : theme.border} />
                     </View>
 
                     {/* Divider */}
@@ -500,6 +513,8 @@ export default function SettingsScreen() {
                                 style={({ pressed }) => [globalStyles.iconButton, { padding: 4, margin: -4 }, pressed && { backgroundColor: theme.pressed }]}
                                 hitSlop={HIT_SLOP_8}
                                 onPress={handlePrayersRefresh}
+                                accessibilityRole="button"
+                                accessibilityLabel={tr.labels.a11yRefresh}
                             >
                                 <Ionicons name="refresh" size={24} color={theme.accent} />
                             </Pressable>)}
@@ -785,6 +800,7 @@ export default function SettingsScreen() {
                         <TouchableOpacity
                             style={[styles.wideButton, { backgroundColor: theme.info + '20' }]}
                             onPress={handleAdPrivacy}
+                            disabled={localLoading}
                             activeOpacity={0.6}
                         >
                             <MaterialDesignIcons name="shield-account-outline" size={18} color={theme.info} />
@@ -952,23 +968,5 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: '600',
         opacity: 0.8,
-    },
-
-    // Error / Empty States
-    errorContainer: {
-        flex: 1,
-        padding: 24,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    errorBanner: {
-        marginBottom: 32,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    errorText: {
-        fontSize: 16,
-        textAlign: 'center',
-        marginBottom: 20,
     },
 });

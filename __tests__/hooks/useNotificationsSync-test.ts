@@ -1,11 +1,14 @@
 import { useNotificationsSync } from '@/hooks/useNotificationsSync';
-import { cancelAllNotifications } from '@/services/notificationsService';
+import { cancelAllNotifications, handleNotificationEvent } from '@/services/notificationsService';
 import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
 import { useHolidaysStore } from '@/store/holidaysStore';
 import { useLanguageStore } from '@/store/languageStore';
 import { useNotificationsStore } from '@/store/notificationsStore';
 import { usePrayersStore } from '@/store/prayersStore';
+import { usePrayersTrackingStore } from '@/store/prayersTrackingStore';
+import { toDateKey } from '@/utils/datetime';
 import { renderHook } from '@testing-library/react-native';
+import notifee from 'react-native-notify-kit';
 
 jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), init: jest.fn() }));
 jest.mock('@/services/notificationsService', () => ({
@@ -29,6 +32,7 @@ jest.mock('@/store/languageStore', () => ({ useLanguageStore: jest.fn() }));
 let deviceReady: boolean;
 let notificationsReady: boolean;
 let notificationPermission: boolean;
+let deviceSettingsError: string | null;
 let mockSyncNotifications: jest.Mock;
 let mockSetState: jest.Mock;
 
@@ -37,11 +41,12 @@ beforeEach(() => {
   deviceReady = true;
   notificationsReady = true;
   notificationPermission = true;
+  deviceSettingsError = null;
   mockSyncNotifications = jest.fn();
   mockSetState = jest.fn();
 
   (useDeviceSettingsStore as unknown as jest.Mock).mockImplementation((selector: Function) =>
-    selector({ isReady: deviceReady, notificationPermission })
+    selector({ isReady: deviceReady, notificationPermission, deviceSettingsError })
   );
   (useNotificationsStore as unknown as jest.Mock).mockImplementation((selector: Function) =>
     selector({ isReady: notificationsReady })
@@ -97,6 +102,16 @@ describe('useNotificationsSync', () => {
     expect(mockSetState).toHaveBeenCalledWith({ lastScheduledHash: null });
   });
 
+  // A failed read leaves notificationPermission at its default false: unknown, not denied
+  it('does not cancel or clear the hash when the settings read failed', () => {
+    notificationPermission = false;
+    deviceSettingsError = 'Notification settings unavailable';
+    renderHook(() => useNotificationsSync());
+    expect(cancelAllNotifications).not.toHaveBeenCalled();
+    expect(mockSetState).not.toHaveBeenCalled();
+    expect(mockSyncNotifications).not.toHaveBeenCalled();
+  });
+
   it('does not clear the hash before the device settings are read', () => {
     notificationPermission = false;
     deviceReady = false;
@@ -112,5 +127,42 @@ describe('useNotificationsSync', () => {
     expect(mockSetState).not.toHaveBeenCalled();
   });
 
-  it.todo('foreground notifee events need device integration — covered via notificationsService tests');
+});
+
+describe('useNotificationsSync — foreground events', () => {
+  let mockMarkPrayed: jest.Mock;
+  // The handler the hook registered with notifee
+  const foregroundHandler = () => (notifee.onForegroundEvent as jest.Mock).mock.calls[0][0];
+
+  beforeEach(() => {
+    mockMarkPrayed = jest.fn(() => Promise.resolve());
+    (usePrayersTrackingStore as unknown as { getState: jest.Mock }).getState = jest.fn(() => ({ markPrayed: mockMarkPrayed }));
+    (usePrayersStore as unknown as { getState: jest.Mock }).getState = jest.fn(() => ({ yearlyPrayerTimes: null }));
+  });
+
+  it('marks the prayer as prayed when "Prayed" is pressed while the app is open', async () => {
+    renderHook(() => useNotificationsSync());
+    const notification = { data: { prayerName: 'Dhuhr' } };
+    await foregroundHandler()({ type: 2, detail: { notification, pressAction: { id: 'done' } } });
+
+    expect(mockMarkPrayed).toHaveBeenCalledWith('Dhuhr', toDateKey(), 'notif-fg');
+    expect(handleNotificationEvent).toHaveBeenCalledWith(2, notification, { id: 'done' }, 'foreground', {});
+  });
+
+  it('passes other events on without marking anything', async () => {
+    renderHook(() => useNotificationsSync());
+    const notification = { data: { prayerName: 'Dhuhr' } };
+    await foregroundHandler()({ type: 1, detail: { notification } });
+
+    expect(mockMarkPrayed).not.toHaveBeenCalled();
+    expect(handleNotificationEvent).toHaveBeenCalledWith(1, notification, undefined, 'foreground', {});
+  });
+
+  it('ignores an event without a notification', async () => {
+    renderHook(() => useNotificationsSync());
+    await foregroundHandler()({ type: 2, detail: { pressAction: { id: 'done' } } });
+
+    expect(mockMarkPrayed).not.toHaveBeenCalled();
+    expect(handleNotificationEvent).not.toHaveBeenCalled();
+  });
 });

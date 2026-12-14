@@ -11,7 +11,6 @@ export type HolidaysTranslations = {
   headerTitle: string;
   headerSubtitle: string;
   footerText: string;
-  noDates: string;
   noDatesText: string;
   settingsTitle: string;
   settingsSubtitle: string;
@@ -25,8 +24,7 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     headerTitle: "Islamic Holidays",
     headerSubtitle: "Key dates of the Islamic calendar",
     footerText: "Dates are calculated based on the Hijri calendar and may vary by one day depending on moon sighting.",
-    noDates: "Islamic holidays not downloaded",
-    noDatesText: "Turn on the internet, then tap Retry.",
+    noDatesText: "Islamic holidays could not be downloaded. Please check your internet connection.",
     settingsTitle: "Islamic Holiday Settings",
     settingsSubtitle: "Adjust the dates for where you live",
     settingsDates: "Ramadan and Eid",
@@ -88,12 +86,11 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     headerTitle: "Islamische Feiertage",
     headerSubtitle: "Wichtige Daten des islamischen Kalenders",
     footerText: "Die Daten werden nach dem Hijri-Kalender berechnet und können je nach Mondbeobachtung um einen Tag abweichen.",
-    noDates: "Islamische Feiertage nicht geladen",
-    noDatesText: "Internet einschalten, dann auf Wiederholen tippen.",
+    noDatesText: "Islamische Feiertage konnten nicht geladen werden. Bitte überprüfe deine Internetverbindung.",
     settingsTitle: "Einstellungen für islamische Feiertage",
-    settingsSubtitle: "Passen Sie die Termine an Ihr Land an",
+    settingsSubtitle: "Passe die Termine an dein Land an",
     settingsDates: "Ramadan und Eid",
-    settingsNote: "Beginnt der Ramadan bei Ihnen früher oder später, ändern Sie es hier. Laylat al-Qadr, Eid al-Fitr und die Erinnerungen verschieben sich mit.",
+    settingsNote: "Beginnt der Ramadan bei dir früher oder später, ändere es hier. Laylat al-Qadr, Eid al-Fitr und die Erinnerungen verschieben sich mit.",
     holidays: {
       hijri_new_year: {
         name: "Islamisches Neujahr",
@@ -151,8 +148,7 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     headerTitle: "Fêtes islamiques",
     headerSubtitle: "Dates clés du calendrier islamique",
     footerText: "Les dates sont calculées selon le calendrier hégirien et peuvent varier d'un jour selon l'observation de la lune.",
-    noDates: "Fêtes islamiques non téléchargées",
-    noDatesText: "Activez Internet, puis touchez Réessayer.",
+    noDatesText: "Les fêtes islamiques n'ont pas pu être téléchargées. Veuillez vérifier votre connexion Internet.",
     settingsTitle: "Paramètres des fêtes islamiques",
     settingsSubtitle: "Adaptez les dates à votre pays",
     settingsDates: "Ramadan et Aïd",
@@ -214,8 +210,7 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     headerTitle: "Festat Islame",
     headerSubtitle: "Datat kryesore të kalendarit islamik",
     footerText: "Datat llogariten bazuar në kalendarin Hixhri dhe mund të ndryshojnë me një ditë në varësi të vëzhgimit të hënës.",
-    noDates: "Festat Islame nuk janë shkarkuar",
-    noDatesText: "Aktivizo internetin, pastaj shtyp Riprovo.",
+    noDatesText: "Festat Islame nuk janë shkarkuar. Kontrollo lidhjen e internetit.",
     settingsTitle: "Cilësimet e Festave Islame",
     settingsSubtitle: "Ndrysho datat sipas vendit të caktuar",
     settingsDates: "Ramazani dhe Bajrami",
@@ -277,8 +272,7 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     headerTitle: "Islamski praznici",
     headerSubtitle: "Ključni datumi islamskog kalendara",
     footerText: "Datumi se računaju prema hidžretskom kalendaru i mogu varirati za jedan dan ovisno o posmatranju Mjeseca.",
-    noDates: "Islamski praznici nisu preuzeti",
-    noDatesText: "Uključi internet, pa dodirni Pokušaj ponovo.",
+    noDatesText: "Islamski praznici nisu preuzeti. Molimo provjerite internet vezu.",
     settingsTitle: "Postavke islamskih praznika",
     settingsSubtitle: "Prilagodi datume svojoj zemlji",
     settingsDates: "Ramazan i Bajram",
@@ -340,8 +334,7 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     headerTitle: "Исламски празници",
     headerSubtitle: "Клучни датуми на исламскиот календар",
     footerText: "Датумите се пресметуваат врз основа на хиџретскиот календар и може да варираат за еден ден во зависност од набљудувањето на Месечината.",
-    noDates: "Исламските празници не се преземени",
-    noDatesText: "Вклучи интернет, потоа допри Обиди се повторно.",
+    noDatesText: "Исламските празници не се преземени. Проверете ја вашата интернет врска.",
     settingsTitle: "Поставки за исламски празници",
     settingsSubtitle: "Прилагоди ги датумите според твојата земја",
     settingsDates: "Рамазан и Бајрам",
@@ -403,8 +396,7 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     headerTitle: "Dini Günler",
     headerSubtitle: "İslam takviminin önemli tarihleri",
     footerText: "Tarihler Hicri takvime göre hesaplanmaktadır ve ay gözlemine bağlı olarak bir gün farklılık gösterebilir.",
-    noDates: "Dini günler indirilmedi",
-    noDatesText: "İnterneti açın, sonra Tekrar dene düğmesine dokunun.",
+    noDatesText: "Dini günler indirilemedi. Lütfen internet bağlantınızı kontrol edin.",
     settingsTitle: "Dini Gün Ayarları",
     settingsSubtitle: "Tarihleri bulunduğunuz yere göre ayarlayın",
     settingsDates: "Ramazan ve Bayram",
@@ -466,8 +458,7 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     headerTitle: "الأعياد الإسلامية",
     headerSubtitle: "التواريخ الرئيسية للتقويم الإسلامي",
     footerText: "تُحسب التواريخ وفقاً للتقويم الهجري وقد تختلف بيوم واحد تبعاً لرؤية الهلال.",
-    noDates: "لم يتم تنزيل الأعياد الإسلامية",
-    noDatesText: "فعّل الإنترنت، ثم اضغط إعادة المحاولة.",
+    noDatesText: "تعذر تنزيل الأعياد الإسلامية. يرجى التحقق من اتصال الإنترنت.",
     settingsTitle: "إعدادات الأعياد الإسلامية",
     settingsSubtitle: "عدّل المواعيد حسب بلدك",
     settingsDates: "رمضان والعيد",

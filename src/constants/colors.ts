@@ -35,6 +35,10 @@ export const LIGHT_COLORS = {
     orange: "#ea580c",
     sand: "#8a6d2c",
     sage: "#3f7a5c",
+    amber: "#ff9800",
+    red: "#f44336",
+    coral: "#ff6b6b",
+    leafGreen: "#4caf50",
 
     // Surfaces & Borders
     card: "#f3f3f3",
@@ -49,6 +53,8 @@ export const LIGHT_COLORS = {
     divider: "#d1d5db",
     divider2: "#d3d7de",
     divider3: "#c8cbd3",
+    compassRing: "#555555",
+    compassRing2: "#666666",
     handle: "#c6c6c6",
     statusbar: "#e6e6e6",
     placeholder: "#9ca3af",
@@ -121,6 +127,10 @@ export const DARK_COLORS = {
     orange: "#fb923c",
     sand: "#bca874",
     sage: "#a2c4b3",
+    amber: "#ff9800",
+    red: "#f44336",
+    coral: "#ff6b6b",
+    leafGreen: "#4caf50",
 
     // Surfaces & Borders
     card: "#1f2937",
@@ -135,6 +145,8 @@ export const DARK_COLORS = {
     divider: "#4b5563",
     divider2: "#2f3d50ff",
     divider3: "#1c232eff",
+    compassRing: "#555555",
+    compassRing2: "#666666",
     handle: "#5d5d5d",
     statusbar: "transparent",
     placeholder: "#5c636e",

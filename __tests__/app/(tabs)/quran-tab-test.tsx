@@ -150,6 +150,13 @@ describe('QuranTabScreen', () => {
     expect(screen.getByTestId('surah-1')).toBeTruthy();
     expect(screen.queryByTestId('surah-2')).toBeNull();
   });
+
+  it('finds a surah by a local spelling', () => {
+    render(<QuranTabScreen />);
+    fireEvent.changeText(screen.getByPlaceholderText('Search...'), 'bekare');
+    expect(screen.getByTestId('surah-2')).toBeTruthy();
+    expect(screen.queryAllByTestId(/^surah-\d+$/)).toHaveLength(1);
+  });
 });
 
 describe('QuranTabScreen — playback handlers', () => {

@@ -16,6 +16,7 @@ export function useNotificationsSync() {
   const deviceSettingsReady = useDeviceSettingsStore((state) => state.isReady);
   const notificationsReady = useNotificationsStore((state) => state.isReady);
   const notificationPermission = useDeviceSettingsStore((state) => state.notificationPermission);
+  const deviceSettingsError = useDeviceSettingsStore((state) => state.deviceSettingsError);
   const prayerTimes = usePrayersStore((state) => state.prayerTimes);
   const yearlyHolidays = useHolidaysStore((state) => state.yearlyHolidays);
   const language = useLanguageStore((state) => state.language);
@@ -60,7 +61,8 @@ export function useNotificationsSync() {
   useEffect(() => {
     // Permission off → what is armed is no longer knowable: an alarm firing while denied
     // is consumed without re-arming its repeat. Drop the hash so a re-enable can't skip.
-    if (deviceSettingsReady && notificationsReady && !notificationPermission) {
+    // A failed settings read leaves the permission unknown, not off.
+    if (deviceSettingsReady && notificationsReady && !notificationPermission && !deviceSettingsError) {
       if (useNotificationsStore.getState().lastScheduledHash !== null) {
         cancelAllNotifications();
       }
@@ -71,7 +73,7 @@ export function useNotificationsSync() {
     // Store coalesces concurrent syncs and never rejects — fire-and-forget.
     // yearlyHolidays/language are re-trigger keys only — the sync reads them via getState.
     useNotificationsStore.getState().syncNotifications();
-  }, [deviceSettingsReady, notificationsReady, prayerTimes, yearlyHolidays, notificationPermission, language]);
+  }, [deviceSettingsReady, notificationsReady, prayerTimes, yearlyHolidays, notificationPermission, deviceSettingsError, language]);
 
   // ------------------------------------------------------------
   // Notifee - FOREGROUND event handler
