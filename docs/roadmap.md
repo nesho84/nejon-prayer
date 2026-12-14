@@ -92,7 +92,6 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 | c1 | The Qibla screen uses fixed colours and its own style. | Move it to theme colours, or leave |
 | c2 | Selected chips look different in Quran settings, Tesbih and the notification sheet. | One chip style, or leave |
 | c3 | The Namazi guide uses text arrows (▲▼); other lists use icons. | Icons, or leave |
-| d3 | 12 theme colours are unused (`card3`, `borderCard2`, `borderCard3`, `divider3`, `iconActive`, `iconInactive`, `tab`, `tabDivider`, `tabActiveIndicator`, `highlight`, `sage`, `shadow`). They're harmless. | Remove, or keep for later |
 | d5 | The sheet header and footer are copied in several sheets. | Shared header styles in `globalStyles`, or leave |
 | E | Test advice for the 11 December suite. Missing: notification cancel and snooze, Settings actions. Done: Remove (adbd4e8, 11 removed, the fonts "scales" test kept because it pins the shipped sizes), Improve (e9d61ad, which also covers "Prayed" while the app is open) and Consolidate (c3c1a71, eight groups as tables, still 1140 tests). | In progress, one part at a time |
 
@@ -121,6 +120,7 @@ Things a review may flag as wrong, unused, repeated or unfinished, but that stay
 | Night holidays (Miraxh, Berat, Kadr) as the API gives them; no "Start of the Three Holy Months" | Decided 11 December 2026. Only Regaib is calculated. |
 | Large system text cuts the sheet footer on small screens | Dropped: large text cuts things in the whole app, not only there. |
 | Quote hours are random | By design. |
+| Theme colours no screen uses yet (`card3`, `borderCard2`, `borderCard3`, `divider3`, `iconActive`, `iconInactive`, `tab`, `tabDivider`, `tabActiveIndicator`, `highlight`, `sage`, `shadow`) | By design (d3, removed from the audit 14 December 2026). |
 | Known holes of L6 and C1 | Accepted, no extra code: L6 can show a second quote when quotes are turned off and on the same day after the quote; C1 can't read a reminder that is pending during an Android upgrade. |
 | Supporter: a failed Play query never revokes the entitlement | Play is the source of truth; an error is not an answer. |
 | The debug panel and its ads toggle are reachable in release | Intended (5 taps on the About version). |
