@@ -108,10 +108,11 @@ export default function PrayerTimingsScreen() {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
         // Mark/unmark the prayer for the selected date
-        // eslint-disable-next-line no-unused-expressions
-        isPrayed
-            ? unmarkPrayed(prayerName as PrayerName, selectedDateKey, 'calendar')
-            : await markPrayed(prayerName as PrayerName, selectedDateKey, 'calendar');
+        if (isPrayed) {
+            unmarkPrayed(prayerName, selectedDateKey, 'calendar');
+        } else {
+            await markPrayed(prayerName, selectedDateKey, 'calendar');
+        }
 
         // 3rd prayer marked for this day (any day) — ask for a store review
         if (!isPrayed && getDayPrayedCount(usePrayersTrackingStore.getState().tracking, selectedDateKey) === 3 && canShowStoreReview()) {
