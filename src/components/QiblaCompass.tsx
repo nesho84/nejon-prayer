@@ -1,3 +1,4 @@
+import AppError from "@/components/AppError";
 import { LINE_1PX } from "@/constants/styles";
 import { watchMagneticDeclination } from "@/services/locationService";
 import { useLanguageStore } from "@/store/languageStore";
@@ -271,29 +272,21 @@ export default function QiblaCompass({
     // No compass sensor
     if (!hasCompass) {
         return (
-            <View style={[styles.container, { backgroundColor: bgColor }]}>
-                <Ionicons name="compass-outline" size={80} color={theme.coral} />
-                <Text style={[styles.errorSubText, { color: textColor, marginTop: 8 }]}>
-                    {tr.labels.compassUnavailable}
-                </Text>
-            </View>
+            <AppError icon="compass-outline" iconColor={theme.coral} message={tr.labels.compassUnavailable} />
         );
     }
 
     // No location set
     if (!latitude || !longitude) {
         return (
-            <View style={[styles.container, { backgroundColor: bgColor }]}>
-                <Ionicons name="location-outline" size={80} color={theme.coral} />
-                <Text style={[styles.errorSubText, { color: textColor, marginTop: 8 }]}>
-                    {tr.labels.locationOff}
-                </Text>
-                <TouchableOpacity
-                    style={[styles.errorButton, { backgroundColor: color }]}
-                    onPress={() => router.navigate("/(tabs)/settings")}>
-                    <Text style={styles.errorButtonText}>{tr.labels.goToSettings}</Text>
-                </TouchableOpacity>
-            </View>
+            <AppError
+                icon="location-outline"
+                iconColor={theme.coral}
+                message={tr.labels.locationOff}
+                buttonText={tr.labels.goToSettings}
+                buttonColor={color}
+                onPress={() => router.navigate("/(tabs)/settings")}
+            />
         );
     }
 
@@ -654,22 +647,5 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: '500',
         textAlign: 'center',
-    },
-    errorButton: {
-        marginTop: 16,
-        padding: 12,
-        paddingHorizontal: 24,
-        borderRadius: 8,
-    },
-    errorButtonText: {
-        fontSize: 16,
-        fontWeight: 'bold',
-        color: '#fff',
-    },
-    errorSubText: {
-        fontSize: 14,
-        opacity: 0.7,
-        textAlign: 'center',
-        paddingHorizontal: 20,
     },
 });
