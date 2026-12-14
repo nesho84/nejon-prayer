@@ -39,6 +39,9 @@ import {
 import notifee, { AuthorizationStatus } from "react-native-notify-kit";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+// The reminder numbers sit in fixed 30px circles: they grow at most 1.3x, so "10" stays whole
+const PRESET_MAX_FONT_SCALE = 1.3;
+
 export default function SettingsScreen() {
     // Stores
     const theme = useThemeStore((state) => state.theme);
@@ -390,7 +393,7 @@ export default function SettingsScreen() {
                     <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
 
                     {/* ------ Surface Color ------ */}
-                    <View style={[styles.statusRow, { marginTop: 2, marginHorizontal: 2 }]}>
+                    <View style={[styles.statusRow, styles.wrapRow, { marginTop: 2, marginHorizontal: 2 }]}>
                         <Text style={[styles.statusText, styles.surfaceLabel, { color: theme.text2, opacity: 0.8 }]}>
                             {tr.labels.surfaceColor}:
                         </Text>
@@ -495,7 +498,7 @@ export default function SettingsScreen() {
 
                     <View style={styles.statusRow}>
                         {/* Prayers Status */}
-                        <Text style={[styles.statusText, { color: theme.text2 }]}>
+                        <Text style={[styles.statusText, { color: theme.text2, flexShrink: 0 }]}>
                             {prayerTimes ? (tr.labels.loaded) : (tr.labels.notLoaded)}
                         </Text>
                         {/* lastFetchedDate */}
@@ -636,7 +639,7 @@ export default function SettingsScreen() {
                                 {/* Divider */}
                                 <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
                                 {/* Note left, link right — same row as Battery / Alarms */}
-                                <View style={[styles.statusRow, styles.noteRow]}>
+                                <View style={[styles.statusRow, styles.noteRow, styles.wrapRow]}>
                                     <Text style={[styles.statusSubText, styles.noteText, { color: theme.text2 }]}>
                                         {tr.labels.vibrationNote}
                                     </Text>
@@ -673,7 +676,7 @@ export default function SettingsScreen() {
                                             ]}
                                             onPress={() => handleSnooze(st)}
                                         >
-                                            <Text style={[
+                                            <Text maxFontSizeMultiplier={PRESET_MAX_FONT_SCALE} style={[
                                                 styles.presetText,
                                                 { color: notifSettings?.snooze === st ? theme.primary : theme.text2 }
                                             ]}>
@@ -743,7 +746,7 @@ export default function SettingsScreen() {
                             <View style={[styles.subGroup, { backgroundColor: theme.overlayLight, borderColor: theme.border }]}>
                                 <View style={!notificationPermission && styles.dimmed}>
                                     {/* Battery Optimization */}
-                                    <View style={styles.statusRow}>
+                                    <View style={[styles.statusRow, styles.wrapRow]}>
                                         <Text style={[styles.statusText, { color: theme.text }]}>
                                             {tr.labels.batteryOptTitle} {batteryOptimization ? "" : " ✅"}
                                         </Text>
@@ -759,7 +762,7 @@ export default function SettingsScreen() {
                                     {/* Divider */}
                                     <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
                                     {/* Alarm & reminders */}
-                                    <View style={styles.statusRow}>
+                                    <View style={[styles.statusRow, styles.wrapRow]}>
                                         <Text style={[styles.statusText, { color: theme.text }]}>
                                             {tr.labels.alarmAccessTitle} {!alarmPermission ? "" : " ✅"}
                                         </Text>
@@ -859,11 +862,18 @@ const styles = StyleSheet.create({
     },
     statusText: {
         fontSize: 16,
-
+        // Wraps on large text, so the switch or link beside it stays on the card
+        flexShrink: 1,
+        marginRight: 10,
     },
     statusSubText: {
         fontSize: 14,
         marginBottom: 20,
+    },
+    // On large text the link or colours move to the next line, so no word gets split
+    wrapRow: {
+        flexWrap: 'wrap',
+        rowGap: 6,
     },
     noteRow: {
         alignItems: 'flex-start',
@@ -871,6 +881,8 @@ const styles = StyleSheet.create({
     },
     noteText: {
         flex: 1,
+        // Keeps half the row, so on large text the link moves below instead of squeezing it
+        minWidth: '50%',
         marginBottom: 0,
     },
     selectPicker: {
@@ -918,6 +930,7 @@ const styles = StyleSheet.create({
     },
     fetchedDateText: {
         fontSize: 12,
+        flexShrink: 1,
     },
 
     // Surface picker
