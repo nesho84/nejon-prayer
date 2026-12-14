@@ -186,6 +186,27 @@ describe('HolidaysCard', () => {
       expect(screen.getByTestId('feather-check')).toBeTruthy();
     });
 
+    it('keeps Shared for its full 10 s when the same holiday is shared twice', async () => {
+      // Past the share lock of the share test before
+      jest.useFakeTimers({ now: Date.now() + 2000 });
+      const { Share } = require('react-native');
+      Share.share = jest.fn(() => Promise.resolve({ action: Share.sharedAction }));
+      setHolidays({ eid_adha: ['2026-12-10'] });
+      render(<HolidaysCard holiday={{ name: 'eid_fitr', gregorianDate: '2027-03-09' }} />);
+
+      await act(async () => {
+        fireEvent.press(screen.getByTestId('share-eid_fitr'));
+      });
+      act(() => jest.advanceTimersByTime(6000));
+      await act(async () => {
+        fireEvent.press(screen.getByTestId('share-eid_fitr'));
+      });
+      act(() => jest.advanceTimersByTime(5000));
+      expect(screen.getByTestId('feather-check')).toBeTruthy();
+      act(() => jest.advanceTimersByTime(5000));
+      expect(screen.getByTestId('feather-share-2')).toBeTruthy();
+    });
+
     it('dims only the contents of a past holiday, not the card', () => {
       setHolidays({ eid_adha: ['2026-12-10'] });
       render(

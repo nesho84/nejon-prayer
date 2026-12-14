@@ -13,7 +13,7 @@ import { formatDateKey, toDateKey } from "@/utils/datetime";
 import { shareText } from "@/utils/system";
 import { Feather } from "@react-native-vector-icons/feather/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, TouchableOpacity, View, ViewStyle } from "react-native";
 
 type MCIcon = React.ComponentProps<typeof MaterialDesignIcons>['name'];
@@ -39,6 +39,8 @@ const HolidaysCard = React.memo(({ holiday, style, dimmed, testID }: Props) => {
 
   // Local state — share confirmation
   const [isShared, setIsShared] = useState(false);
+  // Pending label reset: a new tap cancels the old one
+  const sharedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // DEBUG: force-show the holiday card on any day (Debug Panel toggles)
   const forceHoliday = useDebugStore((state) => state.forceHoliday);
@@ -107,7 +109,10 @@ const HolidaysCard = React.memo(({ holiday, style, dimmed, testID }: Props) => {
   const handleShare = async () => {
     if (await shareText(holidayTr.name, `${holidayTr.description}\n\n${formattedDate}`)) {
       setIsShared(true);
-      setTimeout(() => setIsShared(false), 10000);
+      if (sharedTimer.current) {
+        clearTimeout(sharedTimer.current);
+      }
+      sharedTimer.current = setTimeout(() => setIsShared(false), 10000);
     }
   };
 
