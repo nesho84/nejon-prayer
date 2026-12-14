@@ -66,7 +66,14 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 3. **L40, the Extras pass:** done (14 Dec 2026). Tesbih in landscape now has the circle beside the controls, as Qibla does (1a573f4). Its findings:
    - L44: done (5f306c9). Copying or sharing a second item no longer clears its label early; a new tap cancels the old timer.
    - L45: the Rekat table breaks from font size 1.5 (names split mid-word, corner labels overlap).
-   - L46, outside Extras: Home at font size 2.0 (the countdown wraps, side labels cut off).
+   - L46, outside Extras: Home with large text (side label cut from 1.5, the countdown wraps at 2.0).
+   - Large-font sweep (14 Dec 2026), every screen at font size 2.0, the broken ones again at 1.5. Wrapping is fine; broken means split words, cut or overlapping text, or things off their card:
+     - L47: the tab bar labels are cut at 2.0.
+     - L48: Settings. From 1.5 "Hap Cilësimet" runs off the card; at 2.0 the reminder-length buttons read "1 1 2 3 6", and a switch and the "Ngarkuar" date run off the card.
+     - L49: the About footer links are cut at 2.0.
+     - L50: the prayer notification modal's save button text is cut at 2.0.
+     - L51 (minor): the Tesbih instruction pill touches the screen edges at 2.0.
+     - Not checked yet: the calendar, the month progress view, onboarding, the holiday and Ramadan sheets, other languages, landscape, iOS.
    - Passed: landscape on the other screens, Supporter offline, German at 1.3, 40 fast Tesbih taps counted exactly, a triple tap opens one screen.
 4. **Release 2.4.3 (63):** a new build, not an OTA. Only when the developer says.
 
