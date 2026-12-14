@@ -73,7 +73,6 @@ const mockTr = {
     localeDate: 'en-US',
     locationUnknown: 'No location',
     prayersError: 'Failed to load prayer times',
-    prayersNotDownloaded: 'Prayer times not downloaded',
     turnOnLocationInternet: 'Turn on location and internet',
     chipLocationOn: 'Location on',
     chipLocationOff: 'Location off',
@@ -136,9 +135,8 @@ describe('HomePlaceholder', () => {
     expect(screen.getByText('No location')).toBeTruthy();
   });
 
-  it('shows the notice title, the turn-on message and the Location on / Offline chips when offline', () => {
+  it('shows the turn-on message and the Location on / Offline chips when offline', () => {
     render(<HomePlaceholder />);
-    expect(screen.getByText('Prayer times not downloaded')).toBeTruthy();
     expect(screen.getByText('Turn on location and internet')).toBeTruthy();
     expect(screen.getByText('Location on')).toBeTruthy();
     expect(screen.getByText('Offline')).toBeTruthy();

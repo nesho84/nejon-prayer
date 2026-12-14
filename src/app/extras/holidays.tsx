@@ -203,7 +203,6 @@ export default function HolidaysScreen() {
                         ListEmptyComponent={
                             // Dates not downloaded
                             <WarningNotice
-                                title={holidaysTr.noDates}
                                 text={holidaysTr.noDatesText}
                                 chips={[
                                     {
