@@ -274,6 +274,8 @@ If a package causes `expo-doctor` errors and you want to pin it, add to `package
 | Native/community packages | Minor/patch only — test builds |
 | Expo SDK & core | `npx expo upgrade` only — never via npm |
 
+**Ads (`react-native-google-mobile-ads`) stay on 17.4.0**, the same as Tasker. A newer version once had to be rolled back (a Kotlin mismatch with `play-services-ads`), and 17.5+ brings new native SDKs. Update it only on its own, with a dev build and a check of the banner and the consent form.
+
 ### Monthly Checklist
 
 1. Backup
