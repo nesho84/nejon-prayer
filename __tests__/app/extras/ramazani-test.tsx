@@ -61,7 +61,7 @@ const mockTheme = {
 } as any;
 
 const mockTr = {
-  buttons: { copy: 'Copy', copied: 'Copied', share: 'Share' },
+  buttons: { copy: 'Copy', share: 'Share' },
   labels: { localeDate: 'en-GB', days: 'days' },
 } as any;
 
@@ -192,20 +192,14 @@ describe('RamadanScreen', () => {
     expect(Clipboard.setStringAsync).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the second dua Copied for its full 2 s when two are copied quickly', async () => {
+  it('keeps the Copy label after copying', async () => {
     render(<RamadanScreen />);
+    const copyCount = screen.getAllByText('Copy').length;
     await act(async () => {
       fireEvent.press(screen.getAllByText('Copy')[0]);
     });
-    act(() => jest.advanceTimersByTime(1500));
-    // Dua 1 shows Copied, so index 0 is now dua 2
-    await act(async () => {
-      fireEvent.press(screen.getAllByText('Copy')[0]);
-    });
-    act(() => jest.advanceTimersByTime(1000));
-    expect(screen.getByText('Copied')).toBeTruthy();
-    act(() => jest.advanceTimersByTime(1000));
-    expect(screen.queryByText('Copied')).toBeNull();
+    act(() => jest.advanceTimersByTime(10000));
+    expect(screen.getAllByText('Copy')).toHaveLength(copyCount);
   });
 
   it('shares a tip under the card title, with its title and description', async () => {

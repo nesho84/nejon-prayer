@@ -42,7 +42,7 @@ const mockTheme = {
   islamicGreen: '#0a0', pink: '#f6a', accent: '#07a', accentLight: '#cef', text2: '#333',
 } as any;
 
-const mockTr = { labels: { days: 'days', a11yInfo: 'Info' }, buttons: { share: 'Share', shared: 'Shared!' } } as any;
+const mockTr = { labels: { days: 'days', a11yInfo: 'Info' }, buttons: { share: 'Share' } } as any;
 
 function setHolidays(yearlyHolidays: YearlyHolidays | null) {
   useHolidaysStore.setState({ yearlyHolidays });
@@ -167,7 +167,7 @@ describe('HolidaysCard', () => {
       expect(options?.buttons).toHaveLength(1);
     });
 
-    it('shares the holiday and flips the icon to a checkmark', async () => {
+    it('shares the holiday and keeps the share icon', async () => {
       const { Share } = require('react-native');
       Share.share = jest.fn(() => Promise.resolve({ action: Share.sharedAction }));
       setHolidays({ eid_adha: ['2026-12-10'] });
@@ -183,10 +183,10 @@ describe('HolidaysCard', () => {
         { title: 'Eid al-Fitr', message: 'Eid al-Fitr\n\nFeast of breaking the fast\n\n09.03.2027' },
         { dialogTitle: 'Eid al-Fitr', subject: 'Eid al-Fitr' }
       );
-      expect(screen.getByTestId('feather-check')).toBeTruthy();
+      expect(screen.getByTestId('feather-share-2')).toBeTruthy();
     });
 
-    it('keeps Shared for its full 10 s when the same holiday is shared twice', async () => {
+    it('opens one share sheet on a fast double tap', async () => {
       // Past the share lock of the share test before
       jest.useFakeTimers({ now: Date.now() + 2000 });
       const { Share } = require('react-native');
@@ -196,15 +196,9 @@ describe('HolidaysCard', () => {
 
       await act(async () => {
         fireEvent.press(screen.getByTestId('share-eid_fitr'));
-      });
-      act(() => jest.advanceTimersByTime(6000));
-      await act(async () => {
         fireEvent.press(screen.getByTestId('share-eid_fitr'));
       });
-      act(() => jest.advanceTimersByTime(5000));
-      expect(screen.getByTestId('feather-check')).toBeTruthy();
-      act(() => jest.advanceTimersByTime(5000));
-      expect(screen.getByTestId('feather-share-2')).toBeTruthy();
+      expect(Share.share).toHaveBeenCalledTimes(1);
     });
 
     it('dims only the contents of a past holiday, not the card', () => {

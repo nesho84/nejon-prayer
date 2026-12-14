@@ -49,7 +49,7 @@ const mockTheme = {
 
 const mockTr = {
   labels: { quotes: 'Quotes', quotesDesc: 'Words of wisdom', quotesFooter: 'May these inspire you' },
-  buttons: { copy: 'Copy', copied: 'Copied', share: 'Share', shared: 'Shared' },
+  buttons: { copy: 'Copy', share: 'Share' },
 } as any;
 
 beforeEach(() => {
@@ -93,20 +93,14 @@ describe('QuotesScreen', () => {
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith(`Quotes\n\n${quotes[0]}`);
   });
 
-  it('keeps the second quote Copied for its full 2 s when two are copied quickly', async () => {
+  it('keeps the Copy label after copying', async () => {
     render(<QuotesScreen />);
+    const copyCount = screen.getAllByText('Copy').length;
     await act(async () => {
       fireEvent.press(screen.getAllByText('Copy')[0]);
     });
-    act(() => jest.advanceTimersByTime(1500));
-    // Quote 1 shows Copied, so index 0 is now quote 2
-    await act(async () => {
-      fireEvent.press(screen.getAllByText('Copy')[0]);
-    });
-    act(() => jest.advanceTimersByTime(1000));
-    expect(screen.getByText('Copied')).toBeTruthy();
-    act(() => jest.advanceTimersByTime(1000));
-    expect(screen.queryByText('Copied')).toBeNull();
+    act(() => jest.advanceTimersByTime(10000));
+    expect(screen.getAllByText('Copy')).toHaveLength(copyCount);
   });
 
   it('invokes the native share sheet when Share is pressed', async () => {
