@@ -1,4 +1,4 @@
-import { formatUserAddress, getTimeZoneInfo } from '@/services/locationService';
+import { getAddressInfo } from '@/services/locationService';
 import { useLocationStore } from '@/store/locationStore';
 import { Cords, TimeZone } from '@/types/location.types';
 import * as Location from 'expo-location';
@@ -12,8 +12,7 @@ jest.mock('@/store/storage', () => ({
 }));
 
 jest.mock('@/services/locationService', () => ({
-  formatUserAddress: jest.fn(),
-  getTimeZoneInfo: jest.fn(),
+  getAddressInfo: jest.fn(),
 }));
 
 jest.mock('expo-location', () => ({
@@ -23,8 +22,7 @@ jest.mock('expo-location', () => ({
   Accuracy: { Low: 2 },
 }));
 
-const mockFormatAddress = formatUserAddress as jest.Mock;
-const mockGetTimeZone = getTimeZoneInfo as jest.Mock;
+const mockGetAddressInfo = getAddressInfo as jest.Mock;
 const mockGetPermissions = Location.getForegroundPermissionsAsync as jest.Mock;
 const mockGetLastKnown = Location.getLastKnownPositionAsync as jest.Mock;
 const mockGetCurrent = Location.getCurrentPositionAsync as jest.Mock;
@@ -81,8 +79,7 @@ describe('locationStore — setLocation', () => {
 describe('locationStore — refreshAddress', () => {
   it('resolves the address when the stored geocode was offline', async () => {
     useLocationStore.getState().setLocation(COORDS, 'Lat: 48.2085, Lon: 16.3721', OFFLINE_TIMEZONE);
-    mockFormatAddress.mockResolvedValue('Stephansplatz, 1010, Vienna, Austria');
-    mockGetTimeZone.mockResolvedValue(TIMEZONE);
+    mockGetAddressInfo.mockResolvedValue({ fullAddress: 'Stephansplatz, 1010, Vienna, Austria', timeZone: TIMEZONE });
 
     await useLocationStore.getState().refreshAddress();
 
@@ -94,8 +91,7 @@ describe('locationStore — refreshAddress', () => {
 
   it('keeps the coordinates when the geocode fails again', async () => {
     useLocationStore.getState().setLocation(COORDS, 'Lat: 48.2085, Lon: 16.3721', OFFLINE_TIMEZONE);
-    mockFormatAddress.mockResolvedValue('Lat: 48.2085, Lon: 16.3721');
-    mockGetTimeZone.mockResolvedValue(OFFLINE_TIMEZONE);
+    mockGetAddressInfo.mockResolvedValue({ fullAddress: 'Lat: 48.2085, Lon: 16.3721', timeZone: OFFLINE_TIMEZONE });
 
     await useLocationStore.getState().refreshAddress();
 
@@ -104,8 +100,7 @@ describe('locationStore — refreshAddress', () => {
 
   it('keeps the stored address when the geocode returns null', async () => {
     useLocationStore.getState().setLocation(COORDS, 'Lat: 48.2085, Lon: 16.3721', OFFLINE_TIMEZONE);
-    mockFormatAddress.mockResolvedValue(null);
-    mockGetTimeZone.mockResolvedValue(null);
+    mockGetAddressInfo.mockResolvedValue({ fullAddress: 'Lat: 48.2085, Lon: 16.3721', timeZone: null });
 
     await useLocationStore.getState().refreshAddress();
 
@@ -119,15 +114,13 @@ describe('locationStore — refreshAddress', () => {
 
     await useLocationStore.getState().refreshAddress();
 
-    expect(mockGetTimeZone).not.toHaveBeenCalled();
-    expect(mockFormatAddress).not.toHaveBeenCalled();
+    expect(mockGetAddressInfo).not.toHaveBeenCalled();
   });
 
   it('does nothing when there is no location', async () => {
     await useLocationStore.getState().refreshAddress();
 
-    expect(mockGetTimeZone).not.toHaveBeenCalled();
-    expect(mockFormatAddress).not.toHaveBeenCalled();
+    expect(mockGetAddressInfo).not.toHaveBeenCalled();
   });
 });
 

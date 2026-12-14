@@ -46,6 +46,7 @@ How the parts work together is in [architecture.md](architecture.md), testing in
 ## 5. Network and async work
 
 - Every download has a time limit through `AbortController`.
+- The address lookup (`getAddressInfo`) is one call with a 10 s limit. One that runs out counts as offline, and the repair fixes it later.
 - A failed download never overwrites good saved data.
 - When offline: say so clearly and offer Retry. Reload by itself when the internet returns.
 - No artificial waiting.
@@ -147,3 +148,35 @@ See [testing.md](testing.md). In short: test what the user would notice, one tes
 6. iOS has been considered, or is stated as untested.
 7. The docs have been updated if a rule or the structure changed.
 8. Known weaknesses have been reported first.
+
+## 16. Left on purpose
+
+Things a review may flag as wrong, unused, repeated or unfinished, but that stay as they are by decision. A review checks this list first and doesn't propose these again.
+
+| What | Why it stays |
+| --- | --- |
+| Albanian has fewer texts in Namazet tjera (L12: 60, other languages 91) | The missing ones are optional fields that stay hidden when empty. Decided 13 and 14 December 2026. |
+| Festat Islame always opens on the current year, so in December the list is all past dates (L11) | Decided 14 December 2026. Opening on the next holiday's year was built and undone: too complicated for what it gives. |
+| On 1 January the prayer times sheet can't go back to 31 December (L43) | Decided 14 December 2026. Only the sheet is limited: Home marks only today, and a notification's "Done" after midnight still marks 31 December. Opening 31 December would need last year's times, which the new year's download replaces. |
+| English words in the app: Light/Dark/System, off/short/min, "Ayah" when sharing, the About links, the time-zone name | Decided 13 December 2026: only the onboarding was translated (M8). The Qibla accuracy was translated later (c1, 14 December 2026). |
+| The 3-line cap on the compact `WarningNotice` | The strip above the prayers must not grow. Long texts are shortened instead; never raise `numberOfLines`. |
+| An azan volume of 10% for new users | Intended. |
+| "sq." and "ar." before translator and reciter names | Intended. |
+| Content scrolling behind the transparent status bar | Normal edge-to-edge behaviour on Android and iOS. |
+| The grey Android button bar (app Light, phone dark, after Back and reopen) | Removed from the audit by the developer. |
+| The prayer notification sheet's 28 px left-aligned title | Removed from the audit by the developer. |
+| `ModalSheet`'s `closeIcon`, which no caller turns on | Removed from the audit by the developer. |
+| A debug toggle that fakes travel (L32) | Dropped: the debug strip toggle and the tests already cover it. |
+| Every try/catch with `console.error` in the Settings and onboarding handlers | Decided with d1: they read better, even where nothing can throw today. |
+| One GPS attempt without internet (~33 s), not a longer wait | L4/L35: a longer wait undid L4, and without internet no times can be downloaded anyway. The warning text says it. |
+| One GPS attempt, no retry in `getUserLocation`'s catch | The retry (ask the permission again, try GPS again) was added on 9 January 2026 (75c596f, Expo SDK 54) because the first try often failed right after "Allow"; L4 removed it. Checked on 13 December 2026: 20 "Allow" rounds on Android 17 (phone) and Android 13 (emulator), in the onboarding and Settings, all found the position on the first try. The only failure found (indoors, mobile data only, location just turned on) failed on the retry too, so the retry would only delay the error from ~35 s to ~70 s. If "fails right after Allow" is ever reported again: retry only after a fast failure. |
+| The 29- or 30-day length of Ramadan can't be set in the date settings | Not an issue. |
+| Night holidays (Miraxh, Berat, Kadr) as the API gives them; no "Start of the Three Holy Months" | Decided 11 December 2026. Only Regaib is calculated. |
+| Large system text cuts the sheet footer on small screens | Dropped: large text cuts things in the whole app, not only there. |
+| Quote hours are random | By design. |
+| Sheet header and footer styles copied in each sheet (d5) | Removed from the audit by the developer. |
+| Theme colours no screen uses yet (`card3`, `borderCard2`, `borderCard3`, `divider3`, `iconActive`, `iconInactive`, `tab`, `tabDivider`, `tabActiveIndicator`, `highlight`, `sage`, `shadow`) | By design (d3, removed from the audit 14 December 2026). |
+| Known holes of L6 and C1 | Accepted, no extra code: L6 can show a second quote when quotes are turned off and on the same day after the quote; C1 can't read a reminder that is pending during an Android upgrade. |
+| Supporter: a failed Play query never revokes the entitlement | Play is the source of truth; an error is not an answer. |
+| The debug panel and its ads toggle are reachable in release | Intended (5 taps on the About version). |
+| Known issues in architecture.md: a rare missed prayer notification, swiping from recents during Quran audio, the Sentry router-store warning | Investigated and accepted. Each note says when to revisit. |

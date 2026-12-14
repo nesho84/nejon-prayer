@@ -1,4 +1,4 @@
-import { formatUserAddress, getTimeZoneInfo } from "@/services/locationService";
+import { getAddressInfo } from "@/services/locationService";
 import { mmkvStorage } from "@/store/storage";
 import { Cords, TimeZone } from "@/types/location.types";
 import { distanceKm } from "@/utils/location";
@@ -79,10 +79,7 @@ export const useLocationStore = create<LocationState>()(
         const { location, timeZone } = get();
         if (!location || !timeZone?.offline) return;
 
-        const [newAddress, newTimeZone] = await Promise.all([
-          formatUserAddress(location),
-          getTimeZoneInfo(location),
-        ]);
+        const { fullAddress: newAddress, timeZone: newTimeZone } = await getAddressInfo(location);
 
         // Keep the coordinates if the geocode failed again
         if (newTimeZone && !newTimeZone.offline) {

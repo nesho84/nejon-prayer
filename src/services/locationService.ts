@@ -9,6 +9,10 @@ import { Alert, Linking } from 'react-native';
 // Matched by message, not code: release builds minify the class names expo derives codes from.
 const EXPECTED_LOCATION_ERROR = /location is unavailable|unsatisfied device settings/i;
 
+// expo-location 58 never answers on Android 13+ when Google's lookup fails (fixed in 59, expo/expo#50657).
+// A working lookup answers in under a second; one that runs out counts as offline and is repaired later
+const GEOCODE_TIMEOUT_MS = 10 * 1000;
+
 // ------------------------------------------------------------
 // Get user's current location with address and timezone information
 // ------------------------------------------------------------
@@ -79,12 +83,11 @@ export async function getUserLocation(tr: Translations | null): Promise<Location
         }
 
         // Get address and timezone info (already handles offline gracefully)
-        const fullAddress = await formatUserAddress(loc.coords);
-        const timeZone = await getTimeZoneInfo(loc.coords);
+        const { fullAddress, timeZone } = await getAddressInfo(loc.coords);
 
         return {
             location: loc.coords,
-            fullAddress: fullAddress || "",
+            fullAddress,
             timeZone,
         };
     } catch (err) {
@@ -149,26 +152,46 @@ async function fetchReverseGeocode(coordinates: Cords) {
         return null;
     }
 
+    let timeout: ReturnType<typeof setTimeout> | undefined;
     try {
         // Perform reverse geocode
-        const [place] = await Location.reverseGeocodeAsync({
-            latitude: coordinates.latitude,
-            longitude: coordinates.longitude,
-        });
+        const [place] = await Promise.race([
+            Location.reverseGeocodeAsync({
+                latitude: coordinates.latitude,
+                longitude: coordinates.longitude,
+            }),
+            new Promise<Location.LocationGeocodedAddress[]>((resolve) => {
+                timeout = setTimeout(() => {
+                    console.warn("⚠️ Reverse geocoding timed out");
+                    resolve([]);
+                }, GEOCODE_TIMEOUT_MS);
+            }),
+        ]);
         return place || null;
     } catch (err) {
         console.warn("⚠️ Reverse geocoding failed:", err);
         return null;
+    } finally {
+        clearTimeout(timeout);
     }
+}
+
+// ------------------------------------------------------------
+// Address and timezone from one lookup, so they can't disagree
+// ------------------------------------------------------------
+export async function getAddressInfo(coordinates: Cords): Promise<{ fullAddress: string; timeZone: TimeZone | null }> {
+    const place = await fetchReverseGeocode(coordinates);
+    return {
+        fullAddress: formatUserAddress(coordinates, place),
+        timeZone: getTimeZoneInfo(place),
+    };
 }
 
 // ------------------------------------------------------------
 // Get timezone and location information (works offline too)
 // ------------------------------------------------------------
-export async function getTimeZoneInfo(coordinates: Cords): Promise<TimeZone | null> {
+function getTimeZoneInfo(place: Location.LocationGeocodedAddress | null): TimeZone | null {
     try {
-        const place = await fetchReverseGeocode(coordinates);
-
         const city = place?.city || place?.region || "";
         const country = place?.country || "";
         const countryCode = place?.isoCountryCode || "";
@@ -209,31 +232,22 @@ export async function getTimeZoneInfo(coordinates: Cords): Promise<TimeZone | nu
 }
 
 // ------------------------------------------------------------
-// Reverse-geocodes given coordinates into a human-readable Address
+// Turns the geocoded place into a human-readable Address
 // ------------------------------------------------------------
-export async function formatUserAddress(coordinates: Cords): Promise<string | null> {
-    try {
-        const place = await fetchReverseGeocode(coordinates);
-
-        if (!place) {
-            // Offline fallback
-            const { latitude, longitude } = coordinates;
-            return `Lat: ${latitude.toFixed(4)}, Lon: ${longitude.toFixed(4)}`;
-        }
-
-        const fullAddress = [
-            place.street,
-            place.name,
-            place.postalCode,
-            place.city,
-            place.country,
-        ].filter(Boolean).join(", ");
-
-        return fullAddress;
-    } catch (err) {
-        console.error("❌ Reverse geocoding error:", err);
-        return null;
+function formatUserAddress(coordinates: Cords, place: Location.LocationGeocodedAddress | null): string {
+    if (!place) {
+        // Offline fallback
+        const { latitude, longitude } = coordinates;
+        return `Lat: ${latitude.toFixed(4)}, Lon: ${longitude.toFixed(4)}`;
     }
+
+    return [
+        place.street,
+        place.name,
+        place.postalCode,
+        place.city,
+        place.country,
+    ].filter(Boolean).join(", ");
 }
 
 // ------------------------------------------------------------
