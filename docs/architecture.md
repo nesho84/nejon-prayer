@@ -148,7 +148,7 @@ Built on `react-native-notify-kit` (a Notifee fork). Exact alarms, Android 12+ (
 ### Audio
 
 - `react-native-sound` plays the azan.
-- `expo-audio` plays the Quran. It is a module-level player wrapped in `quranAudioService.ts`, the only file that may import expo-audio playback APIs. Lock-screen controls come from the native side. See CLAUDE.md for the `isSwitching` rule and the known recents-swipe issue.
+- `expo-audio` plays the Quran. It is a module-level player wrapped in `quranAudioService.ts`, the only file that may import expo-audio playback APIs. Lock-screen controls come from the native side. The `isSwitching` rule is in CLAUDE.md; the recents-swipe issue is under "Known issues" below.
 
 ## Auto modals
 
@@ -214,3 +214,66 @@ Android only for now. The one-time **Forever supporter** unlock removes ads and 
 ## Debug tools
 
 The debug panel opens from the right-edge tab once debug mode is on (5 taps on the version in About). It is reachable in release builds on purpose. Its files live in `src/debug/` and have no tests.
+
+## Known issues
+
+Investigated and accepted. Each one says when to look at it again. Moved here from CLAUDE.md on 14 December 2026, word for word.
+
+### Quran audio: swiping the app from recents
+
+**Known regression vs RNTP — investigated Aug 2026, accepted, not being chased.** Swiping the
+app from recents is **not consistent**: the first kill in a session tears down audio and the
+notification, a later kill leaves both running. Stopping from the tray then reopening shows a
+stale "playing" icon that pressing stop clears — low frequency, no data loss, hence parked.
+**The JS runtime is not dead** — the media foreground service keeps the process alive, so
+`quranAudioStore` (not persisted) is never reset and freezes at the last tick received. Do not
+assume a dead process here; a JS-side *recovery* is possible. What was ruled out and found:
+- expo-audio 57.0.4 / expo 57.0.15 — the fix for expo#46137 shipped as expo#46147 in 56.0.10
+  and is already in our copy. **Upgrading is not the answer.**
+- `AudioControlsService.setPlayerOptions` branches on player identity: the first activation
+  calls `startForeground()`, later activations with the *same* player only call `notify()`.
+  With a module-singleton player, a second `playSurah` in a surviving runtime always takes the
+  weaker branch.
+- `stopPlayback()` → `clearLockScreenControls()` → `unregisterPlayer()` calls
+  `stopForeground(STOP_FOREGROUND_REMOVE)` but never unbinds, and media3 treats `stopSelf` as a
+  no-op while a controller is still bound.
+- `AudioControlsService` has no `onTaskRemoved` handler (RNTP used
+  `AppKilledPlaybackBehavior.StopPlaybackAndRemoveNotification`), so *clearing the notification*
+  still needs native work. Upstream: androidx/media#805 — `onTaskRemoved` not called on recents
+  dismissal, OEM-conditional.
+- Starting point if a frozen-state report ever comes in: `player.currentStatus` is a
+  synchronous property read that needs no live subscription.
+
+### A prayer notification is rarely missed (Android)
+
+**Known issue: a prayer notification is rarely missed (Android). Investigated Nov 2026, accepted,
+not being chased.** About once a month a single prayer doesn't fire and is absent from Samsung's
+notification history; its DAILY trigger is already on tomorrow. From the notify-kit 10.9.0 native source:
+- A normal fire posts the notification first and only then advances the trigger, so a normal fire
+  can't skip.
+- A trigger *can* advance without firing. That happens when a reschedule runs while the alarm is due
+  but not yet delivered:
+  - our cancel + recreate (the 2-min buffer in `getTriggerTime`)
+  - native `rescheduleNotifications` (reboot, exact-alarm permission change) → `setNextTimestamp`
+- `alarmManager: true` defaults to `SET_EXACT_AND_ALLOW_WHILE_IDLE`, which Android may defer by
+  ~15 min in Doze, so that window exists.
+
+The only fix on the table is `SET_ALARM_CLOCK` for the 5 prayers (never deferred; mirror it in
+`src/debug/debugNotifs.ts`). It was rejected because it shows a permanent alarm icon and "next alarm"
+on Samsung. Revisit only if misses become frequent.
+
+### Metro's router-store warning (Sentry)
+
+**Known warning: Metro's "invalid package.json … expo-router … router-store … rore.js" (Nov 2026,
+accepted, staying on `@sentry/react-native ~8.28.0`).**
+- **Cause:** Sentry 8.28 requires `expo-router/build/global-state/router-store`, which expo-router 58
+  removed. Metro warns 3× per bundle and falls back; at runtime Sentry's `try/catch` returns `null`.
+  It only affects Sentry's expo-router route tagging, which we don't use.
+- **Fix exists:** `@sentry/react-native` 8.33.0+ (getsentry/sentry-react-native#6923). Tested with
+  8.35.0: no warning, tsc/lint/Jest all pass.
+- **Why we didn't take it:** Expo's SDK 58 list still expects `~8.28.0`, so expo-doctor fails for
+  any newer Sentry unless we add an `expo.install.exclude`. We chose to keep expo-doctor green.
+- **Upgrade when** Expo's list moves to ≥ 8.33.0, or with the next Expo SDK upgrade.
+  Re-check with `npx expo install --check`.
+- **When upgrading,** also bump the pinned `"@sentry/cli@<version>": true` entry in `allowScripts`
+  (`package.json`), or npm blocks the new CLI's install script.

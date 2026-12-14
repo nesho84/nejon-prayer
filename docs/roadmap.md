@@ -120,7 +120,7 @@ Things a review may flag as wrong, unused, repeated or unfinished, but that stay
 | Supporter: a failed Play query never revokes the entitlement | Play is the source of truth; an error is not an answer. |
 | The debug panel and its ads toggle are reachable in release | Intended (5 taps on the About version). |
 | No time limit on the address lookup (`reverseGeocodeAsync` in `fetchReverseGeocode`) | Seen once on 13 December 2026: onboarding "Continue" stayed on "Loading..." for over 2 minutes after the position had arrived; not seen again in 15+ tries. Likely cause, not proven: on Android 13+ expo-location 58 never answers when Google's geocoder reports an error (fixed in expo-location 59.0.0, expo/expo#50657). A 10 s limit was tried and undone: on a new position a real lookup took longer, and the saved address became "Lat: …, Lon: …" with nothing to repair it. Check again with the SDK 59 upgrade. |
-| Known issues in CLAUDE.md: a rare missed prayer notification, swiping from recents during Quran audio, the Sentry router-store warning | Investigated and accepted. Each note says when to revisit. |
+| Known issues in architecture.md: a rare missed prayer notification, swiping from recents during Quran audio, the Sentry router-store warning | Investigated and accepted. Each note says when to revisit. |
 
 ## Done so far
 
