@@ -29,8 +29,8 @@ export default function TesbihScreen() {
     const topInset = isLandscape ? 6 : 12;
     const bottomInset = insets.bottom + topInset;
 
-    // Calculate circle parameters
-    const size = 315;
+    // Calculate circle parameters (landscape: smaller, so it has space under the header)
+    const size = isLandscape ? 280 : 315;
     const strokeWidth = 10;
     const radius = (size - strokeWidth) / 2;
     const circumference = 2 * Math.PI * radius;
