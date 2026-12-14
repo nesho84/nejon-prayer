@@ -92,7 +92,6 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 | c1 | The Qibla screen uses fixed colours and its own style. | Move it to theme colours, or leave |
 | c2 | Selected chips look different in Quran settings, Tesbih and the notification sheet. | One chip style, or leave |
 | c3 | The Namazi guide uses text arrows (▲▼); other lists use icons. | Icons, or leave |
-| E | Test advice for the 11 December suite. Missing: notification cancel and snooze, Settings actions. Done: Remove (adbd4e8, 11 removed, the fonts "scales" test kept because it pins the shipped sizes), Improve (e9d61ad, which also covers "Prayed" while the app is open) and Consolidate (c3c1a71, eight groups as tables, still 1140 tests). | In progress, one part at a time |
 
 ## Left on purpose
 
@@ -136,6 +135,7 @@ The audit, 11–13 December 2026, on `refactor/audit-fixes`:
 | High | H1 wrong prayer method after an offline setup; H2 calendar showed another day's times on fast taps; H3 one surah's translation under another; H6 the Qibla in landscape, true north, averaging, no-sensor message; H7 the country lost after an offline location update |
 | Medium | M2 alarms lost after a force-stop (Android 14 and older); M3 Settings error never cleared; M4 Quran offline; M5 Arabic stuck on an old error; M6 location warning stays after a refresh; M7 screen-reader labels; M8 the onboarding in English; M9 Quran search; M12 refresh with location off; M13 an older download overwrote a newer location |
 | Low | L2–L8, L13, L15, L18, L21–L27, L31, L33–L36, L38 (these docs), L39, L41, L42 |
+| Tests (E) | Remove (adbd4e8, 11 removed; the fonts "scales" test kept because it pins the shipped sizes); Improve (e9d61ad, incl. "Prayed" while the app is open); Consolidate (c3c1a71, eight groups as tables); Missing (c344c36: snooze, notification tap, Settings notifications switch and reset). 1145 tests |
 | Cleanups | d1 alerts that could never show; d2 the Extras link branch; d4 a commented-out link; d6 one distance function; d7 duplicate types; d8 the unused `selectBannerVisible` (Tasker keeps its copy); d9–d10 out-of-date README and CLAUDE.md |
 
 ## Future features
