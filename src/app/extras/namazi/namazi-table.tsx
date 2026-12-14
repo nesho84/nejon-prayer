@@ -18,9 +18,6 @@ interface TableRowType {
     vitri: string;
 }
 
-// Table text grows at most 1.3x with the system font size, so the cells keep whole words
-const TABLE_MAX_FONT_SCALE = 1.3;
-
 export default function NamaziTableScreen() {
     // Stores
     const theme = useThemeStore((state) => state.theme);
@@ -143,30 +140,30 @@ export default function NamaziTableScreen() {
                     {/* Header Row */}
                     <View style={[styles.tableRow, { borderBottomWidth: LINE_1PX * 2, borderBottomColor: theme.divider2 }]}>
                         <View style={[styles.tableCell, styles.nameColumn, styles.cornerCell]}>
-                            <Text maxFontSizeMultiplier={TABLE_MAX_FONT_SCALE} style={[styles.cornerTopText, { color: theme.text2 }]}>
+                            <Text style={[styles.cornerTopText, { color: theme.text2 }]}>
                                 {namaziTr.tableRekatetLabel}
                             </Text>
-                            <Text maxFontSizeMultiplier={TABLE_MAX_FONT_SCALE} style={[styles.cornerBottomText, { color: theme.text2 }]}>
+                            <Text style={[styles.cornerBottomText, { color: theme.text2 }]}>
                                 {namaziTr.tableNameHeader}
                             </Text>
                         </View>
                         <View style={[styles.tableCell, borderLeft]}>
-                            <Text maxFontSizeMultiplier={TABLE_MAX_FONT_SCALE} style={[styles.tableHeaderText, { color: theme.text2 }]}>
+                            <Text style={[styles.tableHeaderText, { color: theme.text2 }]}>
                                 {namaziTr.tableSunnetHeader}
                             </Text>
                         </View>
                         <View style={[styles.tableCell, farzColumn]}>
-                            <Text maxFontSizeMultiplier={TABLE_MAX_FONT_SCALE} style={[styles.tableHeaderTextBold, { color: theme.accent }]}>
+                            <Text style={[styles.tableHeaderTextBold, { color: theme.accent }]}>
                                 {namaziTr.tableFarzHeader}
                             </Text>
                         </View>
                         <View style={[styles.tableCell, borderLeft]}>
-                            <Text maxFontSizeMultiplier={TABLE_MAX_FONT_SCALE} style={[styles.tableHeaderText, { color: theme.text2 }]}>
+                            <Text style={[styles.tableHeaderText, { color: theme.text2 }]}>
                                 {namaziTr.tableSunnetHeader}
                             </Text>
                         </View>
                         <View style={[styles.tableCell, borderLeft]}>
-                            <Text maxFontSizeMultiplier={TABLE_MAX_FONT_SCALE} style={[styles.tableHeaderText, { color: theme.text2 }]}>
+                            <Text style={[styles.tableHeaderText, { color: theme.text2 }]}>
                                 {namaziTr.tableVitriHeader}
                             </Text>
                         </View>
@@ -175,27 +172,27 @@ export default function NamaziTableScreen() {
                     {prayerTableData.map((prayer, idx) => (
                         <View key={idx} style={[styles.tableRow, { borderTopWidth: LINE_1PX, borderTopColor: theme.divider2 }]}>
                             <View style={[styles.tableCell, styles.nameColumn, { backgroundColor: theme.overlay }]}>
-                                <Text maxFontSizeMultiplier={TABLE_MAX_FONT_SCALE} style={[styles.tableCellText, { color: theme.text2, fontStyle: 'italic' }]}>
+                                <Text style={[styles.tableCellText, { color: theme.text2, fontStyle: 'italic' }]}>
                                     {prayer.name}
                                 </Text>
                             </View>
                             <View style={[styles.tableCell, borderLeft]}>
-                                <Text maxFontSizeMultiplier={TABLE_MAX_FONT_SCALE} style={[styles.tableCellText, { color: theme.text2 }]}>
+                                <Text style={[styles.tableCellText, { color: theme.text2 }]}>
                                     {prayer.sunnet}
                                 </Text>
                             </View>
                             <View style={[styles.tableCell, farzColumn]}>
-                                <Text maxFontSizeMultiplier={TABLE_MAX_FONT_SCALE} style={[styles.tableCellTextBold, { color: theme.accent }]}>
+                                <Text style={[styles.tableCellTextBold, { color: theme.accent }]}>
                                     {prayer.farz}
                                 </Text>
                             </View>
                             <View style={[styles.tableCell, borderLeft]}>
-                                <Text maxFontSizeMultiplier={TABLE_MAX_FONT_SCALE} style={[styles.tableCellText, { color: theme.text2 }]}>
+                                <Text style={[styles.tableCellText, { color: theme.text2 }]}>
                                     {prayer.sunnet2}
                                 </Text>
                             </View>
                             <View style={[styles.tableCell, borderLeft]}>
-                                <Text maxFontSizeMultiplier={TABLE_MAX_FONT_SCALE} style={[styles.tableCellText, { color: theme.text2 }]}>
+                                <Text style={[styles.tableCellText, { color: theme.text2 }]}>
                                     {prayer.vitri}
                                 </Text>
                             </View>
