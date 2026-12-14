@@ -1,4 +1,4 @@
-import { getUserLocation, hasLocationChanged } from '@/services/locationService';
+import { getTimeZoneInfo, getUserLocation, hasLocationChanged, watchMagneticDeclination } from '@/services/locationService';
 import { LocationData } from '@/types/location.types';
 import NetInfo from '@react-native-community/netinfo';
 import * as Sentry from '@sentry/react-native';
@@ -13,6 +13,8 @@ jest.mock('@sentry/react-native', () => ({
 
 jest.mock('expo-location', () => ({
   requestForegroundPermissionsAsync: jest.fn(),
+  getForegroundPermissionsAsync: jest.fn(),
+  watchHeadingAsync: jest.fn(),
   getCurrentPositionAsync: jest.fn(),
   hasServicesEnabledAsync: jest.fn(),
   reverseGeocodeAsync: jest.fn(),
@@ -167,33 +169,25 @@ describe('getUserLocation', () => {
     expect(Alert.alert).toHaveBeenCalledWith('Error', 'Failed to get location.');
   });
 
-  it('retries GPS on first failure and returns data on second success', async () => {
-    (Location.requestForegroundPermissionsAsync as jest.Mock)
-      .mockResolvedValueOnce({ status: 'granted', canAskAgain: true })
-      .mockResolvedValueOnce({ status: 'granted', canAskAgain: true });
-    (NetInfo.fetch as jest.Mock).mockResolvedValue({ isConnected: true });
+  // A second try waited another ~30 s for the same missing fix
+  it('tries GPS only once and shows the error when there is no fix', async () => {
+    (Location.requestForegroundPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'granted', canAskAgain: true });
+    (NetInfo.fetch as jest.Mock).mockResolvedValue({ isConnected: false });
     (Location.getCurrentPositionAsync as jest.Mock)
-      .mockImplementationOnce(() => { throw new Error('GPS timeout'); })
-      .mockResolvedValueOnce({ coords: { latitude: 48.2085, longitude: 16.3721 } });
-    (Location.hasServicesEnabledAsync as jest.Mock).mockResolvedValue(true);
-    (Location.reverseGeocodeAsync as jest.Mock).mockResolvedValue([{
-      city: 'Vienna', country: 'Austria', isoCountryCode: 'AT', region: 'Vienna',
-    }]);
+      .mockRejectedValueOnce(new Error('Current location is unavailable. Make sure that location services are enabled'));
 
     const result = await getUserLocation(null);
 
-    expect(Location.getCurrentPositionAsync).toHaveBeenCalledTimes(2);
-    expect(result).not.toBeNull();
-    expect(result?.location).toEqual({ latitude: 48.2085, longitude: 16.3721 });
+    expect(result).toBeNull();
+    expect(Location.getCurrentPositionAsync).toHaveBeenCalledTimes(1);
+    expect(Location.requestForegroundPermissionsAsync).toHaveBeenCalledTimes(1);
+    expect(Alert.alert).toHaveBeenCalledWith('Error', 'Failed to get location.');
   });
 
-  it('returns null when retry permission is denied after first GPS failure', async () => {
-    (Location.requestForegroundPermissionsAsync as jest.Mock)
-      .mockResolvedValueOnce({ status: 'granted', canAskAgain: true })
-      .mockResolvedValueOnce({ status: 'denied', canAskAgain: false });
+  it('reports an unknown GPS error to Sentry', async () => {
+    (Location.requestForegroundPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'granted', canAskAgain: true });
     (NetInfo.fetch as jest.Mock).mockResolvedValue({ isConnected: true });
-    (Location.getCurrentPositionAsync as jest.Mock)
-      .mockImplementationOnce(() => { throw new Error('GPS timeout'); });
+    (Location.getCurrentPositionAsync as jest.Mock).mockRejectedValueOnce(new Error('GPS timeout'));
 
     const result = await getUserLocation(null);
 
@@ -214,6 +208,18 @@ describe('getUserLocation', () => {
 
     expect(result).toBeNull();
     expect(Sentry.captureException).not.toHaveBeenCalled();
+  });
+
+  it('asks only once and shows no error after "No thanks" to turning location on', async () => {
+    (Location.requestForegroundPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'granted', canAskAgain: true });
+    (NetInfo.fetch as jest.Mock).mockResolvedValue({ isConnected: true });
+    (Location.getCurrentPositionAsync as jest.Mock).mockRejectedValue(new Error('Location request failed due to unsatisfied device settings'));
+
+    const result = await getUserLocation(null);
+
+    expect(result).toBeNull();
+    expect(Location.getCurrentPositionAsync).toHaveBeenCalledTimes(1);
+    expect(Alert.alert).not.toHaveBeenCalled();
   });
 
   it('captures exception to Sentry and returns null on unexpected error', async () => {
@@ -240,5 +246,71 @@ describe('getUserLocation', () => {
     expect(result).not.toBeNull();
     expect(result?.location).toEqual({ latitude: 48.2085, longitude: 16.3721 });
     expect(result?.fullAddress).toContain('Vienna');
+  });
+});
+
+// A saved position is turned into an address with location services off too (needs only the permission)
+describe('getTimeZoneInfo', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('finds the country with location services off', async () => {
+    (Location.hasServicesEnabledAsync as jest.Mock).mockResolvedValue(false);
+    (NetInfo.fetch as jest.Mock).mockResolvedValue({ isConnected: true });
+    (Location.reverseGeocodeAsync as jest.Mock).mockResolvedValue([{
+      city: 'Vienna', country: 'Austria', isoCountryCode: 'AT', region: 'Vienna',
+    }]);
+
+    const timeZone = await getTimeZoneInfo({ latitude: 48.2085, longitude: 16.3721 });
+
+    expect(timeZone).toMatchObject({ countryCode: 'AT', offline: false });
+  });
+});
+
+describe('watchMagneticDeclination', () => {
+  const subscription = { remove: jest.fn() };
+  let sendHeading: (heading: { trueHeading: number; magHeading: number }) => void;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (Location.getForegroundPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'granted' });
+    (Location.watchHeadingAsync as jest.Mock).mockImplementation(async (callback) => {
+      sendHeading = callback;
+      return subscription;
+    });
+  });
+
+  it('reports true minus magnetic north', async () => {
+    const onDeclination = jest.fn();
+    await expect(watchMagneticDeclination(onDeclination)).resolves.toBe(subscription);
+    sendHeading({ trueHeading: 210.4, magHeading: 204.7 });
+    expect(onDeclination.mock.calls[0][0]).toBeCloseTo(5.7);
+  });
+
+  it('works across north (east and west)', async () => {
+    const onDeclination = jest.fn();
+    await watchMagneticDeclination(onDeclination);
+    sendHeading({ trueHeading: 2, magHeading: 358 });
+    sendHeading({ trueHeading: 357, magHeading: 1 });
+    expect(onDeclination.mock.calls.map(([degrees]) => degrees)).toEqual([4, -4]);
+  });
+
+  it('skips readings before the phone knows its position (-1)', async () => {
+    const onDeclination = jest.fn();
+    await watchMagneticDeclination(onDeclination);
+    sendHeading({ trueHeading: -1, magHeading: 204.7 });
+    expect(onDeclination).not.toHaveBeenCalled();
+  });
+
+  it('does not watch without location permission', async () => {
+    (Location.getForegroundPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'denied' });
+    await expect(watchMagneticDeclination(jest.fn())).resolves.toBeNull();
+    expect(Location.watchHeadingAsync).not.toHaveBeenCalled();
+  });
+
+  it('returns null when the heading is unavailable', async () => {
+    (Location.watchHeadingAsync as jest.Mock).mockRejectedValue(new Error('Heading unavailable'));
+    await expect(watchMagneticDeclination(jest.fn())).resolves.toBeNull();
   });
 });

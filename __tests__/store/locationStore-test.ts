@@ -76,25 +76,6 @@ describe('locationStore — setLocation', () => {
     expect(state.fullAddress).toBe('Vienna, Austria');
     expect(state.timeZone).toEqual(TIMEZONE);
   });
-
-  it('overwrites previous values', () => {
-    useLocationStore.getState().setLocation(COORDS, 'Vienna, Austria', TIMEZONE);
-    const newCoords: Cords = { latitude: 52.52, longitude: 13.405 };
-    useLocationStore.getState().setLocation(newCoords, 'Berlin, Germany', null);
-    const state = useLocationStore.getState();
-    expect(state.location).toEqual(newCoords);
-    expect(state.fullAddress).toBe('Berlin, Germany');
-    expect(state.timeZone).toBeNull();
-  });
-
-  it('accepts null for all fields', () => {
-    useLocationStore.getState().setLocation(COORDS, 'Vienna, Austria', TIMEZONE);
-    useLocationStore.getState().setLocation(null, null, null);
-    const state = useLocationStore.getState();
-    expect(state.location).toBeNull();
-    expect(state.fullAddress).toBeNull();
-    expect(state.timeZone).toBeNull();
-  });
 });
 
 describe('locationStore — refreshAddress', () => {

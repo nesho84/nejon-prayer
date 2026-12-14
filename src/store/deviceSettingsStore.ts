@@ -5,7 +5,8 @@ import { create } from "zustand";
 
 interface DeviceSettingsState {
   internetConnection: boolean;
-  locationPermission: boolean;
+  locationServices: boolean; // the phone's location switch
+  locationPermission: boolean; // the app may use location
   notificationPermission: boolean;
   batteryOptimization: boolean;
   alarmPermission: boolean;
@@ -15,6 +16,7 @@ interface DeviceSettingsState {
 }
 
 export const useDeviceSettingsStore = create<DeviceSettingsState>((set, get) => ({
+  locationServices: false,
   locationPermission: false,
   internetConnection: false,
   notificationPermission: false,
@@ -30,11 +32,13 @@ export const useDeviceSettingsStore = create<DeviceSettingsState>((set, get) => 
       // Fetch all device settings in parallel
       const [
         locationEnabled,
+        locationAccess,
         netInfo,
         notifeeSettings,
         batteryOptimizationEnabled
       ] = await Promise.all([
         Location.hasServicesEnabledAsync(), // locationEnabled
+        Location.getForegroundPermissionsAsync(), // locationAccess
         NetInfo.fetch(), // netInfo (object with isConnected and isInternetReachable)
         notifee.getNotificationSettings(), // notifeeSettings
         notifee.isBatteryOptimizationEnabled(), // batteryOptimizationEnabled (always false on iOS)
@@ -46,23 +50,27 @@ export const useDeviceSettingsStore = create<DeviceSettingsState>((set, get) => 
       const alarmEnabled = notifeeSettings.android?.alarm === AndroidNotificationSetting.ENABLED;
 
 
-      // Create a new settings object
+      // Create a new settings object (a success also clears an earlier failure)
       const newSettings = {
-        locationPermission: locationEnabled,
+        locationServices: locationEnabled,
+        locationPermission: locationAccess.status === "granted",
         internetConnection: internetEnabled,
         notificationPermission: notificationsEnabled,
         alarmPermission: alarmEnabled,
         batteryOptimization: batteryOptimizationEnabled,
+        deviceSettingsError: null,
       };
 
       // Only update if something changed
       const currentSettings = get();
       const hasChanged =
+        currentSettings.locationServices !== newSettings.locationServices ||
         currentSettings.locationPermission !== newSettings.locationPermission ||
         currentSettings.internetConnection !== newSettings.internetConnection ||
         currentSettings.notificationPermission !== newSettings.notificationPermission ||
         currentSettings.alarmPermission !== newSettings.alarmPermission ||
-        currentSettings.batteryOptimization !== newSettings.batteryOptimization;
+        currentSettings.batteryOptimization !== newSettings.batteryOptimization ||
+        currentSettings.deviceSettingsError !== newSettings.deviceSettingsError;
 
       if (hasChanged) {
         set(newSettings);

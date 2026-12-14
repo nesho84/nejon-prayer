@@ -39,6 +39,7 @@ export default function AyahsFavoritesScreen() {
       verse={{ id: item.ayahId, text: item.arabicText, transliteration: '' }}
       translation={item.translation}
       theme={theme}
+      tr={tr}
       arabicFontSize={arabicFontSize}
       translationFontSize={translationFontSize}
       arabicFontKey={arabicFontKey}
@@ -53,7 +54,7 @@ export default function AyahsFavoritesScreen() {
         translation: item.translation,
       })}
     />
-  ), [theme, arabicFontSize, translationFontSize, arabicFontKey, toggleAyahFavorite]);
+  ), [theme, tr, arabicFontSize, translationFontSize, arabicFontKey, toggleAyahFavorite]);
 
   return (
     <AppLayout>
@@ -67,6 +68,8 @@ export default function AyahsFavoritesScreen() {
               style={({ pressed }) => [globalStyles.iconButton, { marginRight: -8 }, pressed && { backgroundColor: theme.pressed }]}
               hitSlop={HIT_SLOP_8}
               onPress={() => router.navigate('/(modals)/quranSettings')}
+              accessibilityRole="button"
+              accessibilityLabel={tr.labels.quranSettingsTitle}
             >
               <Ionicons name="settings-outline" size={24} color={theme.text2} />
             </Pressable>

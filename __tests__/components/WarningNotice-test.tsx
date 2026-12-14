@@ -61,10 +61,9 @@ describe('WarningNotice', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('renders title, text, chips and a button', () => {
+  it('renders text, chips and a button', () => {
     render(
       <WarningNotice
-        title="Prayer times not downloaded"
         text="Turn on location and internet"
         chips={[
           { icon: 'map-marker-off-outline', label: 'Location off', ok: false },
@@ -74,7 +73,6 @@ describe('WarningNotice', () => {
         onPress={() => { }}
       />
     );
-    expect(screen.getByText('Prayer times not downloaded')).toBeTruthy();
     expect(screen.getByText('Turn on location and internet')).toBeTruthy();
     expect(screen.getByText('Location off')).toBeTruthy();
     expect(screen.getByText('Online')).toBeTruthy();

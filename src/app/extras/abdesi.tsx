@@ -81,6 +81,8 @@ export default function AbdesiScreen() {
                     style={({ pressed }) => [styles.imageContainer, { backgroundColor: theme.bg, opacity: pressed ? 0.85 : 1 }]}
                     android_ripple={{ color: theme.overlayLight, borderless: false }}
                     onPress={() => setViewerSource(item.image!)}
+                    accessibilityRole="button"
+                    accessibilityLabel={tr.labels.a11yEnlargeImage}
                 >
                     <Image source={item.image} style={styles.stepImage} contentFit="cover" />
                     <View style={[styles.zoomBadge, { backgroundColor: theme.secondary }]}>
@@ -89,7 +91,7 @@ export default function AbdesiScreen() {
                 </Pressable>
             )}
         </AppCard>
-    ), [theme]);
+    ), [theme, tr]);
 
     // Main Content
     return (

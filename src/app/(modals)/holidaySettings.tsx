@@ -76,6 +76,8 @@ export default function HolidaySettingsScreen() {
         onPress={() => setTempDays(tempDays + step)}
         disabled={isDisabled}
         hitSlop={HIT_SLOP_8}
+        accessibilityRole="button"
+        accessibilityLabel={step < 0 ? tr.labels.a11yDecrease : tr.labels.a11yIncrease}
         style={({ pressed }) => [styles.stepButton, { backgroundColor: pressed ? theme.pressed : theme.accentLight, opacity: isDisabled ? 0.35 : 1 }]}
       >
         <MaterialDesignIcons name={icon} size={18} color={theme.accent} />

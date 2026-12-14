@@ -23,7 +23,6 @@ export const HELP_EMAIL = "mailto:help@nejon.net";
 export const GOOGLE_PLAY_URL = `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE_ID}`;
 export const GOOGLE_PLAY_NATIVE_URL = `market://details?id=${ANDROID_PACKAGE_ID}`;
 export const MORE_APPS_GOOGLE_PLAY_URL = "https://play.google.com/store/apps/developer?id=Neshat%20Ademi";
-// export const MORE_APPS_GOOGLE_PLAY_URL_ALT = "https://play.google.com/store/search?q=nejon&c=apps"; // Alternative search URL
 
 // ------------------------------------------------------------
 // App Store

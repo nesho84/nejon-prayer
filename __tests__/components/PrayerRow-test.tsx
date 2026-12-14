@@ -105,15 +105,17 @@ describe('PrayerRow — locked (time not reached)', () => {
     expect(onTrackingPress).not.toHaveBeenCalled();
   });
 
-  it('goes back to normal after 0.8 seconds', () => {
+  it('goes back to normal after 1.1 seconds', () => {
     render(<PrayerRow prayerName="Fajr" prayerTime="04:50" isTrackable isPrayed={false} isLocked />);
     fireEvent.press(screen.getByText('Fajr'));
 
-    act(() => { jest.advanceTimersByTime(1100); });
+    act(() => { jest.advanceTimersByTime(1050); });
+    expect(screen.getByTestId('mci-lock-outline')).toBeTruthy();
+    act(() => { jest.advanceTimersByTime(50); });
     expect(screen.queryByTestId('mci-lock-outline')).toBeNull();
   });
 
-  it('a repeat tap restarts the 0.8 seconds', () => {
+  it('a repeat tap restarts the 1.1 seconds', () => {
     render(<PrayerRow prayerName="Fajr" prayerTime="04:50" isTrackable isPrayed={false} isLocked />);
     fireEvent.press(screen.getByText('Fajr'));
     act(() => { jest.advanceTimersByTime(600); });

@@ -26,8 +26,6 @@ export default function NamaziPlusScreen() {
 
   // Local state
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [sharedId, setSharedId] = useState<string | null>(null);
 
   // Safe area insets
   const insets = useSafeAreaInsets();
@@ -49,26 +47,6 @@ export default function NamaziPlusScreen() {
   // ------------------------------------------------------------
   const togglePrayer = (id: string) => {
     setExpandedId((prev) => (prev === id ? null : id));
-  };
-
-  // ------------------------------------------------------------
-  // Share text cross-platform
-  // ------------------------------------------------------------
-  const handleShare = async (id: string, title: string, body: string) => {
-    if (await shareText(title, body)) {
-      setSharedId(id);
-      setTimeout(() => setSharedId(null), 10000);
-    }
-  };
-
-  // ------------------------------------------------------------
-  // Copy text (title + message)
-  // ------------------------------------------------------------
-  const handleCopy = async (id: string, title: string, body: string) => {
-    if (await copyText(title, body)) {
-      setCopiedId(id);
-      setTimeout(() => setCopiedId(null), 2000);
-    }
   };
 
   // ------------------------------------------------------------
@@ -145,22 +123,22 @@ export default function NamaziPlusScreen() {
             <View style={styles.actionsRow}>
               {/* Copy button */}
               <TouchableOpacity
-                onPress={() => handleCopy(item.id, item.prayer.name, shareBody)}
+                onPress={() => copyText(item.prayer.name, shareBody)}
                 style={globalStyles.actionButton}
               >
-                <Feather name={copiedId === item.id ? "check" : "copy"} size={16} color={copiedId === item.id ? theme.success : theme.actionLink} />
-                <Text style={[globalStyles.actionText, { color: copiedId === item.id ? theme.success : theme.actionLink }]}>
-                  {copiedId === item.id ? tr.buttons.copied : tr.buttons.copy}
+                <Feather name="copy" size={16} color={theme.actionLink} />
+                <Text style={[globalStyles.actionText, { color: theme.actionLink }]}>
+                  {tr.buttons.copy}
                 </Text>
               </TouchableOpacity>
               {/* Share button */}
               <TouchableOpacity
-                onPress={() => handleShare(item.id, item.prayer.name, shareBody)}
+                onPress={() => shareText(item.prayer.name, shareBody)}
                 style={globalStyles.actionButton}
               >
-                <Feather name={sharedId === item.id ? "check" : "share-2"} size={16} color={sharedId === item.id ? theme.success : theme.actionLink} />
-                <Text style={[globalStyles.actionText, { color: sharedId === item.id ? theme.success : theme.actionLink }]}>
-                  {sharedId === item.id ? tr.buttons.shared : tr.buttons.share}
+                <Feather name="share-2" size={16} color={theme.actionLink} />
+                <Text style={[globalStyles.actionText, { color: theme.actionLink }]}>
+                  {tr.buttons.share}
                 </Text>
               </TouchableOpacity>
             </View>

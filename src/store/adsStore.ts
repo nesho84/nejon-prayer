@@ -14,10 +14,6 @@ interface AdsState {
   restoreBanner: () => void;
 }
 
-// True only while the banner actually occupies space at the bottom of the screen.
-export const selectBannerVisible = (state: AdsState) =>
-  state.canRequestAds && state.bannerLoaded && !state.bannerDismissed;
-
 // Consent status is never persisted — UMP owns it and it is re-evaluated on every launch.
 export const useAdsStore = create<AdsState>((set) => ({
   canRequestAds: false,

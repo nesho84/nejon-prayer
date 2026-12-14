@@ -7,7 +7,7 @@ import { useThemeStore } from "@/store/themeStore";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import * as Haptics from "expo-haptics";
-import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, Vibration, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, Vibration, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle } from "react-native-svg";
 
@@ -20,13 +20,17 @@ export default function TesbihScreen() {
     const totalCount = useTesbihStore((state) => state.totalCount);
     const laps = useTesbihStore((state) => state.laps);
 
+    // Landscape: circle beside the controls, less padding so it fits
+    const { width, height } = useWindowDimensions();
+    const isLandscape = width > height;
+
     // Safe area insets
     const insets = useSafeAreaInsets();
-    const topInset = 12;
-    const bottomInset = insets.bottom + 12;
+    const topInset = isLandscape ? 6 : 12;
+    const bottomInset = insets.bottom + topInset;
 
-    // Calculate circle parameters
-    const size = 315;
+    // Calculate circle parameters (landscape: smaller, so it has space under the header)
+    const size = isLandscape ? 280 : 315;
     const strokeWidth = 10;
     const radius = (size - strokeWidth) / 2;
     const circumference = 2 * Math.PI * radius;
@@ -82,6 +86,106 @@ export default function TesbihScreen() {
         return <AppLoading text={tr.labels.loading} />;
     }
 
+    // Instruction and presets: above the circle, or beside it in landscape
+    const topControls = (
+        <>
+            {/* Instruction at top */}
+            <View style={[styles.instruction, { borderColor: theme.border }]}>
+                <Ionicons name="information-circle" size={18} color={theme.divider} />
+                <Text style={[styles.instructionText, { color: theme.text }]}>
+                    {tr.labels.tInstruction}
+                </Text>
+            </View>
+
+            {/* Preset chips - subtle and compact */}
+            <View style={styles.presets}>
+                {[10, 25, 33, 66, 99, 100].map((preset) => (
+                    <TouchableOpacity
+                        key={preset}
+                        style={[
+                            styles.presetBtn,
+                            {
+                                backgroundColor: totalCount === preset ? theme.primary + '20' : theme.card,
+                                borderColor: totalCount === preset ? theme.primary : theme.borderCard,
+                            }
+                        ]}
+                        onPress={() => setPreset(preset)}
+                    >
+                        <Text style={[
+                            styles.presetText,
+                            { color: totalCount === preset ? theme.primary : theme.text2 }
+                        ]}>
+                            {preset}
+                        </Text>
+                    </TouchableOpacity>
+                ))}
+            </View>
+        </>
+    );
+
+    // Lap/limit cards and the control pill: below the circle, or beside it in landscape
+    const bottomControls = (
+        <>
+            {/* Bottom Info Cards - Current and Limit */}
+            <View style={[styles.infoCard, isLandscape && styles.fillColumn]}>
+                <View style={[styles.infoCardItem, { backgroundColor: theme.card, borderColor: theme.borderCard }]}>
+                    <Text style={[styles.infoCardLabel, { color: theme.text2 }]}>
+                        {tr.labels.tLap}
+                    </Text>
+                    <Text style={[styles.infoCardValue, { color: theme.text }]}>
+                        {laps}
+                    </Text>
+                </View>
+
+                <View style={[styles.infoCardItem, { backgroundColor: theme.card, borderColor: theme.borderCard }]}>
+                    <Text style={[styles.infoCardLabel, { color: theme.text2 }]}>
+                        {tr.labels.tLimit}
+                    </Text>
+                    <Text style={[styles.infoCardValue, { color: theme.text }]}>
+                        {totalCount}
+                    </Text>
+                </View>
+            </View>
+
+            {/* Bottom Controls - Inside pill container */}
+            <View style={[styles.controls, isLandscape && styles.fillColumn, { backgroundColor: theme.card, borderColor: theme.borderCard }]}>
+                <Pressable
+                    style={({ pressed }) => [styles.controlBtn, pressed && { backgroundColor: theme.pressed }]}
+                    hitSlop={HIT_SLOP_8}
+                    onPress={decrementTotal}
+                    accessibilityRole="button"
+                    accessibilityLabel={tr.labels.a11yDecrease}
+                >
+                    <MaterialDesignIcons name="minus" size={24} color={theme.text2} />
+                </Pressable>
+
+                <Text style={[styles.controlValue, { color: theme.text2 }]}>
+                    {totalCount}
+                </Text>
+
+                <Pressable
+                    style={({ pressed }) => [styles.controlBtn, pressed && { backgroundColor: theme.pressed }]}
+                    hitSlop={HIT_SLOP_8}
+                    onPress={incrementTotal}
+                    accessibilityRole="button"
+                    accessibilityLabel={tr.labels.a11yIncrease}
+                >
+                    <MaterialDesignIcons name="plus" size={24} color={theme.text2} />
+                </Pressable>
+
+                <Pressable
+                    style={({ pressed }) => [styles.controlBtn, pressed && { backgroundColor: theme.pressed }]}
+                    hitSlop={HIT_SLOP_8}
+                    onPress={handleReset}
+                    accessibilityRole="button"
+                    accessibilityLabel={tr.labels.a11yReset}
+                >
+                    <MaterialDesignIcons name="reload" size={26} color={theme.primary} />
+                </Pressable>
+            </View>
+        </>
+    );
+
     // Main Content
     return (
         <AppLayout>
@@ -89,46 +193,16 @@ export default function TesbihScreen() {
                 style={[globalStyles.scrollContainer, { backgroundColor: theme.bg }]}
                 contentContainerStyle={[
                     globalStyles.scrollContent,
-                    { gap: 16, paddingTop: topInset, paddingBottom: bottomInset }
+                    { gap: 16, paddingTop: topInset, paddingBottom: bottomInset },
+                    isLandscape && styles.contentLandscape,
                 ]}
                 showsVerticalScrollIndicator={false}
             >
-
-                {/* Instruction at top */}
-                <View style={[styles.instruction, { borderColor: theme.border }]}>
-                    <Ionicons name="information-circle" size={18} color={theme.divider} />
-                    <Text style={[styles.instructionText, { color: theme.text }]}>
-                        {tr.labels.tInstruction}
-                    </Text>
-                </View>
-
-                {/* Preset chips - subtle and compact */}
-                <View style={styles.presets}>
-                    {[10, 25, 33, 66, 99, 100].map((preset) => (
-                        <TouchableOpacity
-                            key={preset}
-                            style={[
-                                styles.presetBtn,
-                                {
-                                    backgroundColor: totalCount === preset ? theme.primary + '20' : theme.card,
-                                    borderColor: totalCount === preset ? theme.primary : theme.borderCard,
-                                }
-                            ]}
-                            onPress={() => setPreset(preset)}
-                        >
-                            <Text style={[
-                                styles.presetText,
-                                { color: totalCount === preset ? theme.primary : theme.text2 }
-                            ]}>
-                                {preset}
-                            </Text>
-                        </TouchableOpacity>
-                    ))}
-                </View>
+                {!isLandscape && topControls}
 
                 {/* Counter Circle - Tappable */}
                 <TouchableOpacity
-                    style={[styles.circleContainer]}
+                    style={[styles.circleContainer, isLandscape && styles.circleContainerLandscape]}
                     activeOpacity={0.6}
                     onPress={handleCount}
                 >
@@ -170,64 +244,36 @@ export default function TesbihScreen() {
                     </View>
                 </TouchableOpacity>
 
-                {/* Bottom Info Cards - Current and Limit */}
-                <View style={styles.infoCard}>
-                    <View style={[styles.infoCardItem, { backgroundColor: theme.card, borderColor: theme.borderCard }]}>
-                        <Text style={[styles.infoCardLabel, { color: theme.text2 }]}>
-                            {tr.labels.tLap}
-                        </Text>
-                        <Text style={[styles.infoCardValue, { color: theme.text }]}>
-                            {laps}
-                        </Text>
+                {isLandscape ? (
+                    <View style={styles.sideColumn}>
+                        {topControls}
+                        {bottomControls}
                     </View>
-
-                    <View style={[styles.infoCardItem, { backgroundColor: theme.card, borderColor: theme.borderCard }]}>
-                        <Text style={[styles.infoCardLabel, { color: theme.text2 }]}>
-                            {tr.labels.tLimit}
-                        </Text>
-                        <Text style={[styles.infoCardValue, { color: theme.text }]}>
-                            {totalCount}
-                        </Text>
-                    </View>
-                </View>
-
-                {/* Bottom Controls - Inside pill container */}
-                <View style={[styles.controls, { backgroundColor: theme.card, borderColor: theme.borderCard }]}>
-                    <Pressable
-                        style={({ pressed }) => [styles.controlBtn, pressed && { backgroundColor: theme.pressed }]}
-                        hitSlop={HIT_SLOP_8}
-                        onPress={decrementTotal}
-                    >
-                        <MaterialDesignIcons name="minus" size={24} color={theme.text2} />
-                    </Pressable>
-
-                    <Text style={[styles.controlValue, { color: theme.text2 }]}>
-                        {totalCount}
-                    </Text>
-
-                    <Pressable
-                        style={({ pressed }) => [styles.controlBtn, pressed && { backgroundColor: theme.pressed }]}
-                        hitSlop={HIT_SLOP_8}
-                        onPress={incrementTotal}
-                    >
-                        <MaterialDesignIcons name="plus" size={24} color={theme.text2} />
-                    </Pressable>
-
-                    <Pressable
-                        style={({ pressed }) => [styles.controlBtn, pressed && { backgroundColor: theme.pressed }]}
-                        hitSlop={HIT_SLOP_8}
-                        onPress={handleReset}
-                    >
-                        <MaterialDesignIcons name="reload" size={26} color={theme.primary} />
-                    </Pressable>
-                </View>
-
+                ) : bottomControls}
             </ScrollView>
         </AppLayout>
     );
 }
 
 const styles = StyleSheet.create({
+    // Landscape row
+    contentLandscape: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 48,
+    },
+    // Gives way to the circle, so long texts wrap
+    sideColumn: {
+        flexShrink: 1,
+        gap: 16,
+    },
+    // A percentage width has no column width to measure against
+    fillColumn: {
+        width: "auto",
+        alignSelf: "stretch",
+    },
+
     // Instruction
     instruction: {
         alignSelf: "center",
@@ -273,6 +319,10 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
         width: "100%",
+    },
+    circleContainerLandscape: {
+        flex: 0,
+        width: "auto",
     },
     circleInnerContainer: {
         position: "relative",

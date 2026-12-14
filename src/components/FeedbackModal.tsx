@@ -279,7 +279,14 @@ function FeedbackForm({ startAtThanks }: { startAtThanks: boolean }) {
   // Question steps
   // ------------------------------------------------------------
   const question = FEEDBACK_QUESTIONS[questionIndex];
-  const hint = question.type === "multi" ? feedbackTr.multiHint : question.type === "rating" ? null : feedbackTr.optionalHint;
+  // Hint per question type; the rating has none
+  const hintByType: Record<FeedbackQuestion["type"], string | null> = {
+    rating: null,
+    multi: feedbackTr.multiHint,
+    single: feedbackTr.optionalHint,
+    text: feedbackTr.optionalHint,
+  };
+  const hint = hintByType[question.type];
   const nextLabel = isLastQuestion ? feedbackTr.submit : feedbackTr.next;
   const nextIcon = isLastQuestion ? "send-outline" : "chevron-forward";
 
@@ -293,6 +300,8 @@ function FeedbackForm({ startAtThanks }: { startAtThanks: boolean }) {
           disabled={isSending}
           hitSlop={HIT_SLOP_8}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel={tr.labels.a11yClose}
         >
           <Ionicons name="close" size={20} color={theme.text2} />
         </TouchableOpacity>
@@ -315,7 +324,15 @@ function FeedbackForm({ startAtThanks }: { startAtThanks: boolean }) {
         {question.type === "rating" && (
           <View style={styles.starsRow}>
             {Array.from({ length: STAR_COUNT }, (_, i) => i + 1).map((value) => (
-              <TouchableOpacity key={value} testID={`star-${value}`} onPress={() => setRating(value)} activeOpacity={0.6}>
+              <TouchableOpacity
+                key={value}
+                testID={`star-${value}`}
+                onPress={() => setRating(value)}
+                activeOpacity={0.6}
+                accessibilityRole="button"
+                accessibilityLabel={tr.labels.a11yStars.replace("{count}", String(value))}
+                accessibilityState={{ selected: rating === value }}
+              >
                 <Ionicons name={rating !== null && value <= rating ? "star" : "star-outline"} size={40} color={theme.gold} />
               </TouchableOpacity>
             ))}

@@ -97,17 +97,20 @@ export default function NamaziGuideScreen() {
                     onPress={() => toggleSurah(stepId, key)}
                     hitSlop={8}
                 >
-                    <Text style={[styles.surahsName, { color: theme.islamicGreen }]}>{surah.name}</Text>
-                    <Text style={[styles.surahsChevron, { color: theme.islamicGreen }]}>
-                        {expanded ? '▲' : '▼'}
-                    </Text>
+                    <View style={styles.surahsNameRow}>
+                        <View style={[styles.surahsDot, { backgroundColor: theme.islamicGreen }]} />
+                        <Text style={[styles.surahsName, { color: theme.islamicGreen }]}>{surah.name}</Text>
+                    </View>
+                    <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={18} color={theme.text2} style={styles.surahsChevron} />
                 </Pressable>
                 {expanded && (
-                    language === 'ar' ? (
-                        <Text style={[styles.surahsArabic, { color: theme.text }]}>{surah.arabic}</Text>
-                    ) : (
-                        <Text style={[styles.surahsTranslit, { color: theme.placeholder }]}>{surah.transliteration}</Text>
-                    )
+                    <View style={[styles.surahsPanel, { backgroundColor: theme.insetBg }]}>
+                        {language === 'ar' ? (
+                            <Text style={[styles.surahsArabic, { color: theme.text }]}>{surah.arabic}</Text>
+                        ) : (
+                            <Text style={[styles.surahsTranslit, { color: theme.placeholder }]}>{surah.transliteration}</Text>
+                        )}
+                    </View>
                 )}
             </View>
         );
@@ -130,6 +133,8 @@ export default function NamaziGuideScreen() {
                     style={({ pressed }) => [styles.stepImageContainer, { backgroundColor: theme.bg, opacity: pressed ? 0.85 : 1 }]}
                     android_ripple={{ color: theme.overlayLight, borderless: false }}
                     onPress={() => setViewerSource(item.image!)}
+                    accessibilityRole="button"
+                    accessibilityLabel={tr.labels.a11yEnlargeImage}
                 >
                     <View style={styles.stepImageWrap}>
                         <Image source={item.image} style={styles.stepImage} contentFit="contain" />
@@ -298,6 +303,16 @@ const styles = StyleSheet.create({
         justifyContent: "space-between",
         paddingVertical: 4,
     },
+    surahsNameRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 10,
+    },
+    surahsDot: {
+        width: 6,
+        height: 6,
+        borderRadius: 3,
+    },
     surahsName: {
         fontSize: 12,
         fontWeight: "700",
@@ -305,9 +320,12 @@ const styles = StyleSheet.create({
         textTransform: "uppercase",
     },
     surahsChevron: {
-        fontSize: 10,
-        fontWeight: "700",
-        marginRight: 3,
+        marginVertical: -1, // icon is taller than the name; keep the old row height
+    },
+    surahsPanel: {
+        padding: 12,
+        marginBottom: 8,
+        borderRadius: 12,
     },
     surahsArabic: {
         fontSize: 20,
@@ -319,7 +337,6 @@ const styles = StyleSheet.create({
         fontSize: 14,
         lineHeight: 21,
         fontStyle: "italic",
-        textAlign: "justify",
     },
 
     // Footer card

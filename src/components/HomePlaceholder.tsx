@@ -142,7 +142,6 @@ export default function HomePlaceholder() {
 
                     {/* Status notice — what's missing + retry */}
                     <WarningNotice
-                        title={tr.labels.prayersNotDownloaded}
                         text={noticeText}
                         chips={[
                             {

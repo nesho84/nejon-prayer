@@ -1,4 +1,5 @@
 import CelebrationFx from '@/components/CelebrationFx';
+import { useLanguageStore } from '@/store/languageStore';
 import { useModalStore } from '@/store/modalStore';
 import { useThemeStore } from '@/store/themeStore';
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
@@ -16,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 export default function ModalProvider() {
   // Stores
   const theme = useThemeStore((state) => state.theme);
+  const tr = useLanguageStore((state) => state.tr);
   // Modal store
   const { visible, options, hide } = useModalStore();
 
@@ -51,6 +53,8 @@ export default function ModalProvider() {
           onPress={handleDismiss}
           hitSlop={8}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel={tr.labels.a11yClose}
         >
           <Ionicons name="close" size={20} color={theme.text2} />
         </TouchableOpacity>
@@ -117,7 +121,7 @@ export default function ModalProvider() {
         onRequestClose={handleDismiss}
       >
         <View style={[styles.overlay, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, paddingLeft: insets.left + 24, paddingRight: insets.right + 24 }]}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={handleDismiss} />
+          <Pressable style={StyleSheet.absoluteFill} onPress={handleDismiss} accessible={false} />
           <View style={[styles.alertContainer, { backgroundColor: theme.bg2, shadowColor: theme.black }, options.containerStyle]}>
             {renderCloseIcon()}
             {options.title && (
@@ -147,7 +151,7 @@ export default function ModalProvider() {
         onRequestClose={() => hide('cancel')}
       >
         <View style={[styles.overlay, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, paddingLeft: insets.left + 24, paddingRight: insets.right + 24 }]}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={() => hide('cancel')} />
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => hide('cancel')} accessible={false} />
           <View style={[styles.alertContainer, { backgroundColor: theme.bg2, shadowColor: theme.black }, options.containerStyle]}>
             {renderCloseIcon()}
             {options.title && (
@@ -193,6 +197,8 @@ export default function ModalProvider() {
                 onPress={handleDismiss}
                 hitSlop={8}
                 activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={tr.labels.a11yClose}
               >
                 <Ionicons name="close" size={20} color={theme.text2} />
               </TouchableOpacity>

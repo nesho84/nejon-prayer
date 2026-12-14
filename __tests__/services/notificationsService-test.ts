@@ -1,4 +1,6 @@
-import { getTriggerTime, getVibrationChannelId, handleNotificationEvent, scheduleNotificationsService } from '@/services/notificationsService';
+import { SOUNDS } from '@/constants/sounds';
+import { cancelAllNotifications, getTriggerTime, getVibrationChannelId, handleNotificationEvent, scheduleNotificationsService } from '@/services/notificationsService';
+import { pausePlayback } from '@/services/quranAudioService';
 import { startSound, stopSound } from '@/services/soundService';
 import notifee, { EventType } from 'react-native-notify-kit';
 
@@ -13,10 +15,15 @@ jest.mock('@/services/soundService', () => ({
   stopSound: jest.fn(),
 }));
 
+jest.mock('@/services/quranAudioService', () => ({
+  pausePlayback: jest.fn(),
+}));
+
 jest.mock('react-native-notify-kit', () => ({
   __esModule: true,
   default: {
     getTriggerNotifications: jest.fn(() => Promise.resolve([])),
+    getTriggerNotificationIds: jest.fn(() => Promise.resolve([])),
     cancelTriggerNotification: jest.fn(() => Promise.resolve()),
     getNotificationSettings: jest.fn(() => Promise.resolve({ android: { alarm: 'enabled' } })),
     createTriggerNotification: jest.fn(() => Promise.resolve()),
@@ -38,6 +45,8 @@ jest.mock('react-native-notify-kit', () => ({
 const mockCreateTrigger = notifee.createTriggerNotification as jest.Mock;
 const mockCancelDisplayed = notifee.cancelDisplayedNotification as jest.Mock;
 const mockIsChannelBlocked = notifee.isChannelBlocked as jest.Mock;
+const mockGetTriggerIds = notifee.getTriggerNotificationIds as jest.Mock;
+const mockCancelTrigger = notifee.cancelTriggerNotification as jest.Mock;
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -296,6 +305,112 @@ describe('scheduleNotificationsService — Islamic holiday reminders', () => {
   });
 });
 
+describe('scheduleNotificationsService — Friday reminder', () => {
+  // Friday 11 Dec 2026, Dhuhr 12:30 → reminder at 11:30
+  const FRIDAY_1130 = new Date(2026, 11, 11, 11, 30, 0, 0);
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    // Like the real notify-kit: a time in the past is refused
+    mockCreateTrigger.mockImplementation((_n: any, trigger: any) => (
+      trigger.timestamp <= Date.now() ? Promise.reject(new Error('timestamp must be in the future')) : Promise.resolve()
+    ));
+  });
+
+  afterEach(() => {
+    mockCreateTrigger.mockImplementation(() => Promise.resolve());
+  });
+
+  function fridayParams() {
+    const params = buildParams({ holidaysEnabled: false });
+    params.config.specials = { Friday: { enabled: true }, DailyQuote: { enabled: true } };
+    return params;
+  }
+
+  function fridayTrigger() {
+    return mockCreateTrigger.mock.calls.find((c) => c[0]?.id === 'special-friday')?.[1];
+  }
+
+  function quoteCalls() {
+    return mockCreateTrigger.mock.calls.filter((c) => c[0]?.data?.subType === 'daily-quote');
+  }
+
+  it('moves to next Friday half a minute after the reminder, and the quotes still get planned', async () => {
+    jest.setSystemTime(new Date(2026, 11, 11, 11, 30, 30));
+    await scheduleNotificationsService(fridayParams());
+
+    expect(fridayTrigger().timestamp).toBe(new Date(2026, 11, 18, 11, 30, 0, 0).getTime());
+    expect(quoteCalls().length).toBeGreaterThan(0);
+  });
+
+  it('moves to next Friday when the reminder is under 2 min away', async () => {
+    jest.setSystemTime(new Date(2026, 11, 11, 11, 29, 0));
+    await scheduleNotificationsService(fridayParams());
+
+    expect(fridayTrigger().timestamp).toBe(new Date(2026, 11, 18, 11, 30, 0, 0).getTime());
+  });
+
+  it('keeps today when the reminder is still ahead', async () => {
+    jest.setSystemTime(new Date(2026, 11, 11, 11, 0, 0));
+    await scheduleNotificationsService(fridayParams());
+
+    expect(fridayTrigger().timestamp).toBe(FRIDAY_1130.getTime());
+  });
+
+  it('plans this week\'s Friday on other days', async () => {
+    jest.setSystemTime(new Date(2026, 11, 9, 20, 0, 0)); // Wednesday
+    await scheduleNotificationsService(fridayParams());
+
+    expect(fridayTrigger().timestamp).toBe(FRIDAY_1130.getTime());
+  });
+});
+
+describe('scheduleNotificationsService — Daily quote', () => {
+  // Saturday 12 Dec 2026, 15:30: 16, 18, 20 and 22 are still ahead today
+  const NOW = new Date(2026, 11, 12, 15, 30, 0);
+  const LATER_DAYS = ['quote-2026-12-13', 'quote-2026-12-14', 'quote-2026-12-18'];
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.setSystemTime(NOW);
+  });
+
+  function quoteParams() {
+    const params = buildParams({ holidaysEnabled: false });
+    params.config.specials = { DailyQuote: { enabled: true } };
+    return params;
+  }
+
+  function quoteIds() {
+    return mockCreateTrigger.mock.calls.filter((c) => c[0]?.data?.subType === 'daily-quote').map((c) => c[0].id);
+  }
+
+  it('plans today while today\'s quote is still waiting', async () => {
+    mockGetTriggerIds.mockResolvedValueOnce(['quote-2026-12-12', ...LATER_DAYS]);
+    await scheduleNotificationsService(quoteParams());
+
+    expect(quoteIds()).toContain('quote-2026-12-12');
+    expect(quoteIds()).toHaveLength(7);
+  });
+
+  // A shown one-time notification leaves the waiting list; a replan after it used to plan a second one
+  it('skips today once today\'s quote has been shown', async () => {
+    mockGetTriggerIds.mockResolvedValueOnce(LATER_DAYS);
+    await scheduleNotificationsService(quoteParams());
+
+    expect(quoteIds()).not.toContain('quote-2026-12-12');
+    expect(quoteIds()[0]).toBe('quote-2026-12-13');
+    expect(quoteIds()).toHaveLength(6);
+  });
+
+  it('plans today when quotes were not planned before (just turned on)', async () => {
+    mockGetTriggerIds.mockResolvedValueOnce(['prayer-fajr', 'special-friday']);
+    await scheduleNotificationsService(quoteParams());
+
+    expect(quoteIds()).toContain('quote-2026-12-12');
+  });
+});
+
 describe('scheduleNotificationsService — scheduledFor diagnostic', () => {
   const NOW = new Date(2026, 5, 16, 12, 0, 0);
 
@@ -324,6 +439,28 @@ describe('scheduleNotificationsService — scheduledFor diagnostic', () => {
 
     const [notification, trigger] = callFor('prayer-event')!;
     expect(notification.data.scheduledFor).toBe(new Date(trigger.timestamp).toLocaleString('en-GB'));
+  });
+});
+
+describe('cancelAllNotifications', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('cancels the planned notifications by id and keeps snoozed reminders', async () => {
+    mockGetTriggerIds.mockResolvedValueOnce([
+      'prayer-fajr', 'prayer-event-imsak', 'special-friday', 'special-eid_fitr', 'quote-2026-12-12',
+      'prayer-reminder-for-Fajr-1765500000000',
+    ]);
+    await cancelAllNotifications();
+    expect(mockCancelTrigger.mock.calls.map((c) => c[0])).toEqual([
+      'prayer-fajr', 'prayer-event-imsak', 'special-friday', 'special-eid_fitr', 'quote-2026-12-12',
+    ]);
+  });
+
+  it('never reads the saved notifications (unreadable after an Android upgrade)', async () => {
+    await cancelAllNotifications();
+    expect(notifee.getTriggerNotifications).not.toHaveBeenCalled();
   });
 });
 
@@ -369,6 +506,34 @@ describe('handleNotificationEvent', () => {
     expect(startSound).not.toHaveBeenCalled();
   });
 
+  it('on DELIVERED, a prayer pauses the Quran recitation', async () => {
+    const notification = { id: 'prayer-dhuhr', data: { type: 'prayer', prayerName: 'Dhuhr', sound: 'azan_short.mp3', volume: 0.5 } };
+    await handleNotificationEvent(EventType.DELIVERED, notification, undefined, 'background');
+
+    expect(pausePlayback).toHaveBeenCalledTimes(1);
+  });
+
+  it('on DELIVERED, a snoozed reminder pauses the Quran recitation', async () => {
+    const notification = { id: 'prayer-reminder-for-Dhuhr-1', data: { type: 'prayer-reminder', prayerName: 'Dhuhr', sound: 'alarm1.mp3', volume: 0.5 } };
+    await handleNotificationEvent(EventType.DELIVERED, notification, undefined, 'background', { volume: 0.5, vibration: 'short', snooze: 5 });
+
+    expect(pausePlayback).toHaveBeenCalledTimes(1);
+  });
+
+  it('on DELIVERED, an event pauses the Quran recitation', async () => {
+    const notification = { id: 'prayer-event-sunrise', data: { type: 'prayer-event', sound: 'alarm1.mp3', volume: 0.5 } };
+    await handleNotificationEvent(EventType.DELIVERED, notification, undefined, 'background');
+
+    expect(pausePlayback).toHaveBeenCalledTimes(1);
+  });
+
+  it('on DELIVERED, a silent prayer (volume 0) does not pause the Quran recitation', async () => {
+    const notification = { id: 'prayer-dhuhr', data: { type: 'prayer', prayerName: 'Dhuhr', sound: 'azan_short.mp3', volume: 0 } };
+    await handleNotificationEvent(EventType.DELIVERED, notification, undefined, 'background');
+
+    expect(pausePlayback).not.toHaveBeenCalled();
+  });
+
   it('on DISMISSED, stops the sound but does not cancel any displayed notification', async () => {
     const notification = { id: 'prayer-maghrib', data: { type: 'prayer', prayerName: 'Maghrib' } };
     await handleNotificationEvent(EventType.DISMISSED, notification, undefined, 'foreground');
@@ -389,5 +554,34 @@ describe('handleNotificationEvent', () => {
     await handleNotificationEvent(EventType.ACTION_PRESS, notification, { id: 'dismiss' }, 'foreground');
 
     expect(mockCancelDisplayed).toHaveBeenCalledWith('prayer-isha');
+  });
+
+  it('on ACTION_PRESS "snooze", plans a reminder after the chosen minutes and clears the prayer', async () => {
+    const now = new Date(2026, 11, 14, 13, 0, 0).getTime();
+    jest.setSystemTime(now);
+    const notification = {
+      id: 'prayer-dhuhr',
+      data: { type: 'prayer', prayerName: 'Dhuhr', snooze: 10, vibration: 'medium', reminderTitle: 'Dhuhr', reminderBody: 'Time to pray' },
+    };
+    await handleNotificationEvent(EventType.ACTION_PRESS, notification, { id: 'snooze' }, 'background');
+
+    const [reminder, trigger] = mockCreateTrigger.mock.calls[0];
+    // The 'prayer-reminder-' id survives a reschedule; its type and sound make it ring on delivery
+    expect(reminder.id).toBe(`prayer-reminder-for-Dhuhr-${now}`);
+    expect(reminder.title).toBe('Dhuhr');
+    expect(reminder.data).toEqual({ type: 'prayer-reminder', sound: SOUNDS.alarm1 });
+    expect(reminder.android.channelId).toBe('nejonprayer-vib-medium-v2');
+    expect(trigger.timestamp).toBe(now + 10 * 60 * 1000);
+    expect(trigger.alarmManager).toBe(true);
+    expect(mockCancelDisplayed).toHaveBeenCalledWith('prayer-dhuhr');
+    expect(stopSound).toHaveBeenCalledTimes(1);
+  });
+
+  it('on PRESS (body tapped), stops the sound and clears the notification', async () => {
+    const notification = { id: 'prayer-asr', data: { type: 'prayer', prayerName: 'Asr' } };
+    await handleNotificationEvent(EventType.PRESS, notification, undefined, 'foreground');
+
+    expect(mockCancelDisplayed).toHaveBeenCalledWith('prayer-asr');
+    expect(stopSound).toHaveBeenCalledTimes(1);
   });
 });

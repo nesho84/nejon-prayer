@@ -19,7 +19,7 @@ const mockTheme = {
   danger: '#FF3B30', borderCard: '#ddd', accent2: '#FF6B00',
   accentLight: '#e0f0ff', divider: '#eee',
 } as any;
-const mockTr = { labels: { ayahs: 'Ayahs' }, buttons: {} } as any;
+const mockTr = { labels: { ayahs: 'Ayahs', a11yPlay: 'Play', a11yPause: 'Pause', a11yStop: 'Stop' }, buttons: {} } as any;
 
 const mockSurah = {
   id: 1, name: 'الفاتحة', transliteration: 'Al-Fatiha',

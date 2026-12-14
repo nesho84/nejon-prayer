@@ -4,7 +4,6 @@ import SupporterBanner from "@/components/SupporterBanner";
 import { globalStyles, LINE_1PX } from "@/constants/styles";
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
-import { openExternalUrl } from "@/utils/system";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { Href, router } from "expo-router";
@@ -19,11 +18,9 @@ interface SubMenuItem {
 
 interface MenuItem {
     id: number;
-    type: 'internal' | 'external';
     href: Href;
     label: string;
     description: string;
-    color: string;
     bg: string;
     icon: React.ReactNode;
     subItems?: SubMenuItem[];
@@ -49,20 +46,16 @@ export default function ExtrasTabScreen() {
         {
             id: 1,
             href: "/extras/abdesi",
-            type: 'internal',
             label: tr.labels.abdes,
             description: tr.labels.abdesDesc || "Step by step ablution guide",
-            color: theme.secondary,
             bg: theme.secondary + "20",
             icon: <MaterialDesignIcons name="shimmer" size={32} color={theme.secondary} />
         },
         {
             id: 2,
             href: "/extras/namazi/namazi-guide",
-            type: 'internal',
             label: tr.labels.namaz,
             description: tr.labels.namazDesc || "Mëso dhe praktiko Namazin",
-            color: theme.islamicGreen,
             bg: theme.islamicGreen + "20",
             icon: <MaterialDesignIcons name="mosque-outline" size={32} color={theme.islamicGreen} />,
             subItems: [
@@ -74,50 +67,40 @@ export default function ExtrasTabScreen() {
         {
             id: 3,
             href: "/extras/tesbih",
-            type: 'internal',
             label: tr.labels.tesbih,
             description: tr.labels.tesbihDesc || "Digital prayer beads counter",
-            color: theme.pink,
             bg: theme.pink + "20",
             icon: <MaterialDesignIcons name="counter" size={36} color={theme.pink} />,
         },
         {
             id: 4,
             href: "/extras/ramazani",
-            type: 'internal',
             label: tr.labels.ramadan,
             description: tr.labels.ramadanDesc || "Digital prayer beads counter",
-            color: theme.violet,
             bg: theme.violet + "25",
             icon: <Ionicons name="moon-outline" size={32} color={theme.violet} />
         },
         {
             id: 5,
             href: "/extras/holidays",
-            type: 'internal',
             label: tr.labels.holidays,
             description: tr.labels.holidaysDesc || "Islamic holidays calendar",
-            color: theme.gray,
             bg: theme.gray + "25",
             icon: <Ionicons name="calendar-outline" size={32} color={theme.gray} />
         },
         {
             id: 6,
             href: "/extras/quotes",
-            type: 'internal',
             label: tr.labels.quotes,
             description: tr.labels.quotesDesc || "Daily inspiration from Quran & Hadith",
-            color: theme.danger,
             bg: theme.danger + "20",
             icon: <MaterialDesignIcons name="book-outline" size={32} color={theme.accent2} />
         },
         {
             id: 7,
             href: "/extras/about",
-            type: 'internal',
             label: tr.labels.about,
             description: tr.labels.aboutDesc || "App information & credits",
-            color: theme.primary,
             bg: theme.primary + "17",
             icon: <MaterialDesignIcons name="information-outline" size={34} color={theme.primary} />
         },
@@ -180,22 +163,11 @@ export default function ExtrasTabScreen() {
                         return (
                             <View key={item.id}>
                                 {/* Internal Link */}
-                                {item.type === 'internal' && !item.subItems && (
+                                {!item.subItems && (
                                     <Pressable
                                         style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
                                         android_ripple={{ color: theme.overlayLight, borderless: false }}
                                         onPress={() => router.navigate(item.href)}
-                                    >
-                                        {renderItem()}
-                                    </Pressable>
-                                )}
-
-                                {/* External Link */}
-                                {item.type === 'external' && (
-                                    <Pressable
-                                        style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
-                                        android_ripple={{ color: theme.overlayLight, borderless: false }}
-                                        onPress={() => openExternalUrl(item.href as string)}
                                     >
                                         {renderItem()}
                                     </Pressable>

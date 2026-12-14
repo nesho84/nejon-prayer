@@ -57,6 +57,17 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
   // ------------------------------------------------------------
   // Renders a single day cell
   // ------------------------------------------------------------
+  // Future days faintest, then days outside the shown month
+  const getCellOpacity = (isFuture: boolean, isOutsideMonth: boolean) => {
+    if (isFuture) {
+      return 0.25;
+    }
+    if (isOutsideMonth) {
+      return 0.35;
+    }
+    return 0.8;
+  };
+
   const renderDayCell = (
     dateKey: string,
     dateNumber: number,
@@ -83,7 +94,7 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
     const barColor = isPast ? barColorByCount[count] : theme.placeholder;
     const borderColor = isToday ? theme.accent2 : theme.borderCard;
     const fractionColor = isToday ? theme.accent2 : theme.text2;
-    const cellOpacity = isFuture ? 0.25 : isOutsideMonth ? 0.35 : 0.8;
+    const cellOpacity = getCellOpacity(isFuture, isOutsideMonth);
     const dateNumColor = isToday ? theme.accent2 : theme.placeholder;
 
     const cellContent = (
@@ -182,6 +193,8 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
               onPress={() => setMonthsBack(monthsBack + 1)}
               disabled={monthsBack === MAX_MONTHS_BACK}
               hitSlop={HIT_SLOP_8}
+              accessibilityRole="button"
+              accessibilityLabel={tr.labels.a11yPrevious}
             >
               <Ionicons name="chevron-back" size={22} style={styles.arrowBack} color={monthsBack === MAX_MONTHS_BACK ? theme.placeholder : theme.textSecondary} />
             </Pressable>
@@ -193,6 +206,8 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
               onPress={() => setMonthsBack(monthsBack - 1)}
               disabled={monthsBack === 0}
               hitSlop={HIT_SLOP_8}
+              accessibilityRole="button"
+              accessibilityLabel={tr.labels.a11yNext}
             >
               <Ionicons name="chevron-forward" size={22} style={styles.arrowForward} color={monthsBack === 0 ? theme.placeholder : theme.textSecondary} />
             </Pressable>

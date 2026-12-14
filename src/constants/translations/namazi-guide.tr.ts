@@ -146,7 +146,7 @@ export const NAMAZI_GUIDE_TR: Record<Language, NamaziTranslations> = {
 
     step15: "Kthe kokën djathtas dhe thuaj: \n\n'Es-selamu alejkum ve rahmetullah' \n\nPastaj ktheje majtas dhe thuaj të njëjtën. \n\nNamazi përfundon. \nMund të bësh dua pas namazit.",
 
-    footerText: "Ky është një udhëzues bazik për namaz prej 2 rekatësh. Për detaje të plota, numrin e saktë të rekatëve për çdo namaz dhe rregulla specifike, ju lutemi konsultohuni me dijetarët ose shikoni tabelën e rekateve.",
+    footerText: "Ky është një udhëzues bazik për namaz prej 2 rekatësh. Për detaje të plota, numrin e saktë të rekatëve për çdo namaz dhe rregulla specifike, konsultohuni me dijetarët ose shikoni tabelën e rekateve.",
   },
 
   // ------------------------------------------------------------

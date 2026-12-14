@@ -13,7 +13,7 @@ import { formatDateKey, toDateKey } from "@/utils/datetime";
 import { shareText } from "@/utils/system";
 import { Feather } from "@react-native-vector-icons/feather/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { Pressable, StyleSheet, Text, TouchableOpacity, View, ViewStyle } from "react-native";
 
 type MCIcon = React.ComponentProps<typeof MaterialDesignIcons>['name'];
@@ -36,9 +36,6 @@ const HolidaysCard = React.memo(({ holiday, style, dimmed, testID }: Props) => {
 
   // Prayers store (keeps today in sync after midnight)
   const prayerTimesDate = usePrayersStore((state) => state.prayerTimesDate);
-
-  // Local state — share confirmation
-  const [isShared, setIsShared] = useState(false);
 
   // DEBUG: force-show the holiday card on any day (Debug Panel toggles)
   const forceHoliday = useDebugStore((state) => state.forceHoliday);
@@ -102,13 +99,10 @@ const HolidaysCard = React.memo(({ holiday, style, dimmed, testID }: Props) => {
   };
 
   // ------------------------------------------------------------
-  // Share — name, description and date; icon confirms for 10s
+  // Share — name, description and date
   // ------------------------------------------------------------
   const handleShare = async () => {
-    if (await shareText(holidayTr.name, `${holidayTr.description}\n\n${formattedDate}`)) {
-      setIsShared(true);
-      setTimeout(() => setIsShared(false), 10000);
-    }
+    await shareText(holidayTr.name, `${holidayTr.description}\n\n${formattedDate}`);
   };
 
   const content = (
@@ -135,6 +129,8 @@ const HolidaysCard = React.memo(({ holiday, style, dimmed, testID }: Props) => {
             style={({ pressed }) => [globalStyles.iconButton, pressed && { backgroundColor: theme.pressed }]}
             hitSlop={HIT_SLOP_8}
             onPress={showInfo}
+            accessibilityRole="button"
+            accessibilityLabel={tr.labels.a11yInfo}
           >
             <Feather name="info" size={21} color={theme.placeholder} />
           </Pressable>
@@ -143,8 +139,10 @@ const HolidaysCard = React.memo(({ holiday, style, dimmed, testID }: Props) => {
             style={({ pressed }) => [globalStyles.iconButton, pressed && { backgroundColor: theme.pressed }]}
             hitSlop={HIT_SLOP_8}
             onPress={handleShare}
+            accessibilityRole="button"
+            accessibilityLabel={tr.buttons.share}
           >
-            <Feather name={isShared ? "check" : "share-2"} size={18} color={isShared ? theme.success : theme.placeholder} />
+            <Feather name="share-2" size={18} color={theme.placeholder} />
           </Pressable>
         </View>
       ) : (

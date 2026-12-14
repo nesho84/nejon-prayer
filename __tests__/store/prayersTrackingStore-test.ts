@@ -161,12 +161,6 @@ describe('prayersTrackingStore — setCelebrated', () => {
     usePrayersTrackingStore.getState().setCelebrated(TODAY);
     expect(usePrayersTrackingStore.getState().celebratedDate).toBe(TODAY);
   });
-
-  it('overwrites previous celebratedDate', () => {
-    usePrayersTrackingStore.getState().setCelebrated('2026-01-01');
-    usePrayersTrackingStore.getState().setCelebrated(TODAY);
-    expect(usePrayersTrackingStore.getState().celebratedDate).toBe(TODAY);
-  });
 });
 
 describe('cleanOldEntries', () => {

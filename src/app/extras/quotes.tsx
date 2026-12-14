@@ -20,8 +20,6 @@ export default function QuotesScreen() {
 
   // Local state
   const [currentQuote, setCurrentQuote] = useState(1);
-  const [copiedId, setCopiedId] = useState<number | null>(null);
-  const [sharedId, setSharedId] = useState<number | null>(null);
 
   // Safe area insets
   const insets = useSafeAreaInsets();
@@ -47,26 +45,6 @@ export default function QuotesScreen() {
   }, [quotes.length]);
 
   // ------------------------------------------------------------
-  // Share text cross-platform
-  // ------------------------------------------------------------
-  const handleShare = async (id: number, title: string, body: string) => {
-    if (await shareText(title, body)) {
-      setSharedId(id);
-      setTimeout(() => setSharedId(null), 10000);
-    }
-  };
-
-  // ------------------------------------------------------------
-  // Copy text (title + message)
-  // ------------------------------------------------------------
-  const handleCopy = async (id: number, title: string, body: string) => {
-    if (await copyText(title, body)) {
-      setCopiedId(id);
-      setTimeout(() => setCopiedId(null), 2000);
-    }
-  };
-
-  // ------------------------------------------------------------
   // Render quote item with actions
   // ------------------------------------------------------------
   const renderItem = useCallback(({ item, index }: { item: string; index: number }) => (
@@ -81,27 +59,27 @@ export default function QuotesScreen() {
       <View style={styles.actionsRow}>
         {/* Copy button */}
         <TouchableOpacity
-          onPress={() => handleCopy(index, tr.labels.quotes, item)}
+          onPress={() => copyText(tr.labels.quotes, item)}
           style={globalStyles.actionButton}
         >
-          <Feather name={copiedId === index ? "check" : "copy"} size={16} color={copiedId === index ? theme.success : theme.actionLink} />
-          <Text style={[globalStyles.actionText, { color: copiedId === index ? theme.success : theme.actionLink }]}>
-            {copiedId === index ? tr.buttons.copied : tr.buttons.copy}
+          <Feather name="copy" size={16} color={theme.actionLink} />
+          <Text style={[globalStyles.actionText, { color: theme.actionLink }]}>
+            {tr.buttons.copy}
           </Text>
         </TouchableOpacity>
         {/* Share button */}
         <TouchableOpacity
-          onPress={() => handleShare(index, tr.labels.quotes, item)}
+          onPress={() => shareText(tr.labels.quotes, item)}
           style={globalStyles.actionButton}
         >
-          <Feather name={sharedId === index ? "check" : "share-2"} size={16} color={sharedId === index ? theme.success : theme.actionLink} />
-          <Text style={[globalStyles.actionText, { color: sharedId === index ? theme.success : theme.actionLink }]}>
-            {sharedId === index ? tr.buttons.shared : tr.buttons.share}
+          <Feather name="share-2" size={16} color={theme.actionLink} />
+          <Text style={[globalStyles.actionText, { color: theme.actionLink }]}>
+            {tr.buttons.share}
           </Text>
         </TouchableOpacity>
       </View>
     </AppCard>
-  ), [copiedId, sharedId, theme, tr]);
+  ), [theme, tr]);
 
   // Main Content
   return (

@@ -11,48 +11,19 @@ jest.mock('@react-native-vector-icons/material-design-icons/static', () => {
 });
 
 describe('PrayerIcon', () => {
-  it('renders moon-outline for Fajr', () => {
-    render(<PrayerIcon name="Fajr" size={24} color="#fff" />);
-    expect(screen.getByTestId('ion-moon-outline')).toBeTruthy();
-  });
-
-  it('renders time-outline for Imsak', () => {
-    render(<PrayerIcon name="Imsak" size={24} color="#fff" />);
-    expect(screen.getByTestId('ion-time-outline')).toBeTruthy();
-  });
-
-  it('renders weather-sunset-up for Sunrise', () => {
-    render(<PrayerIcon name="Sunrise" size={24} color="#fff" />);
-    expect(screen.getByTestId('mci-weather-sunset-up')).toBeTruthy();
-  });
-
-  it('renders sunny for Dhuhr', () => {
-    render(<PrayerIcon name="Dhuhr" size={24} color="#fff" />);
-    expect(screen.getByTestId('ion-sunny')).toBeTruthy();
-  });
-
-  it('renders partly-sunny-outline for Asr', () => {
-    render(<PrayerIcon name="Asr" size={24} color="#fff" />);
-    expect(screen.getByTestId('ion-partly-sunny-outline')).toBeTruthy();
-  });
-
-  it('renders weather-sunset-down for Maghrib', () => {
-    render(<PrayerIcon name="Maghrib" size={24} color="#fff" />);
-    expect(screen.getByTestId('mci-weather-sunset-down')).toBeTruthy();
-  });
-
-  it('renders moon-sharp for Isha', () => {
-    render(<PrayerIcon name="Isha" size={24} color="#fff" />);
-    expect(screen.getByTestId('ion-moon-sharp')).toBeTruthy();
-  });
-
-  it('falls back to time-outline for an unknown prayer name', () => {
-    render(<PrayerIcon name="Midnight" size={24} color="#fff" />);
-    expect(screen.getByTestId('ion-time-outline')).toBeTruthy();
-  });
-
-  it('is case-insensitive — FAJR renders same icon as fajr', () => {
-    render(<PrayerIcon name="FAJR" size={24} color="#fff" />);
-    expect(screen.getByTestId('ion-moon-outline')).toBeTruthy();
+  // Unknown names fall back to time-outline; names are case-insensitive
+  it.each([
+    ['Fajr', 'ion-moon-outline'],
+    ['Imsak', 'ion-time-outline'],
+    ['Sunrise', 'mci-weather-sunset-up'],
+    ['Dhuhr', 'ion-sunny'],
+    ['Asr', 'ion-partly-sunny-outline'],
+    ['Maghrib', 'mci-weather-sunset-down'],
+    ['Isha', 'ion-moon-sharp'],
+    ['Midnight', 'ion-time-outline'],
+    ['FAJR', 'ion-moon-outline'],
+  ])('renders the right icon for %s (%s)', (name, testId) => {
+    render(<PrayerIcon name={name} size={24} color="#fff" />);
+    expect(screen.getByTestId(testId)).toBeTruthy();
   });
 });
