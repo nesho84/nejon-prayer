@@ -62,7 +62,7 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 1. **L19:** done (14 Dec 2026). Microphone and physical activity are no longer requested: `recordAudioAndroid: false` for `expo-audio`, `blockedPermissions` for `ACTIVITY_RECOGNITION` (only a step counter needs it; the Qibla sensors and the dev menu's shake don't). Checked after `prebuild --clean` and a new build. `SYSTEM_ALERT_WINDOW` from Expo's template is kept: it isn't in the app's permission list.
 2. **The open decisions:** done (14 Dec 2026). L28 is parked.
 3. **L40, the Extras pass:** done (14 Dec 2026). Tesbih in landscape now has the circle beside the controls, as Qibla does (1a573f4), at 280 px so it has space under the header (aa11e21). Its findings:
-   - L44: done (5f306c9). Copying or sharing a second item no longer clears its label early; a new tap cancels the old timer. The holiday card's Share label was missed in that sweep and got the same fix (c427b1e).
+   - L44: done, then replaced (14 Dec 2026, 8c8ec0f): copy and share no longer show a "Copied"/"Shared" label, so there is no timer left. They work like the Quran ayahs: Android shows its own clipboard preview, and the share sheet is its own feedback. The 1 s share lock (L23) stays.
    - Passed: landscape on the other screens, Supporter offline, German at 1.3, 40 fast Tesbih taps counted exactly, a triple tap opens one screen.
 4. **Release 2.4.3 (63):** a new build, not an OTA. Only when the developer says.
 
