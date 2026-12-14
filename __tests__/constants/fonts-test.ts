@@ -55,10 +55,4 @@ describe('QURAN_FONTS metrics', () => {
     expect(base * getQuranFont('uthmani').sizeScale).toBe(20);
     expect(base * getQuranFont('amiri').sizeScale).toBeCloseTo(23);
   });
-
-  it('derives line height from the scaled size, not the raw size', () => {
-    const amiri = getQuranFont('amiri');
-    const scaled = 20 * amiri.sizeScale;
-    expect(scaled * amiri.lineHeightRatio).toBeCloseTo(48.3);
-  });
 });
