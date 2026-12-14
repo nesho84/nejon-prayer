@@ -63,8 +63,7 @@ What's next, what was decided, and what comes later. Most of it comes from the a
    - The release build lists three permissions the app never asks for: microphone, drawing over other apps and physical activity.
    - Fix: `recordAudioAndroid: false` for `expo-audio`, and `blockedPermissions` for `ACTIVITY_RECOGNITION` and `SYSTEM_ALERT_WINDOW`.
 2. **The open decisions** below.
-3. **L40, the Extras pass:** code read and phone pass done (14 Dec 2026). Left to fix:
-   - Tesbih in landscape cuts off its counter circle. Fix it the way Qibla was fixed (051c17c): circle beside the controls in landscape.
+3. **L40, the Extras pass:** done (14 Dec 2026). Tesbih in landscape now has the circle beside the controls, as Qibla does (1a573f4). Its findings, left to fix:
    - L44: copying or sharing a second item within 2 s (copy) or 10 s (share) clears its label early (Ajete & Hadithe, Ramazani, Namazet tjera).
    - L45: the Rekat table breaks from font size 1.5 (names split mid-word, corner labels overlap).
    - L46, outside Extras: Home at font size 2.0 (the countdown wraps, side labels cut off).
