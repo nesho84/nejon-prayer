@@ -7,7 +7,7 @@ import { useNotificationsStore } from '@/store/notificationsStore';
 import { usePrayersStore } from '@/store/prayersStore';
 import { useThemeStore } from '@/store/themeStore';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { Alert } from 'react-native';
+import { Alert, Switch } from 'react-native';
 
 jest.mock('@/store/storage', () => ({
   mmkvStorage: { getItem: jest.fn(() => null), setItem: jest.fn(), removeItem: jest.fn() },
@@ -55,7 +55,7 @@ jest.mock('@react-native-community/slider', () => {
 jest.mock('@/components/CustomPicker', () => {
   const React = require('react');
   const { View } = require('react-native');
-  return (_props: any) => React.createElement(View, { testID: 'custom-picker' });
+  return (props: any) => React.createElement(View, { testID: 'custom-picker', selectedValue: props.selectedValue });
 });
 jest.mock('@/components/AppLoading', () => {
   const React = require('react');
@@ -194,20 +194,32 @@ describe('SettingsScreen', () => {
     expect(syncDeviceSettings).toHaveBeenCalledTimes(1);
   });
 
-  it('renders Theme and Language sections in main content', () => {
+  it('shows the saved theme and language in their pickers', () => {
     render(<SettingsScreen />);
     expect(screen.getByText('Theme')).toBeTruthy();
     expect(screen.getByText('Language')).toBeTruthy();
+    const [themePicker, languagePicker] = screen.getAllByTestId('custom-picker');
+    expect(themePicker.props.selectedValue).toBe('light');
+    expect(languagePicker.props.selectedValue).toBe('en');
   });
 
-  it('renders Notifications section', () => {
+  it('shows the Notifications switch as the permission stands', () => {
     render(<SettingsScreen />);
     expect(screen.getByText('Notifications')).toBeTruthy();
+    // The section's own switch comes first
+    expect(screen.UNSAFE_getAllByType(Switch)[0].props.value).toBe(true);
   });
 
-  it('renders Location section', () => {
+  it('shows the Notifications switch off without permission', () => {
+    useDeviceSettingsStore.setState({ ...readyDeviceSettings, notificationPermission: false } as any);
+    render(<SettingsScreen />);
+    expect(screen.UNSAFE_getAllByType(Switch)[0].props.value).toBe(false);
+  });
+
+  it('shows the Location section with the saved address', () => {
     render(<SettingsScreen />);
     expect(screen.getByText('Location')).toBeTruthy();
+    expect(screen.getByText('Tehran, Iran')).toBeTruthy();
   });
 
   it('hides the location changed warning when the saved location still matches', () => {
