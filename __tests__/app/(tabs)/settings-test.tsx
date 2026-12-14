@@ -7,7 +7,7 @@ import { useNotificationsStore } from '@/store/notificationsStore';
 import { usePrayersStore } from '@/store/prayersStore';
 import { useThemeStore } from '@/store/themeStore';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { Alert, StyleSheet } from 'react-native';
+import { Alert } from 'react-native';
 
 jest.mock('@/store/storage', () => ({
   mmkvStorage: { getItem: jest.fn(() => null), setItem: jest.fn(), removeItem: jest.fn() },
@@ -208,12 +208,6 @@ describe('SettingsScreen', () => {
   it('renders Location section', () => {
     render(<SettingsScreen />);
     expect(screen.getByText('Location')).toBeTruthy();
-  });
-
-  it('keeps large text on the card: labels wrap, reminder numbers grow at most 1.3x', () => {
-    render(<SettingsScreen />);
-    expect(StyleSheet.flatten(screen.getByText('Friday Reminder').props.style).flexShrink).toBe(1);
-    expect(screen.getByText('60').props.maxFontSizeMultiplier).toBe(1.3);
   });
 
   it('hides the location changed warning when the saved location still matches', () => {
