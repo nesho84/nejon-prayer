@@ -266,9 +266,7 @@ export const GLOBAL_TR = {
             retry: "Retry",
             continue: "Continue",
             copy: "Copy",
-            copied: "Copied!",
             share: "Share",
-            shared: "Shared!",
             today: "Today",
         },
         actions: {
@@ -545,9 +543,7 @@ export const GLOBAL_TR = {
             retry: "Wiederholen",
             continue: "Weiter",
             copy: "Kopieren",
-            copied: "Kopiert!",
             share: "Teilen",
-            shared: "Geteilt!",
             today: "Heute",
         },
         actions: {
@@ -824,9 +820,7 @@ export const GLOBAL_TR = {
             retry: "Réessayer",
             continue: "Continuer",
             copy: "Copier",
-            copied: "Copié !",
             share: "Partager",
-            shared: "Partagé !",
             today: "Aujourd'hui",
         },
         actions: {
@@ -1103,9 +1097,7 @@ export const GLOBAL_TR = {
             retry: "Riprovo",
             continue: "Vazhdo",
             copy: "Kopjo",
-            copied: "Kopjuar!",
             share: "Shpërndaj",
-            shared: "Shpërndarë!",
             today: "Sot",
         },
         actions: {
@@ -1365,9 +1357,7 @@ export const GLOBAL_TR = {
             retry: "Pokušaj ponovo",
             continue: "Nastavi",
             copy: "Kopiraj",
-            copied: "Kopirano!",
             share: "Podijeli",
-            shared: "Podijeljeno!",
             today: "Danas",
         },
         actions: {
@@ -1627,9 +1617,7 @@ export const GLOBAL_TR = {
             retry: "Обиди се повторно",
             continue: "Продолжи",
             copy: "Копирај",
-            copied: "Копирано!",
             share: "Сподели",
-            shared: "Споделено!",
             today: "Денес",
         },
         actions: {
@@ -1906,9 +1894,7 @@ export const GLOBAL_TR = {
             retry: "Tekrar dene",
             continue: "Devam",
             copy: "Kopyala",
-            copied: "Kopyalandı!",
             share: "Paylaş",
-            shared: "Paylaşıldı!",
             today: "Bugün",
         },
         actions: {
@@ -2185,9 +2171,7 @@ export const GLOBAL_TR = {
             retry: "إعادة المحاولة",
             continue: "متابعة",
             copy: "نسخ",
-            copied: "تم النسخ!",
             share: "مشاركة",
-            shared: "تمت المشاركة!",
             today: "اليوم",
         },
         actions: {
