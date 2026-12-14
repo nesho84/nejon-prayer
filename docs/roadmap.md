@@ -84,7 +84,7 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 | L11 | In December, Festat Islame opens on a long list of past, pale dates. | Open at the next holiday, or leave |
 | L12 | The Albanian Namazi guide has 60 texts, other languages 91. The missing ones are optional fields that stay hidden when empty. | Write the 31 texts, or confirm it's on purpose |
 | L28 | Some Qibla states can't be shown on demand: no compass sensor, and the three warnings. | Debug previews like the existing ones, or leave |
-| L29 | `AppError` (Quran tab, surah screen, Settings) uses a plain icon and a solid button; the other retry places use cards and tinted buttons. | Restyle it to match |
+| L29 | `AppError` (Quran tab, surah screen, Settings) uses a plain icon and a solid button; the other retry places use cards and tinted buttons. Its default colours are hard-coded (`#FF3B30`, `#007AFF`). | Restyle it to match, with theme colours |
 | L52 | The Qibla screen repeats `AppError` instead of using it: "no location" (with a button) and "no compass sensor" (without one; `AppError` always shows its button). | Make the `AppError` button optional and use it on both, together with L29, or leave |
 | L30 | The large `WarningNotice` doesn't look like something is wrong: a gold box, grey text, no icon. | A warning icon and a stronger title on all three screens, only on the surah screen, or leave |
 | L43 | On 1 January the prayer times sheet can't go back to 31 December. | Allow 31 December on 1 January, or leave |
