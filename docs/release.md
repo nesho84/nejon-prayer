@@ -176,9 +176,9 @@ The Metro "router-store … rore.js" warning and the Sentry upgrade rule are in 
 
 - **Battery optimization:** the app checks it (`notifee.isBatteryOptimizationEnabled()`) and can ask the user to turn it off, which some phone makers need for exact alarms.
 - **Permissions added by packages:** they can list permissions the app never asks for.
-  - Today: microphone (`expo-audio`), drawing over other apps (Expo's template) and physical activity (`expo-sensors`).
-  - These go away with the next native build (L19 in the [roadmap](roadmap.md)).
-  - After adding a package, check the release manifest for new permissions.
+  - Removed in `app.json` (L19): microphone (`expo-audio`: `recordAudioAndroid: false`) and physical activity (`expo-sensors`: `blockedPermissions`). Accelerometer, magnetometer and device motion need no permission.
+  - Kept: drawing over other apps (`SYSTEM_ALERT_WINDOW`, Expo's template). It isn't in the app's permission list; Android shows it under special app access.
+  - After adding a package, check the release manifest for new permissions, and block the unused ones with `blockedPermissions` (then `npx expo prebuild --clean`).
 
 ## Logs
 

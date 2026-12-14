@@ -55,15 +55,13 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 
 **The audit branch:**
 - `refactor/audit-fixes` was branched from `develop` at e6be8a5. Everything is pushed; nothing is merged yet.
-- Critical 1 of 1, High 5 of 5 and Medium 10 of 10 are done. Low: 26 are done and 8 are open.
+- Critical 1 of 1, High 5 of 5 and Medium 10 of 10 are done. Low: 29 are done and 6 are open.
 
 ### Next, in order
 
-1. **L19, with the next native build:**
-   - The release build lists three permissions the app never asks for: microphone, drawing over other apps and physical activity.
-   - Fix: `recordAudioAndroid: false` for `expo-audio`, and `blockedPermissions` for `ACTIVITY_RECOGNITION` and `SYSTEM_ALERT_WINDOW`.
+1. **L19:** done (14 Dec 2026). Microphone and physical activity are no longer requested: `recordAudioAndroid: false` for `expo-audio`, `blockedPermissions` for `ACTIVITY_RECOGNITION` (only a step counter needs it; the Qibla sensors and the dev menu's shake don't). Checked after `prebuild --clean` and a new build. `SYSTEM_ALERT_WINDOW` from Expo's template is kept: it isn't in the app's permission list.
 2. **The open decisions** below.
-3. **L40, the Extras pass:** done (14 Dec 2026). Tesbih in landscape now has the circle beside the controls, as Qibla does (1a573f4). Its findings:
+3. **L40, the Extras pass:** done (14 Dec 2026). Tesbih in landscape now has the circle beside the controls, as Qibla does (1a573f4), at 280 px so it has space under the header (aa11e21). Its findings:
    - L44: done (5f306c9). Copying or sharing a second item no longer clears its label early; a new tap cancels the old timer.
    - Passed: landscape on the other screens, Supporter offline, German at 1.3, 40 fast Tesbih taps counted exactly, a triple tap opens one screen.
 4. **Release 2.4.3 (63):** a new build, not an OTA. Only when the developer says.
@@ -104,7 +102,6 @@ Things a review may flag as wrong, unused, repeated or unfinished, but that stay
 | An azan volume of 10% for new users | Intended. |
 | "sq." and "ar." before translator and reciter names | Intended. |
 | Content scrolling behind the transparent status bar | Normal edge-to-edge behaviour on Android and iOS. |
-| Arabic is not mirrored (RTL) | Removed from the audit by the developer. |
 | The grey Android button bar (app Light, phone dark, after Back and reopen) | Removed from the audit by the developer. |
 | The prayer notification sheet's 28 px left-aligned title | Removed from the audit by the developer. |
 | `ModalSheet`'s `closeIcon`, which no caller turns on | Removed from the audit by the developer. |
@@ -134,11 +131,16 @@ The audit, 11–13 December 2026, on `refactor/audit-fixes`:
 | Critical | C1 a crash on start for phones upgraded from Android 15 or older to 16 |
 | High | H1 wrong prayer method after an offline setup; H2 calendar showed another day's times on fast taps; H3 one surah's translation under another; H6 the Qibla in landscape, true north, averaging, no-sensor message; H7 the country lost after an offline location update |
 | Medium | M2 alarms lost after a force-stop (Android 14 and older); M3 Settings error never cleared; M4 Quran offline; M5 Arabic stuck on an old error; M6 location warning stays after a refresh; M7 screen-reader labels; M8 the onboarding in English; M9 Quran search; M12 refresh with location off; M13 an older download overwrote a newer location |
-| Low | L2–L8, L13, L15, L18, L21–L27, L31, L33–L36, L38 (these docs), L39, L41, L42 |
+| Low | L2–L8, L13, L15, L18, L19, L21–L27, L31, L33–L36, L38 (these docs), L39, L41, L42 |
 | Tests (E) | Remove (adbd4e8, 11 removed; the fonts "scales" test kept because it pins the shipped sizes); Improve (e9d61ad, incl. "Prayed" while the app is open); Consolidate (c3c1a71, eight groups as tables); Missing (c344c36: snooze, notification tap, Settings notifications switch and reset). 1145 tests |
 | Cleanups | d1 alerts that could never show; d2 the Extras link branch; d4 a commented-out link; d6 one distance function; d7 duplicate types; d8 the unused `selectBannerVisible` (Tasker keeps its copy); d9–d10 out-of-date README and CLAUDE.md |
 
 ## Future features
+
+- **Arabic right to left (L17):** with the app in Arabic, every screen stays left to right.
+  - Switching to or from Arabic (Settings, onboarding): `I18nManager.forceRTL(...)`, then a restart as Reset does. Android already allows it (`supportsRtl="true"`).
+  - Rows and start/end spacing flip by themselves. About 80 fixed left/right styles, and the arrows and chevrons, need checking one by one.
+  - Check every screen in Arabic on the phone; the Quran's Arabic text is already right to left. iOS too.
 
 - **H5, monthly history summary:** the prayer history keeps 403 days (`KEEP_DAYS`). The summary has to ship before the first days are deleted, about 13 months after the release with days in a row.
 - **iOS:** native notification sounds (`.caf` files, the `@TODO (iOS)` notes in `sounds.ts` and `notificationsService.ts`), Supporter purchases, the App Store id in `links.ts`, and a check that the rounded section cards keep their shadow.
