@@ -68,7 +68,7 @@ What's next, what was decided, and what comes later. Most of it comes from the a
    - L45: the Rekat table breaks from font size 1.5 (names split mid-word, corner labels overlap).
    - L46, outside Extras: Home with large text (side label cut from 1.5, the countdown wraps at 2.0).
    - Large-font sweep (14 Dec 2026), every screen at font size 2.0, the broken ones again at 1.5. Wrapping is fine; broken means split words, cut or overlapping text, or things off their card:
-     - L47: the tab bar labels are cut at 2.0.
+     - L47: not a bug. The tab bar shortens its labels with “…” by design, like the list subtitles.
      - L48: Settings. From 1.5 "Hap Cilësimet" runs off the card; at 2.0 the reminder-length buttons read "1 1 2 3 6", and a switch and the "Ngarkuar" date run off the card.
      - L49: the About footer links are cut at 2.0.
      - L50: the prayer notification modal's save button text is cut at 2.0.
