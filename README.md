@@ -89,10 +89,10 @@ Before a release, check for Expo and package updates. Versions, signing, OTA upd
 
 | File | What's in it |
 | --- | --- |
-| [docs/roadmap.md](docs/roadmap.md) | How we work, where we are, open decisions, what stays as it is on purpose, future features |
+| [docs/roadmap.md](docs/roadmap.md) | Bugs to investigate, later work, future features |
 | [docs/architecture.md](docs/architecture.md) | Project structure, stores, sync hooks, APIs, notifications, audio, auto modals, ads, Supporter, known issues |
-| [docs/standards.md](docs/standards.md) | Rules for new code: folders, naming, components, state, errors, interface, languages |
+| [docs/standards.md](docs/standards.md) | Rules for new code: folders, naming, components, state, errors, interface, languages; what stays as it is on purpose |
 | [docs/testing.md](docs/testing.md) | Jest conventions, date-safe tests, testing on the phone |
 | [docs/release.md](docs/release.md) | Before a release, builds, signing, versions, OTA updates, Sentry, permissions, package updates, build errors |
-| [CLAUDE.md](CLAUDE.md) | Working notes for Claude Code |
+| [CLAUDE.md](CLAUDE.md) | Working notes for Claude Code, and how we work |
 | [.claude/skills/nejon-design/SKILL.md](.claude/skills/nejon-design/SKILL.md) | The design system |

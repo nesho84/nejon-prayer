@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Docs
 
-`docs/` holds the project documents: `roadmap.md` (how we work, next steps, open decisions, and
-**Left on purpose**: check it before proposing a change), `architecture.md`, `standards.md`,
-`testing.md` and `release.md`. Keep them current in the same change.
+`docs/` holds the project documents: `roadmap.md` (bugs to investigate, later work, future features),
+`architecture.md`, `standards.md` (its **Left on purpose** section: check it before proposing a change),
+`testing.md` and `release.md`. Keep them current in the same change. How we work is the last section of this file.
 
 ## Critical: Design system
 
@@ -140,3 +140,48 @@ new background error paths. Sentry calls in stores/services (e.g.
 **Known warning: Metro's "invalid package.json … expo-router … router-store … rore.js"**: accepted,
 staying on `@sentry/react-native ~8.28.0`. The cause and when to upgrade are in `docs/architecture.md`,
 "Known issues".
+
+## How we work
+
+**Steps**
+
+- Explain first: what changes, what else it touches, how it's tested. Change code only after "go ahead". Ask in chat.
+- One change at a time: change, test on the phone, wait for an OK, then the next one. This holds even when several changes are approved together.
+- A question ("why is X like this?") is not a request to change X. If the code is right, explain it and leave it.
+- Handle side findings right away, in the same round. Don't drip-feed them: find the root cause, check the whole feature, then write one summary.
+
+**Git**
+
+- Claude commits only when asked. During the audit, each finished fix was committed and pushed to `refactor/audit-fixes`. "Commit and push so I can review" means a new feature branch.
+- Commit messages are short: `type(scope): text`. The scope names the exact module (`prayer-progress`, not `prayers`). No attribution lines.
+- Releases: a patch bump that rolls over after 9 (2.3.9 → 2.4.0), with versionCode and buildNumber +1. Make one "New Version X (code)" commit that includes package-lock's own version fields, and an annotated tag X. See [docs/release.md](docs/release.md).
+- Use EAS only for production builds; test builds run locally (`npx expo run:android`). The developer runs long builds (prebuild, gradle, release) in their own terminal.
+- OTA updates go only to a runtime version that is already live on Play. A git tag doesn't mean it's released.
+
+**Checking**
+
+- Before calling a change done, grep the whole repo for every renamed or removed name. Some shapes are copied by hand (see Architecture above).
+- One bug found means checking every similar place for it, including fast and double taps.
+- Test on the phone the way people use the app: offline, location off, force-stop, fresh setup, rotation, typing letter by letter, another keyboard. See [docs/testing.md](docs/testing.md).
+- Report a known weakness first, as a flaw, never as "passed" or "harmless".
+- Check the official docs and upstream issues before proposing a fix. A name found in `node_modules` proves it exists, not that it's the right fix.
+- Check iOS behaviour in the code too, even without an iOS build.
+
+**Code**
+
+- Follow the pattern the repo already uses. Smallest diff in one place; no new helper file for a small fix.
+- Types go below the imports. Keep comments short. Use bracketed `if`s, no chained ternaries, no throwaway locals.
+- Keep try/catch with a `console.error` in handlers. Don't add guards for cases that can't happen today.
+- Buttons: one that waits for a request stays locked until it's done; a once-only action locks after the first tap; data already on the phone needs no lock.
+- Debug-only files live in `src/debug/`, with short names and no tests. The debug panel ships in release (5 taps on the About version), so never hide it behind `__DEV__`.
+- Prayer and Tasker share some features (ads, the debug tab, the auto modals). Port a feature by adding the missing parts to the other app; never delete from either without asking. Comments never name the other repo.
+
+**Words and design**
+
+- Say px, not dp, and "modal", not popup.
+- Albanian is the reference language: native and short, informal "ti", "lokacion". Software loanwords ("Update") are fine.
+- Reuse texts only from `global.tr.ts`, and only when the meaning is the same.
+- The developer reviews en, de, sq, bs and mk; tr and ar can't be reviewed.
+- Arabic script appears only in the Quran module. No praying-hands icon.
+- Read `.claude/skills/nejon-design/SKILL.md` before UI work. The developer's mockups are the spec.
+- Buttons inside cards use translucent tints. A style asked for one view must not leak into the others.
