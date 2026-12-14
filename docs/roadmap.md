@@ -65,7 +65,7 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 2. **The open decisions** below.
 3. **L40, the Extras pass:** done (14 Dec 2026). Tesbih in landscape now has the circle beside the controls, as Qibla does (1a573f4). Its findings:
    - L44: done (5f306c9). Copying or sharing a second item no longer clears its label early; a new tap cancels the old timer.
-   - L45: the Rekat table breaks from font size 1.5 (names split mid-word, corner labels overlap).
+   - L45: done (fbf3a54). The Rekat table text grows at most 1.3x, so names no longer split mid-word. German keeps "Pflicht", which still breaks from 1.3 (the word is correct, the case is rare).
    - L46, outside Extras: Home with large text (side label cut from 1.5, the countdown wraps at 2.0).
    - Large-font sweep (14 Dec 2026), every screen at font size 2.0, the broken ones again at 1.5. Wrapping is fine; broken means split words, cut or overlapping text, or things off their card:
      - L47: not a bug. The tab bar shortens its labels with “…” by design, like the list subtitles.
