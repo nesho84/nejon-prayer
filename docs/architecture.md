@@ -113,10 +113,11 @@ Every download has a time limit (`AbortController`). A failed download never ove
 
 - **The method follows the country.** The ISO code from the reverse-geocoded position is mapped in `COUNTRY_METHOD_MAP` (`prayersService.ts`) to the nearest local authority: Diyanet (13) for Turkey and the Balkans, Egyptian (5) for Egypt, ISNA (2) for the US and Canada. Countries not in the map get MWL (3).
 - **The latitude adjustment** "One-Seventh of the Night" is always on, so Fajr and Isha stay sensible in summer at high latitudes.
-- **The saved year remembers its country** (`fetchedCountry`):
+- **The saved year remembers its country and place** (`fetchedCountry`, `fetchedLocation`):
   - A position found offline gets its country looked up before the download.
   - A year saved for another country is downloaded again.
   - The country falls back to `fetchedCountry` when the lookup has none.
+  - A year saved for another place (Update Location offline) is downloaded again once online. Until then Home shows the outdated warning.
 - **A download is dropped when the location changed while it ran**, so an older answer can't overwrite a newer place.
 
 ### Notifications

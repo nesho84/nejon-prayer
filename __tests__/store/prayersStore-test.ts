@@ -70,6 +70,8 @@ beforeEach(() => {
     prayerTimes: null, prayerTimesDate: null, prayersError: null,
     prayersOutdated: false, showOutdatedWarning: false, lastFetchedDate: null, lastFetchedAt: null, isLoading: false,
     isReady: false, yearlyPrayerTimes: null, fetchedYear: null, fetchedCountry: null,
+    // Saved times belong to the place most tests use
+    fetchedLocation: { latitude: 48.2, longitude: 16.3 },
   });
   mockLanguageGetState.mockReturnValue({ tr: TR_MOCK, language: 'en' });
 });
@@ -312,6 +314,55 @@ describe('prayersStore — calculation method follows the country', () => {
 
     expect(mockGetYearly).not.toHaveBeenCalled();
     expect(usePrayersStore.getState().prayerTimes).toEqual(PRAYER_TIMES);
+  });
+
+  // Seen on the emulator: Update Location offline Vienna → Graz, back online Home kept Vienna's times
+  it('downloads again when the saved year belongs to another place in the same country', async () => {
+    const GRAZ = { latitude: 47.07, longitude: 15.44 };
+    mockLocationGetState.mockReturnValue({ location: GRAZ, timeZone: { countryCode: 'AT' }, refreshAddress: jest.fn() });
+    mockDeviceGetState.mockReturnValue({ internetConnection: true });
+    mockGetYearly.mockResolvedValue(YEARLY);
+    usePrayersStore.setState({ yearlyPrayerTimes: YEARLY, fetchedYear: YEAR, fetchedCountry: 'AT', fetchedLocation: LOCATION });
+
+    await usePrayersStore.getState().loadPrayerTimes();
+
+    expect(mockGetYearly).toHaveBeenCalledWith(GRAZ, YEAR, 'AT');
+    expect(usePrayersStore.getState().fetchedLocation).toEqual(GRAZ);
+  });
+
+  it('shows the outdated warning offline when the saved year belongs to another place', async () => {
+    const GRAZ = { latitude: 47.07, longitude: 15.44 };
+    mockLocationGetState.mockReturnValue({ location: GRAZ, timeZone: { offline: true, countryCode: '' }, refreshAddress: jest.fn() });
+    mockDeviceGetState.mockReturnValue({ internetConnection: false });
+    usePrayersStore.setState({ yearlyPrayerTimes: YEARLY, fetchedYear: YEAR, fetchedCountry: 'AT', fetchedLocation: LOCATION });
+
+    await usePrayersStore.getState().loadPrayerTimes(true);
+
+    expect(usePrayersStore.getState().prayerTimes).toEqual(PRAYER_TIMES);
+    expect(usePrayersStore.getState().prayersOutdated).toBe(true);
+  });
+
+  it('downloads once for a year saved before the place was stored', async () => {
+    mockLocationGetState.mockReturnValue({ location: LOCATION, timeZone: { countryCode: 'AT' }, refreshAddress: jest.fn() });
+    mockDeviceGetState.mockReturnValue({ internetConnection: true });
+    mockGetYearly.mockResolvedValue(YEARLY);
+    usePrayersStore.setState({ yearlyPrayerTimes: YEARLY, fetchedYear: YEAR, fetchedCountry: 'AT', fetchedLocation: null });
+
+    await usePrayersStore.getState().loadPrayerTimes();
+    await usePrayersStore.getState().loadPrayerTimes();
+
+    expect(mockGetYearly).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows no warning offline for a year saved before the place was stored', async () => {
+    mockLocationGetState.mockReturnValue({ location: LOCATION, timeZone: { countryCode: 'AT' }, refreshAddress: jest.fn() });
+    mockDeviceGetState.mockReturnValue({ internetConnection: false });
+    usePrayersStore.setState({ yearlyPrayerTimes: YEARLY, fetchedYear: YEAR, fetchedCountry: 'AT', fetchedLocation: null });
+
+    await usePrayersStore.getState().loadPrayerTimes();
+
+    expect(usePrayersStore.getState().prayerTimes).toEqual(PRAYER_TIMES);
+    expect(usePrayersStore.getState().prayersOutdated).toBe(false);
   });
 });
 

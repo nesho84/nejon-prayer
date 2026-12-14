@@ -42,7 +42,7 @@ How the parts work together is in [architecture.md](architecture.md), testing in
 - A breaking change to a saved shape gets a new storage name (`-v2`, `-v3`, …).
 - Effects that concern the whole app go in a sync hook, not in a screen.
 - Code outside React uses `useStore.getState()`, which also avoids circular imports.
-- Save what data was made from next to the data (year, country, edition) and check it before reusing the data, as `prayersStore` does with `fetchedYear` and `fetchedCountry`.
+- Save what data was made from next to the data (year, country, place, edition) and check it before reusing the data, as `prayersStore` does with `fetchedYear`, `fetchedCountry` and `fetchedLocation`.
 
 ## 5. Network and async work
 
