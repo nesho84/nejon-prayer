@@ -68,10 +68,6 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 
 ### Parked, start only when named
 
-- **A review for H7-type flaws:**
-  - This is code reading, not re-testing. For each fix that saves a value or skips work because of one, ask which other states it can meet: offline, location off, fresh install, killed. Also ask which other fixes it can meet.
-  - First: H1/H7 (`fetchedCountry`), C1 (the cancel reads ids) and L6 (`pendingIds`).
-  - Then: M2 (`plannedThisStart`), M13/L25 (the location-changed drop), M12 (`forceDownload`) and M3 (skipping the cancel on `deviceSettingsError`).
 - **The 2-minute buffer in `getTriggerTime`:**
   - It moves any prayer less than 2 minutes away to tomorrow on every replan, so a replan just before a prayer loses that day's notification.
   - Idea: inside the 2 minutes, leave that prayer's trigger untouched.

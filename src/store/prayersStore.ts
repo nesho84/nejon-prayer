@@ -4,6 +4,7 @@ import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
 import { useLanguageStore } from '@/store/languageStore';
 import { useLocationStore } from '@/store/locationStore';
 import { mmkvStorage } from '@/store/storage';
+import { Cords } from '@/types/location.types';
 import { PrayerTimes, YearlyPrayerTimes } from '@/types/prayer.types';
 import { toDateKey } from '@/utils/datetime';
 import * as Sentry from '@sentry/react-native';
@@ -23,6 +24,7 @@ interface PrayersState {
   yearlyPrayerTimes: YearlyPrayerTimes | null;
   fetchedYear: number | null;
   fetchedCountry: string | null;  // country code the saved year was downloaded for (it picks the calculation method)
+  fetchedLocation: Cords | null;  // position the saved year was downloaded for
   loadPrayerTimes: (forceDownload?: boolean) => Promise<void>;
   reloadPrayerTimes: () => Promise<void>;
   retryPrayerTimes: () => Promise<void>;
@@ -49,6 +51,7 @@ export const usePrayersStore = create<PrayersState>()(
       yearlyPrayerTimes: null,
       fetchedYear: null,
       fetchedCountry: null,
+      fetchedLocation: null,
 
       // Load prayer times (uses existing location). forceDownload skips this year's saved times
       loadPrayerTimes: async (forceDownload = false) => {
@@ -78,13 +81,15 @@ export const usePrayersStore = create<PrayersState>()(
           const currentYear = now.getFullYear();
           const todayKey = toDateKey(now);
 
-          const { yearlyPrayerTimes, fetchedYear, fetchedCountry, lastFetchedAt } = get();
+          const { yearlyPrayerTimes, fetchedYear, fetchedCountry, fetchedLocation, lastFetchedAt } = get();
+          // False after Update Location offline: the saved year belongs to the old location
+          const sameLocation = fetchedLocation?.latitude === location.latitude && fetchedLocation?.longitude === location.longitude;
 
           // Already have data for this year — derive today's times locally
           // @Edge Case (Dec 31): this early return never fetches next year, so "tomorrow" (Jan 1)
           // has no data and Jan 1 notifications use Dec 31 times until the first online reload.
-          // A year downloaded for another country (or before the country was known) is downloaded again
-          if (!forceDownload && yearlyPrayerTimes && fetchedYear === currentYear && fetchedCountry === countryCode) {
+          // A year downloaded for another country or place (or before they were known) is downloaded again
+          if (!forceDownload && yearlyPrayerTimes && fetchedYear === currentYear && fetchedCountry === countryCode && sameLocation) {
             const todaysTimes = yearlyPrayerTimes[todayKey] ?? null;
             if (todaysTimes) {
               set({
@@ -115,6 +120,7 @@ export const usePrayersStore = create<PrayersState>()(
                 yearlyPrayerTimes: yearly,
                 fetchedYear: currentYear,
                 fetchedCountry: countryCode,
+                fetchedLocation: location,
                 prayerTimes: yearly[todayKey] ?? null,
                 prayerTimesDate: todayKey,
                 lastFetchedDate: new Date().toLocaleString('en-GB'),
@@ -143,7 +149,8 @@ export const usePrayersStore = create<PrayersState>()(
             set({
               prayerTimes: yearlyPrayerTimes[todayKey] ?? yearlyPrayerTimes[savedDayKey] ?? null,
               prayerTimesDate: todayKey,
-              prayersOutdated: fetchedYear !== currentYear,
+              // Another place's times also get the warning; a year saved before the place was stored does not
+              prayersOutdated: fetchedYear !== currentYear || (fetchedLocation !== null && !sameLocation),
             });
             console.log('💾 [prayersStore] Offline — using storage yearly data');
             return;
@@ -228,6 +235,7 @@ export const usePrayersStore = create<PrayersState>()(
         yearlyPrayerTimes: state.yearlyPrayerTimes,
         fetchedYear: state.fetchedYear,
         fetchedCountry: state.fetchedCountry,
+        fetchedLocation: state.fetchedLocation,
       }),
       onRehydrateStorage: () => (state) => {
         if (state) {
