@@ -1,4 +1,5 @@
 import SettingsScreen from '@/app/(tabs)/settings';
+import { restoreDefaults } from '@/services/resetAppService';
 import { useAdsStore } from '@/store/adsStore';
 import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
 import { useLanguageStore } from '@/store/languageStore';
@@ -8,6 +9,8 @@ import { usePrayersStore } from '@/store/prayersStore';
 import { useThemeStore } from '@/store/themeStore';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Alert, Switch } from 'react-native';
+import notifee from 'react-native-notify-kit';
+import { openNotificationSettings } from '@/utils/system';
 
 jest.mock('@/store/storage', () => ({
   mmkvStorage: { getItem: jest.fn(() => null), setItem: jest.fn(), removeItem: jest.fn() },
@@ -15,6 +18,7 @@ jest.mock('@/store/storage', () => ({
 }));
 jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), init: jest.fn() }));
 jest.mock('react-native-notify-kit', () => ({
+  __esModule: true,
   default: {
     requestPermission: jest.fn(() => Promise.resolve({ authorizationStatus: 1 })),
     openNotificationSettings: jest.fn(),
@@ -39,6 +43,8 @@ jest.mock('@/services/prayersService', () => ({ getYearlyPrayerTimes: jest.fn() 
 jest.mock('expo-updates', () => ({ isEnabled: false, reloadAsync: jest.fn() }));
 jest.mock('expo-in-app-updates', () => ({ checkForUpdate: jest.fn() }));
 jest.mock('@/services/quranAudioService', () => ({ stopPlayback: jest.fn() }));
+jest.mock('@/services/resetAppService', () => ({ restoreDefaults: jest.fn() }));
+jest.mock('@/utils/system', () => ({ ...jest.requireActual('@/utils/system'), openNotificationSettings: jest.fn() }));
 jest.mock('@/services/adsService', () => ({ gatherConsentAndInitialize: jest.fn(), showPrivacyOptions: jest.fn() }));
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(),
@@ -123,6 +129,14 @@ const mockTr = {
     adPrivacyRow: 'Ad privacy',
     adPrivacyButton: 'Manage ad consent',
     adPrivacyError: 'Ad privacy error',
+    resetAppRow: 'Reset',
+    resetAppButton: 'Reset app',
+    resetAppTitle: 'Reset app?',
+    resetAppMessage: 'All data is deleted',
+    resetApp: 'Reset',
+    resetAppErrorMessage: 'Reset failed',
+    resetAppDoneTitle: 'Done',
+    resetAppDoneMessage: 'Open the app again',
   },
   buttons: { cancel: 'Cancel', openSettings: 'Open Settings', retry: 'Retry' },
 } as any;
@@ -352,5 +366,71 @@ describe('SettingsScreen — ad privacy', () => {
     await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('Error', 'Ad privacy error'));
     alertSpy.mockRestore();
     errorSpy.mockRestore();
+  });
+});
+
+describe('SettingsScreen — notifications switch', () => {
+  const pressSwitch = () => fireEvent(screen.UNSAFE_getAllByType(Switch)[0], 'valueChange', true);
+
+  it('without permission, asks for it and offers the phone settings when refused', async () => {
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    useDeviceSettingsStore.setState({ notificationPermission: false });
+    (notifee.requestPermission as jest.Mock).mockResolvedValueOnce({ authorizationStatus: 0 });
+
+    render(<SettingsScreen />);
+    pressSwitch();
+
+    await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('Disabled', 'Please enable', expect.any(Array)));
+    alertSpy.mock.calls[0][2]![1].onPress!();
+    expect(openNotificationSettings).toHaveBeenCalledTimes(1);
+    alertSpy.mockRestore();
+  });
+
+  it('without permission, shows nothing more once it is allowed', async () => {
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    useDeviceSettingsStore.setState({ notificationPermission: false });
+
+    render(<SettingsScreen />);
+    pressSwitch();
+
+    await waitFor(() => expect(notifee.requestPermission).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.queryByTestId('loading-Updating Settings')).toBeNull());
+    expect(alertSpy).not.toHaveBeenCalled();
+    expect(openNotificationSettings).not.toHaveBeenCalled();
+    alertSpy.mockRestore();
+  });
+
+  it('with permission, opens the phone settings without asking again', async () => {
+    render(<SettingsScreen />);
+    pressSwitch();
+
+    await waitFor(() => expect(openNotificationSettings).toHaveBeenCalledTimes(1));
+    expect(notifee.requestPermission).not.toHaveBeenCalled();
+  });
+});
+
+describe('SettingsScreen — reset app', () => {
+  it.each([
+    ['failed', ['Error', 'Reset failed']],
+    ['wiped-no-reload', ['Done', 'Open the app again']],
+    ['reloaded', null],
+  ] as const)('asks first, then resets; result "%s"', async (status, message) => {
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    (restoreDefaults as jest.Mock).mockResolvedValueOnce({ status });
+
+    render(<SettingsScreen />);
+    fireEvent.press(screen.getByText('Reset app'));
+
+    expect(alertSpy).toHaveBeenCalledWith('Reset app?', 'All data is deleted', expect.any(Array));
+    expect(restoreDefaults).not.toHaveBeenCalled();
+
+    await act(async () => { await alertSpy.mock.calls[0][2]![1].onPress!(); });
+    expect(restoreDefaults).toHaveBeenCalledTimes(1);
+    if (message) {
+      expect(alertSpy).toHaveBeenLastCalledWith(...message);
+    } else {
+      expect(alertSpy).toHaveBeenCalledTimes(1);
+    }
+    alertSpy.mockRestore();
   });
 });

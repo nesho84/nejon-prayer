@@ -1,3 +1,4 @@
+import { SOUNDS } from '@/constants/sounds';
 import { cancelAllNotifications, getTriggerTime, getVibrationChannelId, handleNotificationEvent, scheduleNotificationsService } from '@/services/notificationsService';
 import { pausePlayback } from '@/services/quranAudioService';
 import { startSound, stopSound } from '@/services/soundService';
@@ -553,5 +554,34 @@ describe('handleNotificationEvent', () => {
     await handleNotificationEvent(EventType.ACTION_PRESS, notification, { id: 'dismiss' }, 'foreground');
 
     expect(mockCancelDisplayed).toHaveBeenCalledWith('prayer-isha');
+  });
+
+  it('on ACTION_PRESS "snooze", plans a reminder after the chosen minutes and clears the prayer', async () => {
+    const now = new Date(2026, 11, 14, 13, 0, 0).getTime();
+    jest.setSystemTime(now);
+    const notification = {
+      id: 'prayer-dhuhr',
+      data: { type: 'prayer', prayerName: 'Dhuhr', snooze: 10, vibration: 'medium', reminderTitle: 'Dhuhr', reminderBody: 'Time to pray' },
+    };
+    await handleNotificationEvent(EventType.ACTION_PRESS, notification, { id: 'snooze' }, 'background');
+
+    const [reminder, trigger] = mockCreateTrigger.mock.calls[0];
+    // The 'prayer-reminder-' id survives a reschedule; its type and sound make it ring on delivery
+    expect(reminder.id).toBe(`prayer-reminder-for-Dhuhr-${now}`);
+    expect(reminder.title).toBe('Dhuhr');
+    expect(reminder.data).toEqual({ type: 'prayer-reminder', sound: SOUNDS.alarm1 });
+    expect(reminder.android.channelId).toBe('nejonprayer-vib-medium-v2');
+    expect(trigger.timestamp).toBe(now + 10 * 60 * 1000);
+    expect(trigger.alarmManager).toBe(true);
+    expect(mockCancelDisplayed).toHaveBeenCalledWith('prayer-dhuhr');
+    expect(stopSound).toHaveBeenCalledTimes(1);
+  });
+
+  it('on PRESS (body tapped), stops the sound and clears the notification', async () => {
+    const notification = { id: 'prayer-asr', data: { type: 'prayer', prayerName: 'Asr' } };
+    await handleNotificationEvent(EventType.PRESS, notification, undefined, 'foreground');
+
+    expect(mockCancelDisplayed).toHaveBeenCalledWith('prayer-asr');
+    expect(stopSound).toHaveBeenCalledTimes(1);
   });
 });
