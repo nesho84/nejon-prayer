@@ -110,12 +110,13 @@ describe('NamaziGuideScreen', () => {
     render(<NamaziGuideScreen />);
     const { NAMAZI_SURAHS } = require('@/constants/translations/namazi-guide.tr');
     const subhanekeName = NAMAZI_SURAHS.subhaneke.name;
-    // Collapsed by default: down chevron visible
-    expect(screen.getAllByText('▼').length).toBeGreaterThan(0);
+    const subhanekeText = NAMAZI_SURAHS.subhaneke.transliteration;
+    // Collapsed by default: text hidden
+    expect(screen.queryByText(subhanekeText)).toBeNull();
     // Press to expand
     fireEvent.press(screen.getAllByText(subhanekeName)[0]);
-    // At least one block is now expanded: up chevron visible
-    expect(screen.getAllByText('▲').length).toBeGreaterThan(0);
+    // The block is now expanded: text visible
+    expect(screen.getByText(subhanekeText)).toBeTruthy();
   });
 
   it('opens the image viewer when a step image is tapped', () => {
