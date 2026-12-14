@@ -162,7 +162,7 @@ export const GLOBAL_TR = {
             // Errors
             noInternet: "No internet connection. Please connect to download prayer times.",
             notificationError: "Failed to update notifications setting.",
-            deviceSettingsError: "Failed to load settings.",
+            deviceSettingsError: "Could not read the device settings.",
             prayersError: "Prayer times could not be loaded. Please check your internet connection.",
             quranSurahsError: "Failed to load surahs. Please check your internet connection.",
             quranAyahsError: "The translations could not be loaded. Please check your internet connection.",
@@ -442,7 +442,7 @@ export const GLOBAL_TR = {
             // Errors
             noInternet: "Keine Internetverbindung. Bitte verbinde dich, um die Gebetszeiten herunterzuladen.",
             notificationError: "Benachrichtigungseinstellung konnte nicht aktualisiert werden.",
-            deviceSettingsError: "Einstellungen konnten nicht geladen werden.",
+            deviceSettingsError: "Die Geräteeinstellungen konnten nicht gelesen werden.",
             prayersError: "Gebetszeiten konnten nicht geladen werden. Bitte überprüfe deine Internetverbindung.",
             quranSurahsError: "Surahs konnten nicht geladen werden. Bitte überprüfe deine Internetverbindung.",
             quranAyahsError: "Die Übersetzungen konnten nicht geladen werden. Bitte überprüfe deine Internetverbindung.",
@@ -722,7 +722,7 @@ export const GLOBAL_TR = {
             // Errors
             noInternet: "Pas de connexion Internet. Veuillez vous connecter pour télécharger les horaires de prière.",
             notificationError: "Échec de la mise à jour des paramètres de notifications.",
-            deviceSettingsError: "Échec du chargement des paramètres.",
+            deviceSettingsError: "Impossible de lire les paramètres de l'appareil.",
             prayersError: "Les horaires de prière n'ont pas pu être chargés. Veuillez vérifier votre connexion Internet.",
             quranSurahsError: "Échec du chargement des sourates. Veuillez vérifier votre connexion Internet.",
             quranAyahsError: "Les traductions n'ont pas pu être chargées. Veuillez vérifier votre connexion Internet.",
@@ -1002,7 +1002,7 @@ export const GLOBAL_TR = {
             // Errors
             noInternet: "Nuk ka lidhje interneti. Lidhu për të shkarkuar oraret e namazit.",
             notificationError: "Dështoi në përditësimin e cilësimit të njoftimeve.",
-            deviceSettingsError: "Cilësimet nuk mund të ngarkohen.",
+            deviceSettingsError: "Cilësimet e pajisjes nuk mund të lexohen.",
             prayersError: "Oraret e namazit nuk mund të ngarkohen. Kontrollo lidhjen e internetit.",
             quranSurahsError: "Suret nuk mund të ngarkohen. Kontrollo lidhjen e internetit.",
             quranAyahsError: "Përkthimet nuk mund të ngarkohen. Kontrollo lidhjen e internetit.",
@@ -1270,7 +1270,7 @@ export const GLOBAL_TR = {
             tLimit: "LIMIT",
             noInternet: "Nema internet veze. Molimo se povežite za preuzimanje vremena namaza.",
             notificationError: "Nije uspjelo ažuriranje postavki obavještenja.",
-            deviceSettingsError: "Nije uspjelo učitavanje postavki.",
+            deviceSettingsError: "Nije moguće pročitati postavke uređaja.",
             prayersError: "Vremena namaza nisu mogla biti učitana. Molimo provjerite internet vezu.",
             quranSurahsError: "Nije uspjelo učitavanje sura. Molimo provjerite internet vezu.",
             quranAyahsError: "Nije uspjelo učitavanje prijevoda. Molimo provjerite internet vezu.",
@@ -1533,7 +1533,7 @@ export const GLOBAL_TR = {
             tLimit: "ЛИМИТ",
             noInternet: "Нема интернет врска. Поврзете се за преземање на времињата на намаз.",
             notificationError: "Неуспешно ажурирање на поставките за известување.",
-            deviceSettingsError: "Неуспешно вчитување на поставките.",
+            deviceSettingsError: "Поставките на уредот не можат да се прочитаат.",
             prayersError: "Времињата на намаз не можеа да бидат вчитани. Проверете ја вашата интернет врска.",
             quranSurahsError: "Неуспешно вчитување на сурите. Проверете ја вашата интернет врска.",
             quranAyahsError: "Неуспешно вчитување на преводите. Проверете ја вашата интернет врска.",
@@ -1808,7 +1808,7 @@ export const GLOBAL_TR = {
             // Errors
             noInternet: "İnternet bağlantısı yok. Namaz vakitlerini indirmek için lütfen bağlanın.",
             notificationError: "Bildirim ayarı güncellenemedi.",
-            deviceSettingsError: "Ayarlar yüklenemedi.",
+            deviceSettingsError: "Cihaz ayarları okunamadı.",
             prayersError: "Namaz vakitleri yüklenemedi. Lütfen internet bağlantınızı kontrol edin.",
             quranSurahsError: "Sureler yüklenemedi. Lütfen internet bağlantınızı kontrol edin.",
             quranAyahsError: "Meal yüklenemedi. Lütfen internet bağlantınızı kontrol edin.",
@@ -2088,7 +2088,7 @@ export const GLOBAL_TR = {
             // Errors
             noInternet: "لا يوجد اتصال بالإنترنت. يرجى الاتصال لتحميل أوقات الصلاة.",
             notificationError: "فشل في تحديث إعداد الإشعارات.",
-            deviceSettingsError: "فشل في تحميل الإعدادات.",
+            deviceSettingsError: "تعذّرت قراءة إعدادات الجهاز.",
             prayersError: "تعذر تحميل أوقات الصلاة. يرجى التحقق من اتصال الإنترنت.",
             quranSurahsError: "تعذر تحميل السور. يرجى التحقق من اتصال الإنترنت.",
             quranAyahsError: "تعذر تحميل الترجمات. يرجى التحقق من اتصال الإنترنت.",
