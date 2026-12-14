@@ -2,7 +2,7 @@ import { useThemeStore } from "@/store/themeStore";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { ComponentProps } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View, ViewStyle } from "react-native";
 
 type MCIcon = ComponentProps<typeof MaterialDesignIcons>["name"];
 
@@ -14,19 +14,19 @@ interface NoticeChip {
 
 interface Props {
     icon?: React.ReactNode;
-    title?: string;
     text: string;
     chips?: NoticeChip[];
     buttonText?: string; // present → full-width button; absent → whole notice tappable
     buttonIcon?: React.ReactNode;
     onPress: () => void;
+    style?: ViewStyle;
 }
 
-export default function WarningNotice({ icon, title, text, chips, buttonText, buttonIcon, onPress }: Props) {
+export default function WarningNotice({ icon, text, chips, buttonText, buttonIcon, onPress, style }: Props) {
     // Stores
     const theme = useThemeStore((state) => state.theme);
 
-    const boxStyle = [styles.box, { backgroundColor: theme.bgGold, borderColor: theme.borderGold }];
+    const boxStyle = [styles.box, { backgroundColor: theme.bgGold, borderColor: theme.borderGold }, style];
 
     // Compact: the whole notice is tappable (opens settings)
     if (!buttonText) {
@@ -43,16 +43,13 @@ export default function WarningNotice({ icon, title, text, chips, buttonText, bu
         );
     }
 
-    // Full: title, text, status chips and a button
+    // Full: icon, text, status chips and a button
     return (
         <View style={[boxStyle, styles.full]}>
-            <View style={styles.textBlock}>
-                {title && (
-                    <View style={styles.titleRow}>
-                        {icon}
-                        <Text style={[styles.title, { color: theme.brown }]}>{title}</Text>
-                    </View>
-                )}
+            <View style={styles.textRow}>
+                <View style={[styles.iconSquare, { backgroundColor: theme.brown + '20', borderColor: theme.brown + '30' }]}>
+                    {icon ?? <Ionicons name="alert-circle-outline" size={22} color={theme.brown} />}
+                </View>
                 <Text style={[styles.text, { color: theme.textSecondary }]}>{text}</Text>
             </View>
 
@@ -121,25 +118,20 @@ const styles = StyleSheet.create({
         padding: 14,
         gap: 12,
     },
-    textBlock: {
-        gap: 4,
-    },
-    titleRow: {
+    textRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 8,
-    },
-    title: {
-        fontSize: 16,
-        fontWeight: '600',
+        gap: 12,
     },
     text: {
+        flex: 1,
         fontSize: 14,
         lineHeight: 19,
     },
     chips: {
         flexDirection: 'row',
         flexWrap: 'wrap',
+        justifyContent: 'center',
         gap: 8,
     },
     chip: {
@@ -162,10 +154,11 @@ const styles = StyleSheet.create({
         borderRadius: 8,
         borderWidth: 1,
         padding: 10,
-        gap: 8,
+        gap: 6,
     },
     buttonText: {
         fontSize: 16,
         fontWeight: '600',
+        includeFontPadding: false,
     },
 });
