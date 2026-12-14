@@ -60,4 +60,10 @@ describe('NamaziTableScreen', () => {
     render(<NamaziTableScreen />);
     expect(screen.getByText(namaziTr.footerText)).toBeTruthy();
   });
+
+  it('caps the table text at 1.3x, so large system fonts keep whole words', () => {
+    render(<NamaziTableScreen />);
+    expect(screen.getByText(namaziTr.tableFarzHeader).props.maxFontSizeMultiplier).toBe(1.3);
+    expect(screen.getAllByText('Fajr')[0].props.maxFontSizeMultiplier).toBe(1.3);
+  });
 });
