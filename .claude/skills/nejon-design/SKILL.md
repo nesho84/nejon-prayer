@@ -159,8 +159,8 @@ notification) selected chips and rows use `theme.overlayLight` fill, `theme.acce
 **Icon button** — `Pressable` + `globalStyles.iconButton` + `HIT_SLOP_8` +
 `pressed && { backgroundColor: theme.pressed }`.
 
-**Confirmation is in-place, not a toast** — the share icon swaps to `check` in `theme.success`
-for 10s (`HolidaysCard`).
+**No confirmation label on copy and share** — the buttons stay as they are after a tap, like the
+Quran ayahs: Android shows its own clipboard preview, and the share sheet is its own feedback.
 
 **Bottom sheet** — `ModalSheet` with a `size` key from its ratio map (`xs` 0.20 → `full` 0.99).
 
