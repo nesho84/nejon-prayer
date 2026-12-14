@@ -108,7 +108,6 @@ Things a review may flag as wrong, unused, repeated or unfinished, but that stay
 | The grey Android button bar (app Light, phone dark, after Back and reopen) | Removed from the audit by the developer. |
 | The prayer notification sheet's 28 px left-aligned title | Removed from the audit by the developer. |
 | `ModalSheet`'s `closeIcon`, which no caller turns on | Removed from the audit by the developer. |
-| The `reset-project` script | Expo's default project command. |
 | A debug toggle that fakes travel (L32) | Dropped: the debug strip toggle and the tests already cover it. |
 | `selectBannerVisible` | Shared ads code; Tasker uses it. |
 | Every try/catch with `console.error` in the Settings and onboarding handlers | Decided with d1: they read better, even where nothing can throw today. |
