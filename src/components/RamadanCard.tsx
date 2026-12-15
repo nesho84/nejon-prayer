@@ -154,7 +154,7 @@ const RamadanCard = React.memo(() => {
             <Pressable
               style={({ pressed }) => [styles.tileContent, { opacity: pressed ? 0.7 : 1 }]}
               android_ripple={{ color: theme.pressed, borderless: false }}
-              onPress={() => router.navigate("/(modals)/prayerNotification?prayer=Imsak")}
+              onPress={() => router.navigate("/(sheets)/prayerNotification?prayer=Imsak")}
             >
               {renderBell(imsakNotif)}
               <Text style={[styles.tileValue, styles.tileHead, { color: theme.text2 }]}>{ramadan.imsak}</Text>
@@ -166,7 +166,7 @@ const RamadanCard = React.memo(() => {
             <Pressable
               style={({ pressed }) => [styles.tileContent, { opacity: pressed ? 0.7 : 1 }]}
               android_ripple={{ color: theme.pressed, borderless: false }}
-              onPress={() => router.navigate("/(modals)/prayerNotification?prayer=Maghrib")}
+              onPress={() => router.navigate("/(sheets)/prayerNotification?prayer=Maghrib")}
             >
               {renderBell(iftarNotif)}
               <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.tileLabel, styles.tileHead, { color: theme.textSecondary }]}>{ramazaniTr.iftar}</Text>

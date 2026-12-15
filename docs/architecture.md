@@ -22,7 +22,7 @@ src/
 ├── app/                 # Expo Router screens
 │   ├── _layout.tsx      # root: Sentry, the sync hooks, the onboarding gate
 │   ├── (tabs)/          # Home (index), Qibla, Quran (quran-tab), Settings, More (extras-tab)
-│   ├── (modals)/        # sheets: prayerNotification, prayerTimings, quranSettings, holidaySettings, debugTools
+│   ├── (sheets)/        # bottom sheets: prayerNotification, prayerTimings, quranSettings, holidaySettings, debugTools
 │   ├── (onboarding)/    # first start: language, location, notifications
 │   ├── extras/          # abdesi, tesbih, ramazani, holidays, quotes, supporter, about
 │   │   └── namazi/      # namazi-guide, namazi-table, namazi-plus
@@ -49,7 +49,7 @@ scripts/build-release.js # local signed AAB/APK builds
 
 Expo Router, one file per screen. `src/app/_layout.tsx` guards the app with `<Stack.Protected>`: until `onboardingStore.onboardingComplete` is true only `(onboarding)` is reachable. `redirectTo="/onboarding"` is needed on SDK 58, or a fresh install lands on "Unmatched Route".
 
-Sheets are routes in `(modals)` built on `ModalSheet`. Short messages and the auto modals go through `modalStore` and `ModalProvider`.
+Bottom sheets are routes in `(sheets)` built on `ModalSheet`. Short messages and the auto modals go through `modalStore` and `ModalProvider`.
 
 ## State
 
@@ -212,7 +212,7 @@ Android only for now. The one-time **Forever supporter** unlock removes ads and 
 - **Ads:** `useAdsSync` waits for the first Play check, so supporters never see the consent form.
 - **Prices** come from Play at runtime, already in the user's currency. The saved copy is shown only as "last known"; buying needs a fresh fetch.
 - **Entry points:** the More-tab card, `SupporterBanner` (it takes the ad's place each time the ad is closed), and the feedback thank-you button.
-- **Testing:** the debug sheet's "Supporter (Play Billing)" shows every state with fake values. Test purchases need a License testing account.
+- **Testing:** the debug bottom sheet's "Supporter (Play Billing)" shows every state with fake values. Test purchases need a License testing account.
 
 ## Debug tools
 

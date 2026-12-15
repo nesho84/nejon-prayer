@@ -69,7 +69,7 @@ making cross-cutting changes. Key points to internalize:
 
 - **Routing** is Expo Router (file-based). `src/app/_layout.tsx` gates the app behind
   `onboardingStore.onboardingComplete` using `<Stack.Protected>`. Route groups: `(tabs)`,
-  `(modals)` (transparent bottom sheets), `(onboarding)`, plus `extras/` and `quran/`.
+  `(sheets)` (transparent bottom sheets), `(onboarding)`, plus `extras/` and `quran/`.
 
 - **State** is Zustand. Stores in `src/store/` are persisted to **MMKV** via the `persist`
   middleware + the shared `mmkvStorage` adapter in `src/store/storage.ts`. MMKV is synchronous,

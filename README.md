@@ -34,7 +34,7 @@ Android is released on Google Play; iOS is not released yet.
 ```
 index.ts         # entry + the notification handler for a closed app
 src/
-├── app/         # screens (Expo Router): (tabs), (modals), (onboarding), extras/, quran/
+├── app/         # screens (Expo Router): (tabs), (sheets), (onboarding), extras/, quran/
 ├── components/  # shared parts
 ├── constants/   # colours, styles, fonts, links, sounds; translations/ for the 8 languages
 ├── debug/       # the debug panel (also in release, opened from About)

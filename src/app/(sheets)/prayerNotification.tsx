@@ -164,7 +164,7 @@ export default function PrayerNotificationScreen() {
     };
 
     // ------------------------------------------------------------
-    // Save changes to store and dismiss the Modal
+    // Save changes to store and dismiss the bottom sheet
     // ------------------------------------------------------------
     const handleSave = () => {
         if (!prayerName) return;
@@ -207,24 +207,24 @@ export default function PrayerNotificationScreen() {
     // Fixed Footer with Cancel/Save buttons — a plain element, not a component
     // declared in render (avoids re-creating a component type every render)
     const fixedFooter = (
-        <View style={[globalStyles.modalFooter, { backgroundColor: theme.card, borderTopColor: theme.divider2 }]}>
+        <View style={[globalStyles.bottomSheetFooter, { backgroundColor: theme.card, borderTopColor: theme.divider2 }]}>
             {/* Cancel Button */}
-            <TouchableOpacity style={[globalStyles.modalButton, { backgroundColor: theme.overlayLight, borderColor: theme.borderButton }]} onPress={handleClose} activeOpacity={0.6}>
-                <Text style={[globalStyles.modalButtonText, { color: theme.text2 }]}>
+            <TouchableOpacity style={[globalStyles.bottomSheetButton, { backgroundColor: theme.overlayLight, borderColor: theme.borderButton }]} onPress={handleClose} activeOpacity={0.6}>
+                <Text style={[globalStyles.bottomSheetButtonText, { color: theme.text2 }]}>
                     {tr.buttons.cancel}
                 </Text>
             </TouchableOpacity>
             {/* Action Button */}
             <TouchableOpacity
                 style={[
-                    globalStyles.modalButton,
+                    globalStyles.bottomSheetButton,
                     { backgroundColor: theme.overlay, borderColor: theme.borderButton, opacity: notificationPermission ? 1 : 0.4 }
                 ]}
                 onPress={handleSave}
                 disabled={!notificationPermission}
                 activeOpacity={0.6}
             >
-                <Text style={[globalStyles.modalButtonText, { color: theme.accent }]}>
+                <Text style={[globalStyles.bottomSheetButtonText, { color: theme.accent }]}>
                     {tr.buttons.save}
                 </Text>
             </TouchableOpacity>
@@ -240,7 +240,7 @@ export default function PrayerNotificationScreen() {
             footer={fixedFooter}
         >
 
-            <View style={globalStyles.modalContainer}>
+            <View style={globalStyles.bottomSheetContainer}>
                 {/* Prayer Name Header */}
                 <View style={styles.headerContainer}>
                     <Text style={[styles.headerTitle, { color: theme.accent }]}>
@@ -421,7 +421,7 @@ export default function PrayerNotificationScreen() {
                     {!notificationPermission && (
                         <View style={[styles.permissionCardAlert, { backgroundColor: theme.card }]}>
                             <View style={globalStyles.bannerContainer}>
-                                <View style={[styles.modalIconCircle, { backgroundColor: theme.accentLight }]}>
+                                <View style={[styles.iconCircle, { backgroundColor: theme.accentLight }]}>
                                     <MaterialDesignIcons name="bell-off-outline" size={40} color={theme.accent} />
                                 </View>
                                 <Text style={[globalStyles.bannerTitle, { color: theme.text }]}>
@@ -549,7 +549,7 @@ const styles = StyleSheet.create({
         elevation: 8,
         zIndex: 20,
     },
-    modalIconCircle: {
+    iconCircle: {
         width: 64,
         height: 64,
         borderRadius: 32,

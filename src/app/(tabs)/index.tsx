@@ -170,7 +170,7 @@ export default function HomeScreen() {
                         delayPressOut={0}
                         activeOpacity={0.3}
                         disabled={!prayerTimes}
-                        onPress={() => router.navigate('/(modals)/prayerTimings')}
+                        onPress={() => router.navigate('/(sheets)/prayerTimings')}
                     >
                         {/* Left: Calendar icon */}
                         <View style={styles.calendarLeftIcon}>

@@ -84,21 +84,21 @@ export const globalStyles = StyleSheet.create({
     marginBottom: 10,
   },
 
-  // Modals
-  modalContainer: {
+  // Bottom sheets
+  bottomSheetContainer: {
     flexGrow: 1,
     paddingTop: 12,
     paddingBottom: 14,
     paddingHorizontal: 8,
     gap: 10,
   },
-  modalFooter: {
+  bottomSheetFooter: {
     flexDirection: 'row',
     borderTopWidth: LINE_1PX,
     padding: 6,
     gap: 6,
   },
-  modalButton: {
+  bottomSheetButton: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -109,7 +109,7 @@ export const globalStyles = StyleSheet.create({
     paddingHorizontal: 10,
     gap: 6,
   },
-  modalButtonText: {
+  bottomSheetButtonText: {
     fontSize: 16,
     fontWeight: '600',
     includeFontPadding: false,

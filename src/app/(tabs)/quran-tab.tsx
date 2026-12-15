@@ -232,7 +232,7 @@ export default function QuranTabScreen() {
           <Pressable
             style={({ pressed }) => [globalStyles.iconButton, pressed && { backgroundColor: theme.pressed }]}
             hitSlop={HIT_SLOP_8}
-            onPress={() => router.navigate('/(modals)/quranSettings')}
+            onPress={() => router.navigate('/(sheets)/quranSettings')}
             accessibilityRole="button"
             accessibilityLabel={tr.labels.quranSettingsTitle}
           >

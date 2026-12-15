@@ -98,8 +98,8 @@ const ModalSheet = forwardRef<ModalSheetRef, Props>(({
   // Layout
   const { width, height } = useWindowDimensions();
 
-  // Max sheet height based on size prop, clamped to 10-100% of screen height. Landscape leaves
-  // little height, so any sheet may use all of it — content still decides how tall it gets.
+  // Max bottom sheet height based on size prop, clamped to 10-100% of screen height. Landscape leaves
+  // little height, so any bottom sheet may use all of it — content still decides how tall it gets.
   const sheetMaxHeight = width > height
     ? height * SIZES_MAP.full
     : typeof size === 'number'
@@ -121,7 +121,7 @@ const ModalSheet = forwardRef<ModalSheetRef, Props>(({
   }, [onClose, router]);
 
   // ------------------------------------------------------------
-  // Animate sheet off screen then navigate back
+  // Animate the bottom sheet off screen then navigate back
   // ------------------------------------------------------------
   const animatedClose = useCallback(() => {
     translateY.value = withTiming(height, { duration: ANIMATION_DURATION });
@@ -157,7 +157,7 @@ const ModalSheet = forwardRef<ModalSheetRef, Props>(({
 
   // ------------------------------------------------------------
   // Android hardware back — silent no-op in staticMode. Only while focused, so a screen
-  // opened above the sheet gets its own back press
+  // opened above the bottom sheet gets its own back press
   // ------------------------------------------------------------
   useFocusEffect(
     useCallback(() => {
@@ -171,7 +171,7 @@ const ModalSheet = forwardRef<ModalSheetRef, Props>(({
   );
 
   // ------------------------------------------------------------
-  // Keyboard — shift sheet up so focused inputs stay visible
+  // Keyboard — shift the bottom sheet up so focused inputs stay visible
   // ------------------------------------------------------------
   useEffect(() => {
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -211,7 +211,7 @@ const ModalSheet = forwardRef<ModalSheetRef, Props>(({
     });
 
   // ------------------------------------------------------------
-  // Sheet position — drag offset minus keyboard upward shift
+  // Bottom sheet position — drag offset minus keyboard upward shift
   // ------------------------------------------------------------
   const animatedStyle = useAnimatedStyle(() => {
     const safeHeight = height - topInset - bottomInset;
@@ -251,7 +251,7 @@ const ModalSheet = forwardRef<ModalSheetRef, Props>(({
         ]}
       >
 
-        {/* Tap outside sheet to dismiss */}
+        {/* Tap outside the bottom sheet to dismiss */}
         {!staticMode && (
           <Pressable style={StyleSheet.absoluteFill} onPress={animatedClose} accessible={false} />
         )}

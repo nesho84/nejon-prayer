@@ -1,4 +1,4 @@
-import QuranSettingsScreen from '@/app/(modals)/quranSettings';
+import QuranSettingsScreen from '@/app/(sheets)/quranSettings';
 import { useLanguageStore } from '@/store/languageStore';
 import { useQuranStore } from '@/store/quranStore';
 import { useThemeStore } from '@/store/themeStore';

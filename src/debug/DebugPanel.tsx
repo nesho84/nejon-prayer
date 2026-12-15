@@ -61,7 +61,7 @@ import {
   ADS_HINT,
 } from "./debugUi";
 
-// Debug tools list — shown in the debug sheet ((modals)/debugTools), opened by DebugTab from any screen
+// Debug tools list — shown in the debug bottom sheet ((sheets)/debugTools), opened by DebugTab from any screen
 export default function DebugPanel() {
   // Stores
   const theme = useThemeStore((state) => state.theme);
@@ -120,7 +120,7 @@ export default function DebugPanel() {
       playStatus,
     });
   };
-  // Close the sheet first, then hide the edge tab with debug mode
+  // Close the bottom sheet first, then hide the edge tab with debug mode
   const turnOffDebugMode = () => {
     router.back();
     useDebugStore.getState().toggleDebugMode();

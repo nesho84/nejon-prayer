@@ -67,7 +67,7 @@ export default function AyahsFavoritesScreen() {
             <Pressable
               style={({ pressed }) => [globalStyles.iconButton, { marginRight: -8 }, pressed && { backgroundColor: theme.pressed }]}
               hitSlop={HIT_SLOP_8}
-              onPress={() => router.navigate('/(modals)/quranSettings')}
+              onPress={() => router.navigate('/(sheets)/quranSettings')}
               accessibilityRole="button"
               accessibilityLabel={tr.labels.quranSettingsTitle}
             >

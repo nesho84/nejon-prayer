@@ -101,12 +101,12 @@ Radii ladder — pick from it, don't invent:
 
 | Radius | Use |
 |---|---|
-| 26 | Modal sheet top corners |
+| 26 | Bottom sheet top corners |
 | 16 | Cards, card groups |
 | 12 | Sub-groups, icon containers, prayer rows |
-| 8 | Wide buttons, modal buttons, small icon boxes |
+| 8 | Wide buttons, bottom sheet footer buttons, small icon boxes |
 | 20 / 999 / half-height | Pills, badges, round icon buttons, preset chips |
-| 3 / 2 | Progress track, sheet handle |
+| 3 / 2 | Progress track, bottom sheet handle |
 
 One card shadow app-wide: `offset {0,2}, opacity 0.1, radius 8, elevation 3`.
 Borders: `1.5` icon box, `1.3` prayer row, `1` badges/sub-groups.
@@ -120,7 +120,7 @@ filled `View` (`height: LINE_1PX` + `backgroundColor`), never the border trick (
 - On screens with their own fixed colours (Supporter, Tesbih, Qibla): their neutral greys
   (`bg3`/`bg4`, `theme.border`), not `divider2`, which would tint navy/green against them.
 - Exceptions on `StyleSheet.hairlineWidth`: the Extras dropdown sub-level (one level quieter) and the
-  bottom-sheet footer buttons (`globalStyles.modalButton`, coloured `theme.borderButton`). A thicker
+  bottom-sheet footer buttons (`globalStyles.bottomSheetButton`, coloured `theme.borderButton`). A thicker
   edge there made the 6px gaps between the buttons read tighter.
 - The divider style lives in each file's own `StyleSheet`, no shared divider style.
 
@@ -153,7 +153,7 @@ was not downloaded (sq "… nuk janë shkarkuar. Kontrollo lidhjen e internetit.
 
 **Chip / preset** — fixed height 30–34, radius = half height, `borderWidth: 1`. Selected:
 `backgroundColor: theme.primary + '20'`, `borderColor: theme.primary`, label `theme.primary`.
-Unselected: `theme.card` fill, `'transparent'` border. In modal sheets (Quran settings, prayer
+Unselected: `theme.card` fill, `'transparent'` border. In bottom sheets (Quran settings, prayer
 notification) selected chips and rows use `theme.overlayLight` fill, `theme.accent` border and label.
 
 **Icon button** — `Pressable` + `globalStyles.iconButton` + `HIT_SLOP_8` +
@@ -175,7 +175,7 @@ empty/error state.
 ## Interaction & motion
 
 `TouchableOpacity` with `activeOpacity`: **0.3** rows and list items, **0.6** text links,
-**0.7** whole cards. Motion is restrained — Reanimated `withTiming` at 250ms (sheet open/close),
+**0.7** whole cards. Motion is restrained — Reanimated `withTiming` at 250ms (bottom sheet open/close),
 150ms (snap back). Haptics (`Haptics.ImpactFeedbackStyle.Medium`) confirm settings changes.
 
 ## Using the frontend-design skill

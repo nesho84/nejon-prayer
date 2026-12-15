@@ -44,9 +44,9 @@ const RootStack = () => {
         <Stack.Screen name="(tabs)" options={{ animation: "default" }} />
         <Stack.Screen name="extras" options={{ animation: "ios_from_right" }} />
         <Stack.Screen name="quran" options={{ animation: "ios_from_right" }} />
-        {/* Modal Screens */}
+        {/* Bottom sheets */}
         <Stack.Screen
-          name="(modals)"
+          name="(sheets)"
           options={{
             presentation: "transparentModal",
             animation: "slide_from_bottom"
@@ -85,7 +85,7 @@ function RootLayout() {
       <GestureHandlerRootView style={{ flex: 1 }}>
         <RootStack />
         <ModalProvider />
-        {/* Debug mode only: opens the debug sheet from any screen */}
+        {/* Debug mode only: opens the debug bottom sheet from any screen */}
         <DebugTab />
       </GestureHandlerRootView>
     </SafeAreaProvider>

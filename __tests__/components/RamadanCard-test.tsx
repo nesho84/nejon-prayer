@@ -168,14 +168,14 @@ describe('RamadanCard', () => {
   it('opens the Imsak notification settings from the Imsak tile', () => {
     render(<RamadanCard />);
     fireEvent.press(screen.getByText('05:00'));
-    expect(router.navigate).toHaveBeenCalledWith('/(modals)/prayerNotification?prayer=Imsak');
+    expect(router.navigate).toHaveBeenCalledWith('/(sheets)/prayerNotification?prayer=Imsak');
     expect(router.navigate).not.toHaveBeenCalledWith('/extras/ramazani');
   });
 
   it('opens the Maghrib notification settings from the iftar tile', () => {
     render(<RamadanCard />);
     fireEvent.press(screen.getByText('17:32'));
-    expect(router.navigate).toHaveBeenCalledWith('/(modals)/prayerNotification?prayer=Maghrib');
+    expect(router.navigate).toHaveBeenCalledWith('/(sheets)/prayerNotification?prayer=Maghrib');
     expect(router.navigate).not.toHaveBeenCalledWith('/extras/ramazani');
   });
 

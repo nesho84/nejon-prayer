@@ -1,4 +1,4 @@
-import PrayerTimingsScreen from '@/app/(modals)/prayerTimings';
+import PrayerTimingsScreen from '@/app/(sheets)/prayerTimings';
 import { showStoreReviewModal } from '@/components/StoreReviewModal';
 import { canShowStoreReview } from '@/hooks/useAutoModalsSync';
 import { useLanguageStore } from '@/store/languageStore';

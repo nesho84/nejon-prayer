@@ -116,7 +116,7 @@ export default function HomePlaceholder() {
                         delayPressIn={0}
                         delayPressOut={0}
                         activeOpacity={0.3}
-                        onPress={() => router.navigate('/(modals)/prayerTimings')}
+                        onPress={() => router.navigate('/(sheets)/prayerTimings')}
                     >
                         {/* Left: Calendar icon */}
                         <View style={styles.calendarLeftIcon}>
