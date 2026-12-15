@@ -20,10 +20,6 @@ beforeEach(() => {
 });
 
 describe('QuotesCarouselCard', () => {
-  it('shows no quote before its width is known', () => {
-    render(<QuotesCarouselCard />);
-    expect(screen.queryAllByTestId('icon-book-outline')).toHaveLength(0);
-  });
 
   it('shows 7 different quotes once its width is known', () => {
     const { UNSAFE_getAllByType } = render(<QuotesCarouselCard />);

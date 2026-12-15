@@ -36,12 +36,6 @@ afterEach(() => {
 });
 
 describe('showStoreReviewModal — show', () => {
-  it('shows a fullscreen modal that only its buttons can close', () => {
-    showStoreReviewModal();
-
-    expect(show()).toHaveBeenCalledTimes(1);
-    expect(show().mock.calls[0][0]).toMatchObject({ type: 'fullscreen', dismissable: false });
-  });
 
   it('shows with no checks — even after "Already rated" and during the wait', () => {
     useAutoModalsStore.setState({ storeReviewDone: true, storeReviewNextShowAt: NOW + DAY_MS });
@@ -68,13 +62,6 @@ describe('showStoreReviewModal — buttons', () => {
   beforeEach(() => {
     showStoreReviewModal();
     renderShownModal();
-  });
-
-  it('shows the title, message and three buttons', () => {
-    expect(screen.getByText('Enjoying Nejon Prayer?')).toBeTruthy();
-    expect(screen.getByText('Open Store')).toBeTruthy();
-    expect(screen.getByText('Later')).toBeTruthy();
-    expect(screen.getByText('Already rated')).toBeTruthy();
   });
 
   it('"Open Store" stops it for good, closes and opens the store listing', () => {

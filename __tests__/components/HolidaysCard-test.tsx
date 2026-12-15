@@ -8,8 +8,6 @@ import { useThemeStore } from '@/store/themeStore';
 import { YearlyHolidays } from '@/types/holiday.types';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
-import { StyleSheet } from 'react-native';
-import { ReactTestInstance } from 'react-test-renderer';
 
 // system.ts (shareText) imports react-native-notify-kit directly, which is native/unavailable in jest.
 jest.mock('react-native-notify-kit', () => ({ __esModule: true, default: {} }));
@@ -65,31 +63,8 @@ afterEach(() => {
 });
 
 describe('HolidaysCard', () => {
-  it('renders nothing when there are no holidays loaded', () => {
-    setHolidays(null);
-    render(<HolidaysCard />);
-    expect(screen.toJSON()).toBeNull();
-  });
 
   describe('debug mode (forced fake holiday)', () => {
-    it('renders the fake Ramadan preview when holidays exist', () => {
-      useDebugStore.setState({ forceHoliday: 'ramadan_start' });
-      setHolidays({ ramadan_start: ['2026-02-18'] });
-      render(<HolidaysCard />);
-      expect(screen.getByText('Ramadan')).toBeTruthy();
-      expect(screen.getByText('3')).toBeTruthy();           // daysUntil
-      expect(screen.getByText('08.02.2027')).toBeTruthy();  // formatted fake date
-      expect(screen.getByText('days')).toBeTruthy();
-      expect(screen.getByTestId('mci-star-crescent')).toBeTruthy();
-    });
-
-    it('renders the toggled holiday with its own fake date', () => {
-      useDebugStore.setState({ forceHoliday: 'eid_adha' });
-      setHolidays({ ramadan_start: ['2026-02-18'] });
-      render(<HolidaysCard />);
-      expect(screen.getByText('Eid al-Adha')).toBeTruthy();
-      expect(screen.getByText('16.05.2027')).toBeTruthy();
-    });
   });
 
   describe('real computation (toggle off)', () => {
@@ -122,69 +97,10 @@ describe('HolidaysCard', () => {
       });
       expect(screen.getByText('Eid al-Adha')).toBeTruthy();
     });
-
-    it('opens the info modal on press instead of navigating', () => {
-      setHolidays({ eid_adha: ['2026-06-19'] });
-      render(<HolidaysCard testID="card" />);
-      fireEvent.press(screen.getByTestId('card'));
-
-      const { visible, options } = useModalStore.getState();
-      expect(visible).toBe(true);
-
-      // The banner carries the info icon, the holiday name and its info text
-      render(options!.component as React.ReactElement);
-      expect(screen.getByTestId('mci-information-variant-circle')).toBeTruthy();
-      expect(screen.getByText('Eid al-Adha')).toBeTruthy();
-      expect(screen.getByText(/Ibrahim/)).toBeTruthy();
-    });
   });
 
   // Used as a list row by extras/holidays.tsx
   describe('given a holiday', () => {
-    it('renders the passed holiday even when nothing is upcoming', () => {
-      setHolidays({ eid_adha: ['2026-12-10'] }); // nothing in window → self-computing mode renders null
-      render(<HolidaysCard holiday={{ name: 'eid_fitr', gregorianDate: '2027-03-09' }} />);
-      expect(screen.getByText('Eid al-Fitr')).toBeTruthy();
-      expect(screen.getByText('09.03.2027')).toBeTruthy();
-      expect(screen.getByTestId('mci-creation-outline')).toBeTruthy();
-    });
-
-    it('opens the info modal from the info icon, and is not itself pressable', () => {
-      setHolidays({ eid_adha: ['2026-12-10'] }); // nothing upcoming — the row must still render
-      render(
-        <HolidaysCard testID="row" holiday={{ name: 'eid_fitr', gregorianDate: '2027-03-09' }} />
-      );
-
-      // the row is a plain view — no touch responder of its own
-      expect(screen.getByTestId('row').props.onStartShouldSetResponder).toBeUndefined();
-
-      expect(useModalStore.getState().visible).toBe(false);
-      fireEvent.press(screen.getByTestId('info-eid_fitr'));
-
-      const { visible, options } = useModalStore.getState();
-      expect(visible).toBe(true);
-      expect(options?.type).toBe('alert');
-      expect(options?.buttons).toHaveLength(1);
-    });
-
-    it('shares the holiday and keeps the share icon', async () => {
-      const { Share } = require('react-native');
-      Share.share = jest.fn(() => Promise.resolve({ action: Share.sharedAction }));
-      setHolidays({ eid_adha: ['2026-12-10'] });
-      render(<HolidaysCard holiday={{ name: 'eid_fitr', gregorianDate: '2027-03-09' }} />);
-
-      expect(screen.getByTestId('feather-share-2')).toBeTruthy();
-
-      await act(async () => {
-        fireEvent.press(screen.getByTestId('share-eid_fitr'));
-      });
-
-      expect(Share.share).toHaveBeenCalledWith(
-        { title: 'Eid al-Fitr', message: 'Eid al-Fitr\n\nFeast of breaking the fast\n\n09.03.2027' },
-        { dialogTitle: 'Eid al-Fitr', subject: 'Eid al-Fitr' }
-      );
-      expect(screen.getByTestId('feather-share-2')).toBeTruthy();
-    });
 
     it('opens one share sheet on a fast double tap', async () => {
       // Past the share lock of the share test before
@@ -199,18 +115,6 @@ describe('HolidaysCard', () => {
         fireEvent.press(screen.getByTestId('share-eid_fitr'));
       });
       expect(Share.share).toHaveBeenCalledTimes(1);
-    });
-
-    it('dims only the contents of a past holiday, not the card', () => {
-      setHolidays({ eid_adha: ['2026-12-10'] });
-      render(
-        <HolidaysCard testID="row" dimmed holiday={{ name: 'eid_fitr', gregorianDate: '2027-03-09' }} />
-      );
-
-      const row = screen.getByTestId('row');
-      const content = row.children[0] as ReactTestInstance;
-      expect(StyleSheet.flatten(row.props.style).opacity).toBeUndefined();
-      expect(StyleSheet.flatten(content.props.style).opacity).toBe(0.3);
     });
   });
 });

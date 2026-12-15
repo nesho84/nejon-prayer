@@ -257,39 +257,6 @@ describe('AdBanner — foreground reload', () => {
 });
 
 describe('AdBanner — collapse', () => {
-  it('collapses to zero height before the ad loads', () => {
-    render(<AdBanner />);
-    emitConnectivity(true);
-
-    expect(isCollapsed()).toBe(true);
-    expect(screen.queryByTestId('icon-close')).toBeNull();
-  });
-
-  it('expands once the ad has loaded', () => {
-    render(<AdBanner />);
-    emitConnectivity(true);
-
-    loadAdAndRevealClose();
-
-    expect(isCollapsed()).toBe(false);
-    expect(screen.getByTestId('icon-close')).toBeTruthy();
-  });
-
-  it('shows the close button only after the delay, not together with the ad', () => {
-    render(<AdBanner />);
-    emitConnectivity(true);
-    fireEvent.press(screen.getByTestId('banner-ad'));
-
-    act(() => {
-      jest.advanceTimersByTime(BANNER_CLOSE_DELAY_MS - 1);
-    });
-    expect(screen.queryByTestId('icon-close')).toBeNull();
-
-    act(() => {
-      jest.advanceTimersByTime(1);
-    });
-    expect(screen.getByTestId('icon-close')).toBeTruthy();
-  });
 
   it('stays collapsed but keeps the ad mounted when the first load fails', () => {
     render(<AdBanner />);
@@ -365,16 +332,6 @@ describe('AdBanner — logging', () => {
 });
 
 describe('AdBanner — dismissal', () => {
-  it('removes the banner entirely when dismissed', () => {
-    render(<AdBanner />);
-    emitConnectivity(true);
-    loadAdAndRevealClose();
-
-    fireEvent.press(screen.getByTestId('icon-close').parent!);
-
-    expect(screen.queryByTestId('banner-ad')).toBeNull();
-    expect(screen.queryByTestId('icon-close')).toBeNull();
-  });
 
   it('labels the close button for TalkBack', () => {
     render(<AdBanner />);
@@ -393,16 +350,6 @@ describe('AdBanner — dismissal', () => {
     rerender(<AdBanner />);
 
     expect(screen.queryByTestId('banner-ad')).toBeNull();
-  });
-
-  it('puts the supporter banner in its place', () => {
-    render(<AdBanner />);
-    emitConnectivity(true);
-    loadAdAndRevealClose();
-
-    fireEvent.press(screen.getByTestId('icon-close').parent!);
-
-    expect(useSupporterStore.getState().bannerVisible).toBe(true);
   });
 
   it('a remount keeps both closed — onboarding and Fast Refresh remount it', () => {

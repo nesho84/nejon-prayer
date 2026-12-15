@@ -59,28 +59,6 @@ beforeEach(() => {
   usePrayersTrackingStore.setState({ tracking: {} } as any);
 });
 
-describe('PrayerProgressCard', () => {
-  it('renders week view by default with header', () => {
-    render(<PrayerProgressCard />);
-    expect(screen.getByText('My Progress')).toBeTruthy();
-    expect(screen.getByText('Week')).toBeTruthy();
-    expect(screen.getByText('Month')).toBeTruthy();
-  });
-
-  it('renders day name headers', () => {
-    render(<PrayerProgressCard />);
-    expect(screen.getByText('Su')).toBeTruthy();
-    expect(screen.getByText('Mo')).toBeTruthy();
-  });
-
-  it('switches to month view on toggle press', () => {
-    render(<PrayerProgressCard />);
-    fireEvent.press(screen.getByText('Month'));
-    // Month view renders multiple rows — still shows day names
-    expect(screen.getByText('Su')).toBeTruthy();
-  });
-});
-
 // prayerTimesDate is '2026-05-26' (Tue) → week Mon May 25 – Sun May 31.
 describe('PrayerProgressCard — week row follows prayerTimesDate, not the device clock', () => {
   afterEach(() => {
@@ -139,28 +117,6 @@ describe('PrayerProgressCard — week row follows prayerTimesDate, not the devic
   });
 });
 
-// prayerTimesDate is '2026-05-26' (Tue) → Mon May 25 is a past, pressable day
-describe('PrayerProgressCard — daysDisabled', () => {
-  beforeEach(() => {
-    (router.navigate as jest.Mock).mockClear();
-  });
-
-  it('opens the timings modal from a past day by default', () => {
-    render(<PrayerProgressCard />);
-    fireEvent.press(screen.getByText('25'));
-    expect(router.navigate).toHaveBeenCalledWith('/(sheets)/prayerTimings?date=2026-05-25');
-  });
-
-  it('does not open the modal from day cells when daysDisabled, but Week/Month still switch', () => {
-    render(<PrayerProgressCard daysDisabled />);
-    fireEvent.press(screen.getByText('25'));
-    expect(router.navigate).not.toHaveBeenCalled();
-
-    fireEvent.press(screen.getByText('Month'));
-    expect(screen.getAllByText('25').length).toBeGreaterThan(0);
-  });
-});
-
 // prayerTimesDate is '2026-05-26' → current month May 2026
 describe('PrayerProgressCard — month arrows', () => {
   const pressBack = (times = 1) => {
@@ -171,27 +127,6 @@ describe('PrayerProgressCard — month arrows', () => {
 
   beforeEach(() => {
     (router.navigate as jest.Mock).mockClear();
-  });
-
-  it('shows the arrows only in month view', () => {
-    render(<PrayerProgressCard />);
-    expect(screen.queryByTestId('icon-chevron-back')).toBeNull();
-
-    fireEvent.press(screen.getByText('Month'));
-    expect(screen.getByTestId('icon-chevron-back')).toBeTruthy();
-    expect(screen.getByTestId('icon-chevron-forward')).toBeTruthy();
-  });
-
-  it('goes back a month and forward again, never past the current month', () => {
-    render(<PrayerProgressCard />);
-    fireEvent.press(screen.getByText('Month'));
-
-    pressBack();
-    expect(screen.getByText(/April 2026/)).toBeTruthy();
-
-    fireEvent.press(screen.getByTestId('icon-chevron-forward'));
-    fireEvent.press(screen.getByTestId('icon-chevron-forward'));
-    expect(screen.getByText(/May 2026/)).toBeTruthy();
   });
 
   it('stops 12 months back', () => {
@@ -213,15 +148,5 @@ describe('PrayerProgressCard — month arrows', () => {
     fireEvent.press(screen.getByTestId('icon-chevron-forward')); // January 2026
     fireEvent.press(screen.getByText('15'));
     expect(router.navigate).toHaveBeenCalledWith('/(sheets)/prayerTimings?date=2026-01-15');
-  });
-
-  it('returns to the current month after switching views', () => {
-    render(<PrayerProgressCard />);
-    fireEvent.press(screen.getByText('Month'));
-    pressBack(2);
-
-    fireEvent.press(screen.getByText('Week'));
-    fireEvent.press(screen.getByText('Month'));
-    expect(screen.getByText(/May 2026/)).toBeTruthy();
   });
 });

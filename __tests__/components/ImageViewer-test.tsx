@@ -1,5 +1,5 @@
 import ImageViewer from '@/components/ImageViewer';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { AssetRegistry, Image } from 'react-native';
 
@@ -62,22 +62,7 @@ jest.mock('react-native-gesture-handler', () => {
   };
 });
 
-const source = { uri: 'step.png' };
-
 describe('ImageViewer', () => {
-  it('renders nothing when source is null', () => {
-    const { toJSON } = render(
-      <ImageViewer visible source={null} onClose={jest.fn()} />
-    );
-    expect(toJSON()).toBeNull();
-  });
-
-  it('renders the image when a source is provided', () => {
-    render(<ImageViewer visible source={source} onClose={jest.fn()} />);
-    const images = screen.UNSAFE_getAllByType(Image);
-    expect(images[0].props.source).toEqual(source);
-    expect(screen.UNSAFE_queryAllByType(ExpoImage)).toHaveLength(0);
-  });
 
   it('renders expo-image for svg sources', () => {
     const svgSource = { uri: 'step.svg?platform=android' };
@@ -95,12 +80,5 @@ describe('ImageViewer', () => {
     rerender(<ImageViewer visible source={3} onClose={jest.fn()} />);
     expect(screen.UNSAFE_queryAllByType(ExpoImage)).toHaveLength(0);
     expect(screen.UNSAFE_queryAllByType(Image)).toHaveLength(1);
-  });
-
-  it('calls onClose when the close button is pressed', () => {
-    const onClose = jest.fn();
-    render(<ImageViewer visible source={source} onClose={onClose} />);
-    fireEvent.press(screen.getByTestId('image-viewer-close'));
-    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

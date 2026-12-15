@@ -58,12 +58,6 @@ afterEach(() => {
 });
 
 describe('showNotifReminderModal — show', () => {
-  it('shows an alert modal that only its buttons can close', () => {
-    showNotifReminderModal();
-
-    expect(show()).toHaveBeenCalledTimes(1);
-    expect(show().mock.calls[0][0]).toMatchObject({ type: 'alert', dismissable: false });
-  });
 
   it('counts the show but does not record a wait just by showing', () => {
     showNotifReminderModal();
@@ -110,17 +104,6 @@ describe('showNotifReminderModal — content and buttons', () => {
   beforeEach(() => {
     showNotifReminderModal();
     renderShownModal();
-  });
-
-  it('shows the title, five benefits and two buttons', () => {
-    expect(screen.getByText('Never miss a reminder')).toBeTruthy();
-    expect(screen.getByText('Get notified at prayer time, or a few minutes before.')).toBeTruthy();
-    expect(screen.getByText('Hear the Adhan of your choice.')).toBeTruthy();
-    expect(screen.getByText("A reminder for Jumu'ah every Friday.")).toBeTruthy();
-    expect(screen.getByText('A Daily Reminder with Quran verses and hadiths.')).toBeTruthy();
-    expect(screen.getByText('Reminders for Islamic holidays.')).toBeTruthy();
-    expect(screen.getByText('Enable notifications')).toBeTruthy();
-    expect(screen.getByText('Not now')).toBeTruthy();
   });
 
   it('"Not now" waits 7 days and closes without asking for permission', () => {

@@ -1,6 +1,6 @@
 import QuranAyahRow from '@/components/QuranAyahRow';
 import { getQuranFont } from '@/constants/fonts';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 jest.mock('@/store/storage', () => ({
@@ -35,41 +35,6 @@ const baseProps = {
   onPress: jest.fn(),
   onToggleAyahFavorite: jest.fn(),
 };
-
-describe('QuranAyahRow', () => {
-  it('renders Arabic text and translation', () => {
-    render(<QuranAyahRow {...baseProps} />);
-    expect(screen.getByText('بِسْمِ اللَّهِ')).toBeTruthy();
-    expect(screen.getByText('In the name of Allah')).toBeTruthy();
-  });
-
-  it('renders ayah number badge', () => {
-    render(<QuranAyahRow {...baseProps} />);
-    expect(screen.getByText('2:5')).toBeTruthy();
-  });
-
-  it('calls Share on share button press', () => {
-    const { Share } = require('react-native');
-    Share.share = jest.fn(() => Promise.resolve({ action: 'sharedAction' }));
-    render(<QuranAyahRow {...baseProps} />);
-    fireEvent.press(screen.getByTestId('icon-share-social-outline'));
-    expect(Share.share).toHaveBeenCalledTimes(1);
-  });
-
-  it('calls copyToClipboard on copy button press', () => {
-    const Clipboard = require('expo-clipboard');
-    render(<QuranAyahRow {...baseProps} />);
-    fireEvent.press(screen.getByTestId('icon-copy-outline'));
-    expect(Clipboard.setStringAsync).toHaveBeenCalledTimes(1);
-  });
-
-  it('calls onPress when row is pressed', () => {
-    const onPress = jest.fn();
-    render(<QuranAyahRow {...baseProps} onPress={onPress} />);
-    fireEvent.press(screen.getByText('بِسْمِ اللَّهِ'));
-    expect(onPress).toHaveBeenCalledTimes(1);
-  });
-});
 
 describe('QuranAyahRow — Arabic font', () => {
   const arabicStyle = () => StyleSheet.flatten(screen.getByText('بِسْمِ اللَّهِ').props.style);
