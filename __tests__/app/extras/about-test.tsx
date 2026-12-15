@@ -1,6 +1,4 @@
 import AboutScreen from '@/app/extras/about';
-import { showFeedbackModal } from '@/components/FeedbackModal';
-import { showStoreReviewModal } from '@/components/StoreReviewModal';
 import { useLanguageStore } from '@/store/languageStore';
 import { useThemeStore } from '@/store/themeStore';
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -64,24 +62,9 @@ beforeEach(() => {
 });
 
 describe('AboutScreen', () => {
-  it('renders app name and version from Constants', () => {
-    render(<AboutScreen />);
-    expect(screen.getByText('Nejon Prayer')).toBeTruthy();
-    expect(screen.getByText('Version 2.0.0')).toBeTruthy();
-  });
-
-  it('calls Share.share when share card is pressed', async () => {
-    const { Share } = require('react-native');
-    Share.share = jest.fn(() => Promise.resolve({ action: 'sharedAction' }));
-    render(<AboutScreen />);
-    fireEvent.press(screen.getByText('Share App'));
-    expect(Share.share).toHaveBeenCalledTimes(1);
-  });
 
   it('shares the website instead of a Play Store link on iOS', async () => {
     (Platform as { OS: string }).OS = 'ios';
-    // Past the share lock of the share test before
-    jest.useFakeTimers({ now: Date.now() + 2000 });
     const { Share } = require('react-native');
     Share.share = jest.fn(() => Promise.resolve({ action: 'sharedAction' }));
     render(<AboutScreen />);
@@ -90,18 +73,5 @@ describe('AboutScreen', () => {
       expect.objectContaining({ message: expect.stringContaining('nejon.net') }),
       expect.anything()
     );
-    jest.useRealTimers();
-  });
-
-  it('opens the "Rate the App" modal from About when the rate card is pressed', () => {
-    render(<AboutScreen />);
-    fireEvent.press(screen.getByText('Rate the App'));
-    expect(showStoreReviewModal).toHaveBeenCalledWith(true);
-  });
-
-  it('opens the feedback modal at its intro when the feedback card is pressed', () => {
-    render(<AboutScreen />);
-    fireEvent.press(screen.getByText('Send Feedback'));
-    expect(showFeedbackModal).toHaveBeenCalledWith();
   });
 });

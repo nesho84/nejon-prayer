@@ -16,8 +16,9 @@ npm run lint                                # expo lint over src and __tests__
 ## Jest
 
 - **Setup:** the `jest-expo` preset with `@testing-library/react-native`. `react-test-renderer` stays on the exact `react` version.
-- **Layout:** `__tests__/` mirrors `src/`, so `src/store/prayersStore.ts` is tested in `__tests__/store/prayersStore-test.ts`. A new store, service, hook, component or screen gets its test file at the same path. Files in `src/debug/` get no tests.
+- **Layout:** `__tests__/` mirrors `src/`, so `src/store/prayersStore.ts` is tested in `__tests__/store/prayersStore-test.ts`. A new store, service, hook or component gets its test file at the same path; a screen only when it has logic the phone can't show (see "What to test"). Files in `src/debug/` get no tests.
 - **What to test:** what the user would notice (results, saved data, recovery after a failure), not that a setter sets.
+- **What not to test:** what the phone or the debug tools show at a glance: texts, icons, rows, a screen or modal opening, copy and share. Screen tests (`__tests__/app/`) cover only what the phone can't show reliably: timing and fast taps, the date, rare data, money, iOS, and logic with a fixed bug behind it.
 - **Size:** one test per behaviour; several inputs go into one `it.each` table.
 - **Bug fixes:** every bug fix brings the test that would have caught it.
 - **Mocks:** mock the phone and the network (native modules, `fetch`), not our own logic. Copy how the neighbouring test files mock a module. For example, a component that ends up importing `expo-audio` gets `jest.mock('@/services/quranAudioService', () => ({ pausePlayback: jest.fn() }))`.

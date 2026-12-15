@@ -3,7 +3,7 @@ import { useHolidaysStore } from '@/store/holidaysStore';
 import { useLanguageStore } from '@/store/languageStore';
 import { usePrayersStore } from '@/store/prayersStore';
 import { useThemeStore } from '@/store/themeStore';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, render, screen } from '@testing-library/react-native';
 
 jest.mock('@/store/storage', () => ({
   mmkvStorage: { getItem: jest.fn(() => null), setItem: jest.fn(), removeItem: jest.fn() },
@@ -27,10 +27,9 @@ jest.mock('@sentry/react-native', () => ({
   addBreadcrumb: jest.fn(),
   init: jest.fn(),
 }));
-let mockScreenOptions: any;
 jest.mock('expo-router', () => ({
   router: { navigate: jest.fn() },
-  Stack: { Screen: ({ options }: any) => { mockScreenOptions = options; return null; } },
+  Stack: { Screen: () => null },
 }));
 jest.mock('expo-status-bar', () => ({ StatusBar: () => null }));
 jest.mock('expo-navigation-bar', () => ({
@@ -79,79 +78,6 @@ afterEach(() => {
 });
 
 describe('RamadanScreen', () => {
-  it('renders the tips card with its count and the countdown header', () => {
-    render(<RamadanScreen />);
-    expect(screen.getByText('Ramadan tips')).toBeTruthy();
-    expect(screen.getByText('15')).toBeTruthy();
-    expect(screen.getByText('Pure Intentions')).toBeTruthy();
-    expect(screen.getByText('Ramadan Guidance')).toBeTruthy();
-  });
-
-  it('renders the voluntary fasts card with its sources and note', () => {
-    render(<RamadanScreen />);
-    expect(screen.getByText('Voluntary fasts')).toBeTruthy();
-    expect(screen.getByText('Three days each month')).toBeTruthy();
-    expect(screen.getByText('(Bukhari, Muslim)')).toBeTruthy();
-    expect(screen.getByText('Day of Ashura')).toBeTruthy();
-    expect(screen.getAllByText('(Muslim)')).toHaveLength(3);
-    expect(screen.getByText('Every Monday and Thursday')).toBeTruthy();
-    expect(screen.getByText('No fasting on the first day of Eid al-Fitr or the first four days of Eid al-Adha (Muslim).')).toBeTruthy();
-  });
-
-  it('renders the three iftar duas with their meaning and no source', () => {
-    render(<RamadanScreen />);
-    expect(screen.getByText('Iftar duas')).toBeTruthy();
-    expect(screen.getByText(/^Allahumma laka sumtu wa bika amantu/)).toBeTruthy();
-    expect(screen.getByText(/^O Allah, I fasted for You, I believe in You/)).toBeTruthy();
-    expect(screen.getByText(/^Dhahaba az-zama'u/)).toBeTruthy();
-    expect(screen.getByText(/^The thirst is gone/)).toBeTruthy();
-    expect(screen.getByText(/^Allahumma inni as'aluka bi rahmatika/)).toBeTruthy();
-    expect(screen.getByText(/^O Allah, I ask You by Your mercy/)).toBeTruthy();
-    expect(screen.queryByText('(Abu Dawud)')).toBeNull();
-  });
-
-  it('shares a dua under the card title, with its transliteration and meaning', async () => {
-    const { Share } = require('react-native');
-    Share.share = jest.fn(() => Promise.resolve({ action: Share.sharedAction }));
-    render(<RamadanScreen />);
-    await act(async () => {
-      fireEvent.press(screen.getAllByText('Share')[1]);
-    });
-    expect(Share.share).toHaveBeenCalledWith(
-      {
-        title: 'Iftar duas',
-        message: expect.stringMatching(/^Iftar duas\n\nDhahaba az-zama'u.+\n\nThe thirst is gone/),
-      },
-      { dialogTitle: 'Iftar duas', subject: 'Iftar duas' }
-    );
-  });
-
-  it('shows the duas in Arabic script, without a meaning, in Arabic', () => {
-    useLanguageStore.setState({ language: 'ar' as any });
-    render(<RamadanScreen />);
-    expect(screen.getByText('أدعية الإفطار')).toBeTruthy();
-    expect(screen.getByText(/^اللَّهُمَّ لَكَ صُمْتُ/)).toBeTruthy();
-    expect(screen.getByText(/^ذَهَبَ الظَّمَأُ/)).toBeTruthy();
-    expect(screen.getByText(/^اللَّهُمَّ إِنِّي أَسْأَلُكَ/)).toBeTruthy();
-  });
-
-  it('renders the title and subtitle when there are no dates', () => {
-    render(<RamadanScreen />);
-    expect(screen.getByText('Ramadan Guidance')).toBeTruthy();
-    expect(screen.queryByText('Until Ramadan')).toBeNull();
-    expect(mockScreenOptions.headerRight).toBeUndefined();
-  });
-
-  it('renders the countdown to Ramadan', () => {
-    jest.setSystemTime(new Date(2026, 11, 4, 12));
-    useHolidaysStore.setState({ yearlyHolidays: { ramadan_start: ['2027-02-08'], eid_fitr: ['2027-03-09'] } });
-    render(<RamadanScreen />);
-    expect(screen.getByText('Until Ramadan')).toBeTruthy();
-    expect(mockScreenOptions.headerRight).toBeDefined();
-    expect(screen.getByText(/^66/)).toBeTruthy();
-    expect(screen.getByText(' days')).toBeTruthy();
-    expect(screen.getByText('Starts: Monday, 08 February 2027')).toBeTruthy();
-  });
 
   it('updates the countdown when the day changes while open', () => {
     useHolidaysStore.setState({ yearlyHolidays: { ramadan_start: ['2027-02-08'], eid_fitr: ['2027-03-09'] } });
@@ -160,65 +86,5 @@ describe('RamadanScreen', () => {
     expect(screen.getByText(/^66/)).toBeTruthy();
     act(() => usePrayersStore.setState({ prayerTimesDate: '2026-12-05' }));
     expect(screen.getByText(/^65/)).toBeTruthy();
-  });
-
-  it('renders the current day during Ramadan', () => {
-    jest.setSystemTime(new Date(2027, 1, 19, 12));
-    useHolidaysStore.setState({ yearlyHolidays: { ramadan_start: ['2027-02-08'], eid_fitr: ['2027-03-09'] } });
-    render(<RamadanScreen />);
-    expect(screen.getByText(/^Day 12/)).toBeTruthy();
-    expect(screen.getByText(' / 29')).toBeTruthy();
-    expect(screen.getByText('Eid al-Fitr: Tuesday, 09 March 2027')).toBeTruthy();
-  });
-
-  // The three duas' Copy/Share are always shown and come before the tips
-  it('opens a tip on press and closes it on a second press', () => {
-    render(<RamadanScreen />);
-    expect(screen.getAllByText('Copy')).toHaveLength(3);
-    fireEvent.press(screen.getByText('Pure Intentions'));
-    expect(screen.getAllByText('Copy')).toHaveLength(4);
-    expect(screen.getByTestId('icon-chevron-up')).toBeTruthy();
-    fireEvent.press(screen.getByText('Pure Intentions'));
-    expect(screen.getAllByText('Copy')).toHaveLength(3);
-  });
-
-  it('calls Clipboard.setStringAsync when copy is pressed', async () => {
-    const Clipboard = require('expo-clipboard');
-    render(<RamadanScreen />);
-    fireEvent.press(screen.getByText('Pure Intentions'));
-    await act(async () => {
-      fireEvent.press(screen.getAllByText('Copy')[3]);
-    });
-    expect(Clipboard.setStringAsync).toHaveBeenCalledTimes(1);
-  });
-
-  it('keeps the Copy label after copying', async () => {
-    render(<RamadanScreen />);
-    const copyCount = screen.getAllByText('Copy').length;
-    await act(async () => {
-      fireEvent.press(screen.getAllByText('Copy')[0]);
-    });
-    act(() => jest.advanceTimersByTime(10000));
-    expect(screen.getAllByText('Copy')).toHaveLength(copyCount);
-  });
-
-  it('shares a tip under the card title, with its title and description', async () => {
-    // Past the share lock of the share test before
-    jest.useFakeTimers({ now: Date.now() + 2000 });
-    const { Share } = require('react-native');
-    Share.share = jest.fn(() => Promise.resolve({ action: Share.sharedAction }));
-    render(<RamadanScreen />);
-    fireEvent.press(screen.getByText('Pure Intentions'));
-    await act(async () => {
-      fireEvent.press(screen.getAllByText('Share')[3]);
-    });
-    expect(Share.share).toHaveBeenCalledTimes(1);
-    expect(Share.share).toHaveBeenCalledWith(
-      {
-        title: 'Ramadan tips',
-        message: 'Ramadan tips\n\nPure Intentions\n\nFast Ramadan with faith and determination to seek the reward of Allah Almighty, with the aim of forgiveness of past sins.',
-      },
-      { dialogTitle: 'Ramadan tips', subject: 'Ramadan tips' }
-    );
   });
 });

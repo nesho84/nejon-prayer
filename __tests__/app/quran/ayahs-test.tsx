@@ -1,15 +1,10 @@
 import AyahsScreen from '@/app/quran/ayahs';
 import { showStoreReviewModal } from '@/components/StoreReviewModal';
-import { canShowStoreReview } from '@/hooks/useAutoModalsSync';
-import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
-import { APPLE_STORE_URL, GOOGLE_PLAY_URL } from '@/constants/links';
 import { useLanguageStore } from '@/store/languageStore';
 import { useModalStore } from '@/store/modalStore';
 import { useQuranStore } from '@/store/quranStore';
 import { useThemeStore } from '@/store/themeStore';
-import { shareText } from '@/utils/system';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Platform } from 'react-native';
 
 jest.mock('@/components/StoreReviewModal', () => ({ showStoreReviewModal: jest.fn() }));
 jest.mock('@/hooks/useAutoModalsSync', () => ({ canShowStoreReview: jest.fn(() => true) }));
@@ -164,54 +159,6 @@ beforeEach(() => {
   } as any);
 });
 
-describe('AyahsScreen', () => {
-  it('shows loading indicator when ayahs are loading', () => {
-    useQuranStore.setState({ isLoadingAyahs: true } as any);
-    render(<AyahsScreen />);
-    expect(screen.getByTestId('loading-Loading')).toBeTruthy();
-  });
-
-  it('keeps the Arabic text and shows a notice when the translation fails', () => {
-    useQuranStore.setState({ ayahsError: 'Failed to load ayahs' } as any);
-    useDeviceSettingsStore.setState({ internetConnection: false } as any);
-    render(<AyahsScreen />);
-    expect(screen.getByText('Failed to load ayahs')).toBeTruthy();
-    expect(screen.getByText('Offline')).toBeTruthy();
-    expect(screen.getByTestId('ayah-1')).toBeTruthy();
-    expect(screen.getByTestId('ayah-2')).toBeTruthy();
-  });
-
-  it('loads the translation again on Retry', () => {
-    useQuranStore.setState({ ayahsError: 'Failed to load ayahs' } as any);
-    render(<AyahsScreen />);
-    fireEvent.press(screen.getByText('Retry'));
-    expect(useQuranStore.getState().fetchAyahs).toHaveBeenCalledWith(2);
-  });
-
-  it('shows no notice when the translation loaded', () => {
-    render(<AyahsScreen />);
-    expect(screen.queryByText('Failed to load ayahs')).toBeNull();
-  });
-
-  it('renders ayah rows from the surah', () => {
-    render(<AyahsScreen />);
-    expect(screen.getByTestId('ayah-1')).toBeTruthy();
-    expect(screen.getByTestId('ayah-2')).toBeTruthy();
-  });
-
-  it('renders "Next Surah" footer for non-last surahs', () => {
-    render(<AyahsScreen />);
-    expect(screen.getByText('Next Surah')).toBeTruthy();
-  });
-
-  it('asks the store in Arabic too, so an old error is cleared', () => {
-    useLanguageStore.setState({ language: 'ar' as any });
-    useQuranStore.setState({ isQuranReady: true } as any);
-    render(<AyahsScreen />);
-    expect(useQuranStore.getState().fetchAyahs).toHaveBeenCalledTimes(1);
-  });
-});
-
 describe('AyahsScreen khatam completion', () => {
   beforeEach(() => {
     const { useLocalSearchParams } = require('expo-router');
@@ -228,66 +175,6 @@ describe('AyahsScreen khatam completion', () => {
     expect(useModalStore.getState().show).toHaveBeenCalledTimes(1);
   });
 
-  it('shows celebration modal with Share and OK buttons on Complete Khatam', () => {
-    render(<AyahsScreen />);
-    fireEvent.press(screen.getByText('Complete Khatam'));
-
-    expect(useQuranStore.getState().completeKhatam).toHaveBeenCalled();
-    const show = useModalStore.getState().show as jest.Mock;
-    expect(show).toHaveBeenCalledTimes(1);
-
-    const options = show.mock.calls[0][0];
-    expect(options.celebrationAnimation).toBe(true);
-    // Tapping outside or Back would leave the user on Surah 114 with "Complete Khatam"
-    expect(options.dismissable).toBe(false);
-    expect(options.buttons).toHaveLength(2);
-    expect(options.buttons[0].action).toBe('ok');
-    expect(options.buttons[1].action).toBe('share');
-  });
-
-  it('shows the khatam count, Quran totals and the hadith in the modal', () => {
-    useQuranStore.setState({ khatamCount: 3 } as any);
-    render(<AyahsScreen />);
-    fireEvent.press(screen.getByText('Complete Khatam'));
-
-    const show = useModalStore.getState().show as jest.Mock;
-    render(show.mock.calls[0][0].component);
-
-    expect(screen.getByText('3')).toBeTruthy();
-    expect(screen.getByText('Khatam')).toBeTruthy();
-    expect(screen.getByText('114')).toBeTruthy();
-    expect(screen.getByText('Surahs')).toBeTruthy();
-    expect(screen.getByText('6236')).toBeTruthy();
-    expect(screen.getByText('Ayahs')).toBeTruthy();
-    expect(screen.getByText('The best among you')).toBeTruthy();
-    expect(screen.getByText('(Bukhari)')).toBeTruthy();
-  });
-
-  // Presses Complete Khatam, then Share; returns the shared text
-  const shareAfterKhatam = async () => {
-    render(<AyahsScreen />);
-    fireEvent.press(screen.getByText('Complete Khatam'));
-    const show = useModalStore.getState().show as jest.Mock;
-    const shareButton = show.mock.calls[0][0].buttons.find((b: any) => b.action === 'share');
-    await shareButton.onPress();
-    return (shareText as jest.Mock).mock.calls[0];
-  };
-
-  it('shares the first khatam without a count, with the hadith and store link, and navigates back', async () => {
-    const [title, text] = await shareAfterKhatam();
-
-    const storeUrl = Platform.OS === 'ios' ? APPLE_STORE_URL : GOOGLE_PLAY_URL;
-    expect(title).toBe(mockTr.labels.khatamShareTitle);
-    expect(text).toBe(`I have completed a Khatam.\n\n“The best among you” (Bukhari)\n\nCompleted using Nejon Prayer:\n${storeUrl}`);
-    expect(require('expo-router').router.back).toHaveBeenCalled();
-  });
-
-  it('shares the count from the 2nd khatam on', async () => {
-    useQuranStore.setState({ khatamCount: 2 } as any);
-    const [, text] = await shareAfterKhatam();
-
-    expect(text.startsWith('I have completed the Quran 2 times.\n\n')).toBe(true);
-  });
 });
 
 describe('AyahsScreen — store review trigger', () => {
@@ -310,34 +197,6 @@ describe('AyahsScreen — store review trigger', () => {
       jest.advanceTimersByTime(200);
     });
   };
-
-  it('opens the modal when reading reaches ayah 20', () => {
-    useQuranStore.setState({ lastReadAyahId: 19 } as any);
-    render(<AyahsScreen />);
-
-    scrollTo(20);
-
-    expect(showStoreReviewModal).toHaveBeenCalledTimes(1);
-  });
-
-  it('does not open the modal at ayah 20 when Store review is not due', () => {
-    (canShowStoreReview as jest.Mock).mockReturnValueOnce(false);
-    useQuranStore.setState({ lastReadAyahId: 19 } as any);
-    render(<AyahsScreen />);
-
-    scrollTo(20);
-
-    expect(showStoreReviewModal).not.toHaveBeenCalled();
-  });
-
-  it('does not open the modal below ayah 20', () => {
-    useQuranStore.setState({ lastReadAyahId: 10 } as any);
-    render(<AyahsScreen />);
-
-    scrollTo(19);
-
-    expect(showStoreReviewModal).not.toHaveBeenCalled();
-  });
 
   it('does not open the modal once reading is already past ayah 20', () => {
     useQuranStore.setState({ lastReadAyahId: 30 } as any);

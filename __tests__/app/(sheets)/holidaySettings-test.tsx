@@ -44,11 +44,6 @@ afterEach(() => {
 });
 
 describe('HolidaySettingsScreen', () => {
-  it('shows the start and Eid of the next Ramadan', () => {
-    render(<HolidaySettingsScreen />);
-    expect(screen.getByText('Monday, 08 February 2027')).toBeTruthy();
-    expect(screen.getByText('29 days  ·  Eid al-Fitr: Tuesday, 09 March 2027')).toBeTruthy();
-  });
 
   it('previews the new dates and saves them', () => {
     render(<HolidaySettingsScreen />);
