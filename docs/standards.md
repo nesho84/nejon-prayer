@@ -102,7 +102,7 @@ How the parts work together is in [architecture.md](architecture.md), testing in
 - Albanian is the reference language. Write it natively and short, never word for word: informal "ti", "lokacion". Software loanwords ("Update") are fine.
 - Dates use `tr.labels.localeDate`.
 - Arabic script appears only in the Quran part. No praying-hands icon for Islamic content.
-- Some words stay English on purpose (see 16. Left on purpose).
+- Some words stay English on purpose (see 16. Known and accepted).
 
 ## 10. Notifications
 
@@ -150,9 +150,9 @@ See [testing.md](testing.md). In short: test what the user would notice, one tes
 7. The docs have been updated if a rule or the structure changed.
 8. Known weaknesses have been reported first.
 
-## 16. Left on purpose
+## 16. Known and accepted
 
-Things a review may flag as wrong, unused, repeated or unfinished, but that stay as they are by decision. A review checks this list first and doesn't propose these again.
+Things a review may flag as wrong, unused, repeated or unfinished, but that stay as they are: by decision, because they can't be fixed, or because a fix isn't worth it. A review checks this list first and doesn't propose these again.
 
 | What | Why it stays |
 | --- | --- |
@@ -172,6 +172,7 @@ Things a review may flag as wrong, unused, repeated or unfinished, but that stay
 | One GPS attempt without internet (~33 s), not a longer wait | L4/L35: a longer wait undid L4, and without internet no times can be downloaded anyway. The warning text says it. |
 | One GPS attempt, no retry in `getUserLocation`'s catch | The retry (ask the permission again, try GPS again) was added on 9 January 2026 (75c596f, Expo SDK 54) because the first try often failed right after "Allow"; L4 removed it. Checked on 13 December 2026: 20 "Allow" rounds on Android 17 (phone) and Android 13 (emulator), in the onboarding and Settings, all found the position on the first try. The only failure found (indoors, mobile data only, location just turned on) failed on the retry too, so the retry would only delay the error from ~35 s to ~70 s. If "fails right after Allow" is ever reported again: retry only after a fast failure. |
 | A failed yearly download is not retried when the app comes back to the foreground | Decided 15 December 2026: a retry makes it worse (with a failing server every return shows loading for up to 30 s). The "outdated" strip stays and opens Settings (Refresh); the next start, the internet coming back, a new day and pull-to-refresh retry anyway. |
+| After Update Location offline, the background run of a killed app doesn't download the new place's times or look up its name | Can't be fixed without making it worse (15 December 2026): a download there would hold up the adhan, and Android looks up place names only with the app open. Opening the app fixes both. |
 | The 29- or 30-day length of Ramadan can't be set in the date settings | Not an issue. |
 | Night holidays (Miraxh, Berat, Kadr) as the API gives them; no "Start of the Three Holy Months" | Decided 11 December 2026. Only Regaib is calculated. |
 | Large system text cuts the sheet footer on small screens | Dropped: large text cuts things in the whole app, not only there. |

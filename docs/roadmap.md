@@ -1,6 +1,6 @@
 # Roadmap
 
-What comes later: bugs to investigate, work that starts only when named, and future features. The working rules are in CLAUDE.md ("How we work"); what stays as it is by decision is in [standards.md](standards.md) ("Left on purpose").
+What comes later: bugs to investigate, work that starts only when named, and future features. The working rules are in CLAUDE.md ("How we work"); what stays as it is by decision is in [standards.md](standards.md) ("Known and accepted").
 
 ## Bugs to investigate
 

@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Docs
 
 `docs/` holds the project documents: `roadmap.md` (bugs to investigate, later work, future features),
-`architecture.md`, `standards.md` (its **Left on purpose** section: check it before proposing a change),
+`architecture.md`, `standards.md` (its **Known and accepted** section: check it before proposing a change),
 `testing.md` and `release.md`. Keep them current in the same change. How we work is the last section of this file.
 
 ## Critical: Design system
