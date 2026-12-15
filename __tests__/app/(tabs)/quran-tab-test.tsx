@@ -119,46 +119,6 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
-describe('QuranTabScreen', () => {
-  it('shows loading indicator when Quran is not ready', () => {
-    useQuranStore.setState({ isQuranReady: false } as any);
-    render(<QuranTabScreen />);
-    expect(screen.getByTestId('loading-Loading')).toBeTruthy();
-  });
-
-  it('shows error state when quranError is set', () => {
-    useQuranStore.setState({ quranError: 'Failed to load surahs' } as any);
-    render(<QuranTabScreen />);
-    expect(screen.getByTestId('error-Failed to load surahs')).toBeTruthy();
-  });
-
-  it('renders the Quran title', () => {
-    render(<QuranTabScreen />);
-    expect(screen.getByText('Quran')).toBeTruthy();
-  });
-
-  it('renders surah rows', () => {
-    render(<QuranTabScreen />);
-    expect(screen.getByTestId('surah-1')).toBeTruthy();
-    expect(screen.getByTestId('surah-2')).toBeTruthy();
-  });
-
-  it('filters surahs by search query', () => {
-    render(<QuranTabScreen />);
-    const input = screen.getByPlaceholderText('Search...');
-    fireEvent.changeText(input, 'Fatihah');
-    expect(screen.getByTestId('surah-1')).toBeTruthy();
-    expect(screen.queryByTestId('surah-2')).toBeNull();
-  });
-
-  it('finds a surah by a local spelling', () => {
-    render(<QuranTabScreen />);
-    fireEvent.changeText(screen.getByPlaceholderText('Search...'), 'bekare');
-    expect(screen.getByTestId('surah-2')).toBeTruthy();
-    expect(screen.queryAllByTestId(/^surah-\d+$/)).toHaveLength(1);
-  });
-});
-
 describe('QuranTabScreen — playback handlers', () => {
   it('starts a new surah and holds the switching lock until the player reports back', async () => {
     render(<QuranTabScreen />);

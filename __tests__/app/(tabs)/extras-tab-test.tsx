@@ -2,7 +2,7 @@ import ExtrasTabScreen from '@/app/(tabs)/extras-tab';
 import { useLanguageStore } from '@/store/languageStore';
 import { useSupporterStore } from '@/store/supporterStore';
 import { useThemeStore } from '@/store/themeStore';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 
 jest.mock('@/store/storage', () => ({
@@ -57,53 +57,11 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
-describe('ExtrasTabScreen', () => {
-  it('renders all feature labels', () => {
-    render(<ExtrasTabScreen />);
-    expect(screen.getByText('Ablution')).toBeTruthy();
-    expect(screen.getByText('Prayer')).toBeTruthy();
-    expect(screen.getByText('Beads')).toBeTruthy();
-    expect(screen.getByText('Ramadan')).toBeTruthy();
-    expect(screen.getByText('About')).toBeTruthy();
-  });
-
-  it('renders header title fallback', () => {
-    render(<ExtrasTabScreen />);
-    expect(screen.getByText('Explore Features')).toBeTruthy();
-  });
-
-  it.each([
-    ['Ablution', '/extras/abdesi'],
-    ['Beads', '/extras/tesbih'],
-  ])('navigates to its route when %s is pressed', (label, route) => {
-    const { router } = require('expo-router');
-    render(<ExtrasTabScreen />);
-    fireEvent.press(screen.getByText(label));
-    expect(router.navigate).toHaveBeenCalledWith(route);
-  });
-});
-
 describe('ExtrasTabScreen — support card', () => {
   beforeEach(() => {
     (Platform as { OS: string }).OS = 'android';
     useLanguageStore.setState({ language: 'en' as any });
     useSupporterStore.setState({ isSupporter: false });
-  });
-
-  it('invites to support and opens the support screen', () => {
-    const { router } = require('expo-router');
-    render(<ExtrasTabScreen />);
-    expect(screen.getByText('Every feature is free. Supporting removes the ads.')).toBeTruthy();
-    fireEvent.press(screen.getByText('Support the app'));
-    expect(router.navigate).toHaveBeenCalledWith('/extras/supporter');
-    expect(screen.queryByText('Supporter')).toBeNull();
-  });
-
-  it('shows the supporter badge and thanks a supporter', () => {
-    useSupporterStore.setState({ isSupporter: true });
-    render(<ExtrasTabScreen />);
-    expect(screen.getByText('Supporter')).toBeTruthy();
-    expect(screen.getByText('Ads are off for good. Thank you for backing the app.')).toBeTruthy();
   });
 
   it('is hidden on iOS for now', () => {

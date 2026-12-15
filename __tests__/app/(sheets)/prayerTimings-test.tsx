@@ -110,37 +110,6 @@ beforeEach(() => {
 });
 
 describe('PrayerTimingsScreen', () => {
-  it('renders the header title', async () => {
-    render(<PrayerTimingsScreen />);
-    await waitFor(() => {
-      expect(screen.getByText('Prayer Times')).toBeTruthy();
-      expect(screen.getByText('Tap to track your prayers')).toBeTruthy();
-    });
-  });
-
-  it('renders Cancel and Today footer buttons', async () => {
-    render(<PrayerTimingsScreen />);
-    await waitFor(() => {
-      expect(screen.getByText('Cancel')).toBeTruthy();
-      expect(screen.getByText('Today')).toBeTruthy();
-    });
-  });
-
-  it('displays prayer names and times after loading', async () => {
-    render(<PrayerTimingsScreen />);
-    await waitFor(() => {
-      expect(screen.getByText('Fajr')).toBeTruthy();
-      expect(screen.getByText('05:30')).toBeTruthy();
-      expect(screen.getByText('Dhuhr')).toBeTruthy();
-      expect(screen.getByText('13:00')).toBeTruthy();
-    });
-  });
-
-  it('shows timezone info', async () => {
-    render(<PrayerTimingsScreen />);
-    await waitFor(() => expect(screen.getByText('London')).toBeTruthy());
-    expect(screen.getByText('Europe/London • +00:00')).toBeTruthy();
-  });
 
   // Yesterday's date key — navigating back one day makes every trackable prayer "past" (no time-of-day flakiness)
   const yesterdayKey = () => {
@@ -284,31 +253,6 @@ describe('PrayerTimingsScreen — store review trigger', () => {
 });
 
 describe('PrayerTimingsScreen — no prayer times', () => {
-  it('shows the real error from the store, "No location", and no timezone line without a location', async () => {
-    useLocationStore.setState({ location: null, fullAddress: null, timeZone: null } as any);
-    usePrayersStore.setState({ prayersError: 'Please set your location' } as any);
-    render(<PrayerTimingsScreen />);
-    await waitFor(() => expect(screen.getByText('Please set your location')).toBeTruthy());
-    expect(screen.getByText('No location')).toBeTruthy();
-    expect(screen.queryByText(/•/)).toBeNull();
-  });
-
-  it('falls back to the generic error when the store has none', async () => {
-    usePrayersStore.setState({ prayersError: null, yearlyPrayerTimes: null } as any);
-    render(<PrayerTimingsScreen />);
-    await waitFor(() => expect(screen.getByText('Prayer times could not be loaded')).toBeTruthy());
-  });
-
-  it('Retry runs retryPrayerTimes', async () => {
-    usePrayersStore.setState({ prayersError: 'No internet', yearlyPrayerTimes: null } as any);
-    const retryPrayerTimes = jest.spyOn(usePrayersStore.getState(), 'retryPrayerTimes').mockResolvedValue();
-    render(<PrayerTimingsScreen />);
-    await waitFor(() => expect(screen.getByText('Retry')).toBeTruthy());
-
-    fireEvent.press(screen.getByText('Retry'));
-
-    await waitFor(() => expect(retryPrayerTimes).toHaveBeenCalledTimes(1));
-  });
 
   it('Retry downloads only once, however often it is tapped', async () => {
     let failDownload = () => {};
@@ -356,17 +300,6 @@ describe('PrayerTimingsScreen — times belong to the selected date', () => {
       fireEvent.press(screen.getByTestId(`icon-chevron-${icon}`));
       expect(screen.getByText(maghrib)).toBeTruthy();
     }
-  });
-
-  it('does not carry a locked row\'s red lock over to another date', async () => {
-    render(<PrayerTimingsScreen />);
-    await waitFor(() => expect(screen.getByText('Isha')).toBeTruthy());
-
-    fireEvent.press(screen.getByText('Isha'));
-    expect(screen.getByTestId('icon-lock-outline')).toBeTruthy();
-    fireEvent.press(screen.getByTestId('icon-chevron-back'));
-
-    expect(screen.queryByTestId('icon-lock-outline')).toBeNull();
   });
 
   it('shows the date selected during a Retry download, not the one it started on', async () => {

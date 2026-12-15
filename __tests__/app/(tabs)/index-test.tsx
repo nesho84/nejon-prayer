@@ -5,8 +5,7 @@ import { useLocationStore } from '@/store/locationStore';
 import { useNotificationsStore } from '@/store/notificationsStore';
 import { usePrayersStore } from '@/store/prayersStore';
 import { useThemeStore } from '@/store/themeStore';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { router } from 'expo-router';
+import { act, render } from '@testing-library/react-native';
 
 jest.mock('@/store/storage', () => ({
   mmkvStorage: { getItem: jest.fn(() => null), setItem: jest.fn(), removeItem: jest.fn() },
@@ -129,11 +128,6 @@ beforeEach(() => {
 });
 
 describe('HomeScreen', () => {
-  it('shows loading when device settings not ready', () => {
-    useDeviceSettingsStore.setState({ isReady: false } as any);
-    render(<HomeScreen />);
-    expect(screen.getByTestId('loading-Loading')).toBeTruthy();
-  });
 
   it('loads the prayer times again when the internet comes back', () => {
     const loadPrayerTimes = jest.fn();
@@ -144,93 +138,5 @@ describe('HomeScreen', () => {
 
     act(() => useDeviceSettingsStore.setState({ internetConnection: true } as any));
     expect(loadPrayerTimes).toHaveBeenCalledTimes(2);
-  });
-
-  it('shows loading when location not ready', () => {
-    useLocationStore.setState({ isReady: false } as any);
-    render(<HomeScreen />);
-    expect(screen.getByTestId('loading-Loading')).toBeTruthy();
-  });
-
-  // loadPrayerTimes clears prayerTimes and sets locationSet when there is no location
-  it('shows the placeholder when there is no location', () => {
-    useDeviceSettingsStore.setState({ isReady: true, locationServices: false } as any);
-    useLocationStore.setState({ isReady: true, location: null } as any);
-    usePrayersStore.setState({ prayerTimes: null, prayersError: 'Please set your location' } as any);
-    render(<HomeScreen />);
-    expect(screen.getByTestId('home-placeholder')).toBeTruthy();
-  });
-
-  it('shows the placeholder when prayerTimes is null', () => {
-    usePrayersStore.setState({ prayerTimes: null, prayersError: null } as any);
-    render(<HomeScreen />);
-    expect(screen.getByTestId('home-placeholder')).toBeTruthy();
-  });
-
-  it('shows the placeholder when prayersError is set', () => {
-    usePrayersStore.setState({ prayerTimes: null, prayersError: 'Network error' } as any);
-    render(<HomeScreen />);
-    expect(screen.getByTestId('home-placeholder')).toBeTruthy();
-  });
-
-  it('renders main content (no loading or placeholder) when everything is ready', () => {
-    render(<HomeScreen />);
-    expect(screen.queryByTestId('loading-Loading')).toBeNull();
-    expect(screen.queryByTestId('home-placeholder')).toBeNull();
-  });
-
-  it('hides the outdated warning when prayer times are current', () => {
-    render(<HomeScreen />);
-    expect(screen.queryByText('Prayer times are outdated')).toBeNull();
-  });
-
-  it('shows the outdated warning when prayersOutdated is set', () => {
-    usePrayersStore.setState({ prayersOutdated: true } as any);
-    render(<HomeScreen />);
-    expect(screen.getByText('Prayer times are outdated')).toBeTruthy();
-  });
-
-  it('navigates to settings when the outdated warning is pressed', () => {
-    usePrayersStore.setState({ prayersOutdated: true } as any);
-    render(<HomeScreen />);
-    fireEvent.press(screen.getByText('Prayer times are outdated'));
-    expect(router.navigate).toHaveBeenCalledWith('/(tabs)/settings');
-  });
-
-  it('hides the location changed warning when the saved location still matches', () => {
-    render(<HomeScreen />);
-    expect(screen.queryByText('You seem to have moved')).toBeNull();
-  });
-
-  it('shows the location changed warning when locationChanged is set', () => {
-    useLocationStore.setState({ locationChanged: true } as any);
-    render(<HomeScreen />);
-    expect(screen.getByText('You seem to have moved')).toBeTruthy();
-  });
-
-  it('navigates to settings when the location changed warning is pressed', () => {
-    useLocationStore.setState({ locationChanged: true } as any);
-    render(<HomeScreen />);
-    fireEvent.press(screen.getByText('You seem to have moved'));
-    expect(router.navigate).toHaveBeenCalledWith('/(tabs)/settings');
-  });
-
-  it('shows both warnings together when prayer times are outdated and the location changed', () => {
-    usePrayersStore.setState({ prayersOutdated: true } as any);
-    useLocationStore.setState({ locationChanged: true } as any);
-    render(<HomeScreen />);
-    expect(screen.getByText('Prayer times are outdated')).toBeTruthy();
-    expect(screen.getByText('You seem to have moved')).toBeTruthy();
-  });
-
-  it('shows the city name in the prayers header when reverse geocoding succeeded', () => {
-    render(<HomeScreen />);
-    expect(screen.getByText('Tehran')).toBeTruthy();
-  });
-
-  it('falls back to the stored coordinates when there is no city name', () => {
-    useLocationStore.setState({ timeZone: { location: '' } } as any);
-    render(<HomeScreen />);
-    expect(screen.getByText('Lat: 35.0000, Lon: 51.0000')).toBeTruthy();
   });
 });

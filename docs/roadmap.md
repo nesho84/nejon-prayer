@@ -70,66 +70,12 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 
 - **The 2-minute buffer in `getTriggerTime`:**
   - It moves any prayer less than 2 minutes away to tomorrow on every replan, so a replan just before a prayer loses that day's notification.
-  - Idea: inside the 2 minutes, leave that prayer's trigger untouched.
-  - Edge cases to design first: the prayer turned off or its offset changed inside the window, and Android 14 or older after a force-stop.
-
-## Open decisions
-
-| Item | What | Options |
-| --- | --- | --- |
-| L11 | In December, Festat Islame opens on a long list of past, pale dates. | Open at the next holiday, or leave |
-| L12 | The Albanian Namazi guide has 60 texts, other languages 91. The missing ones are optional fields that stay hidden when empty. | Write the 31 texts, or confirm it's on purpose |
-| L28 | Some Qibla states can't be shown on demand: no compass sensor, and the three warnings. | Debug previews like the existing ones, or leave |
-| L29 | `AppError` (Quran tab, surah screen, Settings) uses a plain icon and a solid button; the other retry places use cards and tinted buttons. | Restyle it to match |
-| L30 | The large `WarningNotice` doesn't look like something is wrong: a gold box, grey text, no icon. | A warning icon and a stronger title on all three screens, only on the surah screen, or leave |
-| L43 | On 1 January the prayer times sheet can't go back to 31 December. | Allow 31 December on 1 January, or leave |
-| c1 | The Qibla screen uses fixed colours and its own style. | Move it to theme colours, or leave |
-| c2 | Selected chips look different in Quran settings, Tesbih and the notification sheet. | One chip style, or leave |
-| c3 | The Namazi guide uses text arrows (▲▼); other lists use icons. | Icons, or leave |
-| d3 | 12 theme colours are unused (`card3`, `borderCard2`, `borderCard3`, `divider3`, `iconActive`, `iconInactive`, `tab`, `tabDivider`, `tabActiveIndicator`, `highlight`, `sage`, `shadow`). They're harmless. | Remove, or keep for later |
-| d5 | The sheet header and footer are copied in several sheets. | Shared header styles in `globalStyles`, or leave |
-| E | Test advice for the 11 December suite: remove 12, consolidate ~35, improve ~16. Missing: notification cancel and snooze, "Prayed" while the app is open, Settings actions. | Not started |
-
-## Left on purpose
-
-Things a review may flag as wrong, unused, repeated or unfinished, but that stay as they are by decision. A review checks this list first and doesn't propose these again.
-
-| What | Why it stays |
-| --- | --- |
-| English words in the app: Light/Dark/System, off/short/min, Qibla accuracy, "Ayah" when sharing, the About links, the time-zone name | Decided 13 December 2026: only the onboarding was translated (M8). |
-| The 3-line cap on the compact `WarningNotice` | The strip above the prayers must not grow. Long texts are shortened instead; never raise `numberOfLines`. |
-| An azan volume of 10% for new users | Intended. |
-| "sq." and "ar." before translator and reciter names | Intended. |
-| Content scrolling behind the transparent status bar | Normal edge-to-edge behaviour on Android and iOS. |
-| The grey Android button bar (app Light, phone dark, after Back and reopen) | Removed from the audit by the developer. |
-| The prayer notification sheet's 28 px left-aligned title | Removed from the audit by the developer. |
-| `ModalSheet`'s `closeIcon`, which no caller turns on | Removed from the audit by the developer. |
-| A debug toggle that fakes travel (L32) | Dropped: the debug strip toggle and the tests already cover it. |
-| `selectBannerVisible` | Shared ads code; Tasker uses it. |
-| Every try/catch with `console.error` in the Settings and onboarding handlers | Decided with d1: they read better, even where nothing can throw today. |
-| One GPS attempt without internet (~33 s), not a longer wait | L4/L35: a longer wait undid L4, and without internet no times can be downloaded anyway. The warning text says it. |
-| The 29- or 30-day length of Ramadan can't be set in the date settings | Not an issue. |
-| Night holidays (Miraxh, Berat, Kadr) as the API gives them; no "Start of the Three Holy Months" | Decided 11 December 2026. Only Regaib is calculated. |
-| Large system text cuts the sheet footer on small screens | Dropped: large text cuts things in the whole app, not only there. |
-| Quote hours are random | By design. |
-| Known holes of L6 and C1 | Accepted, no extra code: L6 can show a second quote when quotes are turned off and on the same day after the quote; C1 can't read a reminder that is pending during an Android upgrade. |
-| Supporter: a failed Play query never revokes the entitlement | Play is the source of truth; an error is not an answer. |
-| The debug panel and its ads toggle are reachable in release | Intended (5 taps on the About version). |
-| No time limit on the address lookup (`reverseGeocodeAsync` in `fetchReverseGeocode`) | Seen once on 13 December 2026: onboarding "Continue" stayed on "Loading..." for over 2 minutes after the position had arrived; not seen again in 15+ tries. Likely cause, not proven: on Android 13+ expo-location 58 never answers when Google's geocoder reports an error (fixed in expo-location 59.0.0, expo/expo#50657). A 10 s limit was tried and undone: on a new position a real lookup took longer, and the saved address became "Lat: …, Lon: …" with nothing to repair it. Check again with the SDK 59 upgrade. |
-| Known issues in CLAUDE.md: a rare missed prayer notification, swiping from recents during Quran audio, the Sentry router-store warning | Investigated and accepted. Each note says when to revisit. |
-
-## Done so far
-
-The audit, 11–13 December 2026, on `refactor/audit-fixes`:
-
-| Group | Findings |
-| --- | --- |
-| Critical | C1 a crash on start for phones upgraded from Android 15 or older to 16 |
-| High | H1 wrong prayer method after an offline setup; H2 calendar showed another day's times on fast taps; H3 one surah's translation under another; H6 the Qibla in landscape, true north, averaging, no-sensor message; H7 the country lost after an offline location update |
-| Medium | M2 alarms lost after a force-stop (Android 14 and older); M3 Settings error never cleared; M4 Quran offline; M5 Arabic stuck on an old error; M6 location warning stays after a refresh; M7 screen-reader labels; M8 the onboarding in English; M9 Quran search; M12 refresh with location off; M13 an older download overwrote a newer location |
-| Low | L2–L8, L13, L15, L18, L19, L21–L27, L31, L33–L36, L38 (these docs), L39, L41, L42 |
-| Tests (E) | Remove (adbd4e8, 11 removed; the fonts "scales" test kept because it pins the shipped sizes); Improve (e9d61ad, incl. "Prayed" while the app is open); Consolidate (c3c1a71, eight groups as tables); Missing (c344c36: snooze, notification tap, Settings notifications switch and reset). 1145 tests |
-| Cleanups | d1 alerts that could never show; d2 the Extras link branch; d4 a commented-out link; d6 one distance function; d7 duplicate types; d8 the unused `selectBannerVisible` (Tasker keeps its copy); d9–d10 out-of-date README and CLAUDE.md |
+  - Idea: inside the 2 minutes, leave that prayer's trigger untouched (not cancelled, not recreated). Already fired: its repeat is tomorrow, no duplicate. Not fired yet: it still fires today.
+  - Designed 14 Dec 2026: nothing waiting for it (fresh install, Android 14 or older after a force-stop) → plan it for today as usual; turned off inside the window → cancel as usual; offset or sound changed inside the window → that one firing keeps the old setting, the next replan applies the new one. All in `notificationsService.ts` plus tests; same on Android and iOS.
+  - The Friday reminder has the same buffer (L34): weekly, so leave it unless asked.
+- **L28, debug previews for states that can only be forced in code:** Qibla (no compass sensor, the three warnings), Settings "Could not read the device settings", Festat Islame without dates, the Quran tab without surahs, and the surah screen without translations. Home without prayer times already has a debug switch.
+- **Too many notifications on Friday:** check what fires on a Friday and decide what to drop or merge.
+- **Fewer tests:** `__tests__/app/` is done (15 December 2026, 222 → 44 tests: only what the phone and the debug tools can't show, see testing.md "What not to test"). Next: `__tests__/components/`, file by file, with the same rule.
 
 ## Future features
 

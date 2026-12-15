@@ -151,7 +151,7 @@ same-directory or even same-file check will miss those siblings.
 
 ## Testing
 
-`__tests__/` mirrors `src/` and covers utils, stores, services, hooks, components, and screens
+`__tests__/` mirrors `src/` and covers utils, stores, services, hooks, components, and the screen logic the phone can't show
 (`jest-expo` preset, `@testing-library/react-native`). When adding a store/service/hook/component,
 add the matching test under the parallel `__tests__/` path. `jest` runs in `silent` mode (configured in
 `package.json`). Keep `react-test-renderer` pinned to the exact `react` version.
