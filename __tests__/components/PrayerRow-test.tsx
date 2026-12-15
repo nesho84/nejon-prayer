@@ -32,57 +32,6 @@ beforeEach(() => {
   useLanguageStore.setState({ tr: mockTr as any });
 });
 
-describe('PrayerRow', () => {
-  it('renders the prayer name and time', () => {
-    render(<PrayerRow prayerName="Fajr" prayerTime="04:50" isTrackable isPrayed={false} />);
-    expect(screen.getByText('Fajr')).toBeTruthy();
-    expect(screen.getByText('04:50')).toBeTruthy();
-  });
-
-  it('calls onTrackingPress when a trackable row is pressed', () => {
-    const onTrackingPress = jest.fn();
-    render(<PrayerRow prayerName="Fajr" prayerTime="04:50" isTrackable isPrayed={false} onTrackingPress={onTrackingPress} />);
-    fireEvent.press(screen.getByText('Fajr'));
-    expect(onTrackingPress).toHaveBeenCalledTimes(1);
-  });
-
-  it('renders a dash placeholder for a non-trackable row', () => {
-    render(<PrayerRow prayerName="Sunrise" prayerTime="06:15" isTrackable={false} isPrayed={false} />);
-    expect(screen.getByText('Sunrise')).toBeTruthy();
-    expect(screen.getByTestId('mci-minus')).toBeTruthy();
-  });
-
-  it('renders the notification bell only when onNotifPress is provided', () => {
-    const { rerender } = render(
-      <PrayerRow prayerName="Fajr" prayerTime="04:50" isTrackable isPrayed={false} variant="card" notifState="off" onNotifIconPress={jest.fn()} />
-    );
-    expect(screen.getByTestId('mci-bell-off-outline')).toBeTruthy();
-
-    rerender(<PrayerRow prayerName="Fajr" prayerTime="04:50" isTrackable isPrayed={false} variant="plain" />);
-    expect(screen.queryByTestId('mci-bell-off-outline')).toBeNull();
-  });
-
-  it('maps notifState to the matching bell icon', () => {
-    const { rerender } = render(
-      <PrayerRow prayerName="Fajr" prayerTime="04:50" isTrackable isPrayed={false} notifState="on" onNotifIconPress={jest.fn()} />
-    );
-    expect(screen.getByTestId('mci-bell-outline')).toBeTruthy();
-
-    rerender(<PrayerRow prayerName="Fajr" prayerTime="04:50" isTrackable isPrayed={false} notifState="custom" onNotifIconPress={jest.fn()} />);
-    expect(screen.getByTestId('mci-bell-cog-outline')).toBeTruthy();
-  });
-
-  it('shows the Xhumaja badge for Dhuhr on Fridays', () => {
-    const { rerender } = render(
-      <PrayerRow prayerName="Dhuhr" prayerTime="12:00" isTrackable isPrayed={false} isFriday />
-    );
-    expect(screen.getByText('Xhumaja')).toBeTruthy();
-
-    rerender(<PrayerRow prayerName="Dhuhr" prayerTime="12:00" isTrackable isPrayed={false} isFriday={false} />);
-    expect(screen.queryByText('Xhumaja')).toBeNull();
-  });
-});
-
 describe('PrayerRow — locked (time not reached)', () => {
   beforeEach(() => {
     jest.useFakeTimers();
@@ -91,18 +40,6 @@ describe('PrayerRow — locked (time not reached)', () => {
 
   afterEach(() => {
     jest.useRealTimers();
-  });
-
-  it('a tap flashes the red lock with a warning haptic instead of marking', () => {
-    const onTrackingPress = jest.fn();
-    render(<PrayerRow prayerName="Fajr" prayerTime="04:50" isTrackable isPrayed={false} isLocked onTrackingPress={onTrackingPress} />);
-    expect(screen.queryByTestId('mci-lock-outline')).toBeNull();
-
-    fireEvent.press(screen.getByText('Fajr'));
-
-    expect(screen.getByTestId('mci-lock-outline')).toBeTruthy();
-    expect(Haptics.notificationAsync).toHaveBeenCalledWith('warning');
-    expect(onTrackingPress).not.toHaveBeenCalled();
   });
 
   it('goes back to normal after 1.1 seconds', () => {

@@ -59,22 +59,6 @@ beforeEach(() => {
 });
 
 describe('StoreUpdateCheck', () => {
-  it('renders the idle state with the check button', () => {
-    render(<StoreUpdateCheck />);
-    expect(screen.getByText('Check for Update')).toBeTruthy();
-    expect(screen.getByText('Check if a new version is available')).toBeTruthy();
-  });
-
-  it('shows the up-to-date message after a check finds no update', async () => {
-    checkForUpdate.mockResolvedValueOnce({ updateAvailable: false });
-    render(<StoreUpdateCheck />);
-
-    fireEvent.press(screen.getByText('Check for Update'));
-
-    await waitFor(() => {
-      expect(screen.getByText('You are up to date')).toBeTruthy();
-    });
-  });
 
   it('opens the update-available modal and resets the inline status when an update exists', async () => {
     checkForUpdate.mockResolvedValueOnce({ updateAvailable: true });
@@ -164,18 +148,6 @@ describe('StoreUpdateCheck', () => {
   describe('debug preview override', () => {
     afterEach(() => {
       useDebugStore.setState({ debugModeEnabled: false });
-    });
-
-    it('shows the up-to-date line without a real check when debug mode is on', () => {
-      useDebugStore.setState({ storeUpdatePreview: 'upToDate', debugModeEnabled: true });
-      render(<StoreUpdateCheck />);
-      expect(screen.getByText('You are up to date')).toBeTruthy();
-    });
-
-    it('shows the error line without a real check when debug mode is on', () => {
-      useDebugStore.setState({ storeUpdatePreview: 'error', debugModeEnabled: true });
-      render(<StoreUpdateCheck />);
-      expect(screen.getByText('Could not check for updates')).toBeTruthy();
     });
 
     it('ignores the preview when debug mode is off, even in a dev build', () => {

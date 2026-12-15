@@ -1,6 +1,6 @@
 import QiblaCompass from '@/components/QiblaCompass';
 import { act, render, screen, waitFor } from '@testing-library/react-native';
-import { Dimensions, Platform, StyleSheet } from 'react-native';
+import { Dimensions, Platform } from 'react-native';
 
 jest.mock('@/store/storage', () => ({
   mmkvStorage: { getItem: jest.fn(() => null), setItem: jest.fn(), removeItem: jest.fn() },
@@ -186,53 +186,6 @@ describe('QiblaCompass — no compass sensor', () => {
     render(<QiblaCompass loading={false} latitude={48.2} longitude={16.37} timeZone="Wien" />);
     expect(await screen.findByText(/no compass sensor/)).toBeTruthy();
     expect(screen.getByTestId('icon-compass-outline')).toBeTruthy();
-  });
-
-  it('shows the compass when the sensor is there', async () => {
-    await showHeading30(0);
-    expect(screen.queryByText(/no compass sensor/)).toBeNull();
-  });
-});
-
-describe('QiblaCompass — layout', () => {
-  const rootDirection = () => StyleSheet.flatten((screen.toJSON() as any).props.style).flexDirection;
-
-  it('landscape: texts beside the compass, so it fits without scrolling', async () => {
-    setWindow(800, 400);
-    await showHeading30(0);
-    expect(rootDirection()).toBe('row');
-  });
-
-  // Phone held upright: the "hold it flat" warning shows; its group decides where it sits
-  const warningGroupPosition = async () => {
-    render(<QiblaCompass loading={false} latitude={48.2} longitude={16.37} timeZone="Wien" />);
-    await waitFor(() => expect(mockListeners.mag).toBeDefined());
-    act(() => mockListeners.accel({ x: 0, y: 1, z: 0 }));
-    // Nearest floating ancestor of the warning, if any
-    let node = (await screen.findByText('Hold device flat')).parent;
-    while (node) {
-      if (StyleSheet.flatten(node.props.style)?.position === 'absolute') {
-        return 'absolute';
-      }
-      node = node.parent;
-    }
-    return undefined;
-  };
-
-  it('landscape: warnings sit above the texts, not over the compass', async () => {
-    setWindow(800, 400);
-    expect(await warningGroupPosition()).toBeUndefined();
-  });
-
-  it('portrait: warnings float above the heading', async () => {
-    setWindow(400, 800);
-    expect(await warningGroupPosition()).toBe('absolute');
-  });
-
-  it('portrait: texts above and below the compass', async () => {
-    setWindow(400, 800);
-    await showHeading30(0);
-    expect(rootDirection()).toBeUndefined();
   });
 });
 

@@ -1,7 +1,6 @@
 import { showStoreUpdateModal } from '@/components/StoreUpdateModal';
 import { useAutoModalsStore } from '@/store/autoModalsStore';
 import { useModalStore } from '@/store/modalStore';
-import { openStoreListing } from '@/utils/system';
 
 jest.mock('@/store/storage', () => ({
   mmkvStorage: { getItem: jest.fn(() => null), setItem: jest.fn(), removeItem: jest.fn() },
@@ -27,24 +26,6 @@ beforeEach(() => {
 
 afterEach(() => {
   jest.useRealTimers();
-});
-
-describe('showStoreUpdateModal — show', () => {
-  it('shows a dismissable alert with "Later" and "Open Store"', () => {
-    showStoreUpdateModal();
-
-    expect(show()).toHaveBeenCalledTimes(1);
-    const options = show().mock.calls[0][0];
-    expect(options.type).toBe('alert');
-    expect(options.dismissable).toBeUndefined();
-    expect(options.buttons.map((b: any) => b.action)).toEqual(['later', 'openStore']);
-  });
-
-  it('"Open Store" opens the store listing', () => {
-    showStoreUpdateModal();
-    show().mock.calls[0][0].buttons.find((b: any) => b.action === 'openStore').onPress();
-    expect(openStoreListing).toHaveBeenCalledTimes(1);
-  });
 });
 
 describe('showStoreUpdateModal — recorded on show', () => {

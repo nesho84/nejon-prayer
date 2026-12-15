@@ -64,34 +64,6 @@ beforeEach(() => {
   usePrayersTrackingStore.setState({ tracking: {}, celebratedDate: null } as any);
 });
 
-describe('PrayersList', () => {
-  it('renders all prayer rows with times', () => {
-    render(<PrayersList prayerTimes={mockPrayerTimes as any} prayerTimesDate={toDateKey()} currentPrayerName={null} />);
-    expect(screen.getByText('Fajr')).toBeTruthy();
-    expect(screen.getByText('Dhuhr')).toBeTruthy();
-    expect(screen.getByText('Isha')).toBeTruthy();
-    expect(screen.getByText('04:50')).toBeTruthy();
-    expect(screen.getByText('21:15')).toBeTruthy();
-  });
-
-  it('marks a prayer as prayed on press', () => {
-    const markPrayed = jest.fn(() => false);
-    usePrayersTrackingStore.setState({ tracking: {}, celebratedDate: null, markPrayed } as any);
-    render(<PrayersList prayerTimes={mockPrayerTimes as any} prayerTimesDate={toDateKey()} currentPrayerName="Fajr" />);
-    fireEvent.press(screen.getByText('Fajr'));
-    expect(markPrayed).toHaveBeenCalledWith('Fajr', undefined, 'home');
-  });
-
-  it.each([
-    ['2026-12-10', 0], // Thursday
-    ['2026-12-11', 1], // Friday
-    ['2026-12-12', 0], // Saturday
-  ])('shows the Friday label only on Friday (%s)', (date, count) => {
-    render(<PrayersList prayerTimes={mockPrayerTimes as any} prayerTimesDate={date} currentPrayerName={null} />);
-    expect(screen.queryAllByText('Xhumaja')).toHaveLength(count);
-  });
-});
-
 describe('PrayersList — past / future / unmark logic', () => {
   // Pin time to noon so Fajr (04:50) is past and Isha (21:15) is future
   beforeEach(() => {

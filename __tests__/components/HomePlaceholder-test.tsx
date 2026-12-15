@@ -4,8 +4,7 @@ import { useLanguageStore } from '@/store/languageStore';
 import { useLocationStore } from '@/store/locationStore';
 import { usePrayersStore } from '@/store/prayersStore';
 import { useThemeStore } from '@/store/themeStore';
-import { fireEvent, render, screen } from '@testing-library/react-native';
-import { router } from 'expo-router';
+import { render, screen } from '@testing-library/react-native';
 
 jest.mock('@/store/storage', () => ({
   mmkvStorage: { getItem: jest.fn(() => null), setItem: jest.fn(), removeItem: jest.fn() },
@@ -102,54 +101,6 @@ beforeEach(() => {
 });
 
 describe('HomePlaceholder', () => {
-  it('lists all 7 prayers with empty times', () => {
-    render(<HomePlaceholder />);
-    ['Imsak', 'Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach((name) => {
-      expect(screen.getByText(`${name} --:--`)).toBeTruthy();
-    });
-  });
-
-  it('shows the empty countdown ring like the live card', () => {
-    render(<HomePlaceholder />);
-    // Ring + 2 side times + 7 rows share the same placeholder
-    expect(screen.getAllByText(/--:--$/)).toHaveLength(10);
-    expect(screen.getByText('» — «')).toBeTruthy();
-    expect(screen.getAllByText('—')).toHaveLength(2);
-    expect(screen.getAllByTestId('icon-clock-outline')).toHaveLength(3);
-  });
-
-  it('opens the prayer timings modal from the date header', () => {
-    render(<HomePlaceholder />);
-    fireEvent.press(screen.getByText('Tehran'));
-    expect(router.navigate).toHaveBeenCalledWith('/(sheets)/prayerTimings');
-  });
-
-  it('shows the city when a location is set', () => {
-    render(<HomePlaceholder />);
-    expect(screen.getByText('Tehran')).toBeTruthy();
-  });
-
-  it('shows "No location" when no location is set', () => {
-    useLocationStore.setState({ location: null, fullAddress: null, timeZone: null } as any);
-    render(<HomePlaceholder />);
-    expect(screen.getByText('No location')).toBeTruthy();
-  });
-
-  it('shows the turn-on message and the Location on / Offline chips when offline', () => {
-    render(<HomePlaceholder />);
-    expect(screen.getByText('Turn on location and internet')).toBeTruthy();
-    expect(screen.getByText('Location on')).toBeTruthy();
-    expect(screen.getByText('Offline')).toBeTruthy();
-  });
-
-  it('shows the Location off / Online chips without a location', () => {
-    useDeviceSettingsStore.setState({ internetConnection: true } as any);
-    useLocationStore.setState({ location: null, fullAddress: null, timeZone: null } as any);
-    render(<HomePlaceholder />);
-    expect(screen.getByText('Location off')).toBeTruthy();
-    expect(screen.getByText('Online')).toBeTruthy();
-    expect(screen.getByText('Turn on location and internet')).toBeTruthy();
-  });
 
   it('shows the real error when location and internet are both available, falling back to the generic one', () => {
     useDeviceSettingsStore.setState({ internetConnection: true } as any);
@@ -161,11 +112,5 @@ describe('HomePlaceholder', () => {
     usePrayersStore.setState({ prayersError: null } as any);
     render(<HomePlaceholder />);
     expect(screen.getByText('Failed to load prayer times')).toBeTruthy();
-  });
-
-  it('calls retryPrayerTimes from the Retry button', () => {
-    render(<HomePlaceholder />);
-    fireEvent.press(screen.getByText('Retry'));
-    expect(mockRetryPrayerTimes).toHaveBeenCalledTimes(1);
   });
 });

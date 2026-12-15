@@ -75,7 +75,7 @@ What's next, what was decided, and what comes later. Most of it comes from the a
   - The Friday reminder has the same buffer (L34): weekly, so leave it unless asked.
 - **L28, debug previews for states that can only be forced in code:** Qibla (no compass sensor, the three warnings), Settings "Could not read the device settings", Festat Islame without dates, the Quran tab without surahs, and the surah screen without translations. Home without prayer times already has a debug switch.
 - **Too many notifications on Friday:** check what fires on a Friday and decide what to drop or merge.
-- **Fewer tests:** `__tests__/app/` is done (15 December 2026, 222 → 44 tests: only what the phone and the debug tools can't show, see testing.md "What not to test"). Next: `__tests__/components/`, file by file, with the same rule.
+- **Fewer tests:** `__tests__/app/` and `__tests__/components/` are done (15 December 2026: 222 → 44 and 270 → 119 tests, only what the phone and the debug tools can't show, see testing.md "What not to test"). Store, services, hooks and utils are mostly logic; check them with the same rule only when named.
 
 ## Future features
 

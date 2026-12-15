@@ -3,7 +3,7 @@ import { useAdsStore } from '@/store/adsStore';
 import { useLanguageStore } from '@/store/languageStore';
 import { useSupporterStore } from '@/store/supporterStore';
 import { useThemeStore } from '@/store/themeStore';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, render, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 
 jest.mock('@/store/storage', () => ({
@@ -36,26 +36,6 @@ beforeEach(() => {
 });
 
 describe('SupporterBanner', () => {
-  it('stays hidden while the banner is showing', () => {
-    render(<SupporterBanner variant="banner" />);
-    expect(screen.queryByText('Support the app')).toBeNull();
-  });
-
-  it('appears in the banner slot when the banner is closed', () => {
-    render(<SupporterBanner variant="banner" />);
-    act(() => useSupporterStore.getState().showBanner());
-    expect(screen.getByText('Support the app')).toBeTruthy();
-    expect(screen.getByText('No ads for supporters')).toBeTruthy();
-  });
-
-  it('opens the support screen and stays visible', () => {
-    const { router } = require('expo-router');
-    render(<SupporterBanner variant="banner" />);
-    act(() => useSupporterStore.getState().showBanner());
-    fireEvent.press(screen.getByText('Support the app'));
-    expect(router.navigate).toHaveBeenCalledWith('/extras/supporter');
-    expect(screen.getByText('Support the app')).toBeTruthy();
-  });
 
   it('goes away once the user becomes a supporter', () => {
     render(<SupporterBanner variant="banner" />);
@@ -64,35 +44,11 @@ describe('SupporterBanner', () => {
     expect(screen.queryByText('Support the app')).toBeNull();
   });
 
-  it('closes with its X', () => {
-    render(<SupporterBanner variant="banner" />);
-    act(() => useSupporterStore.getState().showBanner());
-    fireEvent.press(screen.getByLabelText('Close'));
-    expect(screen.queryByText('Support the app')).toBeNull();
-  });
-
-  it('its X also ends the debug preview', () => {
-    const { useDebugStore } = require('@/debug/debugStore');
-    useDebugStore.setState({ debugModeEnabled: true, forceSupporterBanner: true });
-    render(<SupporterBanner variant="banner" />);
-    fireEvent.press(screen.getByLabelText('Close'));
-    expect(useDebugStore.getState().forceSupporterBanner).toBe(false);
-    expect(screen.queryByText('Support the app')).toBeNull();
-    useDebugStore.setState({ debugModeEnabled: false });
-  });
-
   it('stays closed when it mounts again — onboarding and Fast Refresh remount it', () => {
     useAdsStore.setState({ bannerDismissed: true });
     const { unmount } = render(<SupporterBanner variant="banner" />);
     unmount();
     render(<SupporterBanner variant="banner" />);
-    expect(screen.queryByText('Support the app')).toBeNull();
-  });
-
-  it('never shows for a supporter', () => {
-    useSupporterStore.setState({ isSupporter: true });
-    render(<SupporterBanner variant="banner" />);
-    act(() => useSupporterStore.getState().showBanner());
     expect(screen.queryByText('Support the app')).toBeNull();
   });
 
@@ -104,19 +60,5 @@ describe('SupporterBanner', () => {
   });
 
   describe('card', () => {
-    it('always shows, with the long description', () => {
-      render(<SupporterBanner variant="card" />);
-      expect(screen.getByText('Support the app')).toBeTruthy();
-      expect(screen.queryByLabelText('Close')).toBeNull();
-    });
-
-    it('runs onOpen before opening the support screen', () => {
-      const { router } = require('expo-router');
-      const onOpen = jest.fn();
-      render(<SupporterBanner variant="card" onOpen={onOpen} />);
-      fireEvent.press(screen.getByText('Support the app'));
-      expect(onOpen).toHaveBeenCalledTimes(1);
-      expect(router.navigate).toHaveBeenCalledWith('/extras/supporter');
-    });
   });
 });
