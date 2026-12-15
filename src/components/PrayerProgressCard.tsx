@@ -44,7 +44,7 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
   // Opens prayerTimings modal for the tapped date
   // ------------------------------------------------------------
   const openPrayerTimings = (dateKey: string) => () => {
-    router.navigate(`/(modals)/prayerTimings?date=${dateKey}`);
+    router.navigate(`/(sheets)/prayerTimings?date=${dateKey}`);
   };
 
   // ------------------------------------------------------------

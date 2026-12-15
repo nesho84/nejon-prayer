@@ -1,4 +1,4 @@
-import PrayerNotificationScreen from '@/app/(modals)/prayerNotification';
+import PrayerNotificationScreen from '@/app/(sheets)/prayerNotification';
 import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
 import { useLanguageStore } from '@/store/languageStore';
 import { useNotificationsStore } from '@/store/notificationsStore';

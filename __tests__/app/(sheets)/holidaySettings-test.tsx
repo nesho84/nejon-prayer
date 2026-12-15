@@ -1,4 +1,4 @@
-import HolidaySettingsScreen from '@/app/(modals)/holidaySettings';
+import HolidaySettingsScreen from '@/app/(sheets)/holidaySettings';
 import { useHolidaysStore } from '@/store/holidaysStore';
 import { useLanguageStore } from '@/store/languageStore';
 import { useThemeStore } from '@/store/themeStore';

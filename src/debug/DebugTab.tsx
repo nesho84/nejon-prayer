@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 const HEADER_HEIGHT = 56;
 const TAB_GAP = 8;
 
-// Edge tab that opens the debug sheet from any screen — debug mode only
+// Edge tab that opens the debug bottom sheet from any screen — debug mode only
 export default function DebugTab() {
   // Stores
   const theme = useThemeStore((state) => state.theme);
@@ -25,24 +25,24 @@ export default function DebugTab() {
   // Safe area insets
   const insets = useSafeAreaInsets();
 
-  // The sheet is a protected route — no tab before onboarding
+  // The bottom sheet is a protected route — no tab before onboarding
   if (!debugModeEnabled || !onboardingComplete) {
     return null;
   }
 
   // ------------------------------------------------------------
-  // Same tab opens and closes the sheet; replaces another open sheet so two never overlap
+  // Same tab opens and closes the bottom sheet; replaces another open bottom sheet so two never overlap
   // ------------------------------------------------------------
   const toggleSheet = () => {
     if (pathname === "/debugTools") {
       router.back();
       return;
     }
-    if (segments[0] === "(modals)") {
-      router.replace("/(modals)/debugTools");
+    if (segments[0] === "(sheets)") {
+      router.replace("/(sheets)/debugTools");
       return;
     }
-    router.navigate("/(modals)/debugTools");
+    router.navigate("/(sheets)/debugTools");
   };
 
   return (

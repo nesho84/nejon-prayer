@@ -36,7 +36,7 @@ export default function HolidaySettingsScreen() {
   const modalSheetRef = useRef<ModalSheetRef>(null);
 
   // ------------------------------------------------------------
-  // Save changes to store and dismiss the Modal
+  // Save changes to store and dismiss the bottom sheet
   // ------------------------------------------------------------
   const handleSave = () => {
     if (yearlyHolidays && ramadan && tempDays !== 0) {
@@ -87,16 +87,16 @@ export default function HolidaySettingsScreen() {
 
   // Fixed Footer with Cancel/Save buttons
   const fixedFooter = (
-    <View style={[globalStyles.modalFooter, { backgroundColor: theme.card, borderTopColor: theme.divider2 }]}>
+    <View style={[globalStyles.bottomSheetFooter, { backgroundColor: theme.card, borderTopColor: theme.divider2 }]}>
       {/* Cancel Button */}
-      <TouchableOpacity style={[globalStyles.modalButton, { backgroundColor: theme.overlayLight, borderColor: theme.borderButton }]} onPress={handleClose} activeOpacity={0.6}>
-        <Text style={[globalStyles.modalButtonText, { color: theme.text2 }]}>
+      <TouchableOpacity style={[globalStyles.bottomSheetButton, { backgroundColor: theme.overlayLight, borderColor: theme.borderButton }]} onPress={handleClose} activeOpacity={0.6}>
+        <Text style={[globalStyles.bottomSheetButtonText, { color: theme.text2 }]}>
           {tr.buttons.cancel}
         </Text>
       </TouchableOpacity>
       {/* Action Button */}
-      <TouchableOpacity style={[globalStyles.modalButton, { backgroundColor: theme.overlay, borderColor: theme.borderButton }]} onPress={handleSave} activeOpacity={0.6}>
-        <Text style={[globalStyles.modalButtonText, { color: theme.accent }]}>
+      <TouchableOpacity style={[globalStyles.bottomSheetButton, { backgroundColor: theme.overlay, borderColor: theme.borderButton }]} onPress={handleSave} activeOpacity={0.6}>
+        <Text style={[globalStyles.bottomSheetButtonText, { color: theme.accent }]}>
           {tr.buttons.save}
         </Text>
       </TouchableOpacity>
@@ -112,7 +112,7 @@ export default function HolidaySettingsScreen() {
       footer={fixedFooter}
     >
 
-      <View style={globalStyles.modalContainer}>
+      <View style={globalStyles.bottomSheetContainer}>
         {/* Header */}
         <View style={styles.headerContainer}>
           <Text style={[styles.headerTitle, { color: theme.accent }]} numberOfLines={1} adjustsFontSizeToFit>

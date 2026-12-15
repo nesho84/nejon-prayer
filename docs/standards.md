@@ -23,7 +23,7 @@ How the parts work together is in [architecture.md](architecture.md), testing in
 - Components `PascalCase.tsx`; hooks `useX.ts`; app-wide hooks `useXSync.ts`.
 - Stores `xStore.ts` exporting `useXStore`; services `xService.ts`; translations `x.tr.ts`.
 - Tests mirror the path and end in `-test.ts` or `-test.tsx`.
-- Overlays are "modals". Sizes are given in px.
+- Overlays are "modals"; the Expo Router bottom sheets in `(sheets)` are "bottom sheets". Sizes are given in px.
 
 ## 3. Components
 
@@ -70,7 +70,7 @@ How the parts work together is in [architecture.md](architecture.md), testing in
 
 - Expo Router, one file per screen. Onboarding is guarded in `src/app/_layout.tsx` with `Stack.Protected`.
 - Screen titles come from the native header, not from a heading in the page.
-- Sheets are routes in `(modals)` built on `ModalSheet`. Short messages use `modalStore`.
+- Bottom sheets are routes in `(sheets)` built on `ModalSheet`. Short messages use `modalStore`.
 
 ## 8. Interface
 
@@ -81,7 +81,7 @@ How the parts work together is in [architecture.md](architecture.md), testing in
 - **Layout:**
   - A screen is `AppLayout` with a `ScrollView`; content sits in `AppCard`.
   - Dividers are a filled view with `LINE_1PX`.
-  - Corner sizes: 26 for sheets, 16 for cards, 12 for inner boxes, 8 for buttons.
+  - Corner sizes: 26 for bottom sheets, 16 for cards, 12 for inner boxes, 8 for buttons.
 - **Icon buttons:** `globalStyles.iconButton`, `HIT_SLOP_8`, and `theme.pressed` while pressed.
 - **Screen readers:**
   - Every icon-only button has an `accessibilityLabel` in the current language (the `a11y*` texts in `global.tr.ts`) and `accessibilityRole="button"`.
@@ -151,7 +151,30 @@ See [testing.md](testing.md). In short: test what the user would notice, one tes
 
 ## 16. Left on purpose
 
-Things a review may flag as wrong, unused, repeated or unfinished, but that stay as they are by decision. A review checks this list first and doesn't propose these again.
+Things a review may flag as wrong, unused, repeated or unfinished, but that stay as they are: by decision, because they can't be fixed, or because a fix isn't worth it. A review checks this list first and doesn't propose these again.
+
+### Accepted flaws
+
+Levels, by what the user experiences. **Critical**: wrong prayer times or missed notifications that nobody can notice; never accepted, always fixed. **High**: the core job (times, notifications) goes wrong in a rare case. **Medium**: a feature is slow, limited or needs a manual step in an uncommon case. **Low**: a small limit, a wording, or code only.
+
+| Level | What | Why it stays |
+| --- | --- | --- |
+| High | After Update Location offline, the background run of a killed app doesn't download the new place's times or look up its name | Can't be fixed without making it worse (15 December 2026): a download there would hold up the adhan, and Android looks up place names only with the app open. Opening the app fixes both. |
+| High | A prayer notification is rarely missed (Android) | Investigated and accepted. The findings, the one fix on the table and when to look again are in architecture.md, "Known issues". |
+| Low | One GPS attempt without internet (~33 s), not a longer wait | L4/L35: a longer wait undid L4, and without internet no times can be downloaded anyway. The warning text says it. |
+| Low | One GPS attempt, no retry in `getUserLocation`'s catch | The retry (ask the permission again, try GPS again) was added on 9 January 2026 (75c596f, Expo SDK 54) because the first try often failed right after "Allow"; L4 removed it. Checked on 13 December 2026: 20 "Allow" rounds on Android 17 (phone) and Android 13 (emulator), in the onboarding and Settings, all found the position on the first try. The only failure found (indoors, mobile data only, location just turned on) failed on the retry too, so the retry would only delay the error from ~35 s to ~70 s. If "fails right after Allow" is ever reported again: retry only after a fast failure. |
+| Low | A failed yearly download is not retried when the app comes back to the foreground | Decided 15 December 2026: a retry makes it worse (with a failing server every return shows loading for up to 30 s). The "outdated" strip stays and opens Settings (Refresh); the next start, the internet coming back, a new day and pull-to-refresh retry anyway. |
+| Low | Quran audio: swiping the app from recents is inconsistent (the first swipe in a session stops the audio and its notification, a later one leaves both running); stopping from the tray and reopening can show a stale "playing" icon | Investigated August 2026: no data loss, and pressing stop clears the icon. The findings are in architecture.md, "Known issues". |
+| Low | Known holes of L6 and C1 | Accepted, no extra code: L6 can show a second quote when quotes are turned off and on the same day after the quote; C1 can't read a reminder that is pending during an Android upgrade. |
+| Low | Festat Islame always opens on the current year, so in December the list is all past dates (L11) | Decided 14 December 2026. Opening on the next holiday's year was built and undone: too complicated for what it gives. |
+| Low | On 1 January the prayer times bottom sheet can't go back to 31 December (L43) | Decided 14 December 2026. Only the bottom sheet is limited: Home marks only today, and a notification's "Done" after midnight still marks 31 December. Opening 31 December would need last year's times, which the new year's download replaces. |
+| Low | English words in the app: Light/Dark/System, off/short/min, "Ayah" when sharing, the About links, the time-zone name | Decided 13 December 2026: only the onboarding was translated (M8). The Qibla accuracy was translated later (c1, 14 December 2026). |
+| Low | Large system text cuts the bottom sheet footer on small screens | Dropped: large text cuts things in the whole app, not only there. |
+| Low | Metro's Sentry "router-store … rore.js" warning | Accepted, staying on `@sentry/react-native ~8.28.0`. The cause and when to upgrade are in architecture.md, "Known issues". |
+
+### Not an issue
+
+Intended, by design, or removed from the audit by the developer. No level.
 
 | What | Why it stays |
 | --- | --- |
@@ -164,7 +187,7 @@ Things a review may flag as wrong, unused, repeated or unfinished, but that stay
 | "sq." and "ar." before translator and reciter names | Intended. |
 | Content scrolling behind the transparent status bar | Normal edge-to-edge behaviour on Android and iOS. |
 | The grey Android button bar (app Light, phone dark, after Back and reopen) | Removed from the audit by the developer. |
-| The prayer notification sheet's 28 px left-aligned title | Removed from the audit by the developer. |
+| The prayer notification bottom sheet's 28 px left-aligned title | Removed from the audit by the developer. |
 | `ModalSheet`'s `closeIcon`, which no caller turns on | Removed from the audit by the developer. |
 | A debug toggle that fakes travel (L32) | Dropped: the debug strip toggle and the tests already cover it. |
 | Every try/catch with `console.error` in the Settings and onboarding handlers | Decided with d1: they read better, even where nothing can throw today. |
@@ -174,7 +197,7 @@ Things a review may flag as wrong, unused, repeated or unfinished, but that stay
 | Night holidays (Miraxh, Berat, Kadr) as the API gives them; no "Start of the Three Holy Months" | Decided 11 December 2026. Only Regaib is calculated. |
 | Large system text cuts the sheet footer on small screens | Dropped: large text cuts things in the whole app, not only there. |
 | Quote hours are random | By design. |
-| Sheet header and footer styles copied in each sheet (d5) | Removed from the audit by the developer. |
+| Bottom sheet header and footer styles copied in each bottom sheet (d5) | Removed from the audit by the developer. |
 | Theme colours no screen uses yet (`card3`, `borderCard2`, `borderCard3`, `divider3`, `iconActive`, `iconInactive`, `tab`, `tabDivider`, `tabActiveIndicator`, `highlight`, `sage`, `shadow`) | By design (d3, removed from the audit 14 December 2026). |
 | Known holes of L6 and C1 | Accepted, no extra code: L6 can show a second quote when quotes are turned off and on the same day after the quote; C1 can't read a reminder that is pending during an Android upgrade. |
 | Supporter: a failed Play query never revokes the entitlement | Play is the source of truth; an error is not an answer. |

@@ -2,7 +2,53 @@
 
 A React Native / Expo app for Muslim daily practice: prayer times and notifications, prayer tracking, the Quran with translations and audio, the Qibla, Tesbih, guides, Ramadan and Islamic holidays. Available in English, German, French, Albanian, Bosnian, Macedonian, Turkish and Arabic.
 
-Expo SDK 58, React Native 0.88, React 19.3. Android is released on Google Play; iOS is not released yet.
+Android is released on Google Play; iOS is not released yet.
+
+## Features
+
+- **Prayer times:** downloaded once a year from [aladhan.com](https://aladhan.com/prayer-times-api) and kept on the phone, so they work offline. The calculation method follows the country.
+- **Prayer notifications:** one per prayer, each with on/off, an early or late offset and its own azan. Optional: Imsak, sunrise, a Friday reminder, holiday reminders and a daily quote. "Prayed" and "Later" work from the notification.
+- **Prayer tracking:** mark each prayer as prayed; progress, days in a row and a history of 403 days.
+- **Quran:** Arabic text with transliteration, translations per surah from [alquran.cloud](https://alquran.cloud/api), recitation that keeps playing in the background, saved ayahs and reading position.
+- **Qibla:** a compass to Mecca, corrected for screen rotation and true north.
+- **Extras:** Tesbih counter, Abdesi and Namazi guides, the Namazi table, Ramadan (countdown, tips, voluntary fasts, iftar duas), Islamic holidays, quotes, Supporter and About.
+- **Settings:** language, theme and surface colour, azan volume, vibration, snooze, the special notifications and the location.
+
+## Tech stack
+
+| Area | Used |
+| --- | --- |
+| Framework | Expo SDK 58, React Native 0.88, React 19.3, TypeScript (strict), React Compiler |
+| Navigation | Expo Router (file-based routes in `src/app/`) |
+| State | Zustand, saved to MMKV |
+| Notifications | `react-native-notify-kit` (exact alarms, action buttons) |
+| Audio | `expo-audio` (Quran), `react-native-sound` (azan) |
+| Location and sensors | `expo-location`, `expo-sensors` |
+| Ads and purchases | AdMob (`react-native-google-mobile-ads`), Google Play Billing (`expo-iap`) |
+| Errors | Sentry (init only) |
+| Tests | Jest (`jest-expo`) and React Native Testing Library |
+| Builds and updates | local Gradle builds, EAS Build for production, EAS Update (OTA) |
+
+## Project structure
+
+```
+index.ts         # entry + the notification handler for a closed app
+src/
+├── app/         # screens (Expo Router): (tabs), (sheets), (onboarding), extras/, quran/
+├── components/  # shared parts
+├── constants/   # colours, styles, fonts, links, sounds; translations/ for the 8 languages
+├── debug/       # the debug panel (also in release, opened from About)
+├── hooks/       # use…Sync app-wide effects, useNextPrayer
+├── plugins/     # config plugins: release signing, Android resources
+├── services/    # outside APIs and phone features
+├── store/       # Zustand stores
+├── types/
+└── utils/       # pure helpers
+__tests__/       # mirrors src/
+assets/          # Quran JSON, fonts, icons, images, azan sounds
+```
+
+The full tree and how the parts work together are in [docs/architecture.md](docs/architecture.md).
 
 ## Prerequisites
 

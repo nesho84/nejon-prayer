@@ -121,7 +121,7 @@ describe('HomePlaceholder', () => {
   it('opens the prayer timings modal from the date header', () => {
     render(<HomePlaceholder />);
     fireEvent.press(screen.getByText('Tehran'));
-    expect(router.navigate).toHaveBeenCalledWith('/(modals)/prayerTimings');
+    expect(router.navigate).toHaveBeenCalledWith('/(sheets)/prayerTimings');
   });
 
   it('shows the city when a location is set', () => {

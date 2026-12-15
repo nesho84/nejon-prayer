@@ -132,7 +132,7 @@ export default function HolidaysScreen() {
                         <Pressable
                             style={({ pressed }) => [globalStyles.iconButton, { marginRight: -8 }, pressed && { backgroundColor: theme.pressed }]}
                             hitSlop={HIT_SLOP_8}
-                            onPress={() => router.navigate('/(modals)/holidaySettings')}
+                            onPress={() => router.navigate('/(sheets)/holidaySettings')}
                             accessibilityRole="button"
                             accessibilityLabel={holidaysTr.settingsTitle}
                         >

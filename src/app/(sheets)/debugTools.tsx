@@ -7,7 +7,7 @@ import { ComponentRef, useRef } from "react";
 import { NativeScrollEvent, NativeSyntheticEvent, StyleSheet, Text, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 
-// Last scroll position: the sheet reopens where it was left (until the app restarts)
+// Last scroll position: the bottom sheet reopens where it was left (until the app restarts)
 let lastScrollY = 0;
 
 export default function DebugToolsScreen() {
@@ -50,7 +50,7 @@ export default function DebugToolsScreen() {
         onScroll={handleScroll}
         onContentSizeChange={restoreScroll}
       >
-        <View style={globalStyles.modalContainer}>
+        <View style={globalStyles.bottomSheetContainer}>
           {/* Header */}
           <View style={styles.headerContainer}>
             <View style={styles.headerTitleRow}>
@@ -68,7 +68,7 @@ export default function DebugToolsScreen() {
 }
 
 const styles = StyleSheet.create({
-  // Same header as the other sheets (prayerTimings, quranSettings)
+  // Same header as the other bottom sheets (prayerTimings, quranSettings)
   headerContainer: {
     alignItems: "center",
     paddingHorizontal: 16,

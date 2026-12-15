@@ -140,4 +140,13 @@ The audit, 11–13 December 2026, on `refactor/audit-fixes`:
 
 - **H5, monthly history summary:** the prayer history keeps 403 days (`KEEP_DAYS`). The summary has to ship before the first days are deleted, about 13 months after the release with days in a row.
 - **iOS:** native notification sounds (`.caf` files, the `@TODO (iOS)` notes in `sounds.ts` and `notificationsService.ts`), Supporter purchases, the App Store id in `links.ts`, and a check that the rounded section cards keep their shadow.
-- **Calculation preferences:** let the user choose the method, the latitude adjustment and other settings (`@TODO` in `prayersService.ts`).
+- **Calculation preferences (advanced prayer times):** a Settings row opens a modal where advanced users choose the method, the latitude adjustment and other settings for custom or more accurate times (`@TODO` in `prayersService.ts`). Optional: per-prayer minute adjustments for Imsak, Fajr and Maghrib.
+- **Large system text:** many people raise the phone's font size, and some screens then look broken: words split mid-word, text is cut or overlaps, or things run off their card.
+  - Seen at font size 1.5–2.0: the Rekat table, the Home countdown card, Settings (rows with a link or switch, the reminder numbers, the "Ngarkuar" date), the About footer links, the footer buttons of every bottom sheet (one shared `bottomSheetButton` style with a fixed height) and the Tesbih instruction pill in portrait.
+  - Fix only the screens that look bad. Wrapping onto more lines is fine, and the tab bar's "…" is built in.
+  - From a first try (fbf3a54 table, 2881427 Settings, both reverted, kept in history): cap only short labels in fixed slots (`maxFontSizeMultiplier`) and let the rest wrap; no shrink-to-fit, no app-wide cap; check German at 2.0 (long compound words); German keeps "Pflicht".
+- **Home screen widget (Expo widgets):** something simple, clean and easy to maintain.
+- **Prayer times for another place:** in the prayer times modal, type a location or pick a country and city to see its times. Local state only; it needs its own API call, because the saved yearly times belong to the user's own location.
+- **Imsakija (Ramadan timetable):** pick a city, build the Ramadan timetable (every prayer time for each day) from the app's prayer time data, and export it as a branded PDF to share.
+- **What's New:** a screen or modal shown once after an app update, without getting in the way of the other auto modals. Start static: versioned notes in a `.tr.ts` file. Works offline, needs no backend, and is updated with each release.
+- **Backend content (admin dashboard):** use the existing backend for dynamic What's New content, conditional Home cards and feature visibility, managed from an admin dashboard.

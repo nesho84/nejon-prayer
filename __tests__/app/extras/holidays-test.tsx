@@ -139,7 +139,7 @@ describe('HolidaysScreen', () => {
     setHolidays({ ramadan_start: ['2027-02-08'], eid_fitr: ['2027-03-09'] });
     render(<HolidaysScreen />);
     fireEvent.press(render(mockScreenOptions.headerRight()).getByTestId('icon-settings-outline'));
-    expect(router.navigate).toHaveBeenCalledWith('/(modals)/holidaySettings');
+    expect(router.navigate).toHaveBeenCalledWith('/(sheets)/holidaySettings');
   });
 
   it('hides year badges when only one year is available', () => {

@@ -174,7 +174,7 @@ const PrayersList = React.memo(({ prayerTimes, prayerTimesDate, currentPrayerNam
               handleMark(prayerName as PrayerName, isPrayed);
             }}
             onNotifIconPress={() => {
-              router.navigate(`/(modals)/prayerNotification?prayer=${prayerName}`);
+              router.navigate(`/(sheets)/prayerNotification?prayer=${prayerName}`);
             }}
           />
         );

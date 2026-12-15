@@ -148,7 +148,7 @@ describe('PrayerProgressCard — daysDisabled', () => {
   it('opens the timings modal from a past day by default', () => {
     render(<PrayerProgressCard />);
     fireEvent.press(screen.getByText('25'));
-    expect(router.navigate).toHaveBeenCalledWith('/(modals)/prayerTimings?date=2026-05-25');
+    expect(router.navigate).toHaveBeenCalledWith('/(sheets)/prayerTimings?date=2026-05-25');
   });
 
   it('does not open the modal from day cells when daysDisabled, but Week/Month still switch', () => {
@@ -212,7 +212,7 @@ describe('PrayerProgressCard — month arrows', () => {
 
     fireEvent.press(screen.getByTestId('icon-chevron-forward')); // January 2026
     fireEvent.press(screen.getByText('15'));
-    expect(router.navigate).toHaveBeenCalledWith('/(modals)/prayerTimings?date=2026-01-15');
+    expect(router.navigate).toHaveBeenCalledWith('/(sheets)/prayerTimings?date=2026-01-15');
   });
 
   it('returns to the current month after switching views', () => {
