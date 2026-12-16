@@ -48,7 +48,7 @@ npm run build:apk   # APK for a phone or testers
 - **No tokens are needed.** Prebuild asks before going on if there are uncommitted changes.
 - **Build and install in one step:** `npx expo run:android --variant release`.
 - **Switching a phone between key types:** the dev client is signed with the debug key and release builds with the upload key. Android won't update an app signed with another key, so switching a phone between them needs `adb uninstall com.nejon.nejonprayer` first, which deletes the app data. The Play version is signed by Google, so it needs an uninstall too.
-- **Live ads:** a local release build shows live ads, so don't tap them (see [architecture.md](architecture.md), Ads).
+- **Live ads:** a local release build shows live ads, so don't tap them (see [CLAUDE.md](../CLAUDE.md), "Ads (AdMob)").
 
 ### EAS build (production only)
 
@@ -169,7 +169,7 @@ Sentry runs in its minimal form: only `Sentry.init` in `src/app/_layout.tsx` (`e
 - **No source maps or ProGuard mappings are uploaded,** so stack traces stay minified. Messages stay readable, and that's usually enough.
   - To get readable traces back, add three things: the `@sentry/react-native/expo` plugin in `app.json`, `getSentryExpoConfig` in `metro.config.js`, and a `SENTRY_AUTH_TOKEN` (in `.env.local` and as an EAS secret).
 
-The Metro "router-store … rore.js" warning and the Sentry upgrade rule are in [architecture.md](architecture.md), "Known issues".
+The Metro "router-store … rore.js" warning and the Sentry upgrade rule are in [roadmap.md](roadmap.md), "Known and accepted".
 
 ## Android permissions
 

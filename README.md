@@ -48,7 +48,7 @@ __tests__/       # mirrors src/
 assets/          # Quran JSON, fonts, icons, images, azan sounds
 ```
 
-The full tree and how the parts work together are in [docs/architecture.md](docs/architecture.md).
+How the parts work together is in [CLAUDE.md](CLAUDE.md), "Architecture".
 
 ## Prerequisites
 
@@ -89,10 +89,8 @@ Before a release, check for Expo and package updates. Versions, signing, OTA upd
 
 | File | What's in it |
 | --- | --- |
-| [docs/roadmap.md](docs/roadmap.md) | Bugs to investigate, later work, future features |
-| [docs/architecture.md](docs/architecture.md) | Project structure, stores, sync hooks, APIs, notifications, audio, auto modals, ads, Supporter, known issues |
-| [docs/standards.md](docs/standards.md) | Rules for new code: folders, naming, components, state, errors, interface, languages; what stays as it is on purpose |
+| [docs/roadmap.md](docs/roadmap.md) | Bugs to investigate, later work, future features; what stays as it is on purpose, with the findings |
 | [docs/testing.md](docs/testing.md) | Jest conventions, date-safe tests, testing on the phone |
 | [docs/release.md](docs/release.md) | Before a release, builds, signing, versions, OTA updates, Sentry, permissions, package updates, build errors |
-| [CLAUDE.md](CLAUDE.md) | Working notes for Claude Code, and how we work |
+| [CLAUDE.md](CLAUDE.md) | Working notes for Claude Code: architecture (stores, sync hooks, APIs, notifications, auto modals, ads, Supporter), rules for new code, and how we work |
 | [.claude/skills/nejon-design/SKILL.md](.claude/skills/nejon-design/SKILL.md) | The design system |
