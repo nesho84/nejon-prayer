@@ -121,7 +121,7 @@ export default function AyahsScreen() {
     }
   };
 
-  // Internet back while the translation notice shows: retry by itself, like Holidays.
+  // Internet back while the translation notice shows: retry by itself.
   // After the fetch effect above, which already cleared the error on a fresh open
   useEffect(() => {
     if (!isQuranReady || !internetConnection || !useQuranStore.getState().ayahsError) return;
@@ -428,7 +428,7 @@ export default function AyahsScreen() {
 }
 
 const styles = StyleSheet.create({
-  // Translation error notice (12px from the edges, like the footer card)
+  // Translation error notice
   translationNotice: {
     marginHorizontal: 5,
     marginBottom: 12, // the list's top padding scrolls away on a jump to the last-read ayah

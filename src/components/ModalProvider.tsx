@@ -21,7 +21,7 @@ export default function ModalProvider() {
   // Modal store
   const { visible, options, hide } = useModalStore();
 
-  // Safe area insets (base content padding baked in, like ImageViewer)
+  // Safe area insets (content padding included)
   const insets = useSafeAreaInsets();
   const topInset = insets.top + 4;
   const bottomInset = insets.bottom + 10;
@@ -179,7 +179,7 @@ export default function ModalProvider() {
         statusBarTranslucent
         onRequestClose={handleDismiss}
       >
-        {/* Solid background — always painted (like the alert overlay) */}
+        {/* Solid background */}
         <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.bg }]} />
 
         <View style={[styles.fullscreen, { paddingTop: topInset, paddingBottom: bottomInset, paddingLeft: leftInset, paddingRight: rightInset }]}>

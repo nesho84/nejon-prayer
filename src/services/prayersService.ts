@@ -37,11 +37,9 @@ export function getMethodForCountry(countryCode: string | null | undefined): num
 }
 
 // Country of a time zone, or "" when it isn't in COUNTRY_TIME_ZONES
-export function getCountryForTimeZone(timeZone: string | undefined): string {
-    if (!timeZone) {
-        return "";
-    }
-    return Object.keys(COUNTRY_TIME_ZONES).find((code) => COUNTRY_TIME_ZONES[code].includes(timeZone)) ?? "";
+export function getCountryForTimeZone(timeZone = ""): string {
+    const match = Object.entries(COUNTRY_TIME_ZONES).find(([, timeZones]) => timeZones.includes(timeZone));
+    return match ? match[0] : "";
 }
 
 // ------------------------------------------------------------

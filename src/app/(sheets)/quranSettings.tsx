@@ -35,7 +35,7 @@ export default function QuranSettingsScreen() {
   const [tempArabicFontKey, setTempArabicFontKey] = useState(arabicFontKey);
   const [tempSelectedEdition, setTempSelectedEdition] = useState(selectedEditions[language]);
 
-  // Drives the Arabic preview below — same helper the ayah rows use
+  // Drives the Arabic preview below
   const previewFont = getQuranFont(tempArabicFontKey);
   const previewArabicSize = tempArabicSize * previewFont.sizeScale;
   // Real ayah text, not a hand-typed basmala — the JSON uses Quranic marks (U+06E1

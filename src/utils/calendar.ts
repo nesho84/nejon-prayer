@@ -36,7 +36,7 @@ const getMonthGridItems = (day: Date) => {
     return { isPrevMonth: false as const, isNextMonth: false as const, date, key: toDateKey(date) };
   });
 
-  // Pad the final row with next-month days (mirrors the week view, which always spans Mon–Sun)
+  // Fill the last row with days of the next month
   const trailing = (7 - ((offset + daysInMonth) % 7)) % 7;
   const trailingDays = Array.from({ length: trailing }, (_, i) => {
     const date = new Date(year, month + 1, i + 1);

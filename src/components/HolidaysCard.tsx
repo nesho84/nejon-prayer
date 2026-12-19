@@ -75,7 +75,7 @@ const HolidaysCard = React.memo(({ holiday, style, dimmed, testID }: Props) => {
   const formattedDate = formatDateKey(target.gregorianDate);
 
   // ------------------------------------------------------------
-  // Info modal — same design as the prayer celebration modal
+  // Info modal
   // ------------------------------------------------------------
   const showInfo = () => {
     useModalStore.getState().show({

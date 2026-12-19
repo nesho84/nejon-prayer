@@ -145,7 +145,7 @@ export const usePrayersStore = create<PrayersState>()(
               if (!EXPECTED_FETCH_ERROR.test(String(err))) {
                 Sentry.captureException(err);
               }
-              // Same as above: saved data must not overwrite what a load for the new location wrote
+              // Saved data must not overwrite what a load for the new location wrote
               if (useLocationStore.getState().location !== location) {
                 return;
               }

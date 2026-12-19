@@ -92,7 +92,7 @@ const RamadanCard = React.memo(() => {
   if (!ramadan) return null;
 
   // ------------------------------------------------------------
-  // Notification bell on the Imsak and Iftar tiles — same states as the prayer rows, green when on
+  // Notification bell on the Imsak and Iftar tiles, green when on
   // ------------------------------------------------------------
   const renderBell = (settings: PrayerSettings | EventSettings) => {
     if (!notificationPermission || !settings.enabled) {

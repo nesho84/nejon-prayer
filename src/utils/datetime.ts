@@ -41,7 +41,7 @@ export const formatDate = (time: number, locale: string, options: Intl.DateTimeF
 };
 
 // ------------------------------------------------------------
-// Formats a date key in full, as in the Home date header (e.g. "E Hënë, 08 Shkurt 2027")
+// Formats a date key in full (e.g. "E Hënë, 08 Shkurt 2027")
 // Words are capitalized, but not the Macedonian year mark ("2027 г.")
 // ------------------------------------------------------------
 export const formatDateKeyLong = (dateKey: string, locale: string): string => {

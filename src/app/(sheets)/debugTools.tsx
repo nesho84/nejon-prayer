@@ -68,7 +68,7 @@ export default function DebugToolsScreen() {
 }
 
 const styles = StyleSheet.create({
-  // Same header as the other bottom sheets (prayerTimings, quranSettings)
+  // Sheet header
   headerContainer: {
     alignItems: "center",
     paddingHorizontal: 16,
