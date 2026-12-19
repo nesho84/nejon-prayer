@@ -38,7 +38,7 @@ src/
 ├── components/  # shared parts
 ├── constants/   # colours, styles, fonts, links, sounds; translations/ for the 8 languages
 ├── debug/       # the debug panel (also in release, opened from About)
-├── hooks/       # use…Sync app-wide effects, useNextPrayer
+├── hooks/       # use…Sync app-wide effects, useNextPrayer, useAppNotice
 ├── plugins/     # config plugins: release signing, Android resources
 ├── services/    # outside APIs and phone features
 ├── store/       # Zustand stores

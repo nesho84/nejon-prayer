@@ -2,8 +2,11 @@ import AppCard from "@/components/AppCard";
 import ModalSheet, { ModalSheetRef } from "@/components/ModalSheet";
 import PrayerRow from "@/components/PrayerRow";
 import { showStoreReviewModal } from "@/components/StoreReviewModal";
+import AppNotice from "@/components/AppNotice";
 import { globalStyles } from "@/constants/styles";
+import { useDebugStore } from "@/debug/debugStore";
 import { canShowStoreReview } from "@/hooks/useAutoModalsSync";
+import { useDeviceSettingsStore } from "@/store/deviceSettingsStore";
 import { useLanguageStore } from "@/store/languageStore";
 import { useLocationStore } from "@/store/locationStore";
 import { usePrayersStore } from "@/store/prayersStore";
@@ -14,25 +17,29 @@ import { isTimePast, toDateKey } from "@/utils/datetime";
 import { getDayPrayedCount } from "@/utils/tracking";
 import DateTimePicker, { DateTimePickerChangeEvent } from '@react-native-community/datetimepicker';
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
+import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams } from "expo-router";
 import { useCallback, useRef, useState } from "react";
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 export default function PrayerTimingsScreen() {
     // Stores
     const theme = useThemeStore((state) => state.theme);
     const tr = useLanguageStore((state) => state.tr);
-    const location = useLocationStore((state) => state.location);
+    const internetConnection = useDeviceSettingsStore((state) => state.internetConnection);
     const fullAddress = useLocationStore((state) => state.fullAddress);
     const timeZone = useLocationStore((state) => state.timeZone);
+    const placeName = timeZone?.location || fullAddress;
     const yearlyPrayerTimes = usePrayersStore((state) => state.yearlyPrayerTimes);
-    const prayersError = usePrayersStore((state) => state.prayersError);
     const prayersLoading = usePrayersStore((state) => state.isLoading);
     const retryPrayerTimes = usePrayersStore((state) => state.retryPrayerTimes);
     const tracking = usePrayersTrackingStore((state) => state.tracking);
     const markPrayed = usePrayersTrackingStore((state) => state.markPrayed);
     const unmarkPrayed = usePrayersTrackingStore((state) => state.unmarkPrayed);
+
+    // DEBUG: force-show the notice of a year without times (Debug Panel toggle)
+    const forceNoYear = useDebugStore((state) => state.forceOutdated === "outdated");
 
     // Route params — optional date from calendar tap
     const { date: dateParam } = useLocalSearchParams<{ date?: string }>();
@@ -130,10 +137,8 @@ export default function PrayerTimingsScreen() {
     // ------------------------------------------------------------
     // Prayer times for the selected date, read from the saved year
     // ------------------------------------------------------------
-    const selectedTimes = location ? yearlyPrayerTimes?.[selectedDateKey] : null;
-    const prayerEntries = selectedTimes
-        ? (Object.entries(selectedTimes) as PrayerTimeEntry[])
-        : [];
+    const selectedTimes = forceNoYear ? null : yearlyPrayerTimes?.[selectedDateKey];
+    const prayerEntries = selectedTimes ? (Object.entries(selectedTimes) as PrayerTimeEntry[]) : [];
 
     // Fixed Footer with Cancel/Today buttons — a plain element, not a component
     // declared in render (avoids re-creating a component type every render)
@@ -246,9 +251,13 @@ export default function PrayerTimingsScreen() {
                     {/* Location & Timezone */}
                     <View style={[styles.prayersListHeader, { backgroundColor: theme.card }]}>
                         <View style={styles.locationInfoRow}>
-                            <Ionicons name="globe-outline" size={17} color={theme.accent} style={{ marginLeft: -10 }} />
-                            <Text style={[styles.locationInfoText, { color: theme.text2 }]} numberOfLines={1} ellipsizeMode="tail">
-                                {timeZone?.location || fullAddress || tr.labels.locationUnknown}
+                            {placeName ? (
+                                <Ionicons name="globe-outline" size={17} color={theme.accent} style={{ marginLeft: -10 }} />
+                            ) : (
+                                <MaterialDesignIcons name="map-marker-off-outline" size={17} color={theme.danger} style={{ marginLeft: -10 }} />
+                            )}
+                            <Text style={[styles.locationInfoText, { color: placeName ? theme.text2 : theme.danger }]} numberOfLines={1} ellipsizeMode="tail">
+                                {placeName || tr.labels.locationUnknown}
                             </Text>
                         </View>
                         {timeZone && (
@@ -290,29 +299,14 @@ export default function PrayerTimingsScreen() {
                                 );
                             })
                         ) : (
-                            <View style={styles.noDataContainer}>
-                                <Ionicons name="calendar-outline" size={48} color={theme.text2} />
-                                <Text style={[styles.noDataText, { color: theme.text2 }]}>
-                                    {prayersError || tr.labels.prayersError}
-                                </Text>
-                                <TouchableOpacity
-                                    style={[globalStyles.bottomSheetButton, { backgroundColor: theme.overlay, borderColor: theme.borderButton, marginTop: 8 }, styles.retryButton]}
-                                    onPress={retryPrayerTimes}
-                                    disabled={prayersLoading}
-                                    activeOpacity={0.6}
-                                >
-                                    {prayersLoading ? (
-                                        <ActivityIndicator size="small" color={theme.text} />
-                                    ) : (
-                                        <>
-                                            <Ionicons name="refresh" size={18} color={theme.text} />
-                                            <Text style={[globalStyles.bottomSheetButtonText, { color: theme.text }]}>
-                                                {tr.buttons.retry || "Retry"}
-                                            </Text>
-                                        </>
-                                    )}
-                                </TouchableOpacity>
-                            </View>
+                            <AppNotice
+                                text={internetConnection ? tr.labels.prayersDownloadError : tr.labels.prayersDownloadOffline}
+                                buttonText={tr.buttons.retry}
+                                buttonIcon={<Ionicons name="refresh" size={18} color={theme.accent} />}
+                                loading={prayersLoading}
+                                onPress={retryPrayerTimes}
+                                style={styles.notice}
+                            />
                         )}
                     </View>
                 </AppCard>
@@ -417,18 +411,9 @@ const styles = StyleSheet.create({
         marginHorizontal: 14,
     },
 
-    // No Data State
-    noDataContainer: {
-        paddingVertical: 60,
-        alignItems: 'center',
-        gap: 16,
-    },
-    // Keeps the width while the spinner replaces the text
-    retryButton: {
-        minWidth: 120,
-    },
-    noDataText: {
-        fontSize: 14,
-        textAlign: 'center',
+    // No data: the notice inside the card
+    notice: {
+        marginVertical: 12,
+        marginHorizontal: 12,
     },
 });

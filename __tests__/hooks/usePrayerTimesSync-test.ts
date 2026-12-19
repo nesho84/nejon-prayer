@@ -1,4 +1,5 @@
 import { usePrayerTimesSync } from '@/hooks/usePrayerTimesSync';
+import { useLocationStore } from '@/store/locationStore';
 import { usePrayersStore } from '@/store/prayersStore';
 import { toDateKey } from '@/utils/datetime';
 import { renderHook } from '@testing-library/react-native';
@@ -14,6 +15,10 @@ jest.mock('react-native', () => ({
     addEventListener: jest.fn(() => ({ remove: jest.fn() })),
   },
   Platform: { OS: 'ios', select: (obj: Record<string, unknown>) => obj.ios ?? obj.default, Version: 0 },
+}));
+
+jest.mock('@/store/locationStore', () => ({
+  useLocationStore: { getState: jest.fn() },
 }));
 
 jest.mock('@/store/prayersStore', () => ({
@@ -37,6 +42,7 @@ beforeEach(() => {
   );
   mockAddEventListener.mockReturnValue({ remove: jest.fn() });
   mockToDateKey.mockReturnValue('2026-05-22');
+  (useLocationStore.getState as jest.Mock).mockReturnValue({ timeZone: null });
 });
 
 describe('usePrayerTimesSync — AppState transitions', () => {
@@ -59,6 +65,34 @@ describe('usePrayerTimesSync — AppState transitions', () => {
     changeCallback('active'); // same date key
 
     expect(mockLoadPrayerTimes).not.toHaveBeenCalled();
+  });
+
+  it('looks the place up again on every foreground while it is unknown', () => {
+    (useLocationStore.getState as jest.Mock).mockReturnValue({ timeZone: { offline: true } });
+    renderHook(() => usePrayerTimesSync());
+    const changeCallback = mockAddEventListener.mock.calls[0][1];
+
+    changeCallback('background');
+    changeCallback('active');
+    changeCallback('background');
+    changeCallback('active');
+
+    expect(mockLoadPrayerTimes).toHaveBeenCalledTimes(2);
+  });
+
+  it('loads once on a new day while the place is unknown', () => {
+    jest.useFakeTimers();
+    (useLocationStore.getState as jest.Mock).mockReturnValue({ timeZone: { offline: true } });
+    renderHook(() => usePrayerTimesSync());
+    const changeCallback = mockAddEventListener.mock.calls[0][1];
+
+    changeCallback('background');
+    mockToDateKey.mockReturnValue('2026-05-23');
+    changeCallback('active');
+    jest.advanceTimersByTime(60000); // the interval must not load the new day again
+
+    expect(mockLoadPrayerTimes).toHaveBeenCalledTimes(1);
+    jest.useRealTimers();
   });
 
   it('does not call loadPrayerTimes when AppState stays active', () => {

@@ -10,6 +10,16 @@ Reported by the developer. Before chasing them, read "A prayer notification is r
 - **Missed Dhuhr, 13 December 2026:** Fajr fired, Dhuhr didn't. The language was changed to Macedonian before Dhuhr (a language change replans every notification).
 - **Missed Dhuhr, 19 October 2026:** Fajr fired, Dhuhr didn't; Dhuhr was scheduled for 20 October instead. Dhuhr was 12:44 on both 19 and 20 October, while every other prayer differed by 1–2 minutes between the two days.
 
+Reproduced on 15 December 2026 with a release build (phone on Android 16, emulator on Android 13). Both causes leave what the reports describe: the prayer is planned for tomorrow and nothing is in the history.
+
+- **Cause: a replan in the last 2 minutes before a prayer.** The 2-minute buffer moves a prayer that hasn't fired yet to tomorrow. Reproduced four ways: a language change 80 s before Asr, a location update 95 s before Isha, a cold start on Android 13 90 s before Asr, and a killed-app delivery on Android 13 90 s before Dhuhr. Idea: move a prayer to tomorrow only if its notification already came today.
+- **Cause: the phone restarts at night and stays locked.** After a restart the app has no alarms until the first unlock (Android sends BOOT_COMPLETED only then, with a PIN). notify-kit then re-arms everything and moves every passed prayer to tomorrow. Fits a Samsung auto restart before Fajr. A fix needs work in the library.
+- **Android 14 and older replan on every app start and every killed-app delivery,** even when nothing changed (since cf75ccc). That makes the 2-minute cause much more likely on those phones.
+- **Two notifications in the same minute:** the second sound cuts off the first (the Fajr adhan stopped and the Imsak alarm played).
+- **Old notifications stay in the tray:** yesterday's were still there after the next day's Fajr.
+- **Force stop deletes all alarms** until the app is opened. An Android rule (Samsung's "deep sleeping apps" does the same); the app can't change it.
+- **Ruled out:** identical times over several days, the daily repeat, Doze, night replans hours before Fajr, notifications turned back on at night, and app updates.
+
 ## Later, start only when named
 
 - **The 2-minute buffer in `getTriggerTime`:**
@@ -17,9 +27,9 @@ Reported by the developer. Before chasing them, read "A prayer notification is r
   - Idea: inside the 2 minutes, leave that prayer's trigger untouched (not cancelled, not recreated). Already fired: its repeat is tomorrow, no duplicate. Not fired yet: it still fires today.
   - Designed 14 Dec 2026: nothing waiting for it (fresh install, Android 14 or older after a force-stop) → plan it for today as usual; turned off inside the window → cancel as usual; offset or sound changed inside the window → that one firing keeps the old setting, the next replan applies the new one. All in `notificationsService.ts` plus tests; same on Android and iOS.
   - The Friday reminder has the same buffer (L34): weekly, so leave it unless asked.
-- **L28, debug previews for states that can only be forced in code:** Qibla (no compass sensor, the three warnings), Settings "Could not read the device settings", Festat Islame without dates, the Quran tab without surahs, and the surah screen without translations. Home without prayer times already has a debug switch.
 - **Too many notifications on Friday:** check what fires on a Friday and decide what to drop or merge.
-- **Fewer tests:** `__tests__/app/` and `__tests__/components/` are done (15 December 2026: 222 → 44 and 270 → 119 tests, only what the phone and the debug tools can't show, see testing.md "What not to test"). Store, services, hooks and utils are mostly logic; check them with the same rule only when named.
+- **Prayer times bottom sheet after a failed or missing download (16 December 2026):** the sheet reads the saved year by date and has no warning of its own, unlike Home.
+  - After Update Location, if the download fails, it shows the old place's times with no warning (Home shows "The prayer times aren't up to date"). It fixes itself on the next app start, Riprovo or Rifresko.
 
 ## Future features
 
@@ -51,9 +61,8 @@ Levels, by what the user experiences. **Critical**: wrong prayer times or missed
 
 | Level | What | Why it stays |
 | --- | --- | --- |
-| High | After Update Location offline, the background run of a killed app doesn't download the new place's times or look up its name | Can't be fixed without making it worse (15 December 2026): a download there would hold up the adhan, and Android looks up place names only with the app open. Opening the app fixes both. |
+| High | After the first location is set offline, or the download fails during Update Location, the background run of a killed app doesn't download the new place's times or look up its name | Can't be fixed without making it worse (15 December 2026): a download there would hold up the adhan, and Android looks up place names only with the app open. Opening the app fixes both. |
 | High | A prayer notification is rarely missed (Android) | Investigated and accepted. The findings, the one fix on the table and when to look again are under "Findings" below. |
-| Low | One GPS attempt without internet (~33 s), not a longer wait | L4/L35: a longer wait undid L4, and without internet no times can be downloaded anyway. The warning text says it. |
 | Low | One GPS attempt, no retry in `getUserLocation`'s catch | The retry (ask the permission again, try GPS again) was added on 9 January 2026 (75c596f, Expo SDK 54) because the first try often failed right after "Allow"; L4 removed it. Checked on 13 December 2026: 20 "Allow" rounds on Android 17 (phone) and Android 13 (emulator), in the onboarding and Settings, all found the position on the first try. The only failure found (indoors, mobile data only, location just turned on) failed on the retry too, so the retry would only delay the error from ~35 s to ~70 s. If "fails right after Allow" is ever reported again: retry only after a fast failure. |
 | Low | A failed yearly download is not retried when the app comes back to the foreground | Decided 15 December 2026: a retry makes it worse (with a failing server every return shows loading for up to 30 s). The "outdated" strip stays and opens Settings (Refresh); the next start, the internet coming back, a new day and pull-to-refresh retry anyway. |
 | Low | Quran audio: swiping the app from recents is inconsistent (the first swipe in a session stops the audio and its notification, a later one leaves both running); stopping from the tray and reopening can show a stale "playing" icon | Investigated August 2026: no data loss, and pressing stop clears the icon. The findings are under "Findings" below. |
@@ -61,6 +70,7 @@ Levels, by what the user experiences. **Critical**: wrong prayer times or missed
 | Low | Festat Islame always opens on the current year, so in December the list is all past dates (L11) | Decided 14 December 2026. Opening on the next holiday's year was built and undone: too complicated for what it gives. |
 | Low | On 1 January the prayer times bottom sheet can't go back to 31 December (L43) | Decided 14 December 2026. Only the bottom sheet is limited: Home marks only today, and a notification's "Done" after midnight still marks 31 December. Opening 31 December would need last year's times, which the new year's download replaces. |
 | Low | English words in the app: Light/Dark/System, off/short/min, "Ayah" when sharing, the About links, the time-zone name | Decided 13 December 2026: only the onboarding was translated (M8). The Qibla accuracy was translated later (c1, 14 December 2026). |
+| Low | Supporter screen: when the internet returns, "Try again" turns into the buy button in the same spot, so a tap at that moment opens Google Play's window | Decided 19 December 2026. Only the window opens: nobody pays without confirming in Google Play. Locking the buy button for a second is more code than the rare case is worth. |
 | Low | Large system text cuts the bottom sheet footer on small screens | Dropped: large text cuts things in the whole app, not only there. |
 | Low | Metro's Sentry "router-store … rore.js" warning | Accepted, staying on `@sentry/react-native ~8.28.0`. The cause and when to upgrade are under "Findings" below. |
 
@@ -71,7 +81,7 @@ Intended, by design, or removed from the audit by the developer. No level.
 | What | Why it stays |
 | --- | --- |
 | Albanian has fewer texts in Namazet tjera (L12: 60, other languages 91) | The missing ones are optional fields that stay hidden when empty. Decided 13 and 14 December 2026. |
-| The 3-line cap on the compact `WarningNotice` | The strip above the prayers must not grow. Long texts are shortened instead; never raise `numberOfLines`. |
+| The 3-line cap on the tappable `AppNotice` | The strip above the prayers must not grow. Long texts are shortened instead; never raise `numberOfLines`. |
 | An azan volume of 10% for new users | Intended. |
 | "sq." and "ar." before translator and reciter names | Intended. |
 | Content scrolling behind the transparent status bar | Normal edge-to-edge behaviour on Android and iOS. |

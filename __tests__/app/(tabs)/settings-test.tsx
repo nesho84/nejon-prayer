@@ -34,8 +34,8 @@ jest.mock('@/services/notificationsService', () => ({
   scheduleNotificationsService: jest.fn(),
   cancelAllNotifications: jest.fn(),
 }));
-jest.mock('@/services/locationService', () => ({ getUserLocation: jest.fn(), hasLocationChanged: jest.fn() }));
-jest.mock('@/services/prayersService', () => ({ getYearlyPrayerTimes: jest.fn() }));
+jest.mock('@/services/locationService', () => ({ getUserLocation: jest.fn(), differsFromSavedLocation: jest.fn() }));
+jest.mock('@/services/prayersService', () => ({ getYearlyPrayerTimes: jest.fn(), getCountryForTimeZone: jest.fn(() => '') }));
 jest.mock('expo-updates', () => ({ isEnabled: false, reloadAsync: jest.fn() }));
 jest.mock('expo-in-app-updates', () => ({ checkForUpdate: jest.fn() }));
 jest.mock('@/services/quranAudioService', () => ({ stopPlayback: jest.fn() }));
@@ -73,6 +73,12 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 jest.mock('expo-status-bar', () => ({ StatusBar: () => null }));
+jest.mock('expo-router', () => ({
+  useFocusEffect: (cb: any) => {
+    const React = require('react');
+    React.useEffect(cb, []);
+  },
+}));
 jest.mock('@react-native-vector-icons/ionicons/static', () => {
   const React = require('react');
   return { Ionicons: ({ name }: any) => React.createElement('View', { testID: `icon-${name}` }) };
@@ -96,6 +102,12 @@ const mockTheme = {
 const mockTr = {
   labels: {
     loadingSettings: 'Loading Settings',
+    locationUpdateError: 'Location not updated',
+    locationUpdated: 'Location updated',
+    locationSetError: 'Location not set',
+    prayersDownloadError: 'Times not downloaded',
+    locationUpdateOffline: 'No internet, location not updated',
+    prayersDownloadOffline: 'No internet, times not downloaded',
     updatingSettings: 'Updating Settings',
     deviceSettingsError: 'Settings Error',
     theme: 'Theme',
@@ -118,6 +130,9 @@ const mockTr = {
     locationButtonText1: 'Refresh Location',
     locationButtonText2: 'Set Location',
     locationChanged: 'You seem to have moved',
+    prayerTimesOutdated: 'Times not up to date',
+    locationNameNotFound: 'Address not found',
+    prayerTimesReloadHint: 'Older than a month',
     error: 'Error',
     notificationsDisabled: 'Disabled',
     notificationsDisabledMessage: 'Please enable',
@@ -142,6 +157,7 @@ const readyDeviceSettings = {
   deviceSettingsError: null,
   locationServices: true,
   locationPermission: true,
+  internetConnection: true,
   notificationPermission: true,
   batteryOptimization: true,
   alarmPermission: true,
@@ -177,7 +193,20 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
-describe('SettingsScreen — refresh with location off', () => {
+describe('SettingsScreen — refresh uses the saved place', () => {
+  it('does not ask for the location when it is on', async () => {
+    const mockReload = jest.fn();
+    const mockLoad = jest.fn();
+    usePrayersStore.setState({ reloadPrayerTimes: mockReload, loadPrayerTimes: mockLoad } as any);
+    useDeviceSettingsStore.setState({ locationServices: true } as any);
+
+    render(<SettingsScreen />);
+    fireEvent.press(screen.getByTestId('icon-refresh'));
+
+    await waitFor(() => expect(mockLoad).toHaveBeenCalledWith(true));
+    expect(mockReload).not.toHaveBeenCalled();
+  });
+
   it('downloads the times for the saved place without asking for the location', async () => {
     const mockReload = jest.fn();
     const mockLoad = jest.fn();
@@ -200,6 +229,88 @@ describe('SettingsScreen — refresh with location off', () => {
     fireEvent.press(screen.getByText('Refresh Location'));
 
     await waitFor(() => expect(mockReload).toHaveBeenCalledTimes(1));
+  });
+
+  // Offline the new place would have no name and no times
+  it('keeps the saved place offline: no GPS, says there is no internet', () => {
+    const mockReload = jest.fn();
+    usePrayersStore.setState({ reloadPrayerTimes: mockReload } as any);
+    useDeviceSettingsStore.setState({ internetConnection: false } as any);
+
+    render(<SettingsScreen />);
+    fireEvent.press(screen.getByText('Refresh Location'));
+
+    expect(mockReload).not.toHaveBeenCalled();
+    expect(screen.getByText('No internet, location not updated')).toBeTruthy();
+  });
+
+  // "No thanks" in Google's location modal, a denied permission or no fix
+  it('says the location was not updated when none was read', async () => {
+    usePrayersStore.setState({ reloadPrayerTimes: jest.fn().mockResolvedValue(false) } as any);
+
+    render(<SettingsScreen />);
+    fireEvent.press(screen.getByText('Refresh Location'));
+
+    expect(await screen.findByText('Location not updated')).toBeTruthy();
+  });
+
+  it('refresh offline: no download, says there is no internet', () => {
+    const mockLoad = jest.fn();
+    usePrayersStore.setState({ loadPrayerTimes: mockLoad } as any);
+    useDeviceSettingsStore.setState({ internetConnection: false } as any);
+
+    render(<SettingsScreen />);
+    fireEvent.press(screen.getByTestId('icon-refresh'));
+
+    expect(mockLoad).not.toHaveBeenCalled();
+    expect(screen.getByText('No internet, times not downloaded')).toBeTruthy();
+  });
+
+  it("a tap clears the other button's result", () => {
+    usePrayersStore.setState({ reloadPrayerTimes: jest.fn(), loadPrayerTimes: jest.fn() } as any);
+    useDeviceSettingsStore.setState({ internetConnection: false } as any);
+
+    render(<SettingsScreen />);
+    fireEvent.press(screen.getByText('Refresh Location'));
+    fireEvent.press(screen.getByTestId('icon-refresh'));
+
+    expect(screen.queryByText('No internet, location not updated')).toBeNull();
+    expect(screen.getByText('No internet, times not downloaded')).toBeTruthy();
+  });
+});
+
+describe('SettingsScreen — no place saved yet', () => {
+  beforeEach(() => useLocationStore.setState({ location: null, fullAddress: null } as any));
+
+  it('Set Location says the location was not set when none was read', async () => {
+    usePrayersStore.setState({ reloadPrayerTimes: jest.fn().mockResolvedValue(false) } as any);
+
+    render(<SettingsScreen />);
+    fireEvent.press(screen.getByText('Set Location'));
+
+    expect(await screen.findByText('Location not set')).toBeTruthy();
+  });
+
+  it('refresh offline: no GPS search, says there is no internet', () => {
+    const mockRetry = jest.fn();
+    usePrayersStore.setState({ retryPrayerTimes: mockRetry } as any);
+    useDeviceSettingsStore.setState({ internetConnection: false } as any);
+
+    render(<SettingsScreen />);
+    fireEvent.press(screen.getByTestId('icon-refresh'));
+
+    expect(mockRetry).not.toHaveBeenCalled();
+    expect(screen.getByText('No internet, times not downloaded')).toBeTruthy();
+  });
+
+  // "No thanks" in Google's location modal: still no place, so no times
+  it('refresh says the times were not downloaded when no place was found', async () => {
+    usePrayersStore.setState({ retryPrayerTimes: jest.fn().mockResolvedValue(undefined) } as any);
+
+    render(<SettingsScreen />);
+    fireEvent.press(screen.getByTestId('icon-refresh'));
+
+    expect(await screen.findByText('Times not downloaded')).toBeTruthy();
   });
 });
 
@@ -251,5 +362,45 @@ describe('SettingsScreen — ad privacy', () => {
     fireEvent.press(screen.getByText('Manage ad consent'));
     expect(mockOpen).toHaveBeenCalledTimes(2);
     await act(async () => { closeForm(); });
+  });
+});
+
+describe('SettingsScreen — one problem at a time', () => {
+  it('a failed result replaces the notice until the internet is back', () => {
+    usePrayersStore.setState({ prayersOutdated: true } as any);
+    useDeviceSettingsStore.setState({ internetConnection: false } as any);
+    render(<SettingsScreen />);
+    expect(screen.getByText('⚠️ Times not up to date')).toBeTruthy();
+
+    fireEvent.press(screen.getByText('Refresh Location'));
+    expect(screen.getByText('No internet, location not updated')).toBeTruthy();
+    expect(screen.queryByText('⚠️ Times not up to date')).toBeNull();
+
+    act(() => useDeviceSettingsStore.setState({ internetConnection: true } as any));
+    expect(screen.queryByText('No internet, location not updated')).toBeNull();
+    expect(screen.getByText('⚠️ Times not up to date')).toBeTruthy();
+  });
+
+  // The place was updated, but the download of its times failed
+  it('a green result keeps the notice', async () => {
+    usePrayersStore.setState({ prayersOutdated: true, reloadPrayerTimes: jest.fn().mockResolvedValue(true) } as any);
+    render(<SettingsScreen />);
+    fireEvent.press(screen.getByText('Refresh Location'));
+
+    expect(await screen.findByText('Location updated')).toBeTruthy();
+    expect(screen.getByText('⚠️ Times not up to date')).toBeTruthy();
+  });
+
+  it('is "not downloaded" only without any times; outdated times keep their date', () => {
+    usePrayersStore.setState({ prayerTimes: { Fajr: '05:00' }, lastFetchedDate: '01/01/2026, 12:00:00' } as any);
+    render(<SettingsScreen />);
+    expect(screen.getByText('Loaded')).toBeTruthy();
+
+    act(() => usePrayersStore.setState({ prayersOutdated: true }));
+    expect(screen.getByText('Loaded')).toBeTruthy();
+    expect(screen.getByText('01/01/2026, 12:00:00')).toBeTruthy();
+
+    act(() => usePrayersStore.setState({ prayerTimes: null }));
+    expect(screen.getByText('Not Loaded')).toBeTruthy();
   });
 });

@@ -66,7 +66,7 @@ How the parts work together; read it before making cross-cutting changes. The fe
 
 ### Routing
 
-Expo Router, one file per screen. `src/app/_layout.tsx` guards the app with `<Stack.Protected>`: until `onboardingStore.onboardingComplete` is true only `(onboarding)` is reachable. `redirectTo="/onboarding"` is needed on SDK 58, or a fresh install lands on "Unmatched Route". Route groups: `(tabs)`, `(sheets)` (transparent bottom sheets), `(onboarding)`, plus `extras/` and `quran/`.
+Expo Router, one file per screen. `src/app/_layout.tsx` guards the app with `<Stack.Protected>`: until `onboardingStore.onboardingComplete` is true only `(onboarding)` is reachable. `redirectTo="(onboarding)"` sends a fresh install there; it is the group's name, because the link form (`"/onboarding"`) is deprecated. Route groups: `(tabs)`, `(sheets)` (transparent bottom sheets), `(onboarding)`, plus `extras/` and `quran/`.
 
 Bottom sheets are routes in `(sheets)` built on `ModalSheet`. Short messages and the auto modals go through `modalStore` and `ModalProvider`.
 
@@ -114,7 +114,7 @@ All `use…Sync` hooks run once in `RootLayout`, return nothing, and own the app
 | `useSupporterSync` | Android: keeps the Play purchase listener alive, syncs purchases on start and every return |
 | `useAdsSync` | After onboarding: consent, then the Mobile Ads SDK; skipped for supporters |
 
-Hooks that return data (`useNextPrayer`) are plain `useX` hooks with a named export, used inside a screen.
+Hooks that return data (`useNextPrayer`, `useAppNotice`) are plain `useX` hooks with a named export, used inside a screen.
 
 ### Services and outside APIs
 
@@ -128,17 +128,17 @@ Hooks that return data (`useNextPrayer`) are plain `useX` hooks with a named exp
 
 Every download has a time limit (`AbortController`). A failed download never overwrites good saved data.
 
-The address lookup asks Google once for both the address and the country, with a 10 s limit: on Android 13+ expo-location 58 never answers when the lookup fails (fixed in 59, expo/expo#50657). Measured on a Pixel 7a, a working lookup answers in 0.1–0.4 s. One that runs out counts as offline, and `refreshAddress` repairs it on the next online load.
+The address lookup asks Google once for both the address and the country, with a 10 s limit: on Android 13+ expo-location 58 never answers when the lookup fails (fixed in 59, expo/expo#50657). Measured on a Pixel 7a, a working lookup answers in 0.1–0.4 s. One that runs out counts as offline, and `refreshAddress` repairs it on the next online load, on every return to the app and on Retry in Home's "location name couldn't be found" notice.
 
 #### Prayer times
 
-- **The method follows the country.** The ISO code from the reverse-geocoded position is mapped in `COUNTRY_METHOD_MAP` (`prayersService.ts`) to the nearest local authority: Diyanet (13) for Turkey and the Balkans, Egyptian (5) for Egypt, ISNA (2) for the US and Canada. Countries not in the map get MWL (3).
+- **The method follows the country.** The ISO code from the reverse-geocoded position is mapped in `COUNTRY_METHOD_MAP` (`src/constants/countries.ts`) to the nearest local authority: Diyanet (13) for Turkey and the Balkans, Egyptian (5) for Egypt, ISNA (2) for the US and Canada. Countries not in the map get MWL (3).
 - **The latitude adjustment** "One-Seventh of the Night" is always on, so Fajr and Isha stay sensible in summer at high latitudes.
 - **The saved year remembers its country and place** (`fetchedCountry`, `fetchedLocation`):
   - A position found offline gets its country looked up before the download.
   - A year saved for another country is downloaded again.
-  - The country falls back to `fetchedCountry` when the lookup has none.
-  - A year saved for another place (Update Location offline) is downloaded again once online. Until then Home shows the outdated warning.
+  - When the lookup has no country, the phone's time zone gives it (`COUNTRY_TIME_ZONES`, works offline), then `fetchedCountry`. Kosovo has no zone of its own and counts as Serbia: both use 13.
+  - A year saved for another place (the download failed during Update Location) is downloaded again once online. Without internet Settings refuses the update and keeps the old place. Until then Home shows the outdated warning.
 - **A download is dropped when the location changed while it ran**, so an older answer can't overwrite a newer place.
 
 #### Notifications
@@ -337,7 +337,8 @@ staying on `@sentry/react-native ~8.28.0`. The cause and when to upgrade are in 
 - Saved stores use `persist` with `mmkvStorage`, and `partialize` to choose what is saved. A breaking change to a saved shape gets a new storage name (`-v2`, `-v3`, …).
 - Save what data was made from next to the data (year, country, place, edition) and check it before reusing the data, as `prayersStore` does with `fetchedYear`, `fetchedCountry` and `fetchedLocation`.
 - Network: every download has a time limit through `AbortController`, and a failed download never overwrites good saved data. Offline: say so clearly and offer Retry; reload by itself when the internet returns. No artificial waiting. If a newer request can start before an older one ends, the older answer is ignored (see `fetchAyahs` in `quranStore` and the location check in `loadPrayerTimes`).
-- Errors: show an alert only for a failure that can really happen. Use `AppLoading`, `AppError` and `WarningNotice` for loading, errors and warnings. Every error the user can fix needs a way out (Retry, Back, Settings); without `onPress` `AppError` shows no button (no compass sensor).
+- Errors: show an alert only for a failure that can really happen. Use `AppLoading`, `AppError` and `AppNotice` for loading, errors and warnings. Every error the user can fix needs a way out (Retry, Back, Settings); without `onPress` `AppError` shows no button (no compass sensor).
+- One problem at a time: `useAppNotice` picks the most important app-wide problem (no times, moved, outdated, address missing, older than a month), and Home and Settings show only that one. A new app-wide problem gets its place in that order, never its own check in a screen. A problem of one screen (a surah's translation, holiday dates, a day without times) stays in that screen. In Settings a failed result after a tap replaces the notice while it shows; a green one doesn't.
 - Screen titles come from the native header, not from a heading in the page.
 - Links and API addresses live in `constants/links.ts`.
 - On Android, notification text longer than one line needs `BIGTEXT`.

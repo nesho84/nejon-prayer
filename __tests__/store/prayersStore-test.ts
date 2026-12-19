@@ -1,4 +1,4 @@
-import { getUserLocation, hasLocationChanged } from '@/services/locationService';
+import { getUserLocation, differsFromSavedLocation } from '@/services/locationService';
 import { getYearlyPrayerTimes } from '@/services/prayersService';
 import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
 import { useLanguageStore } from '@/store/languageStore';
@@ -25,11 +25,12 @@ jest.mock('@sentry/react-native', () => ({
 
 jest.mock('@/services/prayersService', () => ({
   getYearlyPrayerTimes: jest.fn(),
+  getCountryForTimeZone: jest.fn((timeZone?: string) => (timeZone === 'Europe/Vienna' ? 'AT' : '')),
 }));
 
 jest.mock('@/services/locationService', () => ({
   getUserLocation: jest.fn(),
-  hasLocationChanged: jest.fn(() => false),
+  differsFromSavedLocation: jest.fn(() => false),
 }));
 
 jest.mock('@/store/locationStore', () => ({
@@ -61,8 +62,9 @@ const YEARLY: YearlyPrayerTimes = { [TODAY]: PRAYER_TIMES };
 
 // Kept before any test replaces it with a mock through setState
 const realLoadPrayerTimes = usePrayersStore.getState().loadPrayerTimes;
+const realReloadPrayerTimes = usePrayersStore.getState().reloadPrayerTimes;
 
-const TR_MOCK = { labels: { locationSet: 'Set location', noInternet: 'No internet', prayersError: 'Error', locationError: 'Location error' } };
+const TR_MOCK = { labels: {} };
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -82,7 +84,7 @@ describe('prayersStore — loadPrayerTimes', () => {
     mockDeviceGetState.mockReturnValue({ internetConnection: true });
     await usePrayersStore.getState().loadPrayerTimes();
     expect(usePrayersStore.getState().prayerTimes).toBeNull();
-    expect(usePrayersStore.getState().prayersError).toBe('Set location');
+    expect(usePrayersStore.getState().prayersError).toBe('locationSet');
   });
 
   it('loads from cached yearly data when year matches', async () => {
@@ -196,7 +198,22 @@ describe('prayersStore — loadPrayerTimes', () => {
     mockDeviceGetState.mockReturnValue({ internetConnection: false });
     await usePrayersStore.getState().loadPrayerTimes();
     expect(usePrayersStore.getState().prayerTimes).toBeNull();
-    expect(usePrayersStore.getState().prayersError).toBe('No internet');
+    expect(usePrayersStore.getState().prayersError).toBe('prayersDownloadOffline');
+  });
+
+  it('saves the key of a translated text, not the raw error, when something unexpected breaks', async () => {
+    mockLocationGetState.mockReturnValue({
+      location: { latitude: 48.2, longitude: 16.3 },
+      timeZone: { offline: true },
+      refreshAddress: jest.fn().mockRejectedValue(new Error('raw English message')),
+    });
+    mockDeviceGetState.mockReturnValue({ internetConnection: true });
+
+    await usePrayersStore.getState().loadPrayerTimes();
+
+    expect(usePrayersStore.getState().prayersError).toBe('prayersLoadError');
+    expect(Sentry.captureException).toHaveBeenCalled();
+    expect(usePrayersStore.getState().isLoading).toBe(false);
   });
 
   it('sets isLoading to false after completion', async () => {
@@ -252,6 +269,28 @@ describe('prayersStore — calculation method follows the country', () => {
     await usePrayersStore.getState().loadPrayerTimes(true);
     expect(mockGetYearly).toHaveBeenCalledWith(LOCATION, YEAR, 'AT');
     expect(usePrayersStore.getState().fetchedCountry).toBe('AT');
+  });
+
+  // Seen on the emulator: a fresh install whose lookup ran out downloaded the general method (Maghrib 16:01, not 16:07)
+  it('takes the country from the time zone when the lookup fails on a fresh install', async () => {
+    mockLocationGetState.mockReturnValue({ location: LOCATION, timeZone: { offline: true, countryCode: '', timezone: 'Europe/Vienna' }, refreshAddress: jest.fn() });
+    mockDeviceGetState.mockReturnValue({ internetConnection: true });
+    mockGetYearly.mockResolvedValue(YEARLY);
+
+    await usePrayersStore.getState().loadPrayerTimes();
+
+    expect(mockGetYearly).toHaveBeenCalledWith(LOCATION, YEAR, 'AT');
+  });
+
+  it('prefers the time zone to the saved country after a move', async () => {
+    mockLocationGetState.mockReturnValue({ location: LOCATION, timeZone: { offline: true, countryCode: '', timezone: 'Europe/Vienna' }, refreshAddress: jest.fn() });
+    mockDeviceGetState.mockReturnValue({ internetConnection: true });
+    mockGetYearly.mockResolvedValue(YEARLY);
+    usePrayersStore.setState({ yearlyPrayerTimes: YEARLY, fetchedYear: YEAR, fetchedCountry: 'GB' });
+
+    await usePrayersStore.getState().loadPrayerTimes();
+
+    expect(mockGetYearly).toHaveBeenCalledWith(LOCATION, YEAR, 'AT');
   });
 
   it('downloads again when the saved year was downloaded before the country was known', async () => {
@@ -366,6 +405,52 @@ describe('prayersStore — calculation method follows the country', () => {
   });
 });
 
+describe('prayersStore — the outdated warnings while it downloads again', () => {
+  const OLD_PLACE = { latitude: 47.07, longitude: 15.44 };
+
+  beforeEach(() => {
+    mockLocationGetState.mockReturnValue({ location: { latitude: 48.2, longitude: 16.3 }, timeZone: { countryCode: 'AT' } });
+    mockDeviceGetState.mockReturnValue({ internetConnection: true });
+    usePrayersStore.setState({
+      loadPrayerTimes: realLoadPrayerTimes, yearlyPrayerTimes: YEARLY, prayerTimes: PRAYER_TIMES,
+      fetchedYear: YEAR, fetchedCountry: 'AT', fetchedLocation: OLD_PLACE, prayersOutdated: true,
+    });
+  });
+
+  it('stays outdated until the download worked', async () => {
+    let endDownload!: (yearly: YearlyPrayerTimes) => void;
+    mockGetYearly.mockReturnValue(new Promise((resolve) => { endDownload = resolve; }));
+
+    const load = usePrayersStore.getState().loadPrayerTimes();
+    expect(usePrayersStore.getState().prayersOutdated).toBe(true);
+
+    endDownload(YEARLY);
+    await load;
+    expect(usePrayersStore.getState().prayersOutdated).toBe(false);
+  });
+
+  it('stays outdated when the download fails again', async () => {
+    const seen: boolean[] = [];
+    const unsubscribe = usePrayersStore.subscribe((state) => seen.push(state.prayersOutdated));
+    mockGetYearly.mockRejectedValue(new Error('fetch failed: timeout'));
+
+    await usePrayersStore.getState().loadPrayerTimes();
+    unsubscribe();
+
+    expect(seen).not.toContain(false);
+  });
+
+  it('keeps the older-than-a-month hint when the refresh fails', async () => {
+    usePrayersStore.setState({ prayersOutdated: false, showOutdatedWarning: true, fetchedLocation: { latitude: 48.2, longitude: 16.3 } });
+    mockGetYearly.mockRejectedValue(new Error('fetch failed: timeout'));
+
+    await usePrayersStore.getState().loadPrayerTimes(true);
+
+    expect(usePrayersStore.getState().showOutdatedWarning).toBe(true);
+    expect(usePrayersStore.getState().prayersOutdated).toBe(false);
+  });
+});
+
 describe('prayersStore — a location update during a download', () => {
   const OLD_PLACE = { latitude: 48.2, longitude: 16.3 };
   const NEW_PLACE = { latitude: 41.0, longitude: 28.9 };
@@ -468,7 +553,7 @@ describe('prayersStore — reloadPrayerTimes and the "you have moved" warning', 
 
   it('clears the warning once the new location is saved', async () => {
     (getUserLocation as jest.Mock).mockResolvedValue(NEW_LOCATION);
-    (hasLocationChanged as jest.Mock).mockReturnValueOnce(true);
+    (differsFromSavedLocation as jest.Mock).mockReturnValueOnce(true);
 
     await usePrayersStore.getState().reloadPrayerTimes();
 
@@ -520,6 +605,22 @@ describe('prayersStore — reloadPrayerTimes and the "you have moved" warning', 
 });
 
 describe('prayersStore — retryPrayerTimes', () => {
+  it('keeps the spinner when the internet changes while it searches for the first place', async () => {
+    usePrayersStore.setState({ loadPrayerTimes: realLoadPrayerTimes, reloadPrayerTimes: realReloadPrayerTimes });
+    mockLocationGetState.mockReturnValue({ location: null });
+    mockDeviceGetState.mockReturnValue({ internetConnection: true });
+    let endSearch!: (place: null) => void;
+    (getUserLocation as jest.Mock).mockReturnValue(new Promise((resolve) => { endSearch = resolve; }));
+
+    const retry = usePrayersStore.getState().retryPrayerTimes();
+    await usePrayersStore.getState().loadPrayerTimes(); // what Home does when the internet comes or goes
+    expect(usePrayersStore.getState().isLoading).toBe(true);
+
+    endSearch(null);
+    await retry;
+    expect(usePrayersStore.getState().isLoading).toBe(false);
+  });
+
   it('loads (storage → API) without asking for GPS when a location is set', async () => {
     const loadPrayerTimes = jest.fn();
     const reloadPrayerTimes = jest.fn();
@@ -537,10 +638,24 @@ describe('prayersStore — retryPrayerTimes', () => {
     const reloadPrayerTimes = jest.fn();
     usePrayersStore.setState({ loadPrayerTimes, reloadPrayerTimes });
     mockLocationGetState.mockReturnValue({ location: null });
+    mockDeviceGetState.mockReturnValue({ internetConnection: true });
 
     await usePrayersStore.getState().retryPrayerTimes();
 
     expect(reloadPrayerTimes).toHaveBeenCalledTimes(1);
     expect(loadPrayerTimes).not.toHaveBeenCalled();
+  });
+
+  it('offline with no location: no GPS search, keeps the no-place text', async () => {
+    const loadPrayerTimes = jest.fn();
+    const reloadPrayerTimes = jest.fn();
+    usePrayersStore.setState({ loadPrayerTimes, reloadPrayerTimes });
+    mockLocationGetState.mockReturnValue({ location: null });
+    mockDeviceGetState.mockReturnValue({ internetConnection: false });
+
+    await usePrayersStore.getState().retryPrayerTimes();
+
+    expect(reloadPrayerTimes).not.toHaveBeenCalled();
+    expect(usePrayersStore.getState().prayersError).toBe('locationSet');
   });
 });

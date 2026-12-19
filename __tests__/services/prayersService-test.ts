@@ -1,5 +1,5 @@
 
-import { getMethodForCountry, getYearlyPrayerTimes } from '@/services/prayersService';
+import { getCountryForTimeZone, getMethodForCountry, getYearlyPrayerTimes } from '@/services/prayersService';
 import { Cords } from '@/types/location.types';
 
 // Minimal Aladhan API response factory
@@ -30,6 +30,20 @@ describe('getMethodForCountry', () => {
   ])('returns the method for country "%s" (%i)', (country, method) => {
     expect(getMethodForCountry(country)).toBe(method);
   });
+});
+
+describe('getCountryForTimeZone', () => {
+  it.each([
+    ['Europe/Vienna', 'AT'],
+    ['Europe/Belgrade', 'RS'], // also Kosovo: same method
+    ['America/Indiana/Knox', 'US'],
+    ['Asia/Calcutta', 'IN'], // older name
+    ['Europe/Madrid', ''], // not in the method map: general method
+    [undefined, ''],
+  ])('%s → "%s"', (timeZone, country) => {
+    expect(getCountryForTimeZone(timeZone)).toBe(country);
+  });
+
 });
 
 describe('getYearlyPrayerTimes', () => {

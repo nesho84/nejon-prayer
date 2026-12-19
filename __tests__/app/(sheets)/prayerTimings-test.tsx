@@ -26,10 +26,11 @@ jest.mock('react-native-notify-kit', () => ({
 }));
 jest.mock('@/services/locationService', () => ({
   getUserLocation: jest.fn(),
-  hasLocationChanged: jest.fn(),
+  differsFromSavedLocation: jest.fn(),
 }));
 jest.mock('@/services/prayersService', () => ({
   getYearlyPrayerTimes: jest.fn(),
+  getCountryForTimeZone: jest.fn(() => ''),
 }));
 jest.mock('@/components/ModalSheet', () => {
   const React = require('react');
@@ -77,6 +78,8 @@ const mockTr = {
     loading: 'Loading...',
     localeDate: 'en-US',
     prayersError: 'Prayer times could not be loaded',
+    prayersDownloadError: 'Times not downloaded',
+    prayersDownloadOffline: 'No internet, times not downloaded',
     locationUnknown: 'No location',
   },
   buttons: { cancel: 'Cancel', today: 'Today', retry: 'Retry' },
@@ -275,6 +278,23 @@ describe('PrayerTimingsScreen — no prayer times', () => {
     fireEvent.press(screen.getByText('Retry'));
     expect(getYearlyPrayerTimes).toHaveBeenCalledTimes(2);
     await act(async () => { failDownload(); });
+  });
+});
+
+describe('PrayerTimingsScreen — January with last year\'s times', () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ advanceTimers: true });
+    jest.setSystemTime(new Date('2027-01-10T12:00:00'));
+    usePrayersStore.setState({ yearlyPrayerTimes: { '2026-01-10': mockPrayerTimes } as any, prayersError: null } as any);
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it('says why the day has no times', async () => {
+    render(<PrayerTimingsScreen />);
+
+    await waitFor(() => expect(screen.getByText('Times not downloaded')).toBeTruthy());
+    act(() => useDeviceSettingsStore.setState({ internetConnection: false } as any));
+    expect(screen.getByText('No internet, times not downloaded')).toBeTruthy();
   });
 });
 

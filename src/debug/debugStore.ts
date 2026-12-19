@@ -9,6 +9,17 @@ import { createJSONStorage, persist } from "zustand/middleware";
 // ------------------------------------------------------------
 
 export type StoreUpdatePreview = "idle" | "upToDate" | "error";
+// One spot on Home/Settings, so one at a time. "month" is Settings only
+export type OutdatedPreview = "outdated" | "month";
+// Why Home has no prayer times: the same keys as prayersError
+export type NoTimesPreview = "locationSet" | "prayersDownloadOffline" | "locationError" | "prayersError" | "prayersLoadError";
+// Errors and warnings of the other screens, one at a time
+export type ErrorPreview =
+  | "noCompass" | "noQiblaLocation" | "holdFlat" | "calibrate" | "electronics"  // Qibla
+  | "settingsNotRead" | "updateFailed" | "updateOffline"                         // Settings
+  | "noSurahs" | "noTranslation" | "audioFailed"                                 // Quran
+  | "noHolidayDates"                                                             // Islamic Holidays
+  | "onboardingLocation";                                                        // Onboarding
 export type SupporterPreview = "idle" | "canBuy" | "pending" | "unreachable" | "giftPending" | "supporter";
 
 interface DebugState {
@@ -17,9 +28,11 @@ interface DebugState {
   forceRamadanDay: number;  // 0 = off, else the previewed day
   forceFriday: boolean;
   forceQuranPlaying: boolean;
-  forcePrayersOutdated: boolean;
+  forceOutdated: OutdatedPreview | null;
   forceLocationChange: boolean;
-  forceNoPrayerTimes: boolean;
+  forceNoPlaceName: boolean;
+  forceNoPrayerTimes: NoTimesPreview | null;
+  forceError: ErrorPreview | null;
   forceStoreUpdateOnLaunch: boolean;
   adsEnabled: boolean;
   storeUpdatePreview: StoreUpdatePreview;
@@ -31,9 +44,11 @@ interface DebugState {
   toggleRamadanDay: (day: number) => void;
   toggleFriday: () => void;
   toggleQuranPlaying: () => void;
-  togglePrayersOutdated: () => void;
+  toggleOutdated: (value: OutdatedPreview) => void;
   toggleLocationChange: () => void;
-  toggleNoPrayerTimes: () => void;
+  toggleNoPlaceName: () => void;
+  toggleNoPrayerTimes: (value: NoTimesPreview) => void;
+  toggleError: (value: ErrorPreview) => void;
   toggleStoreUpdateOnLaunch: () => void;
   toggleAds: () => void;
   toggleDebugMode: () => void;
@@ -51,9 +66,11 @@ export const useDebugStore = create<DebugState>()(
       forceRamadanDay: 0,
       forceFriday: false,
       forceQuranPlaying: false,
-      forcePrayersOutdated: false,
+      forceOutdated: null,
       forceLocationChange: false,
-      forceNoPrayerTimes: false,
+      forceNoPlaceName: false,
+      forceNoPrayerTimes: null,
+      forceError: null,
       forceStoreUpdateOnLaunch: false,
       adsEnabled: true,
       storeUpdatePreview: "idle",
@@ -68,9 +85,12 @@ export const useDebugStore = create<DebugState>()(
       toggleRamadanDay: (day) => set((s) => ({ forceRamadanDay: s.forceRamadanDay === day ? 0 : day })),
       toggleFriday: () => set((s) => ({ forceFriday: !s.forceFriday })),
       toggleQuranPlaying: () => set((s) => ({ forceQuranPlaying: !s.forceQuranPlaying })),
-      togglePrayersOutdated: () => set((s) => ({ forcePrayersOutdated: !s.forcePrayersOutdated })),
+      // Same message again turns it off; another one replaces it
+      toggleOutdated: (value) => set((s) => ({ forceOutdated: s.forceOutdated === value ? null : value })),
       toggleLocationChange: () => set((s) => ({ forceLocationChange: !s.forceLocationChange })),
-      toggleNoPrayerTimes: () => set((s) => ({ forceNoPrayerTimes: !s.forceNoPrayerTimes })),
+      toggleNoPlaceName: () => set((s) => ({ forceNoPlaceName: !s.forceNoPlaceName })),
+      toggleNoPrayerTimes: (value) => set((s) => ({ forceNoPrayerTimes: s.forceNoPrayerTimes === value ? null : value })),
+      toggleError: (value) => set((s) => ({ forceError: s.forceError === value ? null : value })),
       toggleStoreUpdateOnLaunch: () => set((s) => ({ forceStoreUpdateOnLaunch: !s.forceStoreUpdateOnLaunch })),
       toggleAds: () => set((s) => ({ adsEnabled: !s.adsEnabled })),
       toggleDebugMode: () => set((s) => ({ debugModeEnabled: !s.debugModeEnabled })),

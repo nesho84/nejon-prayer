@@ -274,9 +274,9 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     footerText: "Datumi se računaju prema hidžretskom kalendaru i mogu varirati za jedan dan ovisno o posmatranju Mjeseca.",
     noDatesText: "Islamski praznici nisu preuzeti. Molimo provjerite internet vezu.",
     settingsTitle: "Postavke islamskih praznika",
-    settingsSubtitle: "Prilagodi datume svojoj zemlji",
+    settingsSubtitle: "Prilagodite datume svojoj zemlji",
     settingsDates: "Ramazan i Bajram",
-    settingsNote: "Ako Ramazan kod tebe počinje ranije ili kasnije, promijeni to ovdje. S njim se pomjeraju i Lejletul-Kadr, Bajram i podsjetnici.",
+    settingsNote: "Ako Ramazan kod vas počinje ranije ili kasnije, promijenite to ovdje. S njim se pomjeraju i Lejletul-Kadr, Bajram i podsjetnici.",
     holidays: {
       hijri_new_year: {
         name: "Islamska Nova godina",
@@ -336,9 +336,9 @@ export const HOLIDAYS_TR: Record<Language, HolidaysTranslations> = {
     footerText: "Датумите се пресметуваат врз основа на хиџретскиот календар и може да варираат за еден ден во зависност од набљудувањето на Месечината.",
     noDatesText: "Исламските празници не се преземени. Проверете ја вашата интернет врска.",
     settingsTitle: "Поставки за исламски празници",
-    settingsSubtitle: "Прилагоди ги датумите според твојата земја",
+    settingsSubtitle: "Прилагодете ги датумите според вашата земја",
     settingsDates: "Рамазан и Бајрам",
-    settingsNote: "Ако Рамазан кај тебе почнува порано или подоцна, промени го тука. Со него се поместуваат и Ноќта на Кадр, Бајрам и потсетниците.",
+    settingsNote: "Ако Рамазан кај вас почнува порано или подоцна, променете го тука. Со него се поместуваат и Ноќта на Кадр, Бајрам и потсетниците.",
     holidays: {
       hijri_new_year: {
         name: "Исламска Нова година",
