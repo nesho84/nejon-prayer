@@ -300,7 +300,7 @@ export default function RamadanScreen() {
                     </View>
                     <View style={[styles.sectionDivider, { backgroundColor: theme.divider2 }]} />
 
-                    {/* Same layout as the fasts, plus the tips' actions and dividers */}
+                    {/* Text with its actions, dividers between the items */}
                     {DUAS.map((dua, index) => {
                         // Arabic has no meaning
                         const shareBody = dua.meaning ? `${dua.text}\n\n${dua.meaning}` : dua.text;
@@ -388,7 +388,6 @@ const styles = StyleSheet.create({
         fontSize: 18,
         fontWeight: "600",
     },
-    // Light like the Home countdown digits
     countdownValue: {
         fontSize: 48,
         fontWeight: "400",

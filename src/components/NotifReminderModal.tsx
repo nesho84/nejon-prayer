@@ -64,7 +64,7 @@ export function showNotifReminderModal() {
           </View>
         </View>
 
-        {/* Buttons — outside bannerContainer, so the bottom space matches the other modals */}
+        {/* Buttons */}
         <View style={styles.buttons}>
           <TouchableOpacity
             style={[styles.button, { backgroundColor: theme.islamicGreen + "20", borderWidth: 1, borderColor: theme.islamicGreen + "40" }]}

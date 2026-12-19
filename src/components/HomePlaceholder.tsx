@@ -18,7 +18,7 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle } from "react-native-svg";
 
-// Same ring as the HomeScreen countdown
+// Countdown ring
 const RING_SIZE = 155;
 const RING_STROKE = 6;
 // Placeholder for every missing time (ring + rows)
@@ -154,7 +154,7 @@ export default function HomePlaceholder() {
 }
 
 const styles = StyleSheet.create({
-    // Ring (layout copied from PrayerCountdownCard)
+    // Countdown ring
     ringRow: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
         opacity: 0.4,
     },
 
-    // Prayers card (header copied from the HomeScreen)
+    // Prayers card
     prayersListContainer: {
         overflow: 'hidden',
     },
@@ -253,7 +253,6 @@ const styles = StyleSheet.create({
         includeFontPadding: false,
         opacity: 0.4,
     },
-    // Same as the PrayersList container
     prayersList: {
         paddingTop: 10,
         paddingBottom: 15,

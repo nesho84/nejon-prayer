@@ -238,7 +238,7 @@ export default function AboutScreen() {
 
 const styles = StyleSheet.create({
     // Native Header
-    // Keeps the icon where the old 4px padding put it
+    // Lines the icon up with the screen edge
     infoIcon: {
         marginRight: -4,
     },

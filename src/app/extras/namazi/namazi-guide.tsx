@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
         textTransform: "uppercase",
     },
     surahsChevron: {
-        marginVertical: -1, // icon is taller than the name; keep the old row height
+        marginVertical: -1, // the icon is taller than the name: keeps the row height
     },
     surahsPanel: {
         padding: 12,

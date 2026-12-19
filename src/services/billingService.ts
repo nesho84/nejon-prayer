@@ -21,7 +21,7 @@ import {
 } from "expo-iap";
 
 // Google Play Billing for any one-time product — the only file that imports expo-iap.
-// Never throws — returns results or { error } like feedbackService.
+// Never throws: returns results or { error }.
 
 // Play Billing runs inside the Play Store app. If it doesn't answer by then, treat Play as
 // unavailable instead of waiting — the ads gate waits on the first entitlement check.

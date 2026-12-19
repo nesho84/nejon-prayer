@@ -40,7 +40,7 @@ export default function SupporterBanner({ variant, onOpen, style }: Props) {
   const forceBanner = useDebugStore((state) => state.forceSupporterBanner);
   const supporterPreview = useDebugStore((state) => state.supporterPreview);
 
-  // Same side insets as the ad banner
+  // Side insets
   const insets = useSafeAreaInsets();
 
   if (Platform.OS !== "android") {
@@ -61,7 +61,7 @@ export default function SupporterBanner({ variant, onOpen, style }: Props) {
       return null;
     }
 
-    // The X also ends a debug preview, so it closes like the real banner
+    // The X also ends a debug preview
     const closeBanner = () => {
       useSupporterStore.getState().hideBanner();
       if (forceBanner) {

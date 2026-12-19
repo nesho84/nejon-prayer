@@ -88,7 +88,7 @@ function FeedbackForm({ startAtThanks }: { startAtThanks: boolean }) {
 
   const questionIndex = FEEDBACK_QUESTIONS.findIndex((q) => q.id === step);
   const isLastQuestion = questionIndex === FEEDBACK_QUESTIONS.length - 1;
-  // Arabic reads right-to-left — align the text, the layout stays as in the rest of the app
+  // Arabic reads right to left: only the text is aligned, not the layout
   const textDirection = language === "ar" ? styles.textRtl : styles.textLtr;
 
   const errorMessages: Record<FeedbackError, string> = {
@@ -166,7 +166,7 @@ function FeedbackForm({ startAtThanks }: { startAtThanks: boolean }) {
   };
 
   // ------------------------------------------------------------
-  // Intro step — same layout as the "Store Review" modal
+  // Intro step
   // ------------------------------------------------------------
   if (step === "intro") {
     return (
@@ -292,7 +292,7 @@ function FeedbackForm({ startAtThanks }: { startAtThanks: boolean }) {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      {/* Close — top right, like the fullscreen modal's own close icon */}
+      {/* Close button, top right */}
       <View style={styles.topRow}>
         <TouchableOpacity
           style={[styles.closeButton, { backgroundColor: theme.card }]}
@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 
-  // Intro, thank-you and error (same as the "Store Review" modal)
+  // Intro, thank-you and error
   content: {
     flex: 1,
     alignItems: "center",
@@ -444,7 +444,7 @@ const styles = StyleSheet.create({
   heroIcon: {
     marginBottom: 8,
   },
-  // Thank-you: green check (as on the supporter card) in an outlined ring
+  // Thank-you: green check in a ring
   thanksCircle: {
     width: 104,
     height: 104,

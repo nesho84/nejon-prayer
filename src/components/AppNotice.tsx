@@ -45,7 +45,7 @@ export default function AppNotice({ type = "warning", icon, text, buttonText, bu
     return (
         <View style={[boxStyle, styles.withButton]}>
             <View style={styles.textRow}>
-                {/* Same icon box and text as the tappable notice */}
+                {/* Icon box and text */}
                 <View style={[styles.iconSquare, { backgroundColor: tintBg, borderColor: theme.divider2 }]}>
                     {icon ?? <Ionicons name="alert-circle-outline" size={22} color={tint} />}
                 </View>
