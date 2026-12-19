@@ -3,11 +3,12 @@ import { ActivityIndicator, StyleSheet, Text, View, ViewStyle } from "react-nati
 
 interface Props {
     text?: string;
+    textColor?: string; // e.g. a soft warning
     inline?: boolean;
     style?: ViewStyle | ViewStyle[];
 }
 
-export default function AppLoading({ text = "Loading...", inline = false, style }: Props) {
+export default function AppLoading({ text = "Loading...", textColor, inline = false, style }: Props) {
     // Stores
     const theme = useThemeStore((state) => state.theme);
     const isReady = useThemeStore((state) => state.isReady);
@@ -21,7 +22,7 @@ export default function AppLoading({ text = "Loading...", inline = false, style 
     return (
         <View style={[...containerStyle, style]} pointerEvents="auto">
             <ActivityIndicator size="large" color={theme.accent} />
-            <Text style={[styles.loadingText, { color: theme.text2, opacity: 0.8 }]}>
+            <Text style={[styles.loadingText, { color: textColor ?? theme.text2, opacity: 0.8 }]}>
                 {text}
             </Text>
         </View>

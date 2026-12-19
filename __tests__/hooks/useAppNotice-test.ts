@@ -22,7 +22,7 @@ describe('useAppNotice', () => {
     usePrayersStore.setState({ prayersError: 'prayersError', prayersOutdated: true, showOutdatedWarning: true });
     useLocationStore.setState({ locationChanged: true, timeZone: { offline: true } as any });
     const { result } = renderHook(() => useAppNotice());
-    expect(result.current).toBe('prayersError');
+    expect(result.current).toBe('noTimes');
 
     act(() => usePrayersStore.setState({ prayersError: null }));
     expect(result.current).toBe('moved');

@@ -13,10 +13,16 @@ const EXPECTED_LOCATION_ERROR = /location is unavailable|unsatisfied device sett
 // A working lookup answers in under a second; one that runs out counts as offline and is repaired later
 const GEOCODE_TIMEOUT_MS = 10 * 1000;
 
+// Wait for a first position. Offline the GPS finds the satellites without help, which takes longer
+const FIX_TIMEOUT_MS = 30 * 1000;
+const OFFLINE_FIX_TIMEOUT_MS = 2 * 60 * 1000; // the locatingOffline text says 2 minutes
+
 // ------------------------------------------------------------
-// Get user's current location with address and timezone information
+// Get user's current location with address and timezone information.
+// alerts false: the caller shows the failure notice itself (onboarding).
+// The permission alerts always show: they open the settings
 // ------------------------------------------------------------
-export async function getUserLocation(tr: Translations | null): Promise<LocationData | null> {
+export async function getUserLocation(tr: Translations | null, alerts = true): Promise<LocationData | null> {
     try {
         // Request location permission first
         const { status, canAskAgain } = await Location.requestForegroundPermissionsAsync();
@@ -46,39 +52,25 @@ export async function getUserLocation(tr: Translations | null): Promise<Location
             return null;
         }
 
-        // Check internet connectivity first
+        // Offline the fix is slower: the screen shows the locatingOffline text meanwhile
         const { isConnected } = await NetInfo.fetch();
-
-        // GPS without Internet access
-        if (!isConnected) {
-            Alert.alert(
-                tr?.labels.gpsOfflineWarningTitle ?? "No Internet Connection",
-                tr?.labels.gpsOfflineWarningMessage ?? "Without internet, GPS is slower and only works outdoors. If it fails, try again.\n\nFor faster results, connect to internet first.",
-            );
-        }
-
-        // Adjust accuracy based on connectivity. There is no timeout option: without a fix Android gives up after ~30 s
-        const locationOptions = isConnected
-            ? { accuracy: Location.Accuracy.Highest }
-            : { accuracy: Location.Accuracy.Balanced }; // Use Balanced offline
 
         // Get current position
         let loc;
         try {
-            loc = await Location.getCurrentPositionAsync(locationOptions);
+            loc = await getFirstFix(isConnected ? FIX_TIMEOUT_MS : OFFLINE_FIX_TIMEOUT_MS);
         } catch (err) {
             // "No thanks" in Android's turn-on-location dialog: the user decided, so no second dialog and no error
             if (String(err).includes('unsatisfied device settings')) {
                 return null;
             }
-            // No second try: it would wait the same ~30 s for a fix that is not there
             throw err;
         }
 
         if (!loc?.coords) {
-            const title = tr?.labels.error ?? "Error";
-            const message = tr?.labels.locationError ?? "Failed to get location.";
-            Alert.alert(title, message);
+            if (alerts) {
+                Alert.alert(tr?.labels.error ?? "Error", tr?.labels.locationError ?? "Failed to get location.");
+            }
             return null;
         }
 
@@ -95,17 +87,38 @@ export async function getUserLocation(tr: Translations | null): Promise<Location
         if (!EXPECTED_LOCATION_ERROR.test(String(err))) {
             Sentry.captureException(err);
         }
-        const title = tr?.labels.error ?? "Error";
-        const message = tr?.labels.locationError ?? "Failed to get location.";
-        Alert.alert(title, message);
+        if (alerts) {
+            Alert.alert(tr?.labels.error ?? "Error", tr?.labels.locationError ?? "Failed to get location.");
+        }
         return null;
     }
 }
 
 // ------------------------------------------------------------
-// Detects if user's location, address, or timezone has changed
+// First position from a watch, or null after timeoutMs. Highest also offline: Balanced is served
+// from Wi-Fi and cell towers, which need internet, so the GPS never started.
+// getCurrentPositionAsync can't wait longer: Android gives up after ~30 s
 // ------------------------------------------------------------
-export const hasLocationChanged = (
+async function getFirstFix(timeoutMs: number): Promise<Location.LocationObject | null> {
+    let resolveFix!: (loc: Location.LocationObject | null) => void;
+    const fix = new Promise<Location.LocationObject | null>((resolve) => {
+        resolveFix = resolve;
+    });
+    // Resolves after Android's turn-on-location dialog, so the wait starts once location is on
+    const subscription = await Location.watchPositionAsync({ accuracy: Location.Accuracy.Highest }, resolveFix);
+    const timeout = setTimeout(() => resolveFix(null), timeoutMs);
+    try {
+        return await fix;
+    } finally {
+        clearTimeout(timeout);
+        subscription.remove();
+    }
+}
+
+// ------------------------------------------------------------
+// True when a new position (5 m), address or timezone differs from the saved data
+// ------------------------------------------------------------
+export const differsFromSavedLocation = (
     storedSettings: Partial<LocationData> | null | undefined,
     newData: LocationData
 ): boolean => {

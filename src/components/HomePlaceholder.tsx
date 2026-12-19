@@ -5,19 +5,16 @@ import PrayerProgressCard from "@/components/PrayerProgressCard";
 import PrayerRow from "@/components/PrayerRow";
 import QuotesCarouselCard from "@/components/QuotesCarouselCard";
 import QuranPlaying from "@/components/QuranPlaying";
-import WarningNotice from "@/components/WarningNotice";
+import AppNotice from "@/components/AppNotice";
 import { globalStyles } from "@/constants/styles";
-import { useDeviceSettingsStore } from "@/store/deviceSettingsStore";
+import { useDebugStore } from "@/debug/debugStore";
 import { useLanguageStore } from "@/store/languageStore";
-import { useLocationStore } from "@/store/locationStore";
 import { usePrayersStore } from "@/store/prayersStore";
 import { useThemeStore } from "@/store/themeStore";
 import { ALL_PRAYERS, MAIN_PRAYERS } from "@/types/prayer.types";
-import { formatDateKeyLong, toDateKey } from "@/utils/datetime";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
-import { router } from "expo-router";
-import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle } from "react-native-svg";
 
@@ -33,22 +30,19 @@ export default function HomePlaceholder() {
     // Stores
     const theme = useThemeStore((state) => state.theme);
     const tr = useLanguageStore((state) => state.tr);
-    const internetConnection = useDeviceSettingsStore((state) => state.internetConnection);
-    const location = useLocationStore((state) => state.location);
-    const fullAddress = useLocationStore((state) => state.fullAddress);
-    const timeZone = useLocationStore((state) => state.timeZone);
-    const prayersError = usePrayersStore((state) => state.prayersError);
+    const storedError = usePrayersStore((state) => state.prayersError);
+
+    // DEBUG: force-show one of the reasons (Debug Panel toggles)
+    const forceNoPrayerTimes = useDebugStore((state) => state.forceNoPrayerTimes);
+    const prayersError = forceNoPrayerTimes ?? storedError ?? "prayersLoadError";
+
+    // Red notice: really failed. No internet and no location stay gold
+    const loadFailed = prayersError === "prayersError" || prayersError === "prayersLoadError" || prayersError === "locationError";
 
     // Safe area insets
     const insets = useSafeAreaInsets();
     const topInset = insets.top + 4;
     const bottomInset = insets.bottom + 12;
-
-    // Both available but still no data → show the real error
-    const noticeText = location && internetConnection ? (prayersError || tr.labels.prayersError) : tr.labels.turnOnLocationInternet;
-
-    // Today (e.g. "Friday, 13 November 2026") — same format as the HomeScreen header
-    const formattedDate = formatDateKeyLong(toDateKey(), tr.labels.localeDate);
 
     const handleRetry = () => usePrayersStore.getState().retryPrayerTimes();
 
@@ -110,53 +104,26 @@ export default function HomePlaceholder() {
 
                 {/* 5. Prayers card */}
                 <AppCard style={styles.prayersListContainer}>
-                    {/* Date header — same as the HomeScreen (the modal handles missing data) */}
-                    <TouchableOpacity
-                        style={[styles.prayersListHeader, { backgroundColor: theme.card }]}
-                        delayPressIn={0}
-                        delayPressOut={0}
-                        activeOpacity={0.3}
-                        onPress={() => router.navigate('/(sheets)/prayerTimings')}
-                    >
-                        {/* Left: Calendar icon */}
-                        <View style={styles.calendarLeftIcon}>
-                            <Ionicons name="calendar-outline" size={22} color={theme.text} style={{ opacity: 0.6 }} />
+                    {/* Empty date header */}
+                    <View style={[styles.prayersListHeader, { backgroundColor: theme.card }]}>
+                        <View style={styles.headerSideIcon}>
+                            <Ionicons name="calendar-outline" size={22} color={theme.text} style={styles.headerIconOpacity} />
                         </View>
-                        {/* Center: Date & Location/Timezone */}
-                        <View style={styles.dateLocationRow}>
-                            <Text style={[styles.dateInfoText, { color: theme.text2, opacity: 0.88 }]} numberOfLines={1} adjustsFontSizeToFit>
-                                {formattedDate}
-                            </Text>
-                            <View style={styles.locationInfoRow}>
-                                <Ionicons name="navigate-circle-outline" size={14} color={theme.accent} style={{ marginLeft: -4, marginTop: 0.8 }} />
-                                <Text style={[styles.locationInfoText, { color: theme.text2 }]} numberOfLines={1} ellipsizeMode="tail">
-                                    {timeZone?.location || fullAddress || tr.labels.locationUnknown}
-                                </Text>
-                            </View>
+                        <View style={styles.dateLocationColumn}>
+                            <Text style={[styles.dateInfoText, { color: theme.text2 }]}>—, —</Text>
+                            <Text style={[styles.locationInfoText, { color: theme.text2 }]}>—</Text>
                         </View>
-                        {/* Right: Chevron icon */}
-                        <View style={styles.chevronRightIcon}>
-                            <Ionicons name="chevron-forward" size={22} color={theme.text} style={{ opacity: 0.5 }} />
+                        <View style={styles.headerSideIcon}>
+                            <Ionicons name="chevron-forward" size={22} color={theme.text} style={styles.headerIconOpacity} />
                         </View>
-                    </TouchableOpacity>
+                    </View>
 
-                    {/* Status notice — what's missing + retry */}
-                    <WarningNotice
-                        text={noticeText}
-                        chips={[
-                            {
-                                icon: location ? "map-marker-outline" : "map-marker-off-outline",
-                                label: location ? tr.labels.chipLocationOn : tr.labels.chipLocationOff,
-                                ok: !!location,
-                            },
-                            {
-                                icon: internetConnection ? "wifi" : "wifi-off",
-                                label: internetConnection ? tr.labels.chipOnline : tr.labels.chipOffline,
-                                ok: internetConnection,
-                            },
-                        ]}
+                    {/* Why there are no times, with Retry */}
+                    <AppNotice
+                        type={loadFailed ? "error" : "warning"}
+                        text={tr.labels[prayersError]}
                         buttonText={tr.buttons.retry}
-                        buttonIcon={<Ionicons name="refresh" size={18} color={theme.accent} />}
+                        buttonIcon={<Ionicons name="refresh" size={18} color={loadFailed ? theme.danger : theme.accent} />}
                         onPress={handleRetry}
                     />
 
@@ -177,9 +144,9 @@ export default function HomePlaceholder() {
                     </View>
                 </AppCard>
 
-                {/* 6. My Progress — Week/Month work, day cells don't open the modal */}
+                {/* 6. Empty My Progress */}
                 <AppCard>
-                    <PrayerProgressCard daysDisabled />
+                    <PrayerProgressCard empty />
                 </AppCard>
             </ScrollView>
         </AppLayout>
@@ -258,13 +225,16 @@ const styles = StyleSheet.create({
         shadowRadius: 2,
         elevation: 2,
     },
-    calendarLeftIcon: {
+    headerSideIcon: {
         width: 32,
         height: 32,
         alignItems: 'center',
         justifyContent: 'center',
     },
-    dateLocationRow: {
+    headerIconOpacity: {
+        opacity: 0.35,
+    },
+    dateLocationColumn: {
         flex: 1,
         alignItems: 'center',
         justifyContent: 'center',
@@ -275,24 +245,13 @@ const styles = StyleSheet.create({
         letterSpacing: 0.3,
         marginBottom: 7,
         includeFontPadding: false,
-    },
-    locationInfoRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        maxWidth: '100%',
-        opacity: 0.6,
-        gap: 5,
+        opacity: 0.5,
     },
     locationInfoText: {
         fontSize: 13,
         letterSpacing: 0.3,
         includeFontPadding: false,
-    },
-    chevronRightIcon: {
-        width: 32,
-        height: 32,
-        alignItems: 'center',
-        justifyContent: 'center',
+        opacity: 0.4,
     },
     // Same as the PrayersList container
     prayersList: {

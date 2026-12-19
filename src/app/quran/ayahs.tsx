@@ -2,10 +2,11 @@ import AppLayout from '@/components/AppLayout';
 import AppLoading from '@/components/AppLoading';
 import QuranAyahRow from '@/components/QuranAyahRow';
 import { showStoreReviewModal } from '@/components/StoreReviewModal';
-import WarningNotice from '@/components/WarningNotice';
+import AppNotice from '@/components/AppNotice';
 import { APPLE_STORE_URL, GOOGLE_PLAY_URL } from '@/constants/links';
 import { globalStyles, HIT_SLOP_8, LINE_1PX } from '@/constants/styles';
 import { canShowStoreReview } from '@/hooks/useAutoModalsSync';
+import { useDebugStore } from '@/debug/debugStore';
 import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
 import { useLanguageStore } from '@/store/languageStore';
 import { useModalStore } from '@/store/modalStore';
@@ -59,6 +60,9 @@ export default function AyahsScreen() {
   const toggleAyahFavorite = useQuranStore((state) => state.toggleAyahFavorite);
   const isAyahFavorite = useQuranStore((state) => state.isAyahFavorite);
 
+  // DEBUG: force-show the translation notice (Debug Panel toggle)
+  const forceNoTranslation = useDebugStore((state) => state.forceError === "noTranslation");
+
   // Local state / refs
   const [selectedAyah, setSelectedAyah] = useState<number | null>(() => {
     if (mode === "reading") {
@@ -72,6 +76,8 @@ export default function AyahsScreen() {
   const hasScrolledRef = useRef(false);
   // Counts the Khatam once, however often its button is tapped
   const [khatamCompleted, setKhatamCompleted] = useState(false);
+  // Retry keeps the page: the notice button shows the spinner, not the full-screen loading
+  const [retrying, setRetrying] = useState(false);
   const userInteractedRef = useRef(false);
 
   // Safe area insets
@@ -100,6 +106,29 @@ export default function AyahsScreen() {
     fetchAyahs(surahIdNum);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isQuranReady, language, selectedEditions]);
+
+  // ------------------------------------------------------------
+  // Retry the translation download
+  // ------------------------------------------------------------
+  const handleRetry = async () => {
+    setRetrying(true);
+    try {
+      await fetchAyahs(surahIdNum);
+    } catch (err) {
+      console.error("Ayahs retry failed:", err);
+    } finally {
+      setRetrying(false);
+    }
+  };
+
+  // Internet back while the translation notice shows: retry by itself, like Holidays.
+  // After the fetch effect above, which already cleared the error on a fresh open
+  useEffect(() => {
+    if (!isQuranReady || !internetConnection || !useQuranStore.getState().ayahsError) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    handleRetry();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [internetConnection]);
 
   // ------------------------------------------------------------
   // Scroll to the last-read ayah
@@ -330,7 +359,7 @@ export default function AyahsScreen() {
   }, [surahIdNum, mode, theme, tr, getSurahById, setLastKhatam, completeKhatam, handleShare, khatamCompleted]);
 
   // Loading state
-  if (isLoadingAyahs) {
+  if (isLoadingAyahs && !retrying) {
     return <AppLoading text={tr.labels.loading} />;
   }
 
@@ -361,20 +390,15 @@ export default function AyahsScreen() {
 
       {/* Translation failed (offline): the Arabic text is local, so only this notice is shown.
           Above the list, so scrolling to the last-read ayah can't hide it */}
-      {!!ayahsError && (
+      {(!!ayahsError || retrying || forceNoTranslation) && (
         <View style={styles.translationNotice}>
-          <WarningNotice
+          <AppNotice
+            type={internetConnection ? "error" : "warning"}
             text={tr.labels.quranAyahsError}
-            chips={[
-              {
-                icon: internetConnection ? "wifi" : "wifi-off",
-                label: internetConnection ? tr.labels.chipOnline : tr.labels.chipOffline,
-                ok: internetConnection,
-              },
-            ]}
             buttonText={tr.buttons.retry}
-            buttonIcon={<Ionicons name="refresh" size={18} color={theme.accent} />}
-            onPress={() => fetchAyahs(surahIdNum)}
+            buttonIcon={<Ionicons name="refresh" size={18} color={internetConnection ? theme.danger : theme.accent} />}
+            loading={retrying}
+            onPress={handleRetry}
           />
         </View>
       )}

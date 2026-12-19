@@ -1,5 +1,5 @@
 import AppError from "@/components/AppError";
-import { LINE_1PX } from "@/constants/styles";
+import StatusBadge from "@/components/StatusBadge";
 import { useDebugStore } from "@/debug/debugStore";
 import { watchMagneticDeclination } from "@/services/locationService";
 import { useLanguageStore } from "@/store/languageStore";
@@ -416,23 +416,23 @@ export default function QiblaCompass({
                 </View>
 
                 {/* Instruction for alignment */}
-                <View style={styles.alignBadgeContainer}>
-                    {isAligned ? (
-                        <View style={[styles.alignBadge, { backgroundColor: color + '22', borderColor: color }]}>
-                            <Ionicons name="checkmark-circle" size={18} color={color} />
-                            <Text style={[styles.alignBadgeText, { color }]}>
-                                {tr.labels.compasAligned}
-                            </Text>
-                        </View>
-                    ) : (
-                        <View style={[styles.alignBadge, { borderColor }]}>
-                            <Ionicons name="arrow-forward" size={18} color={theme.red} />
-                            <Text style={[styles.instructionText, { color: textColor }]}>
-                                {tr.labels.compasNotAligned}
-                            </Text>
-                        </View>
-                    )}
-                </View>
+                {isAligned ? (
+                    <StatusBadge
+                        text={tr.labels.compasAligned}
+                        icon={<Ionicons name="checkmark-circle" size={18} color={color} />}
+                        color={color}
+                        style={[styles.alignBadge, { backgroundColor: color + '22' }]}
+                        textStyle={styles.alignBadgeText}
+                    />
+                ) : (
+                    <StatusBadge
+                        text={tr.labels.compasNotAligned}
+                        icon={<Ionicons name="arrow-forward" size={18} color={theme.red} />}
+                        color={textColor}
+                        style={[styles.alignBadge, { borderColor }]}
+                        textStyle={styles.instructionText}
+                    />
+                )}
             </View>
 
         </View>
@@ -604,23 +604,10 @@ const styles = StyleSheet.create({
     },
     instructionText: {
         fontSize: 14,
-        textAlign: 'center',
         opacity: 0.7,
-        maxWidth: 280,
-    },
-    alignBadgeContainer: {
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: 10,
     },
     alignBadge: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        paddingVertical: 6,
-        paddingHorizontal: 10,
-        borderRadius: 20,
-        borderWidth: LINE_1PX,
+        marginTop: 10,
     },
     alignBadgeText: {
         fontSize: 14,

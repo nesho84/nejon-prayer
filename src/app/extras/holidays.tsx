@@ -1,10 +1,11 @@
 import AppCard from "@/components/AppCard";
 import AppLayout from "@/components/AppLayout";
 import HolidaysCard from "@/components/HolidaysCard";
-import WarningNotice from "@/components/WarningNotice";
+import AppNotice from "@/components/AppNotice";
 import { globalStyles, HIT_SLOP_8 } from "@/constants/styles";
 import { HOLIDAYS_TR } from "@/constants/translations/holidays.tr";
 import { getRamadanStatus } from "@/services/holidaysService";
+import { useDebugStore } from "@/debug/debugStore";
 import { useDeviceSettingsStore } from "@/store/deviceSettingsStore";
 import { useHolidaysStore } from "@/store/holidaysStore";
 import { useLanguageStore } from "@/store/languageStore";
@@ -32,10 +33,14 @@ export default function HolidaysScreen() {
     const theme = useThemeStore((state) => state.theme);
     const language = useLanguageStore((state) => state.language);
     const tr = useLanguageStore((state) => state.tr);
-    const yearlyHolidays = useHolidaysStore((state) => state.yearlyHolidays);
+    const savedHolidays = useHolidaysStore((state) => state.yearlyHolidays);
     const isLoading = useHolidaysStore((state) => state.isLoading);
     const internetConnection = useDeviceSettingsStore((state) => state.internetConnection);
     const holidaysTr = HOLIDAYS_TR[language] ?? HOLIDAYS_TR.en;
+
+    // DEBUG: show the screen without its dates (Debug Panel toggle)
+    const forceNoDates = useDebugStore((state) => state.forceError === "noHolidayDates");
+    const yearlyHolidays = forceNoDates ? null : savedHolidays;
 
     // Settings icon only with dates to change
     const ramadan = yearlyHolidays ? getRamadanStatus(yearlyHolidays, toDateKey()) : null;
@@ -202,17 +207,12 @@ export default function HolidaysScreen() {
                         renderItem={renderItem}
                         ListEmptyComponent={
                             // Dates not downloaded
-                            <WarningNotice
+                            <AppNotice
+                                type={internetConnection ? "error" : "warning"}
                                 text={holidaysTr.noDatesText}
-                                chips={[
-                                    {
-                                        icon: internetConnection ? "wifi" : "wifi-off",
-                                        label: internetConnection ? tr.labels.chipOnline : tr.labels.chipOffline,
-                                        ok: internetConnection,
-                                    },
-                                ]}
-                                buttonText={isLoading ? tr.labels.loading : tr.buttons.retry}
-                                buttonIcon={<Ionicons name="refresh" size={18} color={theme.accent} />}
+                                buttonText={tr.buttons.retry}
+                                buttonIcon={<Ionicons name="refresh" size={18} color={internetConnection ? theme.danger : theme.accent} />}
+                                loading={isLoading}
                                 onPress={handleRetry}
                                 style={styles.notice}
                             />

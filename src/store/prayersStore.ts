@@ -1,5 +1,5 @@
-import { getUserLocation, hasLocationChanged } from '@/services/locationService';
-import { getYearlyPrayerTimes } from '@/services/prayersService';
+import { getUserLocation, differsFromSavedLocation } from '@/services/locationService';
+import { getCountryForTimeZone, getYearlyPrayerTimes } from '@/services/prayersService';
 import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
 import { useLanguageStore } from '@/store/languageStore';
 import { useLocationStore } from '@/store/locationStore';
@@ -11,10 +11,14 @@ import * as Sentry from '@sentry/react-native';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+// Why there are no prayer times
+export type PrayersError = "locationSet" | "prayersDownloadOffline" | "locationError" | "prayersError" | "prayersLoadError";
+
 interface PrayersState {
   prayerTimes: PrayerTimes | null;
   prayerTimesDate: string | null;
-  prayersError: string | null;
+  // Key of the text in tr.labels, so it follows the language
+  prayersError: PrayersError | null;
   prayersOutdated: boolean;
   showOutdatedWarning: boolean;    // last fetch over 30 days ago — Settings shows its outdated warning
   lastFetchedDate: string | null;  // display text, en-GB
@@ -26,7 +30,7 @@ interface PrayersState {
   fetchedCountry: string | null;  // country code the saved year was downloaded for (it picks the calculation method)
   fetchedLocation: Cords | null;  // position the saved year was downloaded for
   loadPrayerTimes: (forceDownload?: boolean) => Promise<void>;
-  reloadPrayerTimes: () => Promise<void>;
+  reloadPrayerTimes: () => Promise<boolean>;
   retryPrayerTimes: () => Promise<void>;
 }
 
@@ -55,16 +59,20 @@ export const usePrayersStore = create<PrayersState>()(
 
       // Load prayer times (uses existing location). forceDownload skips this year's saved times
       loadPrayerTimes: async (forceDownload = false) => {
-        set({ prayersError: null, prayersOutdated: false, showOutdatedWarning: false });
         const location = useLocationStore.getState().location;
+        // Retry is still searching for the first place (the internet came or went): it loads the times itself
+        if (!location && get().isLoading) {
+          return;
+        }
+        // The outdated warnings stay until the right times are there: nothing is fixed while it still loads
+        set({ prayersError: null });
 
         try {
           const internetConnection = useDeviceSettingsStore.getState().internetConnection;
-          const tr = useLanguageStore.getState().tr;
 
           // Validate location first
           if (!location) {
-            set({ prayerTimes: null, prayerTimesDate: null, prayersError: tr.labels.locationSet });
+            set({ prayerTimes: null, prayerTimesDate: null, prayersOutdated: false, showOutdatedWarning: false, prayersError: "locationSet" });
             return;
           }
 
@@ -73,8 +81,9 @@ export const usePrayersStore = create<PrayersState>()(
             set({ isLoading: true });
             await useLocationStore.getState().refreshAddress();
           }
-          // Still unknown (lookup failed): keep the saved year's country, not the general method
-          const countryCode = useLocationStore.getState().timeZone?.countryCode || get().fetchedCountry || "";
+          // Lookup failed: the phone's time zone gives the country (works offline), then the saved year's
+          const { timeZone } = useLocationStore.getState();
+          const countryCode = timeZone?.countryCode || getCountryForTimeZone(timeZone?.timezone) || get().fetchedCountry || "";
 
           // Compute today's date key
           const now = new Date();
@@ -82,7 +91,7 @@ export const usePrayersStore = create<PrayersState>()(
           const todayKey = toDateKey(now);
 
           const { yearlyPrayerTimes, fetchedYear, fetchedCountry, fetchedLocation, lastFetchedAt } = get();
-          // False after Update Location offline: the saved year belongs to the old location
+          // False when the download failed during Update Location: the saved year belongs to the old location
           const sameLocation = fetchedLocation?.latitude === location.latitude && fetchedLocation?.longitude === location.longitude;
 
           // Already have data for this year — derive today's times locally
@@ -126,6 +135,7 @@ export const usePrayersStore = create<PrayersState>()(
                 lastFetchedDate: new Date().toLocaleString('en-GB'),
                 lastFetchedAt: Date.now(),
                 prayersOutdated: false,
+                showOutdatedWarning: false,
               });
 
               console.log('🌐 [prayersStore] Yearly prayer times fetched&loaded from API');
@@ -160,13 +170,13 @@ export const usePrayersStore = create<PrayersState>()(
           set({
             prayerTimes: null,
             prayerTimesDate: null,
-            prayersError: !internetConnection ? tr.labels.noInternet : tr.labels.prayersError,
+            prayersError: !internetConnection ? "prayersDownloadOffline" : "prayersError",
           });
 
         } catch (err: unknown) {
           console.warn("⚠️ Failed to load prayer times:", err);
           Sentry.captureException(err);
-          set({ prayersError: err instanceof Error ? err.message : "An unexpected error occurred." });
+          set({ prayersError: "prayersLoadError" });
         } finally {
           // A load dropped for an old location leaves the spinner to the newer load
           if (useLocationStore.getState().location === location) {
@@ -175,7 +185,8 @@ export const usePrayersStore = create<PrayersState>()(
         }
       },
 
-      // Reload prayer times (requests location first, then fetches fresh yearly data)
+      // Reload prayer times (requests location first, then fetches fresh yearly data).
+      // True when the location was read, for the Settings result
       reloadPrayerTimes: async () => {
         set({ isLoading: true });
 
@@ -186,10 +197,10 @@ export const usePrayersStore = create<PrayersState>()(
 
           if (!newLocation) {
             console.log("📍 [prayersStore] Location denied or unavailable, cannot load prayer times");
-            return;
+            return false;
           }
 
-          if (!hasLocationChanged(useLocationStore.getState(), newLocation)) {
+          if (!differsFromSavedLocation(useLocationStore.getState(), newLocation)) {
             console.log('📍 [prayersStore] Location unchanged — skipping save');
           } else {
             useLocationStore.getState().setLocation(
@@ -203,11 +214,13 @@ export const usePrayersStore = create<PrayersState>()(
           useLocationStore.getState().resetLocationCheck();
 
           await get().loadPrayerTimes(true);
+          return true;
 
         } catch (err) {
           console.error('❌ [prayersStore] Location error:', err);
           Sentry.captureException(err);
-          set({ prayersError: tr.labels.locationError });
+          set({ prayersError: "locationError" });
+          return false;
         } finally {
           set({ isLoading: false });
         }
@@ -220,6 +233,11 @@ export const usePrayersStore = create<PrayersState>()(
           await get().loadPrayerTimes();
           return;
         }
+        // No place yet and offline: the times can't download, so no GPS search; the no-place text stays
+        if (!useDeviceSettingsStore.getState().internetConnection) {
+          set({ prayersError: "locationSet" });
+          return;
+        }
         await get().reloadPrayerTimes();
       },
 
@@ -230,6 +248,7 @@ export const usePrayersStore = create<PrayersState>()(
       partialize: (state) => ({
         prayerTimes: state.prayerTimes,
         prayerTimesDate: state.prayerTimesDate,
+        prayersOutdated: state.prayersOutdated,
         lastFetchedDate: state.lastFetchedDate,
         lastFetchedAt: state.lastFetchedAt,
         yearlyPrayerTimes: state.yearlyPrayerTimes,

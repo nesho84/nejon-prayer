@@ -1,3 +1,4 @@
+import { useLocationStore } from '@/store/locationStore';
 import { usePrayersStore } from '@/store/prayersStore';
 import { toDateKey } from '@/utils/datetime';
 import { useEffect, useRef } from 'react';
@@ -27,11 +28,17 @@ export function usePrayerTimesSync() {
     }, 60000); // 60s
 
     // ------------------------------------------------------------
-    // Reload when app comes to foreground on a new day (background case)
+    // Reload when app comes to foreground on a new day (background case),
+    // or while the place is unknown: loadPrayerTimes looks it up again when online
     // ------------------------------------------------------------
     const subscription = AppState.addEventListener('change', (nextAppState) => {
       if (appStateRef.current?.match(/inactive|background/) && nextAppState === 'active') {
-        reloadOnDayChange();
+        if (useLocationStore.getState().timeZone?.offline) {
+          loadedDateRef.current = toDateKey();
+          loadPrayerTimes();
+        } else {
+          reloadOnDayChange();
+        }
       }
 
       appStateRef.current = nextAppState;

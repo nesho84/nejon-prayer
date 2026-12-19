@@ -5,6 +5,7 @@ import AppLoading from "@/components/AppLoading";
 import QuranReadingCard from "@/components/QuranReadingCard";
 import QuranSurahRow from "@/components/QuranSurahRow";
 import { globalStyles, HIT_SLOP_8, LINE_1PX } from "@/constants/styles";
+import { useDebugStore } from "@/debug/debugStore";
 import { getQuranPlayer, isSurahLoaded, pausePlayback, playSurah, replayFromStart, resumePlayback, stopPlayback } from "@/services/quranAudioService";
 import { useLanguageStore } from "@/store/languageStore";
 import { useQuranAudioStore } from "@/store/quranAudioStore";
@@ -38,6 +39,10 @@ export default function QuranTabScreen() {
   const isSwitching = useQuranAudioStore((state) => state.isSwitching);
   const playbackError = useQuranAudioStore((state) => state.playbackError);
   const syncPlayback = useQuranAudioStore((state) => state.syncPlayback);
+
+  // DEBUG: force-show the list error or a failed audio on the first surah (Debug Panel toggles)
+  const forceNoSurahs = useDebugStore((state) => state.forceError === "noSurahs");
+  const forceAudioFailed = useDebugStore((state) => state.forceError === "audioFailed");
 
   // Derived states from the player status (1s cadence set at player creation)
   const status = useAudioPlayerStatus(getQuranPlayer());
@@ -286,7 +291,7 @@ export default function QuranTabScreen() {
         isPlaying={active && isPlaying}
         isBufferingActive={active && isBufferingActive}
         hasFinished={active && hasFinished}
-        hasError={active && !!playbackError}
+        hasError={(active && !!playbackError) || (forceAudioFailed && item.id === 1)}
         currentProgress={active ? currentTime : 0}
         totalDuration={active ? duration : 0}
         rowHeight={ROW_HEIGHT}
@@ -295,22 +300,22 @@ export default function QuranTabScreen() {
       />
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [theme, tr, activeSurahId, isPlaying, isBufferingActive, hasFinished, playbackError, currentTime, duration]);
+  }, [theme, tr, activeSurahId, isPlaying, isBufferingActive, hasFinished, playbackError, forceAudioFailed, currentTime, duration]);
 
   // Loading state
   if (!isQuranReady) {
     return <AppLoading text={tr.labels.loading} />;
   }
 
-  // Error state
-  if (quranError) {
+  // Error state: the surah list is a file inside the app, so no internet hint
+  if (quranError || forceNoSurahs) {
     return (
       <AppError
-        icon="cloud-offline-outline"
-        iconColor={theme.danger}
+        icon="book-outline"
+        iconColor={theme.gold}
         message={tr.labels.quranSurahsError}
         buttonText={tr.buttons.retry}
-        buttonColor={theme.danger}
+        buttonColor={theme.gold}
         buttonIcon="refresh"
         onPress={() => useQuranStore.getState().loadFullQuran()}
       />

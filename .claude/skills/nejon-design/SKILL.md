@@ -152,6 +152,12 @@ is the same box in red, `danger` with `dangerSoft` text, for something that real
 was not downloaded (sq "… nuk janë shkarkuar. Kontrollo lidhjen e internetit."). Only one app-wide notice shows at a time:
 `useAppNotice` picks it.
 
+**Badge** — `StatusBadge` (icon on the left, text on the right, thin border, fully round). With `ok` it shows
+the result of a tap: green `success` or red `danger`, with its own icon. Without `ok` pass `icon` and `color`.
+The inner spacing, border and radius are set only in the component: `style` is for outer margins and colours,
+`textStyle` for the font (default 12/500 with a 14 icon; 14 text goes with an 18 icon). Not for anything
+tappable: that's a chip.
+
 **Chip / preset** — fixed height 30–34, radius = half height, `borderWidth: 1`. Selected:
 `backgroundColor: theme.primary + '20'`, `borderColor: theme.primary`, label `theme.primary`.
 Unselected: `theme.card` fill, `'transparent'` border. In bottom sheets (Quran settings, prayer
