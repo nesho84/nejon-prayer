@@ -4,11 +4,12 @@ import AppLayout from "@/components/AppLayout";
 import AppLoading from "@/components/AppLoading";
 import CustomPicker from "@/components/CustomPicker";
 import StatusBadge from "@/components/StatusBadge";
-import StoreUpdateCheck from "@/components/StoreUpdateCheck";
+import { showStoreUpdateModal } from "@/components/StoreUpdateModal";
 import { globalStyles, HIT_SLOP_8, LINE_1PX } from "@/constants/styles";
 import { useDebugStore } from "@/debug/debugStore";
 import { useAppNotice } from "@/hooks/useAppNotice";
 import { restoreDefaults } from "@/services/resetAppService";
+import { checkForStoreUpdate } from "@/services/storeUpdateService";
 import { useAdsStore } from "@/store/adsStore";
 import { useDeviceSettingsStore } from "@/store/deviceSettingsStore";
 import { useLanguageStore } from "@/store/languageStore";
@@ -24,6 +25,7 @@ import Slider from '@react-native-community/slider';
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { MaterialIcons } from "@react-native-vector-icons/material-icons/static";
+import Constants from "expo-constants";
 import * as Haptics from "expo-haptics";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -47,6 +49,9 @@ type UpdateStatus =
     | "idle" | "searching"
     | "locationSet" | "locationUpdated" | "locationFailed" | "locationOffline"
     | "timesDownloaded" | "timesFailed" | "timesOffline";
+
+// The store check for a new app version
+type StoreUpdateStatus = "idle" | "checking" | "upToDate" | "error";
 
 export default function SettingsScreen() {
     // Stores
@@ -81,9 +86,13 @@ export default function SettingsScreen() {
     // DEBUG: force-show the settings error or the failed results (Debug Panel toggles)
     const forceError = useDebugStore((state) => state.forceError);
 
+    // DEBUG: force-show the store check's result (Debug Panel toggles)
+    const storeUpdatePreview = useDebugStore((state) => state.debugModeEnabled ? state.storeUpdatePreview : "idle");
+
     // Local state
     const [localLoading, setLocalLoading] = useState(false);
     const [updateStatus, setUpdateStatus] = useState<UpdateStatus>("idle");
+    const [storeUpdateStatus, setStoreUpdateStatus] = useState<StoreUpdateStatus>("idle");
     const [tempVolume, setTempVolume] = useState(Number(notifSettings?.volume ?? 1.0));
 
     // Refs
@@ -101,6 +110,23 @@ export default function SettingsScreen() {
     const insets = useSafeAreaInsets();
     const topInset = insets.top + 4;
     const bottomInset = insets.bottom + 12;
+
+    // Internet back: "no internet" is over, also when it drops again
+    useEffect(() => {
+        if (internetConnection) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
+            setUpdateStatus((status) => (status === "locationOffline" || status === "timesOffline" ? "idle" : status));
+        }
+    }, [internetConnection]);
+
+    // The status belongs to this visit: another screen can change the place meanwhile
+    useFocusEffect(
+        useCallback(() => {
+            return () => {
+                setUpdateStatus((status) => (status === "searching" ? status : "idle"));
+            };
+        }, [])
+    );
 
     // ------------------------------------------------------------
     // Change theme
@@ -138,23 +164,6 @@ export default function SettingsScreen() {
             setLocalLoading(false);
         }
     };
-
-    // Internet back: "no internet" is over, also when it drops again
-    useEffect(() => {
-        if (internetConnection) {
-            // eslint-disable-next-line react-hooks/set-state-in-effect
-            setUpdateStatus((status) => (status === "locationOffline" || status === "timesOffline" ? "idle" : status));
-        }
-    }, [internetConnection]);
-
-    // The status belongs to this visit: another screen can change the place meanwhile
-    useFocusEffect(
-        useCallback(() => {
-            return () => {
-                setUpdateStatus((status) => (status === "searching" ? status : "idle"));
-            };
-        }, [])
-    );
 
     // ------------------------------------------------------------
     // Update Location
@@ -337,6 +346,26 @@ export default function SettingsScreen() {
             console.error("Friday Reminder change error:", err);
         } finally {
             setLocalLoading(false);
+        }
+    };
+
+    // ------------------------------------------------------------
+    // Check the store for a new app version
+    // ------------------------------------------------------------
+    const handleStoreUpdateCheck = async () => {
+        setStoreUpdateStatus("checking");
+        try {
+            const result = await checkForStoreUpdate();
+            if (result === "available") {
+                showStoreUpdateModal(true);
+                setStoreUpdateStatus("idle");
+            } else {
+                setStoreUpdateStatus(result === "offline" ? "error" : "upToDate");
+            }
+        } catch (err) {
+            // Always fails on dev builds: Play only checks apps it installed
+            console.warn("Store update check failed:", err);
+            setStoreUpdateStatus("error");
         }
     };
 
@@ -539,7 +568,7 @@ export default function SettingsScreen() {
                         </Text>
                     )}
 
-                    {/* Offline search hint, below the address like the update check's hint below Version */}
+                    {/* Hint while searching without internet */}
                     {updateStatus === "searching" && !internetConnection && (
                         <Text style={[styles.hintText, { color: theme.placeholder }]}>
                             {tr.labels.locatingOffline}
@@ -739,7 +768,7 @@ export default function SettingsScreen() {
                                 </View>
                                 {/* Divider */}
                                 <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
-                                {/* Note left, link right — same row as Battery / Alarms */}
+                                {/* Note left, link right */}
                                 <View style={[styles.statusRow, styles.noteRow]}>
                                     <Text style={[styles.statusSubText, styles.noteText, { color: theme.text2 }]}>
                                         {tr.labels.vibrationNote}
@@ -889,7 +918,42 @@ export default function SettingsScreen() {
                     </Text>
                     {/* Divider */}
                     <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
-                    <StoreUpdateCheck />
+                    {/* Check for Update Button */}
+                    <TouchableOpacity
+                        style={[styles.wideButton, { backgroundColor: theme.primary + '20' }]}
+                        onPress={handleStoreUpdateCheck}
+                        disabled={storeUpdateStatus === "checking"}
+                        activeOpacity={0.6}
+                    >
+                        {storeUpdateStatus === "checking"
+                            ? (<ActivityIndicator size="small" color={theme.textSecondary} />)
+                            : (<>
+                                <MaterialDesignIcons name="update" size={18} color={theme.gray} />
+                                <Text style={[styles.wideButtonText, { color: theme.gray }]}>
+                                    {tr.labels.checkUpdateButton}
+                                </Text>
+                            </>)}
+                    </TouchableOpacity>
+
+                    {/* App version */}
+                    <Text style={[styles.versionText, { color: theme.placeholder }]}>
+                        Version {Constants?.expoConfig?.version}
+                    </Text>
+
+                    {/* Hint before and during the check */}
+                    {(storeUpdateStatus === "idle" || storeUpdateStatus === "checking") && storeUpdatePreview === "idle" && (
+                        <Text style={[styles.hintText, { color: theme.placeholder, marginTop: 4 }]}>
+                            {tr.labels.checkUpdateInfo}
+                        </Text>
+                    )}
+
+                    {/* Store check status */}
+                    {(storeUpdateStatus === "upToDate" || storeUpdatePreview === "upToDate") && (
+                        <StatusBadge ok={true} text={tr.labels.upToDateMessage} style={{ marginTop: 6 }} />
+                    )}
+                    {(storeUpdateStatus === "error" || storeUpdatePreview === "error") && (
+                        <StatusBadge ok={false} text={tr.labels.updateCheckError} style={{ marginTop: 6 }} />
+                    )}
                 </AppCard>
 
                 {/* ------ Ad Privacy (only where Google requires it, e.g. EEA/UK) ------ */}
@@ -1020,12 +1084,17 @@ const styles = StyleSheet.create({
         marginTop: 8,
         marginBottom: 1,
     },
-    // Same as StoreUpdateCheck
     hintText: {
         fontSize: 13,
         textAlign: 'center',
         marginTop: 8,
         marginBottom: 1,
+    },
+    versionText: {
+        fontSize: 12,
+        textAlign: 'center',
+        marginVertical: 6,
+        opacity: 0.8,
     },
     fetchedDateText: {
         fontSize: 12,
