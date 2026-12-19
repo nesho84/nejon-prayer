@@ -3,7 +3,7 @@ import { useLanguageStore } from '@/store/languageStore';
 import { usePrayersStore } from '@/store/prayersStore';
 import { usePrayersTrackingStore } from '@/store/prayersTrackingStore';
 import { useThemeStore } from '@/store/themeStore';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { StyleSheet } from 'react-native';
 
@@ -135,6 +135,14 @@ describe('PrayerProgressCard — month arrows', () => {
 
     pressBack(13);
     expect(screen.getByText(/May 2025/)).toBeTruthy();
+  });
+
+  it('counts every fast tap, also before the card redraws', () => {
+    render(<PrayerProgressCard />);
+    fireEvent.press(screen.getByText('Month'));
+
+    act(() => pressBack(3));
+    expect(screen.getByText(/February 2026/)).toBeTruthy();
   });
 
   it("keeps last year's days view-only and this year's days tappable", () => {
