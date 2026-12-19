@@ -1,5 +1,6 @@
 import AppLayout from "@/components/AppLayout";
 import { showFeedbackModal } from "@/components/FeedbackModal";
+import StatusBadge from "@/components/StatusBadge";
 import { showStoreReviewModal } from "@/components/StoreReviewModal";
 import {
     APP_WEBSITE_URL,
@@ -119,24 +120,22 @@ export default function AboutScreen() {
                     </TouchableOpacity>
                     {/* Debug-mode hint (activating only — while on, the badge below counts down) */}
                     {!debugModeEnabled && tapCount >= DEBUG_MODE_TAP_HINT_START && (
-                        <View style={[styles.debugBadge, { borderColor: 'transparent' }]}>
-                            <Text style={[styles.debugBadgeText, { color: theme.placeholder }]}>
-                                Tap {tapsLeft} more time{tapsLeft === 1 ? "" : "s"} to activate debug mode.
-                            </Text>
-                        </View>
+                        <StatusBadge
+                            text={`Tap ${tapsLeft} more time${tapsLeft === 1 ? "" : "s"} to activate debug mode.`}
+                            color={theme.placeholder}
+                            style={[styles.debugBadge, { borderColor: 'transparent' }]}
+                        />
                     )}
                     {/* Debug-mode badge — taps count like the version; the tools open from the edge tab */}
                     {debugModeEnabled && (
-                        <TouchableOpacity
-                            style={[styles.debugBadge, { borderColor: theme.danger }]}
-                            onPress={handleVersionTap}
-                            activeOpacity={0.6}
-                        >
-                            <Text style={[styles.debugBadgeText, { color: theme.placeholder }]}>
-                                {tapCount >= DEBUG_MODE_TAP_HINT_START
+                        <TouchableOpacity onPress={handleVersionTap} activeOpacity={0.6}>
+                            <StatusBadge
+                                text={tapCount >= DEBUG_MODE_TAP_HINT_START
                                     ? `Tap ${tapsLeft} more time${tapsLeft === 1 ? "" : "s"} to deactivate debug mode.`
                                     : `Debug mode activated. Tap ${DEBUG_MODE_TAP_THRESHOLD} times to deactivate.`}
-                            </Text>
+                                color={theme.placeholder}
+                                style={[styles.debugBadge, { borderColor: theme.danger }]}
+                            />
                         </TouchableOpacity>
                     )}
                 </View>
@@ -268,19 +267,7 @@ const styles = StyleSheet.create({
         fontWeight: "400",
     },
     debugBadge: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderWidth: 1,
-        borderRadius: 20,
         marginTop: 6,
-        paddingHorizontal: 12,
-        paddingVertical: 6,
-        gap: 6,
-    },
-    debugBadgeText: {
-        fontSize: 12,
-        fontWeight: '500',
-        includeFontPadding: false,
     },
 
     // Action cards

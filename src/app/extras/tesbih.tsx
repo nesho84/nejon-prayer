@@ -1,5 +1,6 @@
 import AppLayout from "@/components/AppLayout";
 import AppLoading from "@/components/AppLoading";
+import StatusBadge from "@/components/StatusBadge";
 import { globalStyles, HIT_SLOP_8, LINE_1PX } from "@/constants/styles";
 import { useLanguageStore } from "@/store/languageStore";
 import { useTesbihStore } from "@/store/tesbihStore";
@@ -90,12 +91,13 @@ export default function TesbihScreen() {
     const topControls = (
         <>
             {/* Instruction at top */}
-            <View style={[styles.instruction, { borderColor: theme.border }]}>
-                <Ionicons name="information-circle" size={18} color={theme.divider} />
-                <Text style={[styles.instructionText, { color: theme.text }]}>
-                    {tr.labels.tInstruction}
-                </Text>
-            </View>
+            <StatusBadge
+                text={tr.labels.tInstruction}
+                icon={<Ionicons name="information-circle" size={18} color={theme.divider} />}
+                color={theme.text}
+                style={[styles.instruction, { borderColor: theme.border }]}
+                textStyle={styles.instructionText}
+            />
 
             {/* Preset chips - subtle and compact */}
             <View style={styles.presets}>
@@ -276,21 +278,11 @@ const styles = StyleSheet.create({
 
     // Instruction
     instruction: {
-        alignSelf: "center",
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "center",
-        paddingVertical: 6,
-        paddingHorizontal: 12,
-        marginVertical: 16,
-        borderWidth: LINE_1PX,
-        borderRadius: 20,
-        gap: 6,
+        marginTop: 16,
+        marginBottom: 16,
     },
     instructionText: {
         fontSize: 14,
-        textAlign: "center",
-        lineHeight: 20,
         opacity: 0.6,
     },
 

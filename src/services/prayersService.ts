@@ -1,3 +1,4 @@
+import { COUNTRY_METHOD_MAP, COUNTRY_TIME_ZONES } from '@/constants/countries';
 import { PRAYERS_API_URL } from '@/constants/links';
 import { Cords } from '@/types/location.types';
 import { ALL_PRAYERS, PrayerTimes, YearlyPrayerTimes } from '@/types/prayer.types';
@@ -25,71 +26,6 @@ interface AladhanCalendarResponse {
 // No effect at normal latitudes, where angle-based is used as-is.
 const ALADHAN_LATITUDE_ADJUSTMENT = 2;
 
-// ------------------------------------------------------------
-// Country → Aladhan calculation method, by closest Islamic authority per region.
-// Only non-MWL countries are listed; everything else falls back to MWL (3).
-// ------------------------------------------------------------
-const COUNTRY_METHOD_MAP: Record<string, number> = {
-    // North Africa
-    EG: 5,  // Egypt — Egyptian General Authority
-    LY: 5,  // Libya
-    SD: 5,  // Sudan
-    DZ: 19, // Algeria
-    TN: 18, // Tunisia
-    MA: 21, // Morocco
-    // Middle East
-    SA: 4,  // Saudi Arabia — Umm Al-Qura
-    AE: 16, // UAE — IACAD (Dubai)
-    KW: 9,  // Kuwait
-    QA: 10, // Qatar
-    BH: 8,  // Bahrain — Gulf Region
-    OM: 8,  // Oman — Gulf Region
-    JO: 23, // Jordan
-    IR: 7,  // Iran — Tehran
-    SY: 5,  // Syria — Egyptian
-    LB: 5,  // Lebanon — Egyptian
-    // East Africa (Horn)
-    SO: 5,  // Somalia — Egyptian
-    DJ: 5,  // Djibouti — Egyptian
-    // South Asia
-    PK: 1,  // Pakistan — Karachi
-    IN: 1,  // India — Karachi
-    BD: 1,  // Bangladesh — Karachi
-    AF: 1,  // Afghanistan — Karachi
-    // Southeast Asia
-    MY: 17, // Malaysia — JAKIM
-    BN: 17, // Brunei — JAKIM
-    SG: 11, // Singapore — MUIS
-    ID: 20, // Indonesia — Kemenag
-    // Diyanet method (13) — Turkey, Balkans & European diaspora
-    TR: 13, // Turkey — Diyanet
-    AT: 13, // Austria
-    DE: 13, // Germany
-    NL: 13, // Netherlands
-    BE: 13, // Belgium
-    CH: 13, // Switzerland
-    BA: 13, // Bosnia
-    XK: 13, // Kosovo
-    AL: 13, // Albania
-    MK: 13, // North Macedonia
-    ME: 13, // Montenegro
-    RS: 13, // Serbia
-    // Western Europe
-    GB: 15, // UK — Moonsighting Committee Worldwide
-    FR: 12, // France — UOIF
-    PT: 22, // Portugal
-    // Russia & Central Asia
-    RU: 14, // Russia
-    KZ: 14, // Kazakhstan
-    UZ: 1,  // Uzbekistan — Karachi
-    TJ: 1,  // Tajikistan — Karachi
-    TM: 1,  // Turkmenistan — Karachi
-    KG: 1,  // Kyrgyzstan — Karachi
-    // North America
-    US: 2,  // USA — ISNA
-    CA: 2,  // Canada — ISNA
-};
-
 // Get calculation method for a given country code, with safe fallback
 export function getMethodForCountry(countryCode: string | null | undefined): number {
     if (!countryCode) return 3; // fallback to MWL
@@ -98,6 +34,14 @@ export function getMethodForCountry(countryCode: string | null | undefined): num
 
     // Explicitly return mapped ID, or fallback to MWL (3)
     return COUNTRY_METHOD_MAP[normalizedCode] ?? 3;
+}
+
+// Country of a time zone, or "" when it isn't in COUNTRY_TIME_ZONES
+export function getCountryForTimeZone(timeZone: string | undefined): string {
+    if (!timeZone) {
+        return "";
+    }
+    return Object.keys(COUNTRY_TIME_ZONES).find((code) => COUNTRY_TIME_ZONES[code].includes(timeZone)) ?? "";
 }
 
 // ------------------------------------------------------------

@@ -9,9 +9,10 @@ import PrayersList from "@/components/PrayersList";
 import QuotesCarouselCard from "@/components/QuotesCarouselCard";
 import QuranPlaying from "@/components/QuranPlaying";
 import RamadanCard from "@/components/RamadanCard";
-import WarningNotice from "@/components/WarningNotice";
+import AppNotice from "@/components/AppNotice";
 import { globalStyles } from "@/constants/styles";
 import { useDebugStore } from "@/debug/debugStore";
+import { useAppNotice } from "@/hooks/useAppNotice";
 import { useNextPrayer } from "@/hooks/useNextPrayer";
 import { useDeviceSettingsStore } from "@/store/deviceSettingsStore";
 import { useLanguageStore } from "@/store/languageStore";
@@ -37,21 +38,13 @@ export default function HomeScreen() {
     const fullAddress = useLocationStore((state) => state.fullAddress);
     const timeZone = useLocationStore((state) => state.timeZone);
     const locationReady = useLocationStore((state) => state.isReady);
-    const locationChanged = useLocationStore((state) => state.locationChanged);
     const prayerTimes = usePrayersStore((state) => state.prayerTimes);
     const prayerTimesDate = usePrayersStore((state) => state.prayerTimesDate);
     const prayersError = usePrayersStore((state) => state.prayersError);
-    const prayersOutdated = usePrayersStore((state) => state.prayersOutdated);
     const prayersLoading = usePrayersStore((state) => state.isLoading);
     const notifReady = useNotificationsStore((state) => state.isReady);
 
-    // DEBUG: force-show the outdated prayer times warning (Debug Panel toggle)
-    const forcePrayersOutdated = useDebugStore((state) => state.forcePrayersOutdated);
-
-    // DEBUG: force-show the location changed warning (Debug Panel toggle)
-    const forceLocationChange = useDebugStore((state) => state.forceLocationChange);
-
-    // DEBUG: force-show the no-prayer-times placeholder, as on a fresh install (Debug Panel toggle)
+    // DEBUG: force-show the no-prayer-times placeholder (Debug Panel toggles)
     const forceNoPrayerTimes = useDebugStore((state) => state.forceNoPrayerTimes);
 
     // Local State
@@ -67,6 +60,9 @@ export default function HomeScreen() {
         remainingSeconds,
         totalSeconds
     } = useNextPrayer(prayerTimes);
+
+    // The one problem to show
+    const notice = useAppNotice();
 
     // Safe area insets
     const insets = useSafeAreaInsets();
@@ -95,6 +91,17 @@ export default function HomeScreen() {
             await usePrayersStore.getState().loadPrayerTimes();
         } catch (err) {
             console.warn("Prayer times refresh failed:", err);
+        }
+    }, []);
+
+    // ------------------------------------------------------------
+    // Look the place name up again: loadPrayerTimes does it when online
+    // ------------------------------------------------------------
+    const handleLocationRetry = useCallback(async () => {
+        try {
+            await usePrayersStore.getState().loadPrayerTimes();
+        } catch (err) {
+            console.error("Location retry failed:", err);
         }
     }, []);
 
@@ -194,21 +201,33 @@ export default function HomeScreen() {
                         </View>
                     </TouchableOpacity>
 
-                    {/* Warning 1: Outdated prayer times warning */}
-                    {(prayersOutdated || forcePrayersOutdated) && (
-                        <WarningNotice
+                    {/* Notice: last year's times, or the old place's */}
+                    {notice === "outdated" && (
+                        <AppNotice
                             icon={<Ionicons name="alert-circle-outline" size={22} color={theme.accent} />}
-                            text={tr.labels.prayerTimesOutdatedShort}
+                            text={tr.labels.prayerTimesOutdated}
                             onPress={() => router.navigate("/(tabs)/settings")}
                         />
                     )}
 
-                    {/* Warning 2: Location changed warning */}
-                    {(locationChanged || forceLocationChange) && (
-                        <WarningNotice
+                    {/* Notice: moved away from the saved place */}
+                    {notice === "moved" && (
+                        <AppNotice
                             icon={<MaterialDesignIcons name="map-marker-radius" size={22} color={theme.accent} />}
                             text={tr.labels.locationChangedShort}
                             onPress={() => router.navigate("/(tabs)/settings")}
+                        />
+                    )}
+
+                    {/* Notice: place name missing (position found offline or the lookup failed) */}
+                    {notice === "noAddress" && (
+                        <AppNotice
+                            icon={<MaterialDesignIcons name="map-marker-question-outline" size={22} color={theme.accent} />}
+                            text={tr.labels.locationNameNotFound}
+                            buttonText={tr.buttons.retry}
+                            buttonIcon={<Ionicons name="refresh" size={18} color={theme.accent} />}
+                            loading={prayersLoading}
+                            onPress={handleLocationRetry}
                         />
                     )}
 

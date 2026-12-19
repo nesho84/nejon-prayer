@@ -1,3 +1,4 @@
+import StatusBadge from "@/components/StatusBadge";
 import { showStoreUpdateModal } from "@/components/StoreUpdateModal";
 import { LINE_1PX } from "@/constants/styles";
 import { StoreUpdatePreview, useDebugStore } from "@/debug/debugStore";
@@ -5,7 +6,6 @@ import { checkForStoreUpdate } from "@/services/storeUpdateService";
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
 import { Translations } from "@/types/language.types";
-import { ThemeColors } from "@/types/theme.types";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import Constants from "expo-constants";
 import { useState } from "react";
@@ -14,16 +14,16 @@ import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "rea
 type CheckStatus = "idle" | "checking" | "upToDate" | "error";
 
 // ------------------------------------------------------------
-// Color + message to show for the current status
+// Text to show for the current status
 // ------------------------------------------------------------
-function getStatusDisplay(shown: StoreUpdatePreview | CheckStatus, theme: ThemeColors, tr: Translations) {
+function getStatusMessage(shown: StoreUpdatePreview | CheckStatus, tr: Translations) {
   if (shown === "upToDate") {
-    return { color: theme.green, message: tr.labels.upToDateMessage };
+    return tr.labels.upToDateMessage;
   }
   if (shown === "error") {
-    return { color: theme.danger, message: tr.labels.updateCheckError };
+    return tr.labels.updateCheckError;
   }
-  return { color: theme.placeholder, message: tr.labels.checkUpdateInfo };
+  return tr.labels.checkUpdateInfo;
 }
 
 // Main component
@@ -70,7 +70,7 @@ export default function StoreUpdateCheck() {
   // A debug preview (only while debug mode is on) overrides the real status when set
   // ------------------------------------------------------------
   const shown: StoreUpdatePreview | CheckStatus = debugModeEnabled && preview !== "idle" ? preview : status;
-  const { color: statusColor, message: statusMessage } = getStatusDisplay(shown, theme, tr);
+  const statusMessage = getStatusMessage(shown, tr);
 
   return (
     <>
@@ -100,23 +100,14 @@ export default function StoreUpdateCheck() {
 
       {/* Idle/checking hint */}
       {(shown === "idle" || shown === "checking") && (
-        <Text style={[styles.infoText, { textAlign: "center", color: statusColor }]}>
+        <Text style={[styles.infoText, { textAlign: "center", color: theme.placeholder }]}>
           {statusMessage}
         </Text>
       )}
 
       {/* Check result badge */}
       {(shown === "upToDate" || shown === "error") && (
-        <View style={[styles.statusBadge, { borderColor: statusColor }]}>
-          <MaterialDesignIcons
-            name={shown === "upToDate" ? "check-circle-outline" : "close-circle-outline"}
-            size={14}
-            color={statusColor}
-          />
-          <Text style={[styles.statusBadgeText, { color: shown === "upToDate" ? theme.green : theme.danger }]}>
-            {statusMessage}
-          </Text>
-        </View>
+        <StatusBadge ok={shown === "upToDate"} text={statusMessage} style={styles.statusBadge} />
       )}
 
       {/* Dev-only: raw error text, so a failed check is debuggable without digging through logs */}
@@ -163,21 +154,7 @@ const styles = StyleSheet.create({
     marginBottom: 1,
   },
   statusBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "center",
-    borderWidth: 1,
-    borderRadius: 20,
     marginTop: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    gap: 6,
-  },
-  statusBadgeText: {
-    flexShrink: 1,
-    fontSize: 12,
-    fontWeight: "500",
-    includeFontPadding: false,
   },
   devErrorText: {
     fontSize: 12,

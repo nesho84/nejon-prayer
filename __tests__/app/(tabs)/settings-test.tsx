@@ -379,6 +379,11 @@ describe('SettingsScreen — one problem at a time', () => {
     act(() => useDeviceSettingsStore.setState({ internetConnection: true } as any));
     expect(screen.queryByText('No internet, location not updated')).toBeNull();
     expect(screen.getByText('⚠️ Times not up to date')).toBeTruthy();
+
+    // Dropping again without a tap doesn't bring it back
+    act(() => useDeviceSettingsStore.setState({ internetConnection: false } as any));
+    expect(screen.queryByText('No internet, location not updated')).toBeNull();
+    expect(screen.getByText('⚠️ Times not up to date')).toBeTruthy();
   });
 
   // The place was updated, but the download of its times failed

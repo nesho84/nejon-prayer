@@ -1,8 +1,10 @@
 import AppLayout from "@/components/AppLayout";
 import AppLoading from "@/components/AppLoading";
 import CustomPicker from "@/components/CustomPicker";
+import StatusBadge from "@/components/StatusBadge";
 import { globalStyles, LINE_1PX } from "@/constants/styles";
 import { ONBOARDING_TR } from "@/constants/translations/onboarding.tr";
+import { useDebugStore } from "@/debug/debugStore";
 import { getUserLocation } from "@/services/locationService";
 import { useDeviceSettingsStore } from "@/store/deviceSettingsStore";
 import { useLanguageStore } from "@/store/languageStore";
@@ -32,6 +34,7 @@ export default function OnboardingScreen() {
   const setLocation = useLocationStore((state) => state.setLocation);
   const locationServices = useDeviceSettingsStore((state) => state.locationServices);
   const locationPermission = useDeviceSettingsStore((state) => state.locationPermission);
+  const internetConnection = useDeviceSettingsStore((state) => state.internetConnection);
   const notificationPermission = useDeviceSettingsStore((state) => state.notificationPermission);
   const batteryOptimization = useDeviceSettingsStore((state) => state.batteryOptimization);
   const alarmPermission = useDeviceSettingsStore((state) => state.alarmPermission);
@@ -39,6 +42,10 @@ export default function OnboardingScreen() {
   // Local state
   const [localLoading, setLocalLoading] = useState(false);
   const [step, setStep] = useState(1);
+  const [locationFailed, setLocationFailed] = useState(false);
+
+  // DEBUG: force-show the failed location step (Debug Panel toggle)
+  const forceLocationFailed = useDebugStore((state) => state.forceError === "onboardingLocation");
 
   // Refs for onboarding data
   const languageRef = useRef(language);
@@ -78,9 +85,17 @@ export default function OnboardingScreen() {
   async function requestLocation() {
     setLocalLoading(true);
     try {
-      const newLocation = await getUserLocation(tr);
+      // The step shows the offline and failure notices: a modal would stay open after the step moved on
+      const newLocation = await getUserLocation(tr, false);
 
       if (!newLocation) {
+        // Location on and allowed: the fix itself failed, so stay and offer a retry and Skip
+        await useDeviceSettingsStore.getState().syncDeviceSettings();
+        const { locationServices, locationPermission } = useDeviceSettingsStore.getState();
+        if (locationServices && locationPermission) {
+          setLocationFailed(true);
+          return;
+        }
         console.log("📍 Location access denied, continuing anyway");
         setStep(3);
         return;
@@ -144,9 +159,23 @@ export default function OnboardingScreen() {
     }
   }
 
+  function locationButtonLabel() {
+    if (locationFailed || forceLocationFailed) {
+      return tr.buttons.retry;
+    }
+    if (locationServices && locationPermission) {
+      return tr.buttons.continue;
+    }
+    return onboardingTr.allowLocation;
+  }
+
   // Loading state
   if (localLoading) {
-    return <AppLoading text={tr.labels.loading} />;
+    if (internetConnection || step !== 2) {
+      return <AppLoading text={tr.labels.loading} />;
+    }
+    // Finding the location offline: a soft warning why it takes long
+    return <AppLoading text={tr.labels.locatingOffline} textColor={theme.amber} style={styles.loading} />;
   }
 
   return (
@@ -201,20 +230,31 @@ export default function OnboardingScreen() {
             <Text style={[styles.subtitle, { color: theme.textMuted }]}>
               {onboardingTr.locationSubtitle}
             </Text>
-            {locationServices && locationPermission && (
-              <View style={[styles.statusBadge, { backgroundColor: theme.success + '22', borderColor: theme.border }]}>
-                <Ionicons name="checkmark-circle" size={18} color={theme.success} />
-                <Text style={[styles.statusBadgeText, { color: theme.success }]}>{tr.labels.chipLocationOn}</Text>
-              </View>
+            {(locationFailed || forceLocationFailed) && (
+              <StatusBadge
+                text={tr.labels.locationError}
+                icon={<Ionicons name="alert-circle-outline" size={18} color={theme.danger} />}
+                color={theme.danger}
+                style={[styles.locationBadge, { backgroundColor: theme.danger + '15', borderColor: theme.danger + '60' }]}
+                textStyle={styles.locationBadgeText}
+              />
             )}
             <TouchableOpacity
               style={[styles.button, { backgroundColor: theme.primary }]}
               onPress={requestLocation}
             >
               <Text style={[styles.buttonText, { color: theme.white }]}>
-                {locationServices && locationPermission ? tr.buttons.continue : onboardingTr.allowLocation}
+                {locationButtonLabel()}
               </Text>
             </TouchableOpacity>
+            {(locationFailed || forceLocationFailed) && (
+              <TouchableOpacity
+                style={[styles.button, styles.skipButton, { borderColor: theme.primary + '60' }]}
+                onPress={() => setStep(3)}
+              >
+                <Text style={[styles.buttonText, { color: theme.primary }]}>{onboardingTr.skip}</Text>
+              </TouchableOpacity>
+            )}
           </>
         )}
 
@@ -365,17 +405,11 @@ const styles = StyleSheet.create({
     width: "100%",
     marginBottom: 24,
   },
-  statusBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: 20,
-    borderWidth: LINE_1PX,
+  locationBadge: {
+    marginTop: 0,
     marginBottom: 24,
   },
-  statusBadgeText: {
+  locationBadgeText: {
     fontSize: 14,
     fontWeight: "600",
   },
@@ -427,6 +461,14 @@ const styles = StyleSheet.create({
   buttonText: {
     fontSize: 16,
     fontWeight: "600",
+  },
+  // More space between the spinner and the long text
+  loading: {
+    paddingHorizontal: 32,
+    gap: 14,
+  },
+  skipButton: {
+    borderWidth: 1,
   },
   stepIndicator: {
     flexDirection: "row",

@@ -3,9 +3,11 @@ import AppError from "@/components/AppError";
 import AppLayout from "@/components/AppLayout";
 import AppLoading from "@/components/AppLoading";
 import CustomPicker from "@/components/CustomPicker";
+import StatusBadge from "@/components/StatusBadge";
 import StoreUpdateCheck from "@/components/StoreUpdateCheck";
 import { globalStyles, HIT_SLOP_8, LINE_1PX } from "@/constants/styles";
 import { useDebugStore } from "@/debug/debugStore";
+import { useAppNotice } from "@/hooks/useAppNotice";
 import { restoreDefaults } from "@/services/resetAppService";
 import { useAdsStore } from "@/store/adsStore";
 import { useDeviceSettingsStore } from "@/store/deviceSettingsStore";
@@ -23,7 +25,8 @@ import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { MaterialIcons } from "@react-native-vector-icons/material-icons/static";
 import * as Haptics from "expo-haptics";
-import { useRef, useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
     ActivityIndicator,
     Alert,
@@ -39,6 +42,12 @@ import {
 import notifee, { AuthorizationStatus } from "react-native-notify-kit";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+// What Update Location and Refresh did last
+type UpdateStatus =
+    | "idle" | "searching"
+    | "locationSet" | "locationUpdated" | "locationFailed" | "locationOffline"
+    | "timesDownloaded" | "timesFailed" | "timesOffline";
+
 export default function SettingsScreen() {
     // Stores
     const theme = useThemeStore((state) => state.theme);
@@ -48,6 +57,7 @@ export default function SettingsScreen() {
     const language = useLanguageStore((state) => state.language);
     const tr = useLanguageStore((state) => state.tr);
     const locationServices = useDeviceSettingsStore((state) => state.locationServices);
+    const internetConnection = useDeviceSettingsStore((state) => state.internetConnection);
     const notificationPermission = useDeviceSettingsStore((state) => state.notificationPermission);
     const batteryOptimization = useDeviceSettingsStore((state) => state.batteryOptimization);
     const alarmPermission = useDeviceSettingsStore((state) => state.alarmPermission);
@@ -56,11 +66,8 @@ export default function SettingsScreen() {
     const location = useLocationStore((state) => state.location);
     const fullAddress = useLocationStore((state) => state.fullAddress);
     const locationReady = useLocationStore((state) => state.isReady);
-    const locationChanged = useLocationStore((state) => state.locationChanged);
     const prayerTimes = usePrayersStore((state) => state.prayerTimes);
     const prayersError = usePrayersStore((state) => state.prayersError);
-    const prayersOutdated = usePrayersStore((state) => state.prayersOutdated);
-    const showOutdatedWarning = usePrayersStore((state) => state.showOutdatedWarning);
     const lastFetchedDate = usePrayersStore((state) => state.lastFetchedDate);
     const prayersLoading = usePrayersStore((state) => state.isLoading);
     const notifSettings = useNotificationsStore((state) => state.notifSettings);
@@ -68,18 +75,27 @@ export default function SettingsScreen() {
     const specials = useNotificationsStore((state) => state.specials);
     const privacyOptionsRequired = useAdsStore((state) => state.privacyOptionsRequired);
 
-    // DEBUG: force-show the outdated prayer times warning (Debug Panel toggle)
-    const forcePrayersOutdated = useDebugStore((state) => state.forcePrayersOutdated);
+    // DEBUG: force-show why there are no prayer times (Debug Panel toggles)
+    const forceNoPrayerTimes = useDebugStore((state) => state.forceNoPrayerTimes);
 
-    // DEBUG: force-show the location changed warning (Debug Panel toggle)
-    const forceLocationChange = useDebugStore((state) => state.forceLocationChange);
+    // DEBUG: force-show the settings error or the failed results (Debug Panel toggles)
+    const forceError = useDebugStore((state) => state.forceError);
 
     // Local state
     const [localLoading, setLocalLoading] = useState(false);
+    const [updateStatus, setUpdateStatus] = useState<UpdateStatus>("idle");
     const [tempVolume, setTempVolume] = useState(Number(notifSettings?.volume ?? 1.0));
 
     // Refs
     const saveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    // The one problem to show
+    const notice = useAppNotice();
+
+    // A red status replaces the notice
+    const updateFailed = updateStatus === "locationFailed" || updateStatus === "timesFailed"
+        || updateStatus === "locationOffline" || updateStatus === "timesOffline"
+        || forceError === "updateFailed" || forceError === "updateOffline";
 
     // Safe area insets
     const insets = useSafeAreaInsets();
@@ -123,15 +139,45 @@ export default function SettingsScreen() {
         }
     };
 
+    // Internet back: "no internet" is over, also when it drops again
+    useEffect(() => {
+        if (internetConnection) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
+            setUpdateStatus((status) => (status === "locationOffline" || status === "timesOffline" ? "idle" : status));
+        }
+    }, [internetConnection]);
+
+    // The status belongs to this visit: another screen can change the place meanwhile
+    useFocusEffect(
+        useCallback(() => {
+            return () => {
+                setUpdateStatus((status) => (status === "searching" ? status : "idle"));
+            };
+        }, [])
+    );
+
     // ------------------------------------------------------------
     // Update Location
     // ------------------------------------------------------------
     const updateLocation = async () => {
+        // A saved place is replaced only online: offline the new one would have no name and no times
+        if (location && !internetConnection) {
+            setUpdateStatus("locationOffline");
+            return;
+        }
+        setUpdateStatus("searching");
         setLocalLoading(true);
         try {
-            await usePrayersStore.getState().reloadPrayerTimes();
+            const updated = await usePrayersStore.getState().reloadPrayerTimes();
+            if (updated) {
+                setUpdateStatus(location ? "locationUpdated" : "locationSet");
+            } else {
+                // Denied, "No thanks" or no fix
+                setUpdateStatus("locationFailed");
+            }
         } catch (err) {
             console.warn("Prayers refresh failed:", err);
+            setUpdateStatus("locationFailed");
         } finally {
             setLocalLoading(false);
         }
@@ -141,16 +187,26 @@ export default function SettingsScreen() {
     // Handle prayers refresh
     // ------------------------------------------------------------
     const handlePrayersRefresh = async () => {
+        // Offline nothing can download: no GPS search and no reload of the saved times
+        if (!internetConnection) {
+            setUpdateStatus("timesOffline");
+            return;
+        }
+        setUpdateStatus("idle");
         setLocalLoading(true);
         try {
-            // Location off: download the times for the saved place instead of asking to turn it on
-            if (!locationServices && location) {
+            const fetchedBefore = usePrayersStore.getState().lastFetchedAt;
+            if (location) {
+                // Saved place: download its times, no GPS. Only Update Location asks for a new position
                 await usePrayersStore.getState().loadPrayerTimes(true);
             } else {
-                await usePrayersStore.getState().reloadPrayerTimes();
+                await usePrayersStore.getState().retryPrayerTimes();
             }
+            // A new download time means the times came in
+            setUpdateStatus(usePrayersStore.getState().lastFetchedAt !== fetchedBefore ? "timesDownloaded" : "timesFailed");
         } catch (err) {
             console.warn("Prayers refresh failed:", err);
+            setUpdateStatus("timesFailed");
         } finally {
             setLocalLoading(false);
         }
@@ -341,7 +397,7 @@ export default function SettingsScreen() {
     }
 
     // Error state
-    if (deviceSettingsError) {
+    if (deviceSettingsError || forceError === "settingsNotRead") {
         return (
             <AppError
                 icon="settings-outline"
@@ -466,6 +522,16 @@ export default function SettingsScreen() {
                         </Text>
                     </TouchableOpacity>
 
+                    {/* Update Location status */}
+                    {updateStatus === "locationSet" && <StatusBadge ok={true} text={tr.labels.locationSetDone} />}
+                    {updateStatus === "locationUpdated" && <StatusBadge ok={true} text={tr.labels.locationUpdated} />}
+                    {(updateStatus === "locationFailed" || forceError === "updateFailed") && (
+                        <StatusBadge ok={false} text={location ? tr.labels.locationUpdateError : tr.labels.locationSetError} />
+                    )}
+                    {(updateStatus === "locationOffline" || forceError === "updateOffline") && (
+                        <StatusBadge ok={false} text={tr.labels.locationUpdateOffline} />
+                    )}
+
                     {/* fullAddress */}
                     {fullAddress && (
                         <Text style={[styles.infoText, { color: theme.placeholder, marginHorizontal: 2 }]}>
@@ -473,13 +539,31 @@ export default function SettingsScreen() {
                         </Text>
                     )}
 
+                    {/* Offline search hint, below the address like the update check's hint below Version */}
+                    {updateStatus === "searching" && !internetConnection && (
+                        <Text style={[styles.hintText, { color: theme.placeholder }]}>
+                            {tr.labels.locatingOffline}
+                        </Text>
+                    )}
+
                     {/* locationChanged */}
-                    {(locationChanged || forceLocationChange) &&
+                    {notice === "moved" && !updateFailed &&
                         <>
                             {/* Divider */}
                             <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
                             <Text style={[styles.statusSubText, { color: theme.text2, marginBottom: 0 }]}>
                                 {tr.labels.locationChanged}
+                            </Text>
+                        </>
+                    }
+
+                    {/* Place name missing */}
+                    {notice === "noAddress" && !updateFailed &&
+                        <>
+                            {/* Divider */}
+                            <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
+                            <Text style={[styles.statusSubText, { color: theme.text2, marginBottom: 0 }]}>
+                                ⚠️ {tr.labels.locationNameNotFound}
                             </Text>
                         </>
                     }
@@ -495,9 +579,9 @@ export default function SettingsScreen() {
                     <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
 
                     <View style={styles.statusRow}>
-                        {/* Prayers Status */}
+                        {/* Prayers Status. Red only without any times; old times get the notice below */}
                         <Text style={[styles.statusText, { color: theme.text2 }]}>
-                            {prayerTimes ? (tr.labels.loaded) : (tr.labels.notLoaded)}
+                            {prayerTimes && !forceNoPrayerTimes ? (tr.labels.loaded) : (tr.labels.notLoaded)}
                         </Text>
                         {/* lastFetchedDate */}
                         {lastFetchedDate && (
@@ -520,25 +604,44 @@ export default function SettingsScreen() {
                             </Pressable>)}
                     </View>
 
+                    {/* Refresh status */}
+                    {updateStatus === "timesDownloaded" && <StatusBadge ok={true} text={tr.labels.prayersDownloaded} />}
+                    {(updateStatus === "timesFailed" || forceError === "updateFailed") && (
+                        <StatusBadge ok={false} text={tr.labels.prayersDownloadError} />
+                    )}
+                    {(updateStatus === "timesOffline" || forceError === "updateOffline") && (
+                        <StatusBadge ok={false} text={tr.labels.prayersDownloadOffline} />
+                    )}
+
                     {/* prayersError */}
-                    {prayersError &&
+                    {notice === "noTimes" && !updateFailed &&
                         <>
                             {/* Divider */}
                             <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
-
-                            <Text style={[styles.statusSubText, { color: theme.text2 }]}>
-                                ⚠️ {tr.labels.prayersError}
+                            <Text style={[styles.statusSubText, { color: theme.text2, marginBottom: 0 }]}>
+                                ⚠️ {tr.labels[forceNoPrayerTimes ?? prayersError ?? "prayersLoadError"]}
                             </Text>
                         </>
                     }
-                    {/* prayersOutdated, or fetched over 30 days ago */}
-                    {(prayersOutdated || showOutdatedWarning || forcePrayersOutdated) &&
+
+                    {/* Last year's times, or the old place's */}
+                    {notice === "outdated" && !updateFailed &&
                         <>
                             {/* Divider */}
                             <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
-
                             <Text style={[styles.statusSubText, { color: theme.text2, marginBottom: 0 }]}>
-                                {(prayersOutdated || forcePrayersOutdated) ? tr.labels.prayerTimesOutdated : tr.labels.prayerTimesReloadHint}
+                                ⚠️ {tr.labels.prayerTimesOutdated}
+                            </Text>
+                        </>
+                    }
+
+                    {/* Fetched over 30 days ago */}
+                    {notice === "monthOld" && !updateFailed &&
+                        <>
+                            {/* Divider */}
+                            <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
+                            <Text style={[styles.statusSubText, { color: theme.text2, marginBottom: 0 }]}>
+                                {tr.labels.prayerTimesReloadHint}
                             </Text>
                         </>
                     }
@@ -914,6 +1017,13 @@ const styles = StyleSheet.create({
         includeFontPadding: false,
     },
     infoText: {
+        marginTop: 8,
+        marginBottom: 1,
+    },
+    // Same as StoreUpdateCheck
+    hintText: {
+        fontSize: 13,
+        textAlign: 'center',
         marginTop: 8,
         marginBottom: 1,
     },

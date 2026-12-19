@@ -1,3 +1,4 @@
+import StatusBadge from '@/components/StatusBadge';
 import { globalStyles, HIT_SLOP_8 } from '@/constants/styles';
 import { useLanguageStore } from '@/store/languageStore';
 import { usePrayersStore } from '@/store/prayersStore';
@@ -136,17 +137,13 @@ const PrayerProgressCard = React.memo(({ empty = false }: Props) => {
 
   // Month badge: bottom row in week view, between the arrows in month view
   const monthBadge = (
-    <View style={[styles.monthBadge, progressView === 'month' && styles.monthBadgeMonthView, { borderColor: progressView === 'month' ? theme.divider : theme.borderCard }]}>
-      <Ionicons
-        name="calendar-outline"
-        size={14}
-        color={progressView === 'month' ? theme.accent : theme.textSecondary}
-        style={styles.monthBadgeIcon}
-      />
-      <Text style={[styles.monthBadgeText, { color: theme.textSecondary, opacity: 0.9 }]}>
-        {empty ? '—' : formattedBadge}
-      </Text>
-    </View>
+    <StatusBadge
+      text={empty ? '—' : formattedBadge}
+      icon={<Ionicons name="calendar-outline" size={14} color={progressView === 'month' ? theme.accent : theme.textSecondary} />}
+      color={theme.textSecondary}
+      style={[styles.monthBadge, { borderColor: progressView === 'month' ? theme.divider : theme.borderCard }]}
+      textStyle={styles.monthBadgeText}
+    />
   );
 
   // Main Content
@@ -398,30 +395,11 @@ const styles = StyleSheet.create({
     transform: [{ translateX: 1 }],
   },
   monthBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: 20,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    gap: 6,
-  },
-  // Month view
-  monthBadgeMonthView: {
-    height: 30,
-    // 2 physical px
-    borderWidth: StyleSheet.hairlineWidth * 2,
-    borderRadius: 12,
-    paddingHorizontal: 12,
-  },
-  // Optical centring
-  monthBadgeIcon: {
-    top: 0.3,
+    marginTop: 0,
   },
   monthBadgeText: {
     fontSize: 13,
     fontWeight: '500',
-    includeFontPadding: false,
-    top: 0.75,
+    opacity: 0.9,
   },
 });

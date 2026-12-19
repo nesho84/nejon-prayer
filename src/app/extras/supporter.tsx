@@ -4,6 +4,7 @@ import { GIFT_IDS, SUPPORTER_UNLOCK_ID } from "@/constants/supporter";
 import { SUPPORTER_TR, SupporterTranslations } from "@/constants/translations/supporter.tr";
 import { useDebugStore } from "@/debug/debugStore";
 import { getSupporterPreview, SupporterView } from "@/debug/debugSupporter";
+import { useDeviceSettingsStore } from "@/store/deviceSettingsStore";
 import { useLanguageStore } from "@/store/languageStore";
 import { useSupporterStore } from "@/store/supporterStore";
 import { useThemeStore } from "@/store/themeStore";
@@ -85,7 +86,8 @@ function getGiftStatus(view: SupporterView, supporterTr: SupporterTranslations, 
     if (view.giftPending) {
         return { text: supporterTr.giftPending, icon: "clock-outline", color: theme.textSecondary + "CC" };
     }
-    if (view.playStatus === "unavailable") {
+    // A fresh install offline has no prices yet: the unlock card already says Play can't be reached
+    if (view.playStatus === "unavailable" && GIFT_IDS.some((id) => view.lastKnownPrices[id])) {
         return { text: supporterTr.giftLastKnown, icon: null, color: theme.textSecondary + "CC" };
     }
     if (view.lastGiftAt) {
@@ -121,6 +123,7 @@ export default function SupporterScreen() {
     const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
     const tr = useLanguageStore((state) => state.tr);
     const language = useLanguageStore((state) => state.language);
+    const internetConnection = useDeviceSettingsStore((state) => state.internetConnection);
     const isSupporter = useSupporterStore((state) => state.isSupporter);
     const supporterSince = useSupporterStore((state) => state.supporterSince);
     const unlockPending = useSupporterStore((state) => state.unlockPending);
@@ -151,6 +154,16 @@ export default function SupporterScreen() {
     useEffect(() => {
         useSupporterStore.getState().loadProducts();
     }, []);
+
+    // ------------------------------------------------------------
+    // Internet back while Play can't be reached: ask again by itself.
+    // After the effect above, which is already loading on a fresh open
+    // ------------------------------------------------------------
+    useEffect(() => {
+        if (internetConnection && useSupporterStore.getState().playStatus === "unavailable") {
+            useSupporterStore.getState().loadProducts();
+        }
+    }, [internetConnection]);
 
     // ------------------------------------------------------------
     // Clear the restore result after a while
