@@ -13,13 +13,13 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface Props {
-  daysDisabled?: boolean; // day cells don't open the timings modal (no prayer times yet)
+  empty?: boolean; // HomePlaceholder: "—" everywhere, nothing tappable
 }
 
 // Month view goes back this far (tracking keeps about 13 months)
 const MAX_MONTHS_BACK = 12;
 
-const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
+const PrayerProgressCard = React.memo(({ empty = false }: Props) => {
   // Stores
   const theme = useThemeStore((state) => state.theme);
   const tr = useLanguageStore((state) => state.tr);
@@ -74,12 +74,12 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
     options: { isOutsideMonth?: boolean } = {}
   ) => {
     const { isOutsideMonth = false } = options;
-    const isFuture = dateKey > today;
-    const isToday = dateKey === today;
+    const isFuture = empty || dateKey > today;
+    const isToday = !empty && dateKey === today;
     const isPast = !isFuture;
     // Last year's days are view-only: the timings modal only has this year's prayer times
     const isLastYear = dateKey.slice(0, 4) !== today.slice(0, 4);
-    const count = getDayPrayedCount(tracking, dateKey);
+    const count = empty ? 0 : getDayPrayedCount(tracking, dateKey);
 
     const barColorByCount: Record<number, string> = {
       0: theme.placeholder,
@@ -108,12 +108,12 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
           </View>
         </View>
         <Text style={[styles.dateNum, { color: dateNumColor, opacity: isOutsideMonth ? 0.4 : 1 }]}>
-          {dateNumber}
+          {empty ? '—' : dateNumber}
         </Text>
       </>
     );
 
-    if (isPast && !daysDisabled && !isLastYear) {
+    if (isPast && !isLastYear) {
       return (
         <TouchableOpacity
           key={dateKey}
@@ -144,14 +144,14 @@ const PrayerProgressCard = React.memo(({ daysDisabled = false }: Props) => {
         style={styles.monthBadgeIcon}
       />
       <Text style={[styles.monthBadgeText, { color: theme.textSecondary, opacity: 0.9 }]}>
-        {formattedBadge}
+        {empty ? '—' : formattedBadge}
       </Text>
     </View>
   );
 
   // Main Content
   return (
-    <View style={styles.container}>
+    <View style={styles.container} pointerEvents={empty ? 'none' : 'auto'}>
 
       {/* Header */}
       <View style={styles.header}>

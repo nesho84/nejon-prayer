@@ -23,8 +23,8 @@ jest.mock('react-native-sound', () => {
 });
 jest.mock('@/services/soundService', () => ({ startSound: jest.fn(), stopSound: jest.fn() }));
 jest.mock('@/services/notificationsService', () => ({ scheduleNotificationsService: jest.fn() }));
-jest.mock('@/services/locationService', () => ({ getUserLocation: jest.fn(), hasLocationChanged: jest.fn() }));
-jest.mock('@/services/prayersService', () => ({ getYearlyPrayerTimes: jest.fn() }));
+jest.mock('@/services/locationService', () => ({ getUserLocation: jest.fn(), differsFromSavedLocation: jest.fn() }));
+jest.mock('@/services/prayersService', () => ({ getYearlyPrayerTimes: jest.fn(), getCountryForTimeZone: jest.fn(() => '') }));
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: any) => {
     const React = require('react');
@@ -86,7 +86,7 @@ const mockTr = {
     locationSet: 'Please set your location',
     goToSettings: 'Go to Settings',
     prayersError: 'Failed to load prayer times',
-    prayerTimesOutdatedShort: 'Prayer times are outdated',
+    prayerTimesOutdated: 'Prayer times are outdated',
     locationChangedShort: 'You seem to have moved',
     localeDate: 'en-US',
   },

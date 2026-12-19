@@ -232,7 +232,7 @@ export const FEEDBACK_TR: Record<Language, FeedbackTranslations> = {
     thanksMessage: "Mendimi yt na ndihmon ta përmirësojmë aplikacionin.",
     errorOffline: "Nuk ka internet. Kontrollo lidhjen dhe provo përsëri.",
     errorRateLimited: "Ke dërguar shumë herë sot. Provo përsëri nesër.",
-    errorServer: "Diçka shkoi keq. Provo përsëri.",
+    errorServer: "Ndodhi një gabim. Provo përsëri.",
 
     mostUsed: {
       prayer_times: "Kohët e namazit",

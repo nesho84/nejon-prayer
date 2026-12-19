@@ -147,9 +147,10 @@ reference. Size and shape stay per place: `AppError` keeps its 50px / radius 14 
 its gold-bordered one.
 
 **Error and warning notices** — `AppError` (full screen: bordered card, tinted icon circle, optional
-button) and `WarningNotice` (inline: gold box; the large one has an orange `theme.brown` icon box, one text
-without a title, centred chips; the small Home strips keep a gold icon box). Failure texts say the data
-was not downloaded (sq "… nuk janë shkarkuar. Kontrollo lidhjen e internetit.").
+button) and `AppNotice` (inline: gold box, gold icon box, one text without a title, no chips; `type="error"`
+is the same box in red, `danger` with `dangerSoft` text, for something that really failed; with `buttonText` it adds a full-width button that locks and shows a spinner while `loading`). Failure texts say the data
+was not downloaded (sq "… nuk janë shkarkuar. Kontrollo lidhjen e internetit."). Only one app-wide notice shows at a time:
+`useAppNotice` picks it.
 
 **Chip / preset** — fixed height 30–34, radius = half height, `borderWidth: 1`. Selected:
 `backgroundColor: theme.primary + '20'`, `borderColor: theme.primary`, label `theme.primary`.

@@ -1,8 +1,9 @@
 import SupporterScreen from '@/app/extras/supporter';
+import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
 import { useLanguageStore } from '@/store/languageStore';
 import { useSupporterStore } from '@/store/supporterStore';
 import { useThemeStore } from '@/store/themeStore';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 jest.mock('@/store/storage', () => ({
   mmkvStorage: { getItem: jest.fn(() => null), setItem: jest.fn(), removeItem: jest.fn() },
@@ -64,6 +65,30 @@ describe('SupporterScreen — on open', () => {
   });
 });
 
+describe('SupporterScreen — internet back', () => {
+  const setInternet = (internetConnection: boolean) => act(() => useDeviceSettingsStore.setState({ internetConnection }));
+
+  it('asks Play again when it could not be reached', () => {
+    useDeviceSettingsStore.setState({ internetConnection: false });
+    render(<SupporterScreen />);
+    act(() => useSupporterStore.setState({ playStatus: 'unavailable', productsFresh: false }));
+    mockLoadProducts.mockClear();
+
+    setInternet(true);
+    expect(mockLoadProducts).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves fresh prices alone (a purchase may be open)', () => {
+    useDeviceSettingsStore.setState({ internetConnection: true });
+    render(<SupporterScreen />);
+    mockLoadProducts.mockClear();
+
+    setInternet(false);
+    setInternet(true);
+    expect(mockLoadProducts).not.toHaveBeenCalled();
+  });
+});
+
 describe('SupporterScreen — gifts', () => {
   it('buys a gift with its fresh price', () => {
     render(<SupporterScreen />);
@@ -78,6 +103,12 @@ describe('SupporterScreen — gifts', () => {
     expect(screen.getByText('€4.99')).toBeTruthy();
     fireEvent.press(screen.getByText('Medium'));
     expect(mockBuy).not.toHaveBeenCalled();
+  });
+
+  it('does not mention last known prices when none were ever loaded', () => {
+    useSupporterStore.setState({ playStatus: 'unavailable', productsFresh: false, lastKnownPrices: {} });
+    render(<SupporterScreen />);
+    expect(screen.queryByText('Last known prices — reconnect to give')).toBeNull();
   });
 
   it('blocks gifts while a gift payment is pending', () => {

@@ -59,19 +59,77 @@ export const UP_TO_DATE_HINT =
 export const CHECK_FAILED_HINT =
   "Shows the red line under Settings → \"Check for update\" without a real check, until the app restarts. " +
   "Real: shown when a manual check runs offline, or Play can't answer (e.g. the app wasn't installed from Play).";
-export const NO_PRAYER_TIMES_HINT =
-  "Real: Home shows the placeholder (explorable Home + retry notice) instead of the prayer list when there are " +
-  "no prayer times — no location saved yet, or nothing could be loaded and nothing is saved " +
-  "(e.g. offline on the first start). Without prayer times no notifications get scheduled. " +
-  "Here: only Home changes.";
+export const NO_TIMES_LOCATION_HINT =
+  "Real: Home is empty with a gold notice, and Settings shows the same text, when no location is saved yet " +
+  "(skipped or failed in the onboarding). Without times no notifications get planned. " +
+  "Clears when Retry or Settings sets a location.";
+export const NO_TIMES_INTERNET_HINT =
+  "Real: Home is empty with a gold notice, and Settings shows the same text, when the location is set but the times " +
+  "were never downloaded and there is no internet. Clears by itself when the internet returns.";
+export const NO_TIMES_POSITION_HINT =
+  "Real: Home is empty with a red notice, and Settings shows the same text, when reading the position broke off with " +
+  "an unexpected error during Retry. Clears after a Retry that works. Rare.";
+export const NO_TIMES_SERVER_HINT =
+  "Real: Home is empty with a red notice, and Settings shows the same text, when there is internet but the prayer " +
+  "times server didn't answer, and nothing is saved. Clears after a Retry that works.";
+export const NO_TIMES_LOADING_HINT =
+  "Real: Home is empty with a red notice, and Settings shows the same text, when loading broke off with an unexpected " +
+  "error in the app. Clears after a Retry that works. Rare, and reported to Sentry.";
+export const NO_COMPASS_HINT =
+  "Real: the Qibla tab shows this instead of the compass when the phone has no compass sensor. " +
+  "No button, because nothing can fix it.";
+export const NO_QIBLA_LOCATION_HINT =
+  "Real: the Qibla tab shows this instead of the compass when no location is saved. The button opens Settings. " +
+  "Clears once a location is set.";
+export const HOLD_FLAT_HINT =
+  "Real: amber bar above the compass while the phone is tilted too much. Clears when it lies flat.";
+export const CALIBRATE_HINT =
+  "Real: red bar above the compass when the magnetic field has been far too weak or too strong for 3 seconds " +
+  "(accuracy: low). The X closes it. Here: also comes after 3 seconds, and the accuracy below shows low.";
+export const ELECTRONICS_HINT =
+  "Real: amber bar above the compass when the magnetic field is a little off, e.g. near metal or a magnet " +
+  "(accuracy: medium). Clears when the field is normal again.";
+export const SETTINGS_NOT_READ_HINT =
+  "Real: replaces the whole Settings screen when the phone's permissions and settings couldn't be read. " +
+  "Clears after Retry, or the next return to the app. Rare.";
+export const UPDATE_FAILED_HINT =
+  "Real: red line under Update Location when the position couldn't be read, and under the prayer times when Refresh " +
+  "got no new times although there is internet. Clears on the next try. Here: both lines at once.";
+export const UPDATE_OFFLINE_HINT =
+  "Real: red line under Update Location or under the prayer times when you tap it without internet. " +
+  "Clears by itself when the internet returns. Here: both lines at once, also with internet.";
+export const NO_SURAHS_HINT =
+  "Real: replaces the Quran tab when the surah list, a file inside the app, couldn't be read. " +
+  "Clears after Retry. Rare.";
+export const NO_TRANSLATION_HINT =
+  "Real: notice above the ayahs when the surah's translation couldn't be downloaded — the Arabic text still shows. " +
+  "Gold without internet, red with internet. Clears by itself when the internet returns, or after Retry. " +
+  "Here: open any surah; a saved translation still shows below. Turn the internet off to see it gold.";
+export const AUDIO_FAILED_HINT =
+  "Real: the playing surah's number and button turn red when its audio couldn't be played (e.g. no internet). " +
+  "Tap the button to try again. Here: on the first surah in the Quran tab.";
+export const NO_HOLIDAY_DATES_HINT =
+  "Real: Extras → Islamic Holidays shows this notice instead of the list when the dates were never downloaded. " +
+  "Gold without internet, red with internet. Clears by itself when the internet returns, or after Retry. " +
+  "Here: only that screen changes; turn the internet off to see it gold.";
+export const ONBOARDING_LOCATION_HINT =
+  "Real: the onboarding's location step shows a red line with Retry and Skip when location is on and allowed, but the " +
+  "position wasn't found. Here: turn this on, then tap \"Show Onboarding Screen\" and go to step 2.";
 export const OUTDATED_HINT =
-  "Real: shown on Home and Settings when the saved prayer times are from last year and this year's " +
-  "download failed (e.g. offline after New Year) — the app keeps using last year's times. " +
-  "Clears after the next successful download.";
+  "Real: shown on Home and Settings when the saved prayer times are from last year or from the place before an " +
+  "Update Location, because the right ones couldn't be downloaded. The app keeps using the old times. In the first case " +
+  "the calendar sheet (tap the date) has no times and shows its own notice. Clears after the next successful download.";
+export const OUTDATED_MONTH_HINT =
+  "Real: shown in Settings only, never on Home, when the saved prayer times are more than 30 days old. They are " +
+  "still this year's and for the right place. Clears after a refresh in Settings.";
 export const LOCATION_CHANGED_HINT =
   "Real: on app start and on every return to the app (at most every 15 min) a quick location check runs. " +
   "50 km or more from the saved location → warning on Home and Settings. Clears when you update the location " +
   "in Settings, or when a later check is back under 50 km.";
+export const NO_PLACE_NAME_HINT =
+  "Real: shown on Home and Settings when the position was found but its place name wasn't (offline, or the lookup " +
+  "failed) — the header shows coordinates. Clears when a later lookup works: Retry, the next online load, " +
+  "or a return to the app. Here: the header keeps the real place, and Retry really runs.";
 export const PRAYER_CELEBRATION_HINT =
   "Auto: on Home only, when your tap marks the last of today's 5 prayers. Once a day — but if Isha is the last one " +
   "marked, it shows again. Never from the Timings modal or the notification's \"Prayed\" button. " +

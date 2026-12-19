@@ -1,5 +1,6 @@
 import AppError from "@/components/AppError";
 import { LINE_1PX } from "@/constants/styles";
+import { useDebugStore } from "@/debug/debugStore";
 import { watchMagneticDeclination } from "@/services/locationService";
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
@@ -26,6 +27,9 @@ const KAABA_LAT = 21.4225;
 const KAABA_LNG = 39.8262;
 const MAX_HISTORY = 5;
 
+// DEBUG: the accuracy that shows each warning
+const FORCED_ACCURACY: Record<string, string> = { calibrate: 'low', electronics: 'medium' };
+
 export default function QiblaCompass({
     loading,
     latitude,
@@ -40,12 +44,16 @@ export default function QiblaCompass({
     const tr = useLanguageStore((state) => state.tr);
     const theme = useThemeStore((state) => state.theme);
 
+    // DEBUG: force-show one of the errors and warnings (Debug Panel toggles)
+    const forceError = useDebugStore((state) => state.forceError);
+
     // Local state
     const isFocused = useIsFocused();
     const { width, height } = useWindowDimensions();
     const isLandscape = width > height;
     const [compassHeading, setCompassHeading] = useState(0);
-    const [magnetometerAccuracy, setMagnetometerAccuracy] = useState('unknown');
+    const [measuredAccuracy, setMagnetometerAccuracy] = useState('unknown');
+    const magnetometerAccuracy = FORCED_ACCURACY[forceError ?? ''] ?? measuredAccuracy;
     const [showCalibration, setShowCalibration] = useState(false);
     const [distanceToKaaba, setDistanceToKaaba] = useState(0);
     const [isFlat, setIsFlat] = useState(true);
@@ -270,19 +278,19 @@ export default function QiblaCompass({
     }
 
     // No compass sensor
-    if (!hasCompass) {
+    if (!hasCompass || forceError === "noCompass") {
         return (
             <AppError icon="compass-outline" iconColor={theme.coral} message={tr.labels.compassUnavailable} />
         );
     }
 
     // No location set
-    if (!latitude || !longitude) {
+    if (!latitude || !longitude || forceError === "noQiblaLocation") {
         return (
             <AppError
                 icon="location-outline"
                 iconColor={theme.coral}
-                message={tr.labels.locationOff}
+                message={tr.labels.compassNoLocation}
                 buttonText={tr.labels.goToSettings}
                 buttonColor={color}
                 buttonIcon="settings-outline"
@@ -306,7 +314,7 @@ export default function QiblaCompass({
     // Warning Banners: floating above the compass, or at the top of the texts in landscape
     const warnings = (
         <View style={isLandscape ? styles.warningsLandscape : styles.warnings}>
-            {!isFlat && (
+            {(!isFlat || forceError === "holdFlat") && (
                 <View style={[styles.warning, { backgroundColor: theme.amber }]}>
                     <Ionicons name="phone-portrait-outline" size={20} color="#fff" />
                     <Text style={styles.warningText}>{tr.labels.compassWarning1}</Text>

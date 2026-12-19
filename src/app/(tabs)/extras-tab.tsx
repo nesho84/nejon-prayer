@@ -138,7 +138,7 @@ export default function ExtrasTabScreen() {
                     {FEATURES.map((item, index) => {
 
                         // Renders each item in the list, wrapped in the appropriate Pressable/Link based on type
-                        const renderItem = (chevron: 'chevron-forward' | 'chevron-down' = 'chevron-forward') => (
+                        const renderItem = (chevron: 'chevron-forward' | 'chevron-down' | 'chevron-up' = 'chevron-forward') => (
                             <View style={styles.listItem}>
                                 {/* Left: Icon */}
                                 <View style={[styles.itemIconContainer, { backgroundColor: item.bg, borderColor: theme.divider2 }]}>
@@ -155,7 +155,7 @@ export default function ExtrasTabScreen() {
                                     </Text>
                                 </View>
 
-                                {/* Right: Chevron right */}
+                                {/* Right: Chevron */}
                                 <Ionicons name={chevron} size={20} color={theme.text2} />
                             </View>
                         );
@@ -181,7 +181,7 @@ export default function ExtrasTabScreen() {
                                             android_ripple={{ color: theme.overlayLight, borderless: false }}
                                             onPress={() => setExpandedId((prev) => (prev === item.id ? null : item.id))}
                                         >
-                                            {renderItem(expandedId === item.id ? 'chevron-down' : 'chevron-forward')}
+                                            {renderItem(expandedId === item.id ? 'chevron-up' : 'chevron-down')}
                                         </Pressable>
                                         {expandedId === item.id && (
                                             <>

@@ -86,7 +86,7 @@ Tests show the logic is right; the phone shows the app is. Every change is tried
 
 | Case | How |
 | --- | --- |
-| Offline | Wi-Fi and mobile data off. Check the Offline chip, the saved data, Retry, and the automatic reload when the internet returns |
+| Offline | Wi-Fi and mobile data off. Check the notices, the saved data, Retry (locked with a spinner), and the automatic reload when the internet returns |
 | No GPS fix | Airplane mode with location on. Without airplane mode the phone finds a position from cell towers in seconds |
 | Location off | the phone's location switch off; the app must use the saved place without a second dialog |
 | Slow or dropped network | route the app through a local proxy that throttles or cuts the connection to one host (e.g. `api.aladhan.com`). Let plain HTTP pass through, or Metro breaks |

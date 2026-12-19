@@ -11,71 +11,26 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 - A question ("why is X like this?") is not a request to change X. If the code is right, explain it and leave it.
 - Handle side findings right away, in the same round. Don't drip-feed them: find the root cause, check the whole feature, then write one summary.
 
-**Git**
+Reproduced on 15 December 2026 with a release build (phone on Android 16, emulator on Android 13). Both causes leave what the reports describe: the prayer is planned for tomorrow and nothing is in the history.
 
-- Claude commits only when asked. During the audit, each finished fix is committed and pushed to `refactor/audit-fixes`. "Commit and push so I can review" means a new feature branch.
-- Commit messages are short: `type(scope): text`. The scope names the exact module (`prayer-progress`, not `prayers`). No attribution lines.
-- Releases: a patch bump that rolls over after 9 (2.3.9 → 2.4.0), with versionCode and buildNumber +1. Make one "New Version X (code)" commit that includes package-lock's own version fields, and an annotated tag X. See [release.md](release.md).
-- Use EAS only for production builds; test builds run locally (`npx expo run:android`). The developer runs long builds (prebuild, gradle, release) in their own terminal.
-- OTA updates go only to a runtime version that is already live on Play. A git tag doesn't mean it's released.
+- **Cause: a replan in the last 2 minutes before a prayer.** The 2-minute buffer moves a prayer that hasn't fired yet to tomorrow. Reproduced four ways: a language change 80 s before Asr, a location update 95 s before Isha, a cold start on Android 13 90 s before Asr, and a killed-app delivery on Android 13 90 s before Dhuhr. Idea: move a prayer to tomorrow only if its notification already came today.
+- **Cause: the phone restarts at night and stays locked.** After a restart the app has no alarms until the first unlock (Android sends BOOT_COMPLETED only then, with a PIN). notify-kit then re-arms everything and moves every passed prayer to tomorrow. Fits a Samsung auto restart before Fajr. A fix needs work in the library.
+- **Android 14 and older replan on every app start and every killed-app delivery,** even when nothing changed (since cf75ccc). That makes the 2-minute cause much more likely on those phones.
+- **Two notifications in the same minute:** the second sound cuts off the first (the Fajr adhan stopped and the Imsak alarm played).
+- **Old notifications stay in the tray:** yesterday's were still there after the next day's Fajr.
+- **Force stop deletes all alarms** until the app is opened. An Android rule (Samsung's "deep sleeping apps" does the same); the app can't change it.
+- **Ruled out:** identical times over several days, the daily repeat, Doze, night replans hours before Fajr, notifications turned back on at night, and app updates.
 
-**Checking**
-
-- Before calling a change done, grep the whole repo for every renamed or removed name. Some shapes are copied by hand (see CLAUDE.md).
-- One bug found means checking every similar place for it, including fast and double taps.
-- Test on the phone the way people use the app: offline, location off, force-stop, fresh setup, rotation, typing letter by letter, another keyboard. See [testing.md](testing.md).
-- Report a known weakness first, as a flaw, never as "passed" or "harmless".
-- Check the official docs and upstream issues before proposing a fix. A name found in `node_modules` proves it exists, not that it's the right fix.
-- Check iOS behaviour in the code too, even without an iOS build.
-
-**Code**
-
-- Follow the pattern the repo already uses. Smallest diff in one place; no new helper file for a small fix.
-- Types go below the imports. Keep comments short. Use bracketed `if`s, no chained ternaries, no throwaway locals.
-- Keep try/catch with a `console.error` in handlers. Don't add guards for cases that can't happen today.
-- Buttons: one that waits for a request stays locked until it's done; a once-only action locks after the first tap; data already on the phone needs no lock.
-- Debug-only files live in `src/debug/`, with short names and no tests. The debug panel ships in release (5 taps on the About version), so never hide it behind `__DEV__`.
-- Prayer and Tasker share some features (ads, the debug tab, the auto modals). Port a feature by adding the missing parts to the other app; never delete from either without asking. Comments never name the other repo.
-
-**Words and design**
-
-- Say px, not dp, and "modal", not popup.
-- Albanian is the reference language: native and short, informal "ti", "lokacion". Software loanwords ("Update") are fine.
-- Reuse texts only from `global.tr.ts`, and only when the meaning is the same.
-- The developer reviews en, de, sq, bs and mk; tr and ar can't be reviewed.
-- Arabic script appears only in the Quran module. No praying-hands icon.
-- Read `.claude/skills/nejon-design/SKILL.md` before UI work. The developer's mockups are the spec.
-- Buttons inside cards use translucent tints. A style asked for one view must not leak into the others.
-
-## Where we are
-
-**Released:**
-- 2.3.12 (62) is live on Play.
-- `develop` has unreleased work since then: the Ramazani hub (countdown header, tips, voluntary fasts, iftar duas), the Ramadan card on Home, holiday date settings, days in a row and month arrows in prayer progress, more celebration milestones, copy and share in Namazi+, and the debug ads toggle.
-
-**The audit branch:**
-- `refactor/audit-fixes` was branched from `develop` at e6be8a5. Everything is pushed; nothing is merged yet.
-- Critical 1 of 1, High 5 of 5 and Medium 10 of 10 are done. Low: 29 are done and 6 are open.
-
-### Next, in order
-
-1. **L19:** done (14 Dec 2026). Microphone and physical activity are no longer requested: `recordAudioAndroid: false` for `expo-audio`, `blockedPermissions` for `ACTIVITY_RECOGNITION` (only a step counter needs it; the Qibla sensors and the dev menu's shake don't). Checked after `prebuild --clean` and a new build. `SYSTEM_ALERT_WINDOW` from Expo's template is kept: it isn't in the app's permission list.
-2. **The open decisions** below.
-3. **L40, the Extras pass:** done (14 Dec 2026). Tesbih in landscape now has the circle beside the controls, as Qibla does (1a573f4), at 280 px so it has space under the header (aa11e21). Its findings:
-   - L44: done (5f306c9). Copying or sharing a second item no longer clears its label early; a new tap cancels the old timer.
-   - Passed: landscape on the other screens, Supporter offline, German at 1.3, 40 fast Tesbih taps counted exactly, a triple tap opens one screen.
-4. **Release 2.4.3 (63):** a new build, not an OTA. Only when the developer says.
-
-### Parked, start only when named
+## Later, start only when named
 
 - **The 2-minute buffer in `getTriggerTime`:**
   - It moves any prayer less than 2 minutes away to tomorrow on every replan, so a replan just before a prayer loses that day's notification.
   - Idea: inside the 2 minutes, leave that prayer's trigger untouched (not cancelled, not recreated). Already fired: its repeat is tomorrow, no duplicate. Not fired yet: it still fires today.
   - Designed 14 Dec 2026: nothing waiting for it (fresh install, Android 14 or older after a force-stop) → plan it for today as usual; turned off inside the window → cancel as usual; offset or sound changed inside the window → that one firing keeps the old setting, the next replan applies the new one. All in `notificationsService.ts` plus tests; same on Android and iOS.
   - The Friday reminder has the same buffer (L34): weekly, so leave it unless asked.
-- **L28, debug previews for states that can only be forced in code:** Qibla (no compass sensor, the three warnings), Settings "Could not read the device settings", Festat Islame without dates, the Quran tab without surahs, and the surah screen without translations. Home without prayer times already has a debug switch.
 - **Too many notifications on Friday:** check what fires on a Friday and decide what to drop or merge.
-- **Fewer tests:** `__tests__/app/` and `__tests__/components/` are done (15 December 2026: 222 → 44 and 270 → 119 tests, only what the phone and the debug tools can't show, see testing.md "What not to test"). Store, services, hooks and utils are mostly logic; check them with the same rule only when named.
+- **Prayer times bottom sheet after a failed or missing download (16 December 2026):** the sheet reads the saved year by date and has no warning of its own, unlike Home.
+  - After Update Location, if the download fails, it shows the old place's times with no warning (Home shows "The prayer times aren't up to date"). It fixes itself on the next app start, Riprovo or Rifresko.
 
 ## Future features
 
@@ -96,3 +51,113 @@ What's next, what was decided, and what comes later. Most of it comes from the a
 - **Imsakija (Ramadan timetable):** pick a city, build the Ramadan timetable (every prayer time for each day) from the app's prayer time data, and export it as a branded PDF to share.
 - **What's New:** a screen or modal shown once after an app update, without getting in the way of the other auto modals. Start static: versioned notes in a `.tr.ts` file. Works offline, needs no backend, and is updated with each release.
 - **Backend content (admin dashboard):** use the existing backend for dynamic What's New content, conditional Home cards and feature visibility, managed from an admin dashboard.
+
+## Known and accepted
+
+Things a review may flag as wrong, unused, repeated or unfinished, but that stay as they are: by decision, because they can't be fixed, or because a fix isn't worth it. A review checks this list first and doesn't propose these again.
+
+### Accepted flaws
+
+Levels, by what the user experiences. **Critical**: wrong prayer times or missed notifications that nobody can notice; never accepted, always fixed. **High**: the core job (times, notifications) goes wrong in a rare case. **Medium**: a feature is slow, limited or needs a manual step in an uncommon case. **Low**: a small limit, a wording, or code only.
+
+| Level | What | Why it stays |
+| --- | --- | --- |
+| High | After the first location is set offline, or the download fails during Update Location, the background run of a killed app doesn't download the new place's times or look up its name | Can't be fixed without making it worse (15 December 2026): a download there would hold up the adhan, and Android looks up place names only with the app open. Opening the app fixes both. |
+| High | A prayer notification is rarely missed (Android) | Investigated and accepted. The findings, the one fix on the table and when to look again are under "Findings" below. |
+| Low | One GPS attempt, no retry in `getUserLocation`'s catch | The retry (ask the permission again, try GPS again) was added on 9 January 2026 (75c596f, Expo SDK 54) because the first try often failed right after "Allow"; L4 removed it. Checked on 13 December 2026: 20 "Allow" rounds on Android 17 (phone) and Android 13 (emulator), in the onboarding and Settings, all found the position on the first try. The only failure found (indoors, mobile data only, location just turned on) failed on the retry too, so the retry would only delay the error from ~35 s to ~70 s. If "fails right after Allow" is ever reported again: retry only after a fast failure. |
+| Low | A failed yearly download is not retried when the app comes back to the foreground | Decided 15 December 2026: a retry makes it worse (with a failing server every return shows loading for up to 30 s). The "outdated" strip stays and opens Settings (Refresh); the next start, the internet coming back, a new day and pull-to-refresh retry anyway. |
+| Low | Quran audio: swiping the app from recents is inconsistent (the first swipe in a session stops the audio and its notification, a later one leaves both running); stopping from the tray and reopening can show a stale "playing" icon | Investigated August 2026: no data loss, and pressing stop clears the icon. The findings are under "Findings" below. |
+| Low | Known holes of L6 and C1 | Accepted, no extra code: L6 can show a second quote when quotes are turned off and on the same day after the quote; C1 can't read a reminder that is pending during an Android upgrade. |
+| Low | Festat Islame always opens on the current year, so in December the list is all past dates (L11) | Decided 14 December 2026. Opening on the next holiday's year was built and undone: too complicated for what it gives. |
+| Low | On 1 January the prayer times bottom sheet can't go back to 31 December (L43) | Decided 14 December 2026. Only the bottom sheet is limited: Home marks only today, and a notification's "Done" after midnight still marks 31 December. Opening 31 December would need last year's times, which the new year's download replaces. |
+| Low | English words in the app: Light/Dark/System, off/short/min, "Ayah" when sharing, the About links, the time-zone name | Decided 13 December 2026: only the onboarding was translated (M8). The Qibla accuracy was translated later (c1, 14 December 2026). |
+| Low | Supporter screen: when the internet returns, "Try again" turns into the buy button in the same spot, so a tap at that moment opens Google Play's window | Decided 19 December 2026. Only the window opens: nobody pays without confirming in Google Play. Locking the buy button for a second is more code than the rare case is worth. |
+| Low | Large system text cuts the bottom sheet footer on small screens | Dropped: large text cuts things in the whole app, not only there. |
+| Low | Metro's Sentry "router-store … rore.js" warning | Accepted, staying on `@sentry/react-native ~8.28.0`. The cause and when to upgrade are under "Findings" below. |
+
+### Not an issue
+
+Intended, by design, or removed from the audit by the developer. No level.
+
+| What | Why it stays |
+| --- | --- |
+| Albanian has fewer texts in Namazet tjera (L12: 60, other languages 91) | The missing ones are optional fields that stay hidden when empty. Decided 13 and 14 December 2026. |
+| The 3-line cap on the tappable `AppNotice` | The strip above the prayers must not grow. Long texts are shortened instead; never raise `numberOfLines`. |
+| An azan volume of 10% for new users | Intended. |
+| "sq." and "ar." before translator and reciter names | Intended. |
+| Content scrolling behind the transparent status bar | Normal edge-to-edge behaviour on Android and iOS. |
+| The grey Android button bar (app Light, phone dark, after Back and reopen) | Removed from the audit by the developer. |
+| The prayer notification bottom sheet's 28 px left-aligned title | Removed from the audit by the developer. |
+| `ModalSheet`'s `closeIcon`, which no caller turns on | Removed from the audit by the developer. |
+| A debug toggle that fakes travel (L32) | Dropped: the debug strip toggle and the tests already cover it. |
+| Every try/catch with `console.error` in the Settings and onboarding handlers | Decided with d1: they read better, even where nothing can throw today. |
+| The 29- or 30-day length of Ramadan can't be set in the date settings | Not an issue. |
+| Night holidays (Miraxh, Berat, Kadr) as the API gives them; no "Start of the Three Holy Months" | Decided 11 December 2026. Only Regaib is calculated. |
+| Quote hours are random | By design. |
+| Bottom sheet header and footer styles copied in each bottom sheet (d5) | Removed from the audit by the developer. |
+| Theme colours no screen uses yet (`card3`, `borderCard2`, `borderCard3`, `divider3`, `iconActive`, `iconInactive`, `tab`, `tabDivider`, `tabActiveIndicator`, `highlight`, `sage`, `shadow`) | By design (d3, removed from the audit 14 December 2026). |
+| Supporter: a failed Play query never revokes the entitlement | Play is the source of truth; an error is not an answer. |
+| The debug panel and its ads toggle are reachable in release | Intended (5 taps on the About version). |
+
+### Findings
+
+Investigated and accepted. Each one says when to look at it again.
+
+#### Quran audio: swiping the app from recents
+
+**Known regression vs RNTP — investigated Aug 2026, accepted, not being chased.** Swiping the
+app from recents is **not consistent**: the first kill in a session tears down audio and the
+notification, a later kill leaves both running. Stopping from the tray then reopening shows a
+stale "playing" icon that pressing stop clears — low frequency, no data loss, hence parked.
+**The JS runtime is not dead** — the media foreground service keeps the process alive, so
+`quranAudioStore` (not persisted) is never reset and freezes at the last tick received. Do not
+assume a dead process here; a JS-side *recovery* is possible. What was ruled out and found:
+- expo-audio 57.0.4 / expo 57.0.15 — the fix for expo#46137 shipped as expo#46147 in 56.0.10
+  and is already in our copy. **Upgrading is not the answer.**
+- `AudioControlsService.setPlayerOptions` branches on player identity: the first activation
+  calls `startForeground()`, later activations with the *same* player only call `notify()`.
+  With a module-singleton player, a second `playSurah` in a surviving runtime always takes the
+  weaker branch.
+- `stopPlayback()` → `clearLockScreenControls()` → `unregisterPlayer()` calls
+  `stopForeground(STOP_FOREGROUND_REMOVE)` but never unbinds, and media3 treats `stopSelf` as a
+  no-op while a controller is still bound.
+- `AudioControlsService` has no `onTaskRemoved` handler (RNTP used
+  `AppKilledPlaybackBehavior.StopPlaybackAndRemoveNotification`), so *clearing the notification*
+  still needs native work. Upstream: androidx/media#805 — `onTaskRemoved` not called on recents
+  dismissal, OEM-conditional.
+- Starting point if a frozen-state report ever comes in: `player.currentStatus` is a
+  synchronous property read that needs no live subscription.
+
+#### A prayer notification is rarely missed (Android)
+
+**Known issue: a prayer notification is rarely missed (Android). Investigated Nov 2026, accepted,
+not being chased.** About once a month a single prayer doesn't fire and is absent from Samsung's
+notification history; its DAILY trigger is already on tomorrow. From the notify-kit 10.9.0 native source:
+- A normal fire posts the notification first and only then advances the trigger, so a normal fire
+  can't skip.
+- A trigger *can* advance without firing. That happens when a reschedule runs while the alarm is due
+  but not yet delivered:
+  - our cancel + recreate (the 2-min buffer in `getTriggerTime`)
+  - native `rescheduleNotifications` (reboot, exact-alarm permission change) → `setNextTimestamp`
+- `alarmManager: true` defaults to `SET_EXACT_AND_ALLOW_WHILE_IDLE`, which Android may defer by
+  ~15 min in Doze, so that window exists.
+
+The only fix on the table is `SET_ALARM_CLOCK` for the 5 prayers (never deferred; mirror it in
+`src/debug/debugNotifs.ts`). It was rejected because it shows a permanent alarm icon and "next alarm"
+on Samsung. Revisit only if misses become frequent.
+
+#### Metro's router-store warning (Sentry)
+
+**Known warning: Metro's "invalid package.json … expo-router … router-store … rore.js" (Nov 2026,
+accepted, staying on `@sentry/react-native ~8.28.0`).**
+- **Cause:** Sentry 8.28 requires `expo-router/build/global-state/router-store`, which expo-router 58
+  removed. Metro warns 3× per bundle and falls back; at runtime Sentry's `try/catch` returns `null`.
+  It only affects Sentry's expo-router route tagging, which we don't use.
+- **Fix exists:** `@sentry/react-native` 8.33.0+ (getsentry/sentry-react-native#6923). Tested with
+  8.35.0: no warning, tsc/lint/Jest all pass.
+- **Why we didn't take it:** Expo's SDK 58 list still expects `~8.28.0`, so expo-doctor fails for
+  any newer Sentry unless we add an `expo.install.exclude`. We chose to keep expo-doctor green.
+- **Upgrade when** Expo's list moves to ≥ 8.33.0, or with the next Expo SDK upgrade.
+  Re-check with `npx expo install --check`.
+- **When upgrading,** also bump the pinned `"@sentry/cli@<version>": true` entry in `allowScripts`
+  (`package.json`), or npm blocks the new CLI's install script.
