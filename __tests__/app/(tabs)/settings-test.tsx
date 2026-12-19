@@ -1,12 +1,18 @@
 import SettingsScreen from '@/app/(tabs)/settings';
+import { useDebugStore } from '@/debug/debugStore';
 import { useAdsStore } from '@/store/adsStore';
+import { useAutoModalsStore } from '@/store/autoModalsStore';
 import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
 import { useLanguageStore } from '@/store/languageStore';
 import { useLocationStore } from '@/store/locationStore';
+import { useModalStore } from '@/store/modalStore';
 import { useNotificationsStore } from '@/store/notificationsStore';
 import { usePrayersStore } from '@/store/prayersStore';
 import { useThemeStore } from '@/store/themeStore';
+import NetInfo from '@react-native-community/netinfo';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import * as ExpoInAppUpdates from 'expo-in-app-updates';
+import { Linking, Platform } from 'react-native';
 
 jest.mock('@/store/storage', () => ({
   mmkvStorage: { getItem: jest.fn(() => null), setItem: jest.fn(), removeItem: jest.fn() },
@@ -38,6 +44,7 @@ jest.mock('@/services/locationService', () => ({ getUserLocation: jest.fn(), dif
 jest.mock('@/services/prayersService', () => ({ getYearlyPrayerTimes: jest.fn(), getCountryForTimeZone: jest.fn(() => '') }));
 jest.mock('expo-updates', () => ({ isEnabled: false, reloadAsync: jest.fn() }));
 jest.mock('expo-in-app-updates', () => ({ checkForUpdate: jest.fn() }));
+jest.mock('@react-native-community/netinfo', () => ({ fetch: jest.fn() }));
 jest.mock('@/services/quranAudioService', () => ({ stopPlayback: jest.fn() }));
 jest.mock('@/services/resetAppService', () => ({ restoreDefaults: jest.fn() }));
 jest.mock('@/utils/system', () => ({ ...jest.requireActual('@/utils/system'), openNotificationSettings: jest.fn() }));
@@ -137,6 +144,12 @@ const mockTr = {
     notificationsDisabled: 'Disabled',
     notificationsDisabledMessage: 'Please enable',
     notificationError: 'Error',
+    checkUpdateButton: 'Check for Update',
+    checkUpdateInfo: 'Check if a new version is available',
+    updateAvailableTitle: 'Update available',
+    updateAvailableMessage: 'A new version is ready to install',
+    upToDateMessage: 'You are up to date',
+    updateCheckError: 'Could not check for updates',
     adPrivacyRow: 'Ad privacy',
     adPrivacyButton: 'Manage ad consent',
     adPrivacyError: 'Ad privacy error',
@@ -149,8 +162,11 @@ const mockTr = {
     resetAppDoneTitle: 'Done',
     resetAppDoneMessage: 'Open the app again',
   },
-  buttons: { cancel: 'Cancel', openSettings: 'Open Settings', retry: 'Retry' },
+  buttons: { cancel: 'Cancel', openSettings: 'Open Settings', retry: 'Retry', later: 'Later', openStore: 'Open Store' },
 } as any;
+
+const checkForUpdate = ExpoInAppUpdates.checkForUpdate as jest.Mock;
+const netInfoFetch = NetInfo.fetch as jest.Mock;
 
 const readyDeviceSettings = {
   isReady: true,
@@ -407,5 +423,115 @@ describe('SettingsScreen — one problem at a time', () => {
 
     act(() => usePrayersStore.setState({ prayerTimes: null }));
     expect(screen.getByText('Not Loaded')).toBeTruthy();
+  });
+});
+
+describe('SettingsScreen — store update check', () => {
+  const defaultOS = Platform.OS;
+  beforeEach(() => {
+    (Platform as { OS: string }).OS = 'android';
+    useDebugStore.setState({ storeUpdatePreview: 'idle' });
+    useModalStore.setState({ visible: false, options: null, resolve: null });
+    netInfoFetch.mockResolvedValue({ isConnected: true });
+  });
+  afterEach(() => {
+    (Platform as { OS: string }).OS = defaultOS;
+  });
+
+  it('opens the update-available modal and resets the inline status when an update exists', async () => {
+    checkForUpdate.mockResolvedValueOnce({ updateAvailable: true });
+    render(<SettingsScreen />);
+
+    fireEvent.press(screen.getByText('Check for Update'));
+
+    await waitFor(() => {
+      expect(useModalStore.getState().visible).toBe(true);
+    });
+    expect(screen.getByText('Check if a new version is available')).toBeTruthy();
+  });
+
+  it('does not count a manual open toward the startup check waits', async () => {
+    useAutoModalsStore.setState({ storeUpdateShownCount: 0, storeUpdateNextShowAt: null, storeUpdateShownAt: null });
+    checkForUpdate.mockResolvedValueOnce({ updateAvailable: true });
+    render(<SettingsScreen />);
+
+    fireEvent.press(screen.getByText('Check for Update'));
+
+    await waitFor(() => {
+      expect(useModalStore.getState().visible).toBe(true);
+    });
+    expect(useAutoModalsStore.getState().storeUpdateShownCount).toBe(0);
+    expect(useAutoModalsStore.getState().storeUpdateShownAt).toBeNull();
+  });
+
+  it('opens the native Play Store deep link when "Open Store" is pressed in the update modal', async () => {
+    jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    checkForUpdate.mockResolvedValueOnce({ updateAvailable: true });
+    render(<SettingsScreen />);
+
+    fireEvent.press(screen.getByText('Check for Update'));
+
+    await waitFor(() => {
+      expect(useModalStore.getState().visible).toBe(true);
+    });
+
+    const openStoreButton = useModalStore.getState().options?.buttons?.find(
+      (button) => button.action === 'openStore'
+    );
+    openStoreButton?.onPress?.();
+
+    await waitFor(() => {
+      expect(Linking.openURL).toHaveBeenCalledWith(
+        expect.stringContaining('market://')
+      );
+    });
+  });
+
+  it('shows the error message, not "up to date", when Play says no update while offline', async () => {
+    netInfoFetch.mockResolvedValueOnce({ isConnected: false });
+    checkForUpdate.mockResolvedValueOnce({ updateAvailable: false });
+    render(<SettingsScreen />);
+
+    fireEvent.press(screen.getByText('Check for Update'));
+
+    await waitFor(() => {
+      expect(screen.getByText('Could not check for updates')).toBeTruthy();
+    });
+    expect(screen.queryByText('You are up to date')).toBeNull();
+  });
+
+  it('opens the update modal offline when Play already knows of an update', async () => {
+    netInfoFetch.mockResolvedValueOnce({ isConnected: false });
+    checkForUpdate.mockResolvedValueOnce({ updateAvailable: true });
+    render(<SettingsScreen />);
+
+    fireEvent.press(screen.getByText('Check for Update'));
+
+    await waitFor(() => {
+      expect(useModalStore.getState().visible).toBe(true);
+    });
+  });
+
+  it('shows the error message when the check fails', async () => {
+    checkForUpdate.mockRejectedValueOnce(new Error('network down'));
+    render(<SettingsScreen />);
+
+    fireEvent.press(screen.getByText('Check for Update'));
+
+    await waitFor(() => {
+      expect(screen.getByText('Could not check for updates')).toBeTruthy();
+    });
+  });
+
+  describe('debug preview override', () => {
+    afterEach(() => {
+      useDebugStore.setState({ debugModeEnabled: false });
+    });
+
+    it('ignores the preview when debug mode is off, even in a dev build', () => {
+      useDebugStore.setState({ storeUpdatePreview: 'upToDate', debugModeEnabled: false });
+      render(<SettingsScreen />);
+      expect(screen.queryByText('You are up to date')).toBeNull();
+    });
   });
 });
