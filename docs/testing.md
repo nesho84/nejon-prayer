@@ -100,7 +100,7 @@ Tests show the logic is right; the phone shows the app is. Every change is tried
 
 ### Notifications
 
-- **Firing test notifications:** the debug panel's NOTIFICATIONS section (Test Prayer, Prayer Event and Prayer Reminder notifications) fires them after 10 s. Background the app or close it to test delivery there.
+- **Firing test notifications:** the debug panel's NOTIFICATIONS section (Prayer, Prayer Event and Prayer Reminder) fires them after 10 s. Background the app or close it to test delivery there.
 - **The azan:** test it with the volume above 0. With the volume off, no sound plays, so nothing is paused.
 - **Testing against the clock:** to test a quote, a Friday or a holiday reminder now, change the trigger time in the code for a moment and put it back afterwards.
 - **Forcing a holiday download:** set `fetchedYear` to null for a moment in `useHolidaysSync`.

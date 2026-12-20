@@ -5,9 +5,16 @@ import { createJSONStorage, persist } from "zustand/middleware";
 
 // ------------------------------------------------------------
 // Debug-only store backing the Debug Panel toggles.
-// forceStoreUpdateOnLaunch, adsEnabled and debugModeEnabled persist across reloads; the rest reset to OFF.
+// forceStoreUpdateOnLaunch, adsEnabled, debugModeEnabled and openSections persist across reloads; the rest reset to OFF.
 // ------------------------------------------------------------
 
+// The debug sheet's sections, in order
+const DEBUG_SECTIONS = [
+  "App", "Prayers", "Qibla", "Settings", "Quran", "Islamic Holidays", "Store Update", "Feedback",
+  "Supporter (Play Billing)", "Auto Modals", "Notifications",
+] as const;
+
+export type DebugSectionTitle = typeof DEBUG_SECTIONS[number];
 export type StoreUpdatePreview = "idle" | "upToDate" | "error";
 // One spot on Home/Settings, so one at a time. "month" is Settings only
 export type OutdatedPreview = "outdated" | "month";
@@ -39,6 +46,7 @@ interface DebugState {
   supporterPreview: SupporterPreview;
   forceSupporterGift: boolean;
   forceSupporterBanner: boolean;
+  openSections: DebugSectionTitle[];  // Sections that are open in the debug sheet
   isReady: boolean;
   toggleHoliday: (name: HolidayName) => void;
   toggleRamadanDay: (day: number) => void;
@@ -56,6 +64,8 @@ interface DebugState {
   setSupporterPreview: (value: SupporterPreview) => void;
   toggleSupporterGift: () => void;
   toggleSupporterBanner: () => void;
+  toggleSection: (title: DebugSectionTitle) => void;
+  toggleAllSections: () => void;
 }
 
 export const useDebugStore = create<DebugState>()(
@@ -77,6 +87,7 @@ export const useDebugStore = create<DebugState>()(
       supporterPreview: "idle",
       forceSupporterGift: false,
       forceSupporterBanner: false,
+      openSections: [],
       isReady: false,
 
       // Same holiday again turns it off; another one replaces it
@@ -98,6 +109,13 @@ export const useDebugStore = create<DebugState>()(
       setSupporterPreview: (value) => set({ supporterPreview: value }),
       toggleSupporterGift: () => set((s) => ({ forceSupporterGift: !s.forceSupporterGift })),
       toggleSupporterBanner: () => set((s) => ({ forceSupporterBanner: !s.forceSupporterBanner })),
+      toggleSection: (title) => set((s) => ({
+        openSections: s.openSections.includes(title)
+          ? s.openSections.filter((open) => open !== title)
+          : [...s.openSections, title],
+      })),
+      // Any section open: close them all. None open: open them all
+      toggleAllSections: () => set((s) => ({ openSections: s.openSections.length > 0 ? [] : [...DEBUG_SECTIONS] })),
     }),
     {
       name: "debug-storage",
@@ -106,6 +124,7 @@ export const useDebugStore = create<DebugState>()(
         debugModeEnabled: state.debugModeEnabled,
         forceStoreUpdateOnLaunch: state.forceStoreUpdateOnLaunch,
         adsEnabled: state.adsEnabled,
+        openSections: state.openSections,
       }),
       onRehydrateStorage: () => (state) => {
         if (state) {

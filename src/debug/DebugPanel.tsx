@@ -1,4 +1,5 @@
-import { StoreUpdatePreview, SupporterPreview, useDebugStore } from "@/debug/debugStore";
+import { LINE_1PX } from "@/constants/styles";
+import { ErrorPreview, StoreUpdatePreview, SupporterPreview, useDebugStore } from "@/debug/debugStore";
 import { useHolidaysStore } from "@/store/holidaysStore";
 import { useLanguageStore } from "@/store/languageStore";
 import { useLocationStore } from "@/store/locationStore";
@@ -121,6 +122,11 @@ export default function DebugPanel() {
   const forceSupporterBanner = useDebugStore((state) => state.forceSupporterBanner);
   const toggleSupporterBanner = useDebugStore((state) => state.toggleSupporterBanner);
 
+  // Is a test of this section on? Shown as ON beside its title, also when it's closed
+  const hasError = (...errors: ErrorPreview[]) => forceError !== null && errors.includes(forceError);
+  const hasPrayersTest =
+    forceNoPrayerTimes !== null || forceOutdated !== null || forceLocationChange || forceNoPlaceName || forceFriday;
+
   // Shared params and handlers
   const notifSeconds = 10; // seconds until the test notification fires
   const notifParams = { options: { language, location, hasAlarm: true }, notifSettings, notifSeconds };
@@ -190,124 +196,120 @@ export default function DebugPanel() {
     <View style={styles.body}>
 
       {/* App */}
-      <DebugSection title="App">
+      <DebugSection title="App" color={theme.danger} active={hasError("onboardingLocation")}>
         <DebugButton label="Turn Off Debug Mode" color={theme.danger} onPress={turnOffDebugMode} />
-        <DebugButton label="Show Onboarding Screen" color={theme.text} onPress={() => useOnboardingStore.getState().setOnboarding(false)} />
-        <DebugToggle color={theme.text} label="Toggle Onboarding Location Failed" value={forceError === "onboardingLocation"} hint={ONBOARDING_LOCATION_HINT} onPress={() => toggleError("onboardingLocation")} />
-        <DebugButton label="Toggle Ads" color={theme.text} hint={ADS_HINT} onPress={toggleAds} right={adsBadge} />
+        <DebugButton label="Onboarding Screen" onPress={() => useOnboardingStore.getState().setOnboarding(false)} />
+        <DebugToggle label="Onboarding Location Failed" value={forceError === "onboardingLocation"} hint={ONBOARDING_LOCATION_HINT} onPress={() => toggleError("onboardingLocation")} />
+        <DebugButton label="Ads" hint={ADS_HINT} onPress={toggleAds} right={adsBadge} />
       </DebugSection>
 
       {/* Prayers */}
-      <DebugSection title="Prayers">
-        <DebugToggle color={theme.green} label="Toggle No Times: No Location" value={forceNoPrayerTimes === "locationSet"} hint={NO_TIMES_LOCATION_HINT} onPress={() => toggleNoPrayerTimes("locationSet")} />
-        <DebugToggle color={theme.green} label="Toggle No Times: No Internet" value={forceNoPrayerTimes === "prayersDownloadOffline"} hint={NO_TIMES_INTERNET_HINT} onPress={() => toggleNoPrayerTimes("prayersDownloadOffline")} />
-        <DebugToggle color={theme.green} label="Toggle No Times: Location Failed" value={forceNoPrayerTimes === "locationError"} hint={NO_TIMES_POSITION_HINT} onPress={() => toggleNoPrayerTimes("locationError")} />
-        <DebugToggle color={theme.green} label="Toggle No Times: Server Not Answering" value={forceNoPrayerTimes === "prayersError"} hint={NO_TIMES_SERVER_HINT} onPress={() => toggleNoPrayerTimes("prayersError")} />
-        <DebugToggle color={theme.green} label="Toggle No Times: Loading Failed" value={forceNoPrayerTimes === "prayersLoadError"} hint={NO_TIMES_LOADING_HINT} onPress={() => toggleNoPrayerTimes("prayersLoadError")} />
+      <DebugSection title="Prayers" color={theme.green} active={hasPrayersTest}>
+        <DebugToggle label="No Times: No Location" value={forceNoPrayerTimes === "locationSet"} hint={NO_TIMES_LOCATION_HINT} onPress={() => toggleNoPrayerTimes("locationSet")} />
+        <DebugToggle label="No Times: No Internet" value={forceNoPrayerTimes === "prayersDownloadOffline"} hint={NO_TIMES_INTERNET_HINT} onPress={() => toggleNoPrayerTimes("prayersDownloadOffline")} />
+        <DebugToggle label="No Times: Location Failed" value={forceNoPrayerTimes === "locationError"} hint={NO_TIMES_POSITION_HINT} onPress={() => toggleNoPrayerTimes("locationError")} />
+        <DebugToggle label="No Times: Server Not Answering" value={forceNoPrayerTimes === "prayersError"} hint={NO_TIMES_SERVER_HINT} onPress={() => toggleNoPrayerTimes("prayersError")} />
+        <DebugToggle label="No Times: Loading Failed" value={forceNoPrayerTimes === "prayersLoadError"} hint={NO_TIMES_LOADING_HINT} onPress={() => toggleNoPrayerTimes("prayersLoadError")} />
+        <DebugToggle label="Times Outdated" value={forceOutdated === "outdated"} hint={OUTDATED_HINT} onPress={() => toggleOutdated("outdated")} />
+        <DebugToggle label="Times Older Than 1 Month" value={forceOutdated === "month"} hint={OUTDATED_MONTH_HINT} onPress={() => toggleOutdated("month")} />
+        <DebugToggle label="Location Changed" value={forceLocationChange} hint={LOCATION_CHANGED_HINT} onPress={toggleLocationChange} />
+        <DebugToggle label="Place Name Not Found" value={forceNoPlaceName} hint={NO_PLACE_NAME_HINT} onPress={toggleNoPlaceName} />
+        <DebugToggle label="Friday Badge" value={forceFriday} onPress={toggleFriday} />
+        <DebugButton label="Prayer Celeb. Modal" hint={PRAYER_CELEBRATION_HINT} onPress={previewPrayerCelebrationModal} />
         <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
-        <DebugToggle color={theme.green} label="Toggle Times Outdated" value={forceOutdated === "outdated"} hint={OUTDATED_HINT} onPress={() => toggleOutdated("outdated")} />
-        <DebugToggle color={theme.green} label="Toggle Times Older Than 1 Month" value={forceOutdated === "month"} hint={OUTDATED_MONTH_HINT} onPress={() => toggleOutdated("month")} />
-        <DebugToggle color={theme.green} label="Toggle Location Changed" value={forceLocationChange} hint={LOCATION_CHANGED_HINT} onPress={toggleLocationChange} />
-        <DebugToggle color={theme.green} label="Toggle Place Name Not Found" value={forceNoPlaceName} hint={NO_PLACE_NAME_HINT} onPress={toggleNoPlaceName} />
-        <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
-        <DebugToggle color={theme.green} label="Toggle Friday Badge" value={forceFriday} onPress={toggleFriday} />
-        <DebugButton label="Show 'Prayer' Celebration Modal" color={theme.green} hint={PRAYER_CELEBRATION_HINT} onPress={previewPrayerCelebrationModal} />
-        <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
-        <DebugButton label="Show 'Prayer Times' JSON" color={theme.gray} onPress={showPrayerTimesModal} />
-        <DebugButton label="Show 'Prayer Tracking' JSON" color={theme.gray} onPress={showPrayerTrackingModal} />
+        <DebugButton label="Prayer Times JSON" json onPress={showPrayerTimesModal} />
+        <DebugButton label="Prayer Tracking JSON" json onPress={showPrayerTrackingModal} />
       </DebugSection>
 
       {/* Qibla */}
-      <DebugSection title="Qibla">
-        <DebugToggle color={theme.info} label="Toggle No Compass Sensor" value={forceError === "noCompass"} hint={NO_COMPASS_HINT} onPress={() => toggleError("noCompass")} />
-        <DebugToggle color={theme.info} label="Toggle No Location" value={forceError === "noQiblaLocation"} hint={NO_QIBLA_LOCATION_HINT} onPress={() => toggleError("noQiblaLocation")} />
-        <DebugToggle color={theme.info} label="Toggle 'Hold Flat' Warning" value={forceError === "holdFlat"} hint={HOLD_FLAT_HINT} onPress={() => toggleError("holdFlat")} />
-        <DebugToggle color={theme.info} label="Toggle 'Calibrate' Warning" value={forceError === "calibrate"} hint={CALIBRATE_HINT} onPress={() => toggleError("calibrate")} />
-        <DebugToggle color={theme.info} label="Toggle 'Electronics' Warning" value={forceError === "electronics"} hint={ELECTRONICS_HINT} onPress={() => toggleError("electronics")} />
+      <DebugSection title="Qibla" color={theme.info} active={hasError("noCompass", "noQiblaLocation", "holdFlat", "calibrate", "electronics")}>
+        <DebugToggle label="No Compass Sensor" value={forceError === "noCompass"} hint={NO_COMPASS_HINT} onPress={() => toggleError("noCompass")} />
+        <DebugToggle label="No Location" value={forceError === "noQiblaLocation"} hint={NO_QIBLA_LOCATION_HINT} onPress={() => toggleError("noQiblaLocation")} />
+        <DebugToggle label="Hold Flat Warning" value={forceError === "holdFlat"} hint={HOLD_FLAT_HINT} onPress={() => toggleError("holdFlat")} />
+        <DebugToggle label="Calibrate Warning" value={forceError === "calibrate"} hint={CALIBRATE_HINT} onPress={() => toggleError("calibrate")} />
+        <DebugToggle label="Electronics Warning" value={forceError === "electronics"} hint={ELECTRONICS_HINT} onPress={() => toggleError("electronics")} />
       </DebugSection>
 
       {/* Settings */}
-      <DebugSection title="Settings">
-        <DebugToggle color={theme.yellow} label="Toggle Device Settings Not Read" value={forceError === "settingsNotRead"} hint={SETTINGS_NOT_READ_HINT} onPress={() => toggleError("settingsNotRead")} />
-        <DebugToggle color={theme.yellow} label="Toggle Update Failed" value={forceError === "updateFailed"} hint={UPDATE_FAILED_HINT} onPress={() => toggleError("updateFailed")} />
-        <DebugToggle color={theme.yellow} label="Toggle Update Without Internet" value={forceError === "updateOffline"} hint={UPDATE_OFFLINE_HINT} onPress={() => toggleError("updateOffline")} />
+      <DebugSection title="Settings" color={theme.yellow} active={hasError("settingsNotRead", "updateFailed", "updateOffline")}>
+        <DebugToggle label="Device Settings Not Read" value={forceError === "settingsNotRead"} hint={SETTINGS_NOT_READ_HINT} onPress={() => toggleError("settingsNotRead")} />
+        <DebugToggle label="Update Failed" value={forceError === "updateFailed"} hint={UPDATE_FAILED_HINT} onPress={() => toggleError("updateFailed")} />
+        <DebugToggle label="Update Without Internet" value={forceError === "updateOffline"} hint={UPDATE_OFFLINE_HINT} onPress={() => toggleError("updateOffline")} />
       </DebugSection>
 
       {/* Quran */}
-      <DebugSection title="Quran">
-        <DebugToggle color={theme.fuchsia} label="Toggle Quran Now-Playing" value={forceQuranPlaying} onPress={toggleQuranPlaying} />
-        <DebugToggle color={theme.fuchsia} label="Toggle Surah List Not Loaded" value={forceError === "noSurahs"} hint={NO_SURAHS_HINT} onPress={() => toggleError("noSurahs")} />
-        <DebugToggle color={theme.fuchsia} label="Toggle Translation Not Downloaded" value={forceError === "noTranslation"} hint={NO_TRANSLATION_HINT} onPress={() => toggleError("noTranslation")} />
-        <DebugToggle color={theme.fuchsia} label="Toggle Audio Failed (1st surah)" value={forceError === "audioFailed"} hint={AUDIO_FAILED_HINT} onPress={() => toggleError("audioFailed")} />
-        <DebugButton label="Show 'Khatam' Celebration Modal (1st)" color={theme.fuchsia} hint={KHATAM_HINT} onPress={() => previewKhatamCelebrationModal(1)} />
-        <DebugButton label="Show 'Khatam' Celebration Modal (2nd)" color={theme.fuchsia} hint={KHATAM_HINT} onPress={() => previewKhatamCelebrationModal(2)} />
+      <DebugSection title="Quran" color={theme.fuchsia} active={forceQuranPlaying || hasError("noSurahs", "noTranslation", "audioFailed")}>
+        <DebugToggle label="Quran Now-Playing" value={forceQuranPlaying} onPress={toggleQuranPlaying} />
+        <DebugToggle label="Surah List Not Loaded" value={forceError === "noSurahs"} hint={NO_SURAHS_HINT} onPress={() => toggleError("noSurahs")} />
+        <DebugToggle label="Translation Not Downloaded" value={forceError === "noTranslation"} hint={NO_TRANSLATION_HINT} onPress={() => toggleError("noTranslation")} />
+        <DebugToggle label="Audio Failed (1st surah)" value={forceError === "audioFailed"} hint={AUDIO_FAILED_HINT} onPress={() => toggleError("audioFailed")} />
+        <DebugButton label="Khatam Celeb. Modal (1st)" hint={KHATAM_HINT} onPress={() => previewKhatamCelebrationModal(1)} />
+        <DebugButton label="Khatam Celeb. Modal (2nd)" hint={KHATAM_HINT} onPress={() => previewKhatamCelebrationModal(2)} />
         <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
-        <DebugButton label="Show 'Quran' JSON" color={theme.gray} onPress={showQuranModal} />
+        <DebugButton label="Quran JSON" json onPress={showQuranModal} />
       </DebugSection>
 
       {/* Islamic Holidays */}
-      <DebugSection title="Islamic Holidays">
-        <DebugToggle color={theme.amber} label="Toggle Holiday Dates Not Downloaded" value={forceError === "noHolidayDates"} hint={NO_HOLIDAY_DATES_HINT} onPress={() => toggleError("noHolidayDates")} />
-        <DebugToggle color={theme.amber} label="Toggle Holiday Card (Ramadan)" value={forceHoliday === "ramadan_start"} hint={HOLIDAY_CARD_HINT} onPress={() => toggleHoliday("ramadan_start")} />
-        <DebugToggle color={theme.amber} label="Toggle Holiday Card (Laylat al-Qadr)" value={forceHoliday === "laylat_qadr"} hint={HOLIDAY_CARD_HINT} onPress={() => toggleHoliday("laylat_qadr")} />
-        <DebugToggle color={theme.amber} label="Toggle Holiday Card (Eid al-Fitr)" value={forceHoliday === "eid_fitr"} hint={HOLIDAY_CARD_HINT} onPress={() => toggleHoliday("eid_fitr")} />
-        <DebugToggle color={theme.amber} label="Toggle Holiday Card (Eid al-Adha)" value={forceHoliday === "eid_adha"} hint={HOLIDAY_CARD_HINT} onPress={() => toggleHoliday("eid_adha")} />
-        <DebugButton label="Show 'Holiday' Info Modal" color={theme.amber} hint={HOLIDAY_INFO_HINT} onPress={previewHolidayInfoModal} />
+      <DebugSection title="Islamic Holidays" color={theme.amber} active={forceHoliday !== null || forceRamadanDay !== 0 || hasError("noHolidayDates")}>
+        <DebugToggle label="Hol. Dates Not Downloaded" value={forceError === "noHolidayDates"} hint={NO_HOLIDAY_DATES_HINT} onPress={() => toggleError("noHolidayDates")} />
+        <DebugToggle label="Hol. Card (Ramadan)" value={forceHoliday === "ramadan_start"} hint={HOLIDAY_CARD_HINT} onPress={() => toggleHoliday("ramadan_start")} />
+        <DebugToggle label="Hol. Card (Laylat al-Qadr)" value={forceHoliday === "laylat_qadr"} hint={HOLIDAY_CARD_HINT} onPress={() => toggleHoliday("laylat_qadr")} />
+        <DebugToggle label="Hol. Card (Eid al-Fitr)" value={forceHoliday === "eid_fitr"} hint={HOLIDAY_CARD_HINT} onPress={() => toggleHoliday("eid_fitr")} />
+        <DebugToggle label="Hol. Card (Eid al-Adha)" value={forceHoliday === "eid_adha"} hint={HOLIDAY_CARD_HINT} onPress={() => toggleHoliday("eid_adha")} />
+        <DebugButton label="Hol. Info Modal" hint={HOLIDAY_INFO_HINT} onPress={previewHolidayInfoModal} />
+        <DebugToggle label="Ram. Card (day 12)" value={forceRamadanDay === 12} hint={RAMADAN_CARD_HINT} onPress={() => toggleRamadanDay(12)} />
+        <DebugToggle label="Ram. Card (last 10 nights)" value={forceRamadanDay === 23} hint={RAMADAN_CARD_HINT} onPress={() => toggleRamadanDay(23)} />
+        <DebugToggle label="Ram. Card (last 3 days)" value={forceRamadanDay === 29} hint={RAMADAN_CARD_HINT} onPress={() => toggleRamadanDay(29)} />
         <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
-        <DebugToggle color={theme.amber} label="Toggle Ramadan Card (day 12)" value={forceRamadanDay === 12} hint={RAMADAN_CARD_HINT} onPress={() => toggleRamadanDay(12)} />
-        <DebugToggle color={theme.amber} label="Toggle Ramadan Card (last 10 nights)" value={forceRamadanDay === 23} hint={RAMADAN_CARD_HINT} onPress={() => toggleRamadanDay(23)} />
-        <DebugToggle color={theme.amber} label="Toggle Ramadan Card (last 3 days)" value={forceRamadanDay === 29} hint={RAMADAN_CARD_HINT} onPress={() => toggleRamadanDay(29)} />
-        <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
-        <DebugButton label="Show 'Islamic Holidays' JSON" color={theme.gray} onPress={showHolidaysModal} />
+        <DebugButton label="Islamic Holidays JSON" json onPress={showHolidaysModal} />
       </DebugSection>
 
       {/* Store Update: Settings "Check for update" status lines + update on launch */}
-      <DebugSection title="Store Update">
-        <DebugToggle label="Toggle 'Up to date' line" color={theme.turquoise} value={storeUpdatePreview === "upToDate"} hint={UP_TO_DATE_HINT} onPress={() => togglePreview("upToDate")} />
-        <DebugToggle label="Toggle 'Check failed' line" color={theme.turquoise} value={storeUpdatePreview === "error"} hint={CHECK_FAILED_HINT} onPress={() => togglePreview("error")} />
-        <DebugToggle label="Toggle 'Update available' On Launch" color={theme.turquoise} value={forceStoreUpdateOnLaunch} hint={STORE_UPDATE_LAUNCH_HINT} onPress={toggleStoreUpdateOnLaunch} />
+      <DebugSection title="Store Update" color={theme.turquoise} active={storeUpdatePreview !== "idle" || forceStoreUpdateOnLaunch}>
+        <DebugToggle label="Up to date line" value={storeUpdatePreview === "upToDate"} hint={UP_TO_DATE_HINT} onPress={() => togglePreview("upToDate")} />
+        <DebugToggle label="Check failed line" value={storeUpdatePreview === "error"} hint={CHECK_FAILED_HINT} onPress={() => togglePreview("error")} />
+        <DebugToggle label="Update available On Launch" value={forceStoreUpdateOnLaunch} hint={STORE_UPDATE_LAUNCH_HINT} onPress={toggleStoreUpdateOnLaunch} />
       </DebugSection>
 
       {/* Feedback: opens from About, not an auto modal */}
-      <DebugSection title="Feedback">
-        <DebugButton label="Show 'Feedback' Modal" color={theme.rose} hint={FEEDBACK_HINT} onPress={previewFeedbackModal} />
-        <DebugButton label="Show 'Feedback' Modal Thank-you Step" color={theme.rose} hint={FEEDBACK_THANKS_HINT} onPress={previewFeedbackThanks} />
+      <DebugSection title="Feedback" color={theme.rose}>
+        <DebugButton label="Feedback Modal" hint={FEEDBACK_HINT} onPress={previewFeedbackModal} />
+        <DebugButton label="Feedback Modal Thank-you Step" hint={FEEDBACK_THANKS_HINT} onPress={previewFeedbackThanks} />
       </DebugSection>
 
       {/* Supporter: fake values for the support screens only */}
-      <DebugSection title="Supporter (Play Billing)">
-        <DebugToggle label="Toggle 'Can buy' state" color={theme.purple} value={supporterPreview === "canBuy"} hint={SUPPORTER_PREVIEW_HINT} onPress={() => toggleSupporterPreview("canBuy")} />
-        <DebugToggle label="Toggle 'Payment pending' state" color={theme.purple} value={supporterPreview === "pending"} hint={SUPPORTER_PREVIEW_HINT} onPress={() => toggleSupporterPreview("pending")} />
-        <DebugToggle label="Toggle 'Play unreachable' state" color={theme.purple} value={supporterPreview === "unreachable"} hint={SUPPORTER_PREVIEW_HINT} onPress={() => toggleSupporterPreview("unreachable")} />
-        <DebugToggle label="Toggle 'Gift pending' state" color={theme.purple} value={supporterPreview === "giftPending"} hint={SUPPORTER_PREVIEW_HINT} onPress={() => toggleSupporterPreview("giftPending")} />
-        <DebugToggle label="Toggle 'Supporter' state" color={theme.purple} value={supporterPreview === "supporter"} hint={SUPPORTER_PREVIEW_HINT} onPress={() => toggleSupporterPreview("supporter")} />
-        <DebugToggle label="Toggle 'Gift received' line" color={theme.purple} value={forceSupporterGift} hint={SUPPORTER_GIFT_HINT} onPress={toggleSupporterGift} />
+      <DebugSection title="Supporter (Play Billing)" color={theme.purple} active={supporterPreview !== "idle" || forceSupporterGift || forceSupporterBanner}>
+        <DebugToggle label="Can buy state" value={supporterPreview === "canBuy"} hint={SUPPORTER_PREVIEW_HINT} onPress={() => toggleSupporterPreview("canBuy")} />
+        <DebugToggle label="Payment pending state" value={supporterPreview === "pending"} hint={SUPPORTER_PREVIEW_HINT} onPress={() => toggleSupporterPreview("pending")} />
+        <DebugToggle label="Play unreachable state" value={supporterPreview === "unreachable"} hint={SUPPORTER_PREVIEW_HINT} onPress={() => toggleSupporterPreview("unreachable")} />
+        <DebugToggle label="Gift pending state" value={supporterPreview === "giftPending"} hint={SUPPORTER_PREVIEW_HINT} onPress={() => toggleSupporterPreview("giftPending")} />
+        <DebugToggle label="Supporter state" value={supporterPreview === "supporter"} hint={SUPPORTER_PREVIEW_HINT} onPress={() => toggleSupporterPreview("supporter")} />
+        <DebugToggle label="Gift received line" value={forceSupporterGift} hint={SUPPORTER_GIFT_HINT} onPress={toggleSupporterGift} />
+        <DebugToggle label="Supporter Banner" value={forceSupporterBanner} hint={SUPPORTER_BANNER_HINT} onPress={toggleSupporterBanner} />
         <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
-        <DebugToggle label="Toggle Supporter Banner" color={theme.purple} value={forceSupporterBanner} hint={SUPPORTER_BANNER_HINT} onPress={toggleSupporterBanner} />
-        <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
-        <DebugButton label="Show 'Supporter' JSON" color={theme.gray} onPress={showSupporterModal} />
+        <DebugButton label="Supporter JSON" json onPress={showSupporterModal} />
       </DebugSection>
 
       {/* Auto modals — a preview each, one JSON for their shared store */}
-      <DebugSection title="Auto Modals">
-        <DebugButton label="Show 'Store Update' Modal" color={theme.emerald} hint={STORE_UPDATE_HINT} onPress={previewStoreUpdateModal} />
-        <DebugButton label="Show 'Notif Reminder' Modal" color={theme.emerald} hint={NOTIF_REMINDER_HINT} onPress={previewNotifReminderModal} />
-        <DebugButton label="Show 'Store Review' Modal" color={theme.emerald} hint={STORE_REVIEW_HINT} onPress={previewStoreReviewModal} />
+      <DebugSection title="Auto Modals" color={theme.emerald}>
+        <DebugButton label="Store Update Modal" hint={STORE_UPDATE_HINT} onPress={previewStoreUpdateModal} />
+        <DebugButton label="Notif Reminder Modal" hint={NOTIF_REMINDER_HINT} onPress={previewNotifReminderModal} />
+        <DebugButton label="Store Review Modal" hint={STORE_REVIEW_HINT} onPress={previewStoreReviewModal} />
         <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
-        <DebugButton label="Show 'Auto Modals' JSON" color={theme.gray} onPress={showAutoModalsJsonModal} />
+        <DebugButton label="Auto Modals JSON" json onPress={showAutoModalsJsonModal} />
       </DebugSection>
 
       {/* Test notifications */}
-      <DebugSection title="Notifications">
-        <DebugButton label="Test Prayer Not." color={theme.bronze} onPress={() => debugPrayerN(notifParams)} right={notifSecondsBadge} />
-        <DebugButton label="Test Prayer Event Not." color={theme.bronze} onPress={() => debugEventN(notifParams)} right={notifSecondsBadge} />
-        <DebugButton label="Test Prayer Reminder Not." color={theme.bronze} onPress={() => debugPrayerReminderN(notifParams)} right={notifSecondsBadge} />
-        <DebugButton label="Test Friday Not." color={theme.bronze} onPress={() => debugFridayN(notifParams)} right={notifSecondsBadge} />
-        <DebugButton label="Test Islamic Holiday Not." color={theme.bronze} onPress={() => debugHolidayN(notifParams)} right={notifSecondsBadge} />
-        <DebugButton label="Test Daily Quote Not." color={theme.bronze} onPress={() => debugDailyQuoteN(notifParams)} right={notifSecondsBadge} />
-        <DebugButton label="Log Channels & Scheduled" color={theme.bronze} onPress={logScheduledN} />
+      <DebugSection title="Notifications" color={theme.bronze}>
+        <DebugButton label="Prayer" onPress={() => debugPrayerN(notifParams)} right={notifSecondsBadge} />
+        <DebugButton label="Prayer Event" onPress={() => debugEventN(notifParams)} right={notifSecondsBadge} />
+        <DebugButton label="Prayer Reminder" onPress={() => debugPrayerReminderN(notifParams)} right={notifSecondsBadge} />
+        <DebugButton label="Friday" onPress={() => debugFridayN(notifParams)} right={notifSecondsBadge} />
+        <DebugButton label="Islamic Holiday" onPress={() => debugHolidayN(notifParams)} right={notifSecondsBadge} />
+        <DebugButton label="Daily Quote" onPress={() => debugDailyQuoteN(notifParams)} right={notifSecondsBadge} />
+        <DebugButton label="Log Channels & Scheduled" onPress={logScheduledN} />
         <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
-        <DebugButton label="Show 'Scheduled Notifications' JSON" color={theme.gray} onPress={showScheduledNModal} />
+        <DebugButton label="Scheduled Notifications JSON" json onPress={showScheduledNModal} />
       </DebugSection>
 
     </View>
@@ -316,12 +318,12 @@ export default function DebugPanel() {
 
 const styles = StyleSheet.create({
   body: {
-    gap: 16,
-    paddingHorizontal: 6,
+    gap: 6,
   },
+  // Above the JSON buttons, which always come last in their section
   divider: {
     width: "100%",
-    height: StyleSheet.hairlineWidth,
-    marginVertical: 4,
+    height: LINE_1PX,
+    marginVertical: 2,
   },
 });

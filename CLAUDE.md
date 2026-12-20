@@ -114,9 +114,7 @@ Expo Router, one file per screen. `src/app/_layout.tsx` guards the app with `<St
   to **avoid the store ↔ service circular dependency** — preserve that pattern when adding
   background logic.
 
-- **i18n**: `languageStore` holds the active language; strings live in `src/constants/translations/`
-  per feature and language (en/de/fr/sq/bs/mk/tr/ar). Supported: English, German, French, Albanian,
-  Bosnian, Macedonian, Turkish, Arabic.
+`src/debug/debugStore.ts` holds the debug switches; three of them and the sections left open are saved.
 
 - **`src/debug/debugNotifs.ts`** duplicates the notification payload shapes built in
   `src/services/notificationsService.ts` (used by the debug panel to fire test notifications).
