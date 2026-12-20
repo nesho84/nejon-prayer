@@ -4,9 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Docs
 
-`docs/` holds the project documents: `roadmap.md` (how we work, next steps, open decisions, and
-**Left on purpose**: check it before proposing a change), `architecture.md`, `standards.md`,
-`testing.md` and `release.md`. Keep them current in the same change.
+`docs/` holds the project documents: `roadmap.md` (known issues, later work, future features, and its
+**Known and accepted** section: check it before proposing a change), `testing.md` and `release.md`. Keep them current in the same change. How we work is the last section of this file.
 
 ## Critical: Design system
 
@@ -16,7 +15,7 @@ For any UI or new-feature work, read `.claude/skills/nejon-design/SKILL.md` firs
 
 This project is on **Expo SDK 58 / React Native 0.88 / React 19.3**. Expo APIs change between
 major versions — consult the versioned docs at https://docs.expo.dev/versions/v58.0.0/ before
-writing any Expo/RN code (see `AGENTS.md`). Do not assume APIs from other SDK versions.
+writing any Expo/RN code. Do not assume APIs from other SDK versions.
 
 ## Commands
 
@@ -53,28 +52,8 @@ audio after ~3 min in background.
   during a switch ExoPlayer reports `playing: true` for the OLD surah for the whole download
   (`playing` is the *intended* state while `STATE_BUFFERING`), so a bare `status.playing` check
   releases the lock and kills the spinner. Only visible on slow connections.
-- **Known regression vs RNTP — investigated Aug 2026, accepted, not being chased.** Swiping the
-  app from recents is **not consistent**: the first kill in a session tears down audio and the
-  notification, a later kill leaves both running. Stopping from the tray then reopening shows a
-  stale "playing" icon that pressing stop clears — low frequency, no data loss, hence parked.
-  **The JS runtime is not dead** — the media foreground service keeps the process alive, so
-  `quranAudioStore` (not persisted) is never reset and freezes at the last tick received. Do not
-  assume a dead process here; a JS-side *recovery* is possible. What was ruled out and found:
-  - expo-audio 57.0.4 / expo 57.0.15 — the fix for expo#46137 shipped as expo#46147 in 56.0.10
-    and is already in our copy. **Upgrading is not the answer.**
-  - `AudioControlsService.setPlayerOptions` branches on player identity: the first activation
-    calls `startForeground()`, later activations with the *same* player only call `notify()`.
-    With a module-singleton player, a second `playSurah` in a surviving runtime always takes the
-    weaker branch.
-  - `stopPlayback()` → `clearLockScreenControls()` → `unregisterPlayer()` calls
-    `stopForeground(STOP_FOREGROUND_REMOVE)` but never unbinds, and media3 treats `stopSelf` as a
-    no-op while a controller is still bound.
-  - `AudioControlsService` has no `onTaskRemoved` handler (RNTP used
-    `AppKilledPlaybackBehavior.StopPlaybackAndRemoveNotification`), so *clearing the notification*
-    still needs native work. Upstream: androidx/media#805 — `onTaskRemoved` not called on recents
-    dismissal, OEM-conditional.
-  - Starting point if a frozen-state report ever comes in: `player.currentStatus` is a
-    synchronous property read that needs no live subscription.
+- **Known regression vs RNTP** (swiping the app from recents during playback): accepted, not
+  being chased. The findings are in `docs/roadmap.md`, "Known and accepted".
 
 ## Path aliases
 
@@ -83,56 +62,42 @@ audio after ~3 min in background.
 
 ## Architecture
 
-Detailed architecture (stores table, sync-hook responsibilities, external APIs, prayer-method
-selection, notification types) lives in `docs/architecture.md` — read it before
-making cross-cutting changes. Key points to internalize:
+How the parts work together; read it before making cross-cutting changes. The features and the folder tree are in `README.md`.
 
-- **Routing** is Expo Router (file-based). `src/app/_layout.tsx` gates the app behind
-  `onboardingStore.onboardingComplete` using `<Stack.Protected>`. Route groups: `(tabs)`,
-  `(sheets)` (transparent bottom sheets), `(onboarding)`, plus `extras/` and `quran/`.
+### Routing
 
 Expo Router, one file per screen. `src/app/_layout.tsx` guards the app with `<Stack.Protected>`: until `onboardingStore.onboardingComplete` is true only `(onboarding)` is reachable. `redirectTo="(onboarding)"` sends a fresh install there; it is the group's name, because the link form (`"/onboarding"`) is deprecated. Route groups: `(tabs)`, `(sheets)` (transparent bottom sheets), `(onboarding)`, plus `extras/` and `quran/`.
 
-- **Sync hooks** (`src/hooks/use*Sync.ts`) are all invoked once in `RootLayout`, return nothing,
-  and own the app-wide side effects (reschedule notifications, reload prayer times, load Quran JSON,
-  track theme/permissions, the startup auto modals). Put cross-cutting reactive effects here, not in
-  screens. Hooks used inside a screen that **return data** (e.g. `useNextPrayer`) use a plain
-  `useX` name and a named export, like every other hook.
+Bottom sheets are routes in `(sheets)` built on `ModalSheet`. Short messages and the auto modals go through `modalStore` and `ModalProvider`.
 
-- **Service layer** (`src/services/`) wraps external APIs and device/native modules
-  (prayers/aladhan, quran/alquran.cloud, location, notifications, sound, holidays). Stores call
-  services; components call stores.
+### State
 
-- **Supporter / Play Billing (Android only):** the entitlement lives in `supporterStore`; Play is
-  the source of truth and a failed Play query must never revoke it. `src/services/billingService.ts`
-  is the only file that may import `expo-iap` (generic, no product ids); the permanent Play Console
-  product ids live in `src/constants/supporter.ts`. See `docs/architecture.md` "Supporter (Google Play Billing)".
+Zustand stores in `src/store/`. Saved stores use the `persist` middleware with the MMKV adapter in `storage.ts`. MMKV reads synchronously, so saved state is there at the first render.
 
-- **`index.ts`** registers the background handler that runs when the app is killed:
-  `notifee.onBackgroundEvent` (notification delivery → `syncNotificationsInBackground`,
-  "done" action → mark prayer prayed). It calls `useStore.getState()` directly (not hooks)
-  to **avoid the store ↔ service circular dependency** — preserve that pattern when adding
-  background logic.
+| Store | Holds | Saved |
+| --- | --- | --- |
+| `onboardingStore` | `onboardingComplete` | yes |
+| `locationStore` | position, address, time zone, the "you moved 50 km+" check | yes |
+| `prayersStore` | the year's prayer times and what they were made from (`fetchedYear`, `fetchedCountry`), load/reload/retry | yes (`-v4`) |
+| `prayersTrackingStore` | prayed marks, 403 days | yes (`-v2`) |
+| `notificationsStore` | per-prayer settings, the schedule hash, scheduling | yes (`-v2`) |
+| `quranStore` | Quran data, downloaded translations, reading position, settings | yes |
+| `quranAudioStore` | player status mirrored from `expo-audio` | no |
+| `holidaysStore` | holiday dates (4 Hijri years) and the user's moved dates | yes (`-v2`) |
+| `themeStore` | System / Light / Dark | yes |
+| `languageStore` | language and its texts | yes |
+| `deviceSettingsStore` | permissions, location on/off, internet | no |
+| `tesbihStore` | count, laps, target | yes |
+| `autoModalsStore` | the three auto modals: next show, show count, done | yes |
+| `modalStore` | the modal that is open | no |
+| `adsStore` | consent result, banner state | no (UMP keeps consent) |
+| `supporterStore` | the supporter unlock (offline copy of what Play confirmed), pending payments, last prices | yes |
 
 `src/debug/debugStore.ts` holds the debug switches; three of them and the sections left open are saved.
 
-- **`src/debug/debugNotifs.ts`** duplicates the notification payload shapes built in
-  `src/services/notificationsService.ts` (used by the debug panel to fire test notifications).
-  It is **not** imported by or derived from that file — the two are hand-kept in sync. Any change
-  to a notification's `data`/`android`/`ios` payload (channels, categories, actions, fields) must
-  be mirrored in both files, or the debug tool will silently test a stale shape.
+Code outside React (services, `index.ts`) reads stores with `useXStore.getState()`.
 
-- **Known issue: a prayer notification is rarely missed (Android). Investigated Nov 2026, accepted,
-  not being chased.** About once a month a single prayer doesn't fire and is absent from Samsung's
-  notification history; its DAILY trigger is already on tomorrow. From the notify-kit 10.9.0 native source:
-  - A normal fire posts the notification first and only then advances the trigger, so a normal fire
-    can't skip.
-  - A trigger *can* advance without firing. That happens when a reschedule runs while the alarm is due
-    but not yet delivered:
-    - our cancel + recreate (the 2-min buffer in `getTriggerTime`)
-    - native `rescheduleNotifications` (reboot, exact-alarm permission change) → `setNextTimestamp`
-  - `alarmManager: true` defaults to `SET_EXACT_AND_ALLOW_WHILE_IDLE`, which Android may defer by
-    ~15 min in Doze, so that window exists.
+### Sync hooks
 
 All `use…Sync` hooks run once in `RootLayout`, return nothing, and own the app-wide side effects. Put cross-cutting reactive effects here, not in screens.
 
@@ -202,7 +167,7 @@ Built on `react-native-notify-kit` (a Notifee fork). Exact alarms, Android 12+ (
 - **The azan** plays through `react-native-sound` from `handleNotificationEvent`. It pauses the Quran player first when the sound is on.
 - **Channels:** one per vibration pattern (`nejonprayer-vib-*`).
 - **Hand-kept copy:** `src/debug/debugNotifs.ts` copies the notification payloads to fire test notifications. It is not imported from `notificationsService.ts`: a change to a payload's `data`/`android`/`ios` (channels, categories, actions, fields) goes into both files, or the debug tool silently tests a stale shape.
-- **A prayer notification is rarely missed (Android):** accepted, not being chased. The findings and the one fix on the table are in `docs/roadmap.md`, "Known and accepted".
+- **A prayer notification is rarely missed (Android):** one cause is fixed (a replan that stopped halfway). What is still open is in `docs/roadmap.md`, "Known issues".
 
 #### Audio
 

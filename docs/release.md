@@ -48,7 +48,7 @@ npm run build:apk   # APK for a phone or testers
 - **No tokens are needed.** Prebuild asks before going on if there are uncommitted changes.
 - **Build and install in one step:** `npx expo run:android --variant release`.
 - **Switching a phone between key types:** the dev client is signed with the debug key and release builds with the upload key. Android won't update an app signed with another key, so switching a phone between them needs `adb uninstall com.nejon.nejonprayer` first, which deletes the app data. The Play version is signed by Google, so it needs an uninstall too.
-- **Live ads:** a local release build shows live ads, so don't tap them (see [architecture.md](architecture.md), Ads).
+- **Live ads:** a local release build shows live ads, so don't tap them (see [CLAUDE.md](../CLAUDE.md), "Ads (AdMob)").
 
 ### EAS build (production only)
 
@@ -94,6 +94,16 @@ APKs use the v2/v3 signature scheme, which `keytool` can't always read, so check
 - Never commit `credentials.json` or the `.jks`. Keep a backup in a password manager.
 - If the upload key is reset, update both copies: the local files, and EAS through `eas credentials` → "Upload credentials from credentials.json to EAS".
 - A lost upload key can be recovered: Play App Signing lets Google reset it (72-hour wait).
+
+## Before a release
+
+1. **Check for updates, every time:**
+   - `npx expo install --check` lists Expo and the packages Expo pins whose versions moved. Expo's patch releases bring fixes; take them with `npx expo install --fix`.
+   - `npm outdated` lists the rest. Update them by the rules in "Dependency Update Workflow" below.
+   - Then `npx expo-doctor`.
+2. **Checks:** `npx tsc --noEmit`, `npm run lint` and `npm test`.
+3. **If anything native changed** (a package with native code, `app.json`): `npx expo prebuild --clean`, a new dev build and a test on the phone.
+4. **Version and build number:** see "Versions".
 
 ## Versions
 
@@ -159,7 +169,7 @@ Sentry runs in its minimal form: only `Sentry.init` in `src/app/_layout.tsx` (`e
 - **No source maps or ProGuard mappings are uploaded,** so stack traces stay minified. Messages stay readable, and that's usually enough.
   - To get readable traces back, add three things: the `@sentry/react-native/expo` plugin in `app.json`, `getSentryExpoConfig` in `metro.config.js`, and a `SENTRY_AUTH_TOKEN` (in `.env.local` and as an EAS secret).
 
-The Metro "router-store … rore.js" warning and the Sentry upgrade rule are in CLAUDE.md.
+The Metro "router-store … rore.js" warning and the Sentry upgrade rule are in [roadmap.md](roadmap.md), "Known and accepted".
 
 ## Android permissions
 
@@ -176,7 +186,7 @@ The Metro "router-store … rore.js" warning and the Sentry upgrade rule are in 
 
 - **Battery optimization:** the app checks it (`notifee.isBatteryOptimizationEnabled()`) and can ask the user to turn it off, which some phone makers need for exact alarms.
 - **Permissions added by packages:** they can list permissions the app never asks for.
-  - Removed in `app.json` (L19): microphone (`expo-audio`: `recordAudioAndroid: false`) and physical activity (`expo-sensors`: `blockedPermissions`). Accelerometer, magnetometer and device motion need no permission.
+  - Removed in `app.json`: microphone (`expo-audio`: `recordAudioAndroid: false`) and physical activity (`expo-sensors`: `blockedPermissions`). Accelerometer, magnetometer and device motion need no permission.
   - Kept: drawing over other apps (`SYSTEM_ALERT_WINDOW`, Expo's template). It isn't in the app's permission list; Android shows it under special app access.
   - After adding a package, check the release manifest for new permissions, and block the unused ones with `blockedPermissions` (then `npx expo prebuild --clean`).
 
