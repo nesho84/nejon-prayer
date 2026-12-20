@@ -135,6 +135,17 @@ const PrayerProgressCard = React.memo(({ empty = false }: Props) => {
     );
   };
 
+  // Month with its icon: bottom row in week view, between the arrows in month view
+  const monthBadge = (
+    <StatusBadge
+      text={empty ? '—' : formattedMonth}
+      icon={<Ionicons name="calendar-outline" size={14} color={theme.textSecondary} style={styles.monthBadgeIcon} />}
+      color={theme.textSecondary}
+      style={[styles.monthBadge, { borderColor: progressView === 'month' ? 'transparent' : theme.borderCard }]}
+      textStyle={styles.monthBadgeText}
+    />
+  );
+
   // Main Content
   return (
     <View style={styles.container} pointerEvents={empty ? 'none' : 'auto'}>
@@ -172,7 +183,7 @@ const PrayerProgressCard = React.memo(({ empty = false }: Props) => {
 
       {/* Month view: arrows centred over the first/last day column, so they never move */}
       {progressView === 'month' && (
-        <View style={[styles.monthNavRow, { backgroundColor: theme.overlayLight, borderColor: theme.divider }]}>
+        <View style={[styles.monthNavRow, { borderColor: theme.text + '0D' }]}>
           <View style={styles.navCol}>
             <Pressable
               style={({ pressed }) => [globalStyles.iconButton, styles.monthArrow, pressed && { backgroundColor: theme.pressed }]}
@@ -182,10 +193,10 @@ const PrayerProgressCard = React.memo(({ empty = false }: Props) => {
               accessibilityRole="button"
               accessibilityLabel={tr.labels.a11yPrevious}
             >
-              <Ionicons name="chevron-back" size={22} style={styles.arrowBack} color={monthsBack === MAX_MONTHS_BACK ? theme.placeholder : theme.accent} />
+              <Ionicons name="chevron-back" size={22} style={styles.arrowBack} color={monthsBack === MAX_MONTHS_BACK ? theme.placeholder : theme.textSecondary} />
             </Pressable>
           </View>
-          <Text style={[styles.monthNavText, { color: theme.text }]}>{formattedMonth}</Text>
+          <View style={styles.navMiddle}>{monthBadge}</View>
           <View style={styles.navCol}>
             <Pressable
               style={({ pressed }) => [globalStyles.iconButton, styles.monthArrow, pressed && { backgroundColor: theme.pressed }]}
@@ -195,7 +206,7 @@ const PrayerProgressCard = React.memo(({ empty = false }: Props) => {
               accessibilityRole="button"
               accessibilityLabel={tr.labels.a11yNext}
             >
-              <Ionicons name="chevron-forward" size={22} style={styles.arrowForward} color={monthsBack === 0 ? theme.placeholder : theme.accent} />
+              <Ionicons name="chevron-forward" size={22} style={styles.arrowForward} color={monthsBack === 0 ? theme.placeholder : theme.textSecondary} />
             </Pressable>
           </View>
         </View>
@@ -236,15 +247,7 @@ const PrayerProgressCard = React.memo(({ empty = false }: Props) => {
 
       {/* Week view: month badge below the grid */}
       {progressView === 'week' && (
-        <View style={styles.monthBadgeRow}>
-          <StatusBadge
-            text={empty ? '—' : formattedMonth}
-            icon={<Ionicons name="calendar-outline" size={14} color={theme.textSecondary} />}
-            color={theme.textSecondary}
-            style={[styles.monthBadge, { borderColor: theme.borderCard }]}
-            textStyle={styles.monthBadgeText}
-          />
-        </View>
+        <View style={styles.monthBadgeRow}>{monthBadge}</View>
       )}
 
     </View>
@@ -370,7 +373,7 @@ const styles = StyleSheet.create({
   monthNavRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 40,
+    height: 34,
     borderWidth: 1,
     borderRadius: 8,
   },
@@ -378,15 +381,12 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
   },
-  monthNavText: {
+  navMiddle: {
     flex: 5,
-    fontSize: 15,
-    fontWeight: '500',
-    textAlign: 'center',
   },
-  // 30px circle
+  // 26px circle, clear of the bar's border
   monthArrow: {
-    padding: 4,
+    padding: 2,
   },
   // Optical centring
   arrowBack: {
@@ -398,9 +398,14 @@ const styles = StyleSheet.create({
   monthBadge: {
     marginTop: 0,
   },
+  // Optical centring
+  monthBadgeIcon: {
+    top: 0.3,
+  },
   monthBadgeText: {
     fontSize: 13,
     fontWeight: '500',
     opacity: 0.9,
+    top: 0.75,
   },
 });
