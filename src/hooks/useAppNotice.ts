@@ -6,6 +6,7 @@ type AppNoticeKind = 'noTimes' | 'moved' | 'outdated' | 'noAddress' | 'monthOld'
 
 // ------------------------------------------------------------
 // The one app-wide problem that Home and Settings show, most important first.
+// The prayer times bottom sheet shows only 'outdated', above its times.
 // Problems of a single screen (a surah's translation, holiday dates) stay in that screen.
 // ------------------------------------------------------------
 export function useAppNotice(): AppNoticeKind | null {

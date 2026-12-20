@@ -70,9 +70,9 @@ export const HINTS = {
     "Real: the onboarding's location step shows a red line with Retry and Skip when location is on and allowed, but the " +
     "position wasn't found. Here: turn this on, then tap \"Onboarding Screen\" and go to step 2.",
   outdated:
-    "Real: shown on Home and Settings when the saved prayer times are from last year or from the place before an " +
+    "Real: shown on Home, Settings and the prayerTimings sheet when the saved prayer times are from last year or from the place before an " +
     "Update Location, because the right ones couldn't be downloaded. The app keeps using the old times. In the first case " +
-    "the calendar sheet (tap the date) has no times and shows its own notice. Clears after the next successful download.",
+    "the prayerTimings sheet (tap the date) has no times and shows its own notice instead. Clears after the next successful download.",
   outdatedMonth:
     "Real: shown in Settings only, never on Home, when the saved prayer times are more than 30 days old. They are " +
     "still this year's and for the right place. Clears after a refresh in Settings.",

@@ -20,7 +20,6 @@ Real flaws, not fixed yet.
 
 - **The 2-minute rule (`getTriggerTime`):** if the notifications are replanned less than 2 minutes before a prayer, that prayer moves to tomorrow and today's notification is lost. Idea: leave that prayer's notification untouched during those 2 minutes.
 - **Too many notifications on Friday:** check what fires on a Friday and decide what to drop or merge.
-- **Prayer times bottom sheet has no "outdated" warning:** if the download fails after Update Location, it shows the old place's times. Only Home shows the warning.
 
 ## Future features
 
