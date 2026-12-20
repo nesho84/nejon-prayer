@@ -110,7 +110,7 @@ export default function DebugPanel() {
       </DebugSection>
 
       {/* Prayers */}
-      <DebugSection title="Prayers" color={theme.green} active={hasPrayersTest}>
+      <DebugSection title="Prayers" color={theme.islamicGreen} active={hasPrayersTest}>
         <DebugToggle label="No Times: No Location" value={forceNoPrayerTimes === "locationSet"} hint={HINTS.noTimesLocation} onPress={() => toggleNoPrayerTimes("locationSet")} />
         <DebugToggle label="No Times: No Internet" value={forceNoPrayerTimes === "prayersDownloadOffline"} hint={HINTS.noTimesInternet} onPress={() => toggleNoPrayerTimes("prayersDownloadOffline")} />
         <DebugToggle label="No Times: Location Failed" value={forceNoPrayerTimes === "locationError"} hint={HINTS.noTimesPosition} onPress={() => toggleNoPrayerTimes("locationError")} />
@@ -156,7 +156,7 @@ export default function DebugPanel() {
       </DebugSection>
 
       {/* Islamic Holidays */}
-      <DebugSection title="Islamic Holidays" color={theme.amber} active={forceHoliday !== null || forceRamadanDay !== 0 || hasError("noHolidayDates")}>
+      <DebugSection title="Islamic Holidays" color={theme.amber2} active={forceHoliday !== null || forceRamadanDay !== 0 || hasError("noHolidayDates")}>
         <DebugToggle label="Hol. Dates Not Downloaded" value={forceError === "noHolidayDates"} hint={HINTS.noHolidayDates} onPress={() => toggleError("noHolidayDates")} />
         <DebugToggle label="Hol. Card (Ramadan)" value={forceHoliday === "ramadan_start"} hint={HINTS.holidayCard} onPress={() => toggleHoliday("ramadan_start")} />
         <DebugToggle label="Hol. Card (Laylat al-Qadr)" value={forceHoliday === "laylat_qadr"} hint={HINTS.holidayCard} onPress={() => toggleHoliday("laylat_qadr")} />
