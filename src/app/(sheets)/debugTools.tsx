@@ -59,7 +59,7 @@ export default function DebugToolsScreen() {
             <MaterialDesignIcons name="wrench" size={21} color={theme.danger} />
             <Text style={[styles.headerTitle, { color: theme.danger }]}>Debug tools</Text>
             <TouchableOpacity
-              style={[styles.headerButton, { borderColor: theme.danger + "50" }]}
+              style={[styles.headerButton, { borderColor: theme.danger }]}
               activeOpacity={0.6}
               hitSlop={HIT_SLOP_8}
               onPress={toggleAllSections}
