@@ -89,7 +89,7 @@ Before a release, check for Expo and package updates. Versions, signing, OTA upd
 
 | File | What's in it |
 | --- | --- |
-| [docs/roadmap.md](docs/roadmap.md) | Bugs to investigate, later work, future features; what stays as it is on purpose, with the findings |
+| [docs/roadmap.md](docs/roadmap.md) | Known issues, later work, future features; what stays as it is on purpose, with the findings |
 | [docs/testing.md](docs/testing.md) | Jest conventions, date-safe tests, testing on the phone |
 | [docs/release.md](docs/release.md) | Before a release, builds, signing, versions, OTA updates, Sentry, permissions, package updates, build errors |
 | [CLAUDE.md](CLAUDE.md) | Working notes for Claude Code: architecture (stores, sync hooks, APIs, notifications, auto modals, ads, Supporter), rules for new code, and how we work |
