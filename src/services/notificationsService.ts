@@ -30,7 +30,7 @@ interface ScheduleParams {
   language: Language;
   tr: Translations;
   hasAlarm?: boolean;
-  pendingIds?: string[]; // waiting notifications, read before the cancel
+  pendingIds?: string[]; // waiting notifications, read before planning
 }
 
 const PRAYERS = MAIN_PRAYERS as PrayerType[];
@@ -51,17 +51,22 @@ const VIBRATION_CHANNEL_IDS: Record<string, string> = {
 export async function scheduleNotificationsService(params: ScheduleParams) {
   // Note: Channels created in useNotificationsSync on app load
   try {
-    // Cancel all existing notifications (remember what was still waiting)
-    params.pendingIds = await cancelAllNotifications();
+    // Remember what was still waiting
+    params.pendingIds = await notifee.getTriggerNotificationIds();
 
     // Get current notification settings and set exact alarm permission (Android 12+)
     const ns = await notifee.getNotificationSettings();
     params.hasAlarm = ns.android.alarm === AndroidNotificationSetting.ENABLED;
 
-    // Schedule all notification types
-    await schedulePrayerNotifications(params);
-    await scheduleEventNotifications(params);
-    await scheduleSpecialNotifications(params);
+    // Schedule all notification types. The same id replaces the old notification, so a run
+    // that stops halfway (app killed) leaves the old alarms instead of none
+    const prayerIds = await schedulePrayerNotifications(params);
+    const eventIds = await scheduleEventNotifications(params);
+    const specialIds = await scheduleSpecialNotifications(params);
+
+    // Last: cancel what is no longer planned (e.g. a prayer that was turned off)
+    const plannedIds = [...prayerIds, ...eventIds, ...specialIds];
+    await cancelAllNotifications(plannedIds);
 
   } catch (err) {
     console.error('❌ [notificationsService] Failed to schedule notifications:', err);
@@ -162,25 +167,26 @@ export async function createNotificationCategories(tr: Translations) {
 }
 
 // ------------------------------------------------------------
-// Cancel all scheduled notifications
+// Cancel all scheduled notifications (except keepIds)
 // ------------------------------------------------------------
-export async function cancelAllNotifications(): Promise<string[]> {
+export async function cancelAllNotifications(keepIds: string[] = []): Promise<void> {
   // Snoozed reminders ('prayer-reminder-for-…') are kept
   const idPrefixes = ['prayer-', 'special-', 'quote-'];
   try {
     // Ids only: the saved notifications can't be read after an Android upgrade
     const ids = await notifee.getTriggerNotificationIds();
     for (const notificationId of ids) {
+      if (keepIds.includes(notificationId)) {
+        continue;
+      }
       if (idPrefixes.some((prefix) => notificationId.startsWith(prefix)) && !notificationId.startsWith('prayer-reminder-')) {
         await notifee.cancelTriggerNotification(notificationId);
       }
     }
-    console.log('🔴 All existing notifications cancelled');
-    return ids;
+    console.log(`🔴 Existing notifications cancelled (${keepIds.length} kept)`);
   } catch (err) {
     console.error("❌ Failed to cancel notifications", err);
     Sentry.captureException(err);
-    return [];
   }
 }
 
@@ -254,9 +260,10 @@ export function getTriggerTime(
 // ------------------------------------------------------------
 // PRAYER SCHEDULE: All Prayer Notifications
 // ------------------------------------------------------------
-async function schedulePrayerNotifications(params: ScheduleParams) {
+async function schedulePrayerNotifications(params: ScheduleParams): Promise<string[]> {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { config, prayerTimes, tomorrowPrayerTimes, language, tr, hasAlarm } = params;
+  const plannedIds: string[] = [];
 
   for (const prayer of PRAYERS) {
     // Skip disabled prayers
@@ -280,7 +287,7 @@ async function schedulePrayerNotifications(params: ScheduleParams) {
     const vibration = config.notifSettings.vibration;
 
     // Create prayer notification
-    await notifee.createTriggerNotification(
+    const plannedId = await notifee.createTriggerNotification(
       {
         id: `prayer-${prayer.toLowerCase()}`,
         title: title,
@@ -329,19 +336,23 @@ async function schedulePrayerNotifications(params: ScheduleParams) {
         repeatFrequency: RepeatFrequency.DAILY,
       }
     );
+    plannedIds.push(plannedId);
 
     const formatted = triggerTime.toLocaleString('en-GB');
     const offsetInfo = offset !== 0 ? ` (${offset > 0 ? '+' : ''}${offset} min)` : '';
     console.log(`⏰ Scheduled ${title} at ${formatted}${offsetInfo}`);
   }
+
+  return plannedIds;
 }
 
 // ------------------------------------------------------------
 // PRAYER-EVENT SCHEDULE: All Prayer Event Notifications
 // ------------------------------------------------------------
-async function scheduleEventNotifications(params: ScheduleParams) {
+async function scheduleEventNotifications(params: ScheduleParams): Promise<string[]> {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { config, prayerTimes, tomorrowPrayerTimes, language, tr, hasAlarm } = params;
+  const plannedIds: string[] = [];
 
   for (const event of EVENTS) {
     // Skip disabled events
@@ -364,7 +375,7 @@ async function scheduleEventNotifications(params: ScheduleParams) {
     const vibration = config.notifSettings.vibration;
 
     // Create event notification
-    await notifee.createTriggerNotification(
+    const plannedId = await notifee.createTriggerNotification(
       {
         id: `prayer-event-${event.toLowerCase()}`,
         title: title,
@@ -400,18 +411,22 @@ async function scheduleEventNotifications(params: ScheduleParams) {
         repeatFrequency: RepeatFrequency.DAILY,
       }
     );
+    plannedIds.push(plannedId);
 
     const formatted = triggerTime.toLocaleString('en-GB');
     const offsetInfo = offset !== 0 ? ` (${offset > 0 ? '+' : ''}${offset} min)` : '';
     console.log(`⏰ Scheduled ${title} at ${formatted}${offsetInfo}`);
   }
+
+  return plannedIds;
 }
 
 // ------------------------------------------------------------
 // SPECIAL SCHEDULE: Special Notifications (Friday, DailyQuotes, etc.)
 // ------------------------------------------------------------
-async function scheduleSpecialNotifications(params: ScheduleParams) {
+async function scheduleSpecialNotifications(params: ScheduleParams): Promise<string[]> {
   const { config, prayerTimes, yearlyHolidays, language, tr, hasAlarm } = params;
+  const plannedIds: string[] = [];
 
   // --- Special 1: Friday reminder (1h before Dhuhr, or a fixed fallback time) ---
   if (config.specials.Friday?.enabled) {
@@ -457,7 +472,7 @@ async function scheduleSpecialNotifications(params: ScheduleParams) {
     const vibration = config.notifSettings.vibration === 'off' ? 'off' : 'short';
 
     // Create Friday reminder notification
-    await notifee.createTriggerNotification(
+    const plannedId = await notifee.createTriggerNotification(
       {
         id: `special-friday`,
         title: title,
@@ -489,6 +504,7 @@ async function scheduleSpecialNotifications(params: ScheduleParams) {
         repeatFrequency: RepeatFrequency.WEEKLY,
       }
     );
+    plannedIds.push(plannedId);
 
     console.log(`🕌 Scheduled '${title}' at ${triggerTime.toLocaleString('en-GB')}`);
   }
@@ -537,7 +553,7 @@ async function scheduleSpecialNotifications(params: ScheduleParams) {
       const vibration = config.notifSettings.vibration === 'off' ? 'off' : 'short';
 
       // Create holiday reminder notification
-      await notifee.createTriggerNotification(
+      const plannedId = await notifee.createTriggerNotification(
         {
           id: `special-${name}`,
           title: title,
@@ -569,6 +585,7 @@ async function scheduleSpecialNotifications(params: ScheduleParams) {
           alarmManager: hasAlarm,
         }
       );
+      plannedIds.push(plannedId);
 
       console.log(`🌙 Scheduled '${title}' at ${triggerTime.toLocaleString('en-GB')}`);
     }
@@ -634,7 +651,7 @@ async function scheduleSpecialNotifications(params: ScheduleParams) {
       const vibration = config.notifSettings.vibration === 'off' ? 'off' : 'short';
 
       // Create daily quote notification
-      await notifee.createTriggerNotification(
+      const plannedId = await notifee.createTriggerNotification(
         {
           id: notificationId,
           title: title,
@@ -666,12 +683,15 @@ async function scheduleSpecialNotifications(params: ScheduleParams) {
           // NO repeatFrequency - each quote fires once!
         }
       );
+      plannedIds.push(plannedId);
 
       scheduledCount++;
     }
 
     console.log(`📜 Scheduled (${scheduledCount}) ${tr.labels?.dailyQuoteTitle}`);
   }
+
+  return plannedIds;
 }
 
 // ------------------------------------------------------------

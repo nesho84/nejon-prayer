@@ -26,7 +26,7 @@ jest.mock('react-native-notify-kit', () => ({
     getTriggerNotificationIds: jest.fn(() => Promise.resolve([])),
     cancelTriggerNotification: jest.fn(() => Promise.resolve()),
     getNotificationSettings: jest.fn(() => Promise.resolve({ android: { alarm: 'enabled' } })),
-    createTriggerNotification: jest.fn(() => Promise.resolve()),
+    createTriggerNotification: jest.fn((notification) => Promise.resolve(notification.id)),
     cancelDisplayedNotification: jest.fn(() => Promise.resolve()),
     isChannelBlocked: jest.fn(() => Promise.resolve(false)),
   },
@@ -312,13 +312,13 @@ describe('scheduleNotificationsService — Friday reminder', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     // Like the real notify-kit: a time in the past is refused
-    mockCreateTrigger.mockImplementation((_n: any, trigger: any) => (
-      trigger.timestamp <= Date.now() ? Promise.reject(new Error('timestamp must be in the future')) : Promise.resolve()
+    mockCreateTrigger.mockImplementation((notification: any, trigger: any) => (
+      trigger.timestamp <= Date.now() ? Promise.reject(new Error('timestamp must be in the future')) : Promise.resolve(notification.id)
     ));
   });
 
   afterEach(() => {
-    mockCreateTrigger.mockImplementation(() => Promise.resolve());
+    mockCreateTrigger.mockImplementation((notification: any) => Promise.resolve(notification.id));
   });
 
   function fridayParams() {
@@ -439,6 +439,47 @@ describe('scheduleNotificationsService — scheduledFor diagnostic', () => {
 
     const [notification, trigger] = callFor('prayer-event')!;
     expect(notification.data.scheduledFor).toBe(new Date(trigger.timestamp).toLocaleString('en-GB'));
+  });
+});
+
+describe('scheduleNotificationsService — replaces instead of cancelling first', () => {
+  const OLD_PLAN = ['prayer-fajr', 'prayer-dhuhr', 'prayer-asr', 'prayer-reminder-for-Fajr-1765500000000'];
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.setSystemTime(new Date(2026, 5, 16, 5, 0, 0));
+    mockGetTriggerIds.mockResolvedValue(OLD_PLAN);
+  });
+
+  afterEach(() => {
+    mockGetTriggerIds.mockResolvedValue([]);
+  });
+
+  function prayerParams(asrEnabled: boolean) {
+    const params = buildParams({ holidaysEnabled: false });
+    params.config.prayers = {
+      Fajr: { enabled: true, offset: 0 },
+      Dhuhr: { enabled: true, offset: 0 },
+      Asr: { enabled: asrEnabled, offset: 0 },
+    };
+    return params;
+  }
+
+  it('keeps the old alarms when the run stops halfway', async () => {
+    mockCreateTrigger
+      .mockImplementationOnce((notification: any) => Promise.resolve(notification.id))
+      .mockImplementationOnce(() => Promise.reject(new Error('stopped')));
+
+    await expect(scheduleNotificationsService(prayerParams(true))).rejects.toThrow('stopped');
+    expect(mockCancelTrigger).not.toHaveBeenCalled();
+  });
+
+  it('cancels only what is no longer planned, after planning', async () => {
+    await scheduleNotificationsService(prayerParams(false));
+
+    expect(mockCreateTrigger.mock.calls.map((c) => c[0].id)).toEqual(['prayer-fajr', 'prayer-dhuhr']);
+    expect(mockCancelTrigger.mock.calls.map((c) => c[0])).toEqual(['prayer-asr']);
+    expect(mockCancelTrigger.mock.invocationCallOrder[0]).toBeGreaterThan(mockCreateTrigger.mock.invocationCallOrder[1]);
   });
 });
 
