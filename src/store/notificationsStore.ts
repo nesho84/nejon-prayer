@@ -138,7 +138,8 @@ export const useNotificationsStore = create<NotificationsState>()(
               return 'skipped';
             }
 
-            set({ isLoading: true });
+            // Forget the old plan: a run that stops halfway must not be skipped next time
+            set({ isLoading: true, lastScheduledHash: null });
 
             try {
               // 3. Call service to schedule notifications with current settings and prayer times
