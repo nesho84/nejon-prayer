@@ -118,6 +118,20 @@ describe('notificationsStore — syncNotifications', () => {
     expect(mockSchedule).toHaveBeenCalledTimes(1);
   });
 
+  // Language changed, the run stopped halfway, language changed back: the old hash would match again
+  it('plans again after a run that stopped halfway, also with the old settings back', async () => {
+    mockSchedule.mockResolvedValue(undefined);
+    await useNotificationsStore.getState().syncNotifications();
+
+    mockLanguageGetState.mockReturnValue({ language: 'mk', tr: TR_MOCK });
+    mockSchedule.mockRejectedValueOnce(new Error('stopped'));
+    await useNotificationsStore.getState().syncNotifications();
+
+    mockLanguageGetState.mockReturnValue({ language: 'en', tr: TR_MOCK });
+    await useNotificationsStore.getState().syncNotifications();
+    expect(mockSchedule).toHaveBeenCalledTimes(3);
+  });
+
   it('reschedules after an Android upgrade although nothing else changed', async () => {
     mockSchedule.mockResolvedValue(undefined);
     const version = jest.spyOn(Platform, 'Version', 'get').mockReturnValue(35);

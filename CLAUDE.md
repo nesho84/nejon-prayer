@@ -191,7 +191,8 @@ Built on `react-native-notify-kit` (a Notifee fork). Exact alarms, Android 12+ (
 
 - **Planning:** `notificationsStore.syncNotifications` is the only way alarms are created.
   - It skips the work when the schedule hash hasn't changed.
-  - Otherwise it cancels every planned notification except snoozed reminders, and plans them again.
+  - Otherwise it plans every notification again. The same id replaces the old one, and what is no longer planned is cancelled at the end (snoozed reminders stay). Never cancel everything first: Android can kill the app halfway, and then no alarm is left.
+  - The hash is dropped before planning, so a run that stopped halfway is never skipped.
   - On Android 14 and older it replans once per app start, because a force-stop deletes alarms there.
 - **Delivery with the app in the background or closed:** `index.ts` registers `notifee.onBackgroundEvent`.
   - On delivery it calls `syncNotificationsInBackground`.
