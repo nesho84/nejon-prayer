@@ -18,30 +18,21 @@ Real flaws, not fixed yet.
 
 ## Later, start only when named
 
-- **The 2-minute buffer in `getTriggerTime`:**
-  - It moves any prayer less than 2 minutes away to tomorrow on every replan, so a replan just before a prayer loses that day's notification.
-  - More likely on Android 14 and older: they replan on every app start, even when nothing changed (since cf75ccc).
-  - Idea: inside the 2 minutes, leave that prayer's trigger untouched (not cancelled, not recreated). Already fired: its repeat is tomorrow, no duplicate. Not fired yet: it still fires today.
-  - Designed 14 Dec 2026: nothing waiting for it (fresh install, Android 14 or older after a force-stop) → plan it for today as usual; turned off inside the window → cancel as usual; offset or sound changed inside the window → that one firing keeps the old setting, the next replan applies the new one. All in `notificationsService.ts` plus tests; same on Android and iOS.
-  - The Friday reminder has the same buffer (L34): weekly, so leave it unless asked.
+- **The 2-minute rule (`getTriggerTime`):** if the notifications are replanned less than 2 minutes before a prayer, that prayer moves to tomorrow and today's notification is lost. Idea: leave that prayer's notification untouched during those 2 minutes.
 - **Too many notifications on Friday:** check what fires on a Friday and decide what to drop or merge.
-- **Prayer times bottom sheet after a failed or missing download (16 December 2026):** the sheet reads the saved year by date and has no warning of its own, unlike Home.
-  - After Update Location, if the download fails, it shows the old place's times with no warning (Home shows "The prayer times aren't up to date"). It fixes itself on the next app start, Riprovo or Rifresko.
+- **Prayer times bottom sheet has no "outdated" warning:** if the download fails after Update Location, it shows the old place's times. Only Home shows the warning.
 
 ## Future features
 
-- **Arabic right to left (L17):** with the app in Arabic, every screen stays left to right.
+- **Arabic right to left:** with the app in Arabic, every screen stays left to right.
   - Switching to or from Arabic (Settings, onboarding): `I18nManager.forceRTL(...)`, then a restart as Reset does. Android already allows it (`supportsRtl="true"`).
   - Rows and start/end spacing flip by themselves. About 80 fixed left/right styles, and the arrows and chevrons, need checking one by one.
   - Check every screen in Arabic on the phone; the Quran's Arabic text is already right to left. iOS too.
 
-- **H5, monthly history summary:** the prayer history keeps 403 days (`KEEP_DAYS`). The summary has to ship before the first days are deleted, about 13 months after the release with days in a row.
+- **Monthly history summary:** prayed marks older than 403 days (about 13 months) are deleted. Keep a small summary per month, so older months can still be seen. Needed within about a year of the next release, before the first month gets deleted.
 - **iOS:** native notification sounds (`.caf` files, the `@TODO (iOS)` notes in `sounds.ts` and `notificationsService.ts`), Supporter purchases, the App Store id in `links.ts`, and a check that the rounded section cards keep their shadow.
 - **Calculation preferences (advanced prayer times):** a Settings row opens a modal where advanced users choose the method, the latitude adjustment and other settings for custom or more accurate times (`@TODO` in `prayersService.ts`). Optional: per-prayer minute adjustments for Imsak, Fajr and Maghrib.
-- **Large system text:** many people raise the phone's font size, and some screens then look broken: words split mid-word, text is cut or overlaps, or things run off their card.
-  - Seen at font size 1.5–2.0: the Rekat table, the Home countdown card, Settings (rows with a link or switch, the reminder numbers, the "Ngarkuar" date), the About footer links, the footer buttons of every bottom sheet (one shared `bottomSheetButton` style with a fixed height) and the Tesbih instruction pill in portrait.
-  - Fix only the screens that look bad. Wrapping onto more lines is fine, and the tab bar's "…" is built in.
-  - From a first try (fbf3a54 table, 2881427 Settings, both reverted, kept in history): cap only short labels in fixed slots (`maxFontSizeMultiplier`) and let the rest wrap; no shrink-to-fit, no app-wide cap; check German at 2.0 (long compound words); German keeps "Pflicht".
+- **Large system text:** at font size 1.5–2.0 some texts are cut or overlap (Rekat table, Home countdown, Settings, About links, bottom sheet buttons, Tesbih). Fix only the screens that look bad. Earlier tries: fbf3a54, 2881427.
 - **Home screen widget (Expo widgets):** something simple, clean and easy to maintain.
 - **Prayer times for another place:** in the prayer times modal, type a location or pick a country and city to see its times. Local state only; it needs its own API call, because the saved yearly times belong to the user's own location.
 - **Imsakija (Ramadan timetable):** pick a city, build the Ramadan timetable (every prayer time for each day) from the app's prayer time data, and export it as a branded PDF to share.
@@ -58,14 +49,13 @@ Levels, by what the user experiences. **Critical**: wrong prayer times or missed
 
 | Level | What | Why it stays |
 | --- | --- | --- |
-| High | After the first location is set offline, or the download fails during Update Location, the background run of a killed app doesn't download the new place's times or look up its name | Can't be fixed without making it worse (15 December 2026): a download there would hold up the adhan, and Android looks up place names only with the app open. Opening the app fixes both. |
 | Low | One GPS attempt, no retry in `getUserLocation`'s catch | The retry (ask the permission again, try GPS again) was added on 9 January 2026 (75c596f, Expo SDK 54) because the first try often failed right after "Allow"; L4 removed it. Checked on 13 December 2026: 20 "Allow" rounds on Android 17 (phone) and Android 13 (emulator), in the onboarding and Settings, all found the position on the first try. The only failure found (indoors, mobile data only, location just turned on) failed on the retry too, so the retry would only delay the error from ~35 s to ~70 s. If "fails right after Allow" is ever reported again: retry only after a fast failure. |
 | Low | A failed yearly download is not retried when the app comes back to the foreground | Decided 15 December 2026: a retry makes it worse (with a failing server every return shows loading for up to 30 s). The "outdated" strip stays and opens Settings (Refresh); the next start, the internet coming back, a new day and pull-to-refresh retry anyway. |
 | Low | Quran audio: swiping the app from recents is inconsistent (the first swipe in a session stops the audio and its notification, a later one leaves both running); stopping from the tray and reopening can show a stale "playing" icon | Investigated August 2026: no data loss, and pressing stop clears the icon. The findings are under "Findings" below. |
-| Low | Known holes of L6 and C1 | Accepted, no extra code: L6 can show a second quote when quotes are turned off and on the same day after the quote; C1 can't read a reminder that is pending during an Android upgrade. |
-| Low | Festat Islame always opens on the current year, so in December the list is all past dates (L11) | Decided 14 December 2026. Opening on the next holiday's year was built and undone: too complicated for what it gives. |
-| Low | On 1 January the prayer times bottom sheet can't go back to 31 December (L43) | Decided 14 December 2026. Only the bottom sheet is limited: Home marks only today, and a notification's "Done" after midnight still marks 31 December. Opening 31 December would need last year's times, which the new year's download replaces. |
-| Low | English words in the app: Light/Dark/System, off/short/min, "Ayah" when sharing, the About links, the time-zone name | Decided 13 December 2026: only the onboarding was translated (M8). The Qibla accuracy was translated later (c1, 14 December 2026). |
+| Low | Turning quotes or the notification permission off and on again can show a second quote that day | Accepted, no extra code. |
+| Low | Festat Islame always opens on the current year, so in December the list is all past dates | Decided 14 December 2026. Opening on the next holiday's year was built and undone: too complicated for what it gives. |
+| Low | On 1 January the prayer times bottom sheet can't go back to 31 December | Decided 14 December 2026. Only the bottom sheet is limited: Home marks only today, and a notification's "Done" after midnight still marks 31 December. Opening 31 December would need last year's times, which the new year's download replaces. |
+| Low | English words in the app: Light/Dark/System, off/short/min, "Ayah" when sharing, the About links, the time-zone name | Decided 13 December 2026: only the onboarding was translated. The Qibla accuracy was translated later (14 December 2026). |
 | Low | Supporter screen: when the internet returns, "Try again" turns into the buy button in the same spot, so a tap at that moment opens Google Play's window | Decided 19 December 2026. Only the window opens: nobody pays without confirming in Google Play. Locking the buy button for a second is more code than the rare case is worth. |
 | Low | Large system text cuts the bottom sheet footer on small screens | Dropped: large text cuts things in the whole app, not only there. |
 | Low | Metro's Sentry "router-store … rore.js" warning | Accepted, staying on `@sentry/react-native ~8.28.0`. The cause and when to upgrade are under "Findings" below. |
@@ -76,7 +66,7 @@ Intended, by design, or removed from the audit by the developer. No level.
 
 | What | Why it stays |
 | --- | --- |
-| Albanian has fewer texts in Namazet tjera (L12: 60, other languages 91) | The missing ones are optional fields that stay hidden when empty. Decided 13 and 14 December 2026. |
+| Albanian has fewer texts in Namazet tjera (60, other languages 91) | The missing ones are optional fields that stay hidden when empty. Decided 13 and 14 December 2026. |
 | The 3-line cap on the tappable `AppNotice` | The strip above the prayers must not grow. Long texts are shortened instead; never raise `numberOfLines`. |
 | An azan volume of 10% for new users | Intended. |
 | "sq." and "ar." before translator and reciter names | Intended. |
@@ -84,13 +74,13 @@ Intended, by design, or removed from the audit by the developer. No level.
 | The grey Android button bar (app Light, phone dark, after Back and reopen) | Removed from the audit by the developer. |
 | The prayer notification bottom sheet's 28 px left-aligned title | Removed from the audit by the developer. |
 | `ModalSheet`'s `closeIcon`, which no caller turns on | Removed from the audit by the developer. |
-| A debug toggle that fakes travel (L32) | Dropped: the debug strip toggle and the tests already cover it. |
-| Every try/catch with `console.error` in the Settings and onboarding handlers | Decided with d1: they read better, even where nothing can throw today. |
+| A debug toggle that fakes travel | Dropped: the debug strip toggle and the tests already cover it. |
+| Every try/catch with `console.error` in the Settings and onboarding handlers | They read better, even where nothing can throw today. |
 | The 29- or 30-day length of Ramadan can't be set in the date settings | Not an issue. |
 | Night holidays (Miraxh, Berat, Kadr) as the API gives them; no "Start of the Three Holy Months" | Decided 11 December 2026. Only Regaib is calculated. |
 | Quote hours are random | By design. |
-| Bottom sheet header and footer styles copied in each bottom sheet (d5) | Removed from the audit by the developer. |
-| Theme colours no screen uses yet (`card3`, `borderCard2`, `borderCard3`, `divider3`, `iconActive`, `iconInactive`, `tab`, `tabDivider`, `tabActiveIndicator`, `highlight`, `sage`, `shadow`) | By design (d3, removed from the audit 14 December 2026). |
+| Bottom sheet header and footer styles copied in each bottom sheet | Removed from the audit by the developer. |
+| Theme colours no screen uses yet (`card3`, `borderCard2`, `borderCard3`, `divider3`, `iconActive`, `iconInactive`, `tab`, `tabDivider`, `tabActiveIndicator`, `highlight`, `sage`, `shadow`) | By design (removed from the audit 14 December 2026). |
 | Supporter: a failed Play query never revokes the entitlement | Play is the source of truth; an error is not an answer. |
 | The debug panel and its ads toggle are reachable in release | Intended (5 taps on the About version). |
 
