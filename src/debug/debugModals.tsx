@@ -8,8 +8,13 @@ import { PRAYER_CELEBRATIONS_TR } from "@/constants/translations/celebrations.tr
 import { HOLIDAYS_TR } from "@/constants/translations/holidays.tr";
 import { NOTIF_REMINDER_MAX_SHOWS, STORE_REVIEW_MAX_SHOWS, useAutoModalsStore } from "@/store/autoModalsStore";
 import { useDeviceSettingsStore } from "@/store/deviceSettingsStore";
+import { useHolidaysStore } from "@/store/holidaysStore";
 import { useLanguageStore } from "@/store/languageStore";
 import { useModalStore } from "@/store/modalStore";
+import { usePrayersStore } from "@/store/prayersStore";
+import { usePrayersTrackingStore } from "@/store/prayersTrackingStore";
+import { useQuranStore } from "@/store/quranStore";
+import { useSupporterStore } from "@/store/supporterStore";
 import { useThemeStore } from "@/store/themeStore";
 import { HolidayName } from "@/types/holiday.types";
 import { formatDateAndTime } from "@/utils/datetime";
@@ -17,6 +22,7 @@ import { shareText } from "@/utils/system";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { Alert, Platform, StyleSheet, Text, View } from "react-native";
+import { getScheduledNData } from "./debugNotifs";
 import { showJsonViewerModal } from "./debugUi";
 
 // ------------------------------------------------------------
@@ -170,6 +176,68 @@ export function previewHolidayInfoModal() {
       labelStyle: { fontSize: 16, fontWeight: "600", color: theme.accent },
     }],
   });
+}
+
+// ------------------------------------------------------------
+// JSON viewers: saved data of one feature each
+// ------------------------------------------------------------
+export function showPrayerTimesJsonModal() {
+  const { prayerTimes, prayerTimesDate, fetchedYear, lastFetchedDate, prayersOutdated, prayersError } = usePrayersStore.getState();
+  showJsonViewerModal("Prayer Times", { fetchedYear, prayerTimesDate, lastFetchedDate, prayersError, prayersOutdated, prayerTimes });
+}
+
+export function showPrayerTrackingJsonModal() {
+  showJsonViewerModal("Prayer Tracking", usePrayersTrackingStore.getState().tracking);
+}
+
+export function showQuranJsonModal() {
+  const {
+    lastReadSurahName,
+    lastReadAyahId,
+    lastKhatamSurahName,
+    lastKhatamAyahId,
+    khatamCount,
+    arabicFontSize,
+    translationFontSize,
+    arabicFontKey,
+    selectedEditions,
+    favoriteAyahs,
+  } = useQuranStore.getState();
+  showJsonViewerModal("Quran", {
+    lastReadSurahName,
+    lastReadAyahId,
+    lastKhatamSurahName,
+    lastKhatamAyahId,
+    khatamCount,
+    arabicFontSize,
+    translationFontSize,
+    arabicFontKey,
+    selectedEditions,
+    favoriteAyahs,
+  });
+}
+
+export function showHolidaysJsonModal() {
+  const { yearlyHolidays, fetchedYear } = useHolidaysStore.getState();
+  showJsonViewerModal("Islamic Holidays", { fetchedYear, yearlyHolidays });
+}
+
+export function showSupporterJsonModal() {
+  const { isSupporter, supporterSince, unlockPending, giftPending, lastGiftAt, lastKnownPrices, playStatus } =
+    useSupporterStore.getState();
+  showJsonViewerModal("Supporter", {
+    isSupporter,
+    supporterSince: formatDateAndTime(supporterSince),
+    unlockPending,
+    giftPending,
+    lastGiftAt: formatDateAndTime(lastGiftAt),
+    lastKnownPrices,
+    playStatus,
+  });
+}
+
+export async function showScheduledNJsonModal() {
+  showJsonViewerModal("Scheduled Notifications", await getScheduledNData());
 }
 
 // ------------------------------------------------------------
