@@ -1,25 +1,6 @@
 # Roadmap
 
-What comes later: bugs to investigate, known issues, work that starts only when named, and future features. The working rules are in CLAUDE.md ("How we work"); what stays as it is by decision is in "Known and accepted" at the end of this file.
-
-## Bugs to investigate
-
-Reported by the developer. Before chasing them, read "A prayer notification is rarely missed (Android)" under "Known issues" below and the 2-minute buffer under "Later": a replan less than 2 minutes before a prayer moves it to tomorrow.
-
-- **Missed Fajr after a change around midnight:** the location was updated or changed after midnight, or notifications were turned on at midnight after being off for 3 days, and that night's Fajr didn't fire.
-- **Missed Dhuhr, 13 December 2026:** Fajr fired, Dhuhr didn't. The language was changed to Macedonian before Dhuhr (a language change replans every notification).
-- **Missed Dhuhr, 19 October 2026:** Fajr fired, Dhuhr didn't; Dhuhr was scheduled for 20 October instead. Dhuhr was 12:44 on both 19 and 20 October, while every other prayer differed by 1–2 minutes between the two days.
-
-Reproduced on 15 December 2026 with a release build (phone on Android 16, emulator on Android 13). Both causes leave what the reports describe: the prayer is planned for tomorrow and nothing is in the history.
-
-- **Cause: a replan in the last 2 minutes before a prayer.** The 2-minute buffer moves a prayer that hasn't fired yet to tomorrow. Reproduced four ways: a language change 80 s before Asr, a location update 95 s before Isha, a cold start on Android 13 90 s before Asr, and a killed-app delivery on Android 13 90 s before Dhuhr. Idea: move a prayer to tomorrow only if its notification already came today.
-- **Cause, fixed on 20 December 2026: a replan that stops halfway.** The replan deleted every alarm first and then planned again; if Android closed the app in between, the next prayers had no alarm, and opening the app later put the passed prayer on tomorrow. Reproduced with release builds by killing the app during the replan at Fajr: 3 of 16 alarms were left, and after opening the app the plan looked exactly like on 19 October. Now the new notifications replace the old ones and only what is no longer planned is cancelled at the end: all 16 stay, and the next notification finishes the replan. The other misses above also came after a replan, so they probably had the same cause; there is no debug data from those days to prove it.
-- **Cause: the phone restarts at night and stays locked.** After a restart the app has no alarms until the first unlock (Android sends BOOT_COMPLETED only then, with a PIN). notify-kit then re-arms everything and moves every passed prayer to tomorrow. Fits a Samsung auto restart before Fajr. A fix needs work in the library.
-- **Android 14 and older replan on every app start and every killed-app delivery,** even when nothing changed (since cf75ccc). That makes the 2-minute cause much more likely on those phones.
-- **Two notifications in the same minute:** the second sound cuts off the first (the Fajr adhan stopped and the Imsak alarm played).
-- **Old notifications stay in the tray:** yesterday's were still there after the next day's Fajr.
-- **Force stop deletes all alarms** until the app is opened. An Android rule (Samsung's "deep sleeping apps" does the same); the app can't change it.
-- **Ruled out:** identical times over several days, the daily repeat, Doze, night replans hours before Fajr, notifications turned back on at night, and app updates.
+What comes later: known issues, work that starts only when named, and future features. The working rules are in CLAUDE.md ("How we work"); what stays as it is by decision is in "Known and accepted" at the end of this file.
 
 ## Known issues
 
@@ -29,12 +10,17 @@ Real flaws, not fixed yet.
   - Cause: if the app already replanned between midnight and Fajr (for example because it was opened), nothing replans when Fajr fires, so the daily repeat keeps today's time for tomorrow's Fajr. With Fajr turned off it can hit the next prayer instead.
   - Effect: off by 0–3 minutes; about an hour if the clocks change that night (too early in March, too late in October). The next replan corrects it, also when the app is opened again before Fajr.
   - Idea for a fix: make "the first prayer of the day has passed" part of the schedule hash, so the app replans once after it.
-- **A prayer notification is rarely missed (Android).** The main cause we found is fixed (20 December 2026): a replan that stopped halfway, see "Bugs to investigate". The earlier misses (19 October, 13 December, Fajr after a change around midnight) all came after a replan and probably had the same cause. Look again only if it happens with the new version. Still possible: a replan in the last 2 minutes before a prayer (see "Later").
+- **A prayer notification is rarely missed (Android).** The main cause we found is fixed (20 December 2026): a replan deleted every alarm first, and when Android closed the app halfway, the next prayers had none. The earlier misses (19 October, 13 December, Fajr after a change around midnight) all came after a replan and probably had the same cause. Look again only if it happens with the new version.
+  - Still possible: a replan in the last 2 minutes before a prayer (see "Later").
+  - Ruled out by tests: the same prayer time on several days, the daily repeat, Doze, replans hours before Fajr, notifications turned back on at night, app updates.
+- **Two notifications in the same minute:** the second sound cuts off the first (the Fajr adhan stopped and the Imsak alarm played).
+- **Old notifications stay in the tray:** yesterday's were still there after the next day's Fajr.
 
 ## Later, start only when named
 
 - **The 2-minute buffer in `getTriggerTime`:**
   - It moves any prayer less than 2 minutes away to tomorrow on every replan, so a replan just before a prayer loses that day's notification.
+  - More likely on Android 14 and older: they replan on every app start, even when nothing changed (since cf75ccc).
   - Idea: inside the 2 minutes, leave that prayer's trigger untouched (not cancelled, not recreated). Already fired: its repeat is tomorrow, no duplicate. Not fired yet: it still fires today.
   - Designed 14 Dec 2026: nothing waiting for it (fresh install, Android 14 or older after a force-stop) → plan it for today as usual; turned off inside the window → cancel as usual; offset or sound changed inside the window → that one firing keeps the old setting, the next replan applies the new one. All in `notificationsService.ts` plus tests; same on Android and iOS.
   - The Friday reminder has the same buffer (L34): weekly, so leave it unless asked.
