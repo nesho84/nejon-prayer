@@ -93,7 +93,7 @@ Zustand stores in `src/store/`. Saved stores use the `persist` middleware with t
 | `adsStore` | consent result, banner state | no (UMP keeps consent) |
 | `supporterStore` | the supporter unlock (offline copy of what Play confirmed), pending payments, last prices | yes |
 
-`src/debug/debugStore.ts` holds the debug switches; three of them are saved.
+`src/debug/debugStore.ts` holds the debug switches; three of them and the sections left open are saved.
 
 Code outside React (services, `index.ts`) reads stores with `useXStore.getState()`.
 

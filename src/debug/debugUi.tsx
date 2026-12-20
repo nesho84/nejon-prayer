@@ -1,3 +1,5 @@
+import { HIT_SLOP_8 } from "@/constants/styles";
+import { DebugSectionTitle, useDebugStore } from "@/debug/debugStore";
 import { useModalStore } from "@/store/modalStore";
 import { useThemeStore } from "@/store/themeStore";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
@@ -7,7 +9,6 @@ import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "
 
 interface ToggleProps {
   label: string;
-  color?: string;
   value: boolean;
   hint?: string;
   onPress: () => void;
@@ -15,9 +16,10 @@ interface ToggleProps {
 
 interface ButtonProps {
   label: string;
-  color: string;
+  color?: string;
   right?: ReactNode;
   hint?: string;
+  json?: boolean;
   onPress: () => void;
 }
 
@@ -41,7 +43,9 @@ interface JsonViewerProps {
 }
 
 interface SectionProps {
-  title: string;
+  title: DebugSectionTitle;
+  color: string;
+  active?: boolean;
   children: ReactNode;
 }
 
@@ -114,7 +118,7 @@ export const NO_HOLIDAY_DATES_HINT =
   "Here: only that screen changes; turn the internet off to see it gold.";
 export const ONBOARDING_LOCATION_HINT =
   "Real: the onboarding's location step shows a red line with Retry and Skip when location is on and allowed, but the " +
-  "position wasn't found. Here: turn this on, then tap \"Show Onboarding Screen\" and go to step 2.";
+  "position wasn't found. Here: turn this on, then tap \"Onboarding Screen\" and go to step 2.";
 export const OUTDATED_HINT =
   "Real: shown on Home and Settings when the saved prayer times are from last year or from the place before an " +
   "Update Location, because the right ones couldn't be downloaded. The app keeps using the old times. In the first case " +
@@ -212,7 +216,7 @@ function InfoButton({ active, onPress }: InfoButtonProps) {
     <TouchableOpacity
       style={[styles.infoButton, active && { backgroundColor: theme.pressed }]}
       activeOpacity={0.6}
-      hitSlop={8}
+      hitSlop={HIT_SLOP_8}
       onPress={onPress}
     >
       <MaterialDesignIcons name="information-outline" size={18} color={theme.textMuted} />
@@ -229,24 +233,23 @@ function Hint({ text }: HintProps) {
 }
 
 // ------------------------------------------------------------
-// Reusable debug row — label on the left, optional ⓘ hint and
-// value/indicator (e.g. "10s") on the right
+// Small debug button, several per row — label, optional ⓘ hint and
+// value/indicator (e.g. "10s"). The hint opens below it, full width.
+// `json` makes it smaller and grey, for the JSON viewers
 // ------------------------------------------------------------
-export function DebugButton({ label, color, right, hint, onPress }: ButtonProps) {
+export function DebugButton({ label, color, right, hint, json, onPress }: ButtonProps) {
   const theme = useThemeStore((state) => state.theme);
   const [showHint, setShowHint] = useState(false);
   return (
     <>
       <TouchableOpacity
-        style={[styles.button, { backgroundColor: theme.overlayLight }]}
+        style={[styles.button, json && styles.buttonJson, { backgroundColor: theme.overlayLight }]}
         activeOpacity={0.6}
         onPress={onPress}
       >
-        <Text style={[styles.buttonText, { color }]}>{label}</Text>
-        <View style={styles.buttonRight}>
-          {hint && <InfoButton active={showHint} onPress={() => setShowHint((v) => !v)} />}
-          {right}
-        </View>
+        <Text style={[styles.buttonText, json && styles.buttonTextJson, { color: color ?? theme.textSecondary + "CC" }, json && { color: theme.gray }]}>{label}</Text>
+        {hint && <InfoButton active={showHint} onPress={() => setShowHint((v) => !v)} />}
+        {right}
       </TouchableOpacity>
       {hint && showHint && <Hint text={hint} />}
     </>
@@ -254,14 +257,13 @@ export function DebugButton({ label, color, right, hint, onPress }: ButtonProps)
 }
 
 // ------------------------------------------------------------
-// Debug row with an ON / OFF state badge
+// Debug button with an ON / OFF state badge
 // ------------------------------------------------------------
-export function DebugToggle({ label, color, value, hint, onPress }: ToggleProps) {
+export function DebugToggle({ label, value, hint, onPress }: ToggleProps) {
   const theme = useThemeStore((state) => state.theme);
   return (
     <DebugButton
       label={label}
-      color={color ?? theme.violet}
       hint={hint}
       onPress={onPress}
       right={
@@ -276,14 +278,26 @@ export function DebugToggle({ label, color, value, hint, onPress }: ToggleProps)
 }
 
 // ------------------------------------------------------------
-// Feature section — uppercase heading + one card holding its rows
+// Feature section — one card: tap its heading to open or close it.
+// `active` shows ON beside the title: a switch inside is on
 // ------------------------------------------------------------
-export function DebugSection({ title, children }: SectionProps) {
+export function DebugSection({ title, color, active, children }: SectionProps) {
   const theme = useThemeStore((state) => state.theme);
+  const open = useDebugStore((state) => state.openSections.includes(title));
+  const toggleSection = useDebugStore((state) => state.toggleSection);
   return (
-    <View style={styles.section}>
-      <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>{title}</Text>
-      <View style={[styles.sectionCard, { backgroundColor: theme.card }]}>{children}</View>
+    <View style={[styles.section, { backgroundColor: theme.card }]}>
+      <TouchableOpacity style={styles.sectionHeader} activeOpacity={0.6} onPress={() => toggleSection(title)}>
+        <Text style={[styles.sectionTitle, { color }]}>{title}</Text>
+        {active && <Badge label="ON" color={theme.islamicGreen} bg={theme.islamicGreen + "20"} />}
+        <MaterialDesignIcons
+          name={open ? "chevron-up" : "chevron-down"}
+          size={22}
+          color={theme.textMuted}
+          style={styles.sectionArrow}
+        />
+      </TouchableOpacity>
+      {open && <View style={styles.sectionBody}>{children}</View>}
     </View>
   );
 }
@@ -336,29 +350,39 @@ export const showJsonViewerModal = (title: string, data: object) =>
 const styles = StyleSheet.create({
   // Feature section
   section: {
-    gap: 6,
+    borderRadius: 10,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    height: 38,
+    paddingHorizontal: 12,
+    gap: 10,
   },
   sectionTitle: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "600",
-    letterSpacing: 0.8,
+    letterSpacing: 0.7,
     textTransform: "uppercase",
-    paddingHorizontal: 4,
+    includeFontPadding: false,
+    top: 0.4,
   },
-  sectionCard: {
-    borderRadius: 12,
-    padding: 8,
+  sectionArrow: {
+    marginLeft: "auto",
+  },
+  sectionBody: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    paddingHorizontal: 6,
+    paddingBottom: 6,
     gap: 6,
   },
 
   infoButton: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
+    borderRadius: 9,
   },
   hint: {
+    width: "100%",
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 8,
@@ -366,38 +390,43 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
 
-  // Action row + right-side indicators
+  // Small button: label + indicators
   button: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    minHeight: 34,
+    maxWidth: "100%",
     borderRadius: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
+    gap: 10,
   },
+  buttonJson: {
+    minHeight: 28,
+  },
+  // `top` is optical centring
   buttonText: {
     flexShrink: 1,
     fontSize: 13,
     fontWeight: "500",
+    includeFontPadding: false,
+    top: 0.4,
   },
-  buttonRight: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    marginLeft: 8,
+  buttonTextJson: {
+    fontSize: 11.5,
   },
 
   // Rounded status badge (ON/OFF, delay seconds)
   badge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 10,
-    minWidth: 36,
-    alignItems: "center",
+    height: 18,
+    justifyContent: "center",
+    paddingHorizontal: 7,
+    borderRadius: 9,
   },
   badgeText: {
-    fontSize: 11,
+    fontSize: 10.5,
     fontWeight: "700",
+    includeFontPadding: false,
+    top: 0.4,
   },
 
   // Copy-to-clipboard button for JSON viewer
