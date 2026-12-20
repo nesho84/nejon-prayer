@@ -4,7 +4,7 @@ import PrayerRow from "@/components/PrayerRow";
 import { showStoreReviewModal } from "@/components/StoreReviewModal";
 import AppNotice from "@/components/AppNotice";
 import { globalStyles } from "@/constants/styles";
-import { useDebugStore } from "@/debug/debugStore";
+import { useAppNotice } from "@/hooks/useAppNotice";
 import { canShowStoreReview } from "@/hooks/useAutoModalsSync";
 import { useDeviceSettingsStore } from "@/store/deviceSettingsStore";
 import { useLanguageStore } from "@/store/languageStore";
@@ -19,7 +19,7 @@ import DateTimePicker, { DateTimePickerChangeEvent } from '@react-native-communi
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import * as Haptics from 'expo-haptics';
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
@@ -38,8 +38,8 @@ export default function PrayerTimingsScreen() {
     const markPrayed = usePrayersTrackingStore((state) => state.markPrayed);
     const unmarkPrayed = usePrayersTrackingStore((state) => state.unmarkPrayed);
 
-    // DEBUG: force-show the notice of a year without times (Debug Panel toggle)
-    const forceNoYear = useDebugStore((state) => state.forceOutdated === "outdated");
+    // The one problem to show (same as on Home)
+    const notice = useAppNotice();
 
     // Route params — optional date from calendar tap
     const { date: dateParam } = useLocalSearchParams<{ date?: string }>();
@@ -135,9 +135,16 @@ export default function PrayerTimingsScreen() {
     }
 
     // ------------------------------------------------------------
+    // Close the bottom sheet and open Settings
+    // ------------------------------------------------------------
+    const handleOpenSettings = () => {
+        router.dismissTo("/(tabs)/settings");
+    };
+
+    // ------------------------------------------------------------
     // Prayer times for the selected date, read from the saved year
     // ------------------------------------------------------------
-    const selectedTimes = forceNoYear ? null : yearlyPrayerTimes?.[selectedDateKey];
+    const selectedTimes = yearlyPrayerTimes?.[selectedDateKey];
     const prayerEntries = selectedTimes ? (Object.entries(selectedTimes) as PrayerTimeEntry[]) : [];
 
     // Fixed Footer with Cancel/Today buttons — a plain element, not a component
@@ -266,6 +273,15 @@ export default function PrayerTimingsScreen() {
                             </Text>
                         )}
                     </View>
+
+                    {/* Notice: the old place's times. A day without times has its own notice below */}
+                    {notice === "outdated" && prayerEntries.length > 0 && (
+                        <AppNotice
+                            icon={<Ionicons name="alert-circle-outline" size={22} color={theme.accent} />}
+                            text={tr.labels.prayerTimesOutdated}
+                            onPress={handleOpenSettings}
+                        />
+                    )}
 
                     {/* Prayers List */}
                     <View style={styles.prayersRowContainer}>

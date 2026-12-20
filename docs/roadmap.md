@@ -29,8 +29,6 @@ Reproduced on 15 December 2026 with a release build (phone on Android 16, emulat
   - Designed 14 Dec 2026: nothing waiting for it (fresh install, Android 14 or older after a force-stop) → plan it for today as usual; turned off inside the window → cancel as usual; offset or sound changed inside the window → that one firing keeps the old setting, the next replan applies the new one. All in `notificationsService.ts` plus tests; same on Android and iOS.
   - The Friday reminder has the same buffer (L34): weekly, so leave it unless asked.
 - **Too many notifications on Friday:** check what fires on a Friday and decide what to drop or merge.
-- **Prayer times bottom sheet after a failed or missing download (16 December 2026):** the sheet reads the saved year by date and has no warning of its own, unlike Home.
-  - After Update Location, if the download fails, it shows the old place's times with no warning (Home shows "The prayer times aren't up to date"). It fixes itself on the next app start, Riprovo or Rifresko.
 
 ## Future features
 

@@ -11,6 +11,7 @@ import { useThemeStore } from '@/store/themeStore';
 import { toDateKey } from '@/utils/datetime';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
+import { router } from 'expo-router';
 import { ActivityIndicator } from 'react-native';
 
 jest.mock('@/components/StoreReviewModal', () => ({ showStoreReviewModal: jest.fn() }));
@@ -56,6 +57,7 @@ jest.mock('@react-native-vector-icons/material-design-icons/static', () => {
 jest.mock('@react-native-community/datetimepicker', () => () => null);
 jest.mock('expo-router', () => ({
   useLocalSearchParams: jest.fn(() => ({})),
+  router: { dismissTo: jest.fn() },
 }));
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(), ImpactFeedbackStyle: { Medium: 'medium' },
@@ -80,6 +82,7 @@ const mockTr = {
     prayersError: 'Prayer times could not be loaded',
     prayersDownloadError: 'Times not downloaded',
     prayersDownloadOffline: 'No internet, times not downloaded',
+    prayerTimesOutdated: 'Times not up to date',
     locationUnknown: 'No location',
   },
   buttons: { cancel: 'Cancel', today: 'Today', retry: 'Retry' },
@@ -295,6 +298,30 @@ describe('PrayerTimingsScreen — January with last year\'s times', () => {
     await waitFor(() => expect(screen.getByText('Times not downloaded')).toBeTruthy());
     act(() => useDeviceSettingsStore.setState({ internetConnection: false } as any));
     expect(screen.getByText('No internet, times not downloaded')).toBeTruthy();
+  });
+});
+
+describe('PrayerTimingsScreen — outdated times', () => {
+  beforeEach(() => usePrayersStore.setState({ prayersOutdated: true, prayersError: null } as any));
+  afterEach(() => usePrayersStore.setState({ prayersOutdated: false } as any));
+
+  it('warns above the old place\'s times, opens Settings, and clears after the download', async () => {
+    render(<PrayerTimingsScreen />);
+    await waitFor(() => expect(screen.getByText('13:00')).toBeTruthy());
+
+    fireEvent.press(screen.getByText('Times not up to date'));
+    expect(router.dismissTo).toHaveBeenCalledWith('/(tabs)/settings');
+
+    act(() => usePrayersStore.setState({ prayersOutdated: false } as any));
+    expect(screen.queryByText('Times not up to date')).toBeNull();
+  });
+
+  it('shows only one notice when the day has no times', async () => {
+    usePrayersStore.setState({ yearlyPrayerTimes: null } as any);
+    render(<PrayerTimingsScreen />);
+
+    await waitFor(() => expect(screen.getByText('Retry')).toBeTruthy());
+    expect(screen.queryByText('Times not up to date')).toBeNull();
   });
 });
 
