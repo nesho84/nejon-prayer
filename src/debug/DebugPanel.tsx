@@ -93,6 +93,10 @@ export default function DebugPanel() {
   const toggleSupporterPreview = (value: SupporterPreview) => setSupporterPreview(supporterPreview === value ? "idle" : value);
   // Close the bottom sheet first, then hide the edge tab with debug mode
   const turnOffDebugMode = () => {
+    // Fast double press: already off
+    if (!useDebugStore.getState().debugModeEnabled) {
+      return;
+    }
     router.back();
     useDebugStore.getState().toggleDebugMode();
   };
