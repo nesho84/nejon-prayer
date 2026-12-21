@@ -13,8 +13,6 @@ Real flaws, not fixed yet.
 - **A prayer notification is rarely missed (Android).** The main cause we found is fixed (20 December 2026): a replan deleted every alarm first, and when Android closed the app halfway, the next prayers had none. The earlier misses (19 October, 13 December, Fajr after a change around midnight) all came after a replan and probably had the same cause. Look again only if it happens with the new version.
   - Still possible: a replan in the last 2 minutes before a prayer (see "Later").
   - Ruled out by tests: the same prayer time on several days, the daily repeat, Doze, replans hours before Fajr, notifications turned back on at night, app updates.
-- **Two notifications in the same minute:** the second sound cuts off the first (the Fajr adhan stopped and the Imsak alarm played).
-- **Old notifications stay in the tray:** yesterday's were still there after the next day's Fajr.
 
 ## Later, start only when named
 
