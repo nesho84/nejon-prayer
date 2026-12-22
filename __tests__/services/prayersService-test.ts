@@ -1,5 +1,5 @@
 
-import { getCountryForTimeZone, getMethodForCountry, getYearlyPrayerTimes } from '@/services/prayersService';
+import { getCountryForTimeZone, getLatitudeAdjustment, getMethodForCountry, getYearlyPrayerTimes } from '@/services/prayersService';
 import { Cords } from '@/types/location.types';
 
 // Minimal Aladhan API response factory
@@ -22,6 +22,7 @@ describe('getMethodForCountry', () => {
   // 13 Diyanet, 5 Egypt, 2 ISNA, 4 Umm Al-Qura, 3 MWL fallback
   it.each([
     ['TR', 13],
+    ['HR', 13],
     ['EG', 5],
     ['US', 2],
     ['SA', 4],
@@ -36,6 +37,7 @@ describe('getCountryForTimeZone', () => {
   it.each([
     ['Europe/Vienna', 'AT'],
     ['Europe/Belgrade', 'RS'], // also Kosovo: same method
+    ['Europe/Zagreb', 'HR'],
     ['America/Indiana/Knox', 'US'],
     ['Asia/Calcutta', 'IN'], // older name
     ['Europe/Madrid', ''], // not in the method map: general method
@@ -44,6 +46,65 @@ describe('getCountryForTimeZone', () => {
     expect(getCountryForTimeZone(timeZone)).toBe(country);
   });
 
+});
+
+describe('getLatitudeAdjustment', () => {
+  // 3 angle-based below 48°, 2 One-Seventh from 48° (north and south)
+  it.each([
+    [42.01, 3], // Tetovo
+    [47.99, 3],
+    [48, 2],
+    [59.91, 2], // Oslo
+    [-33.92, 3], // Cape Town
+    [-48.5, 2],
+  ])('latitude %f → %i', (latitude, adjustment) => {
+    expect(getLatitudeAdjustment(latitude)).toBe(adjustment);
+  });
+});
+
+describe('getYearlyPrayerTimes — latitude adjustment', () => {
+  const TETOVO: Cords = { latitude: 42.01, longitude: 20.97 };
+  const SANTIAGO: Cords = { latitude: 42.88, longitude: -8.54 };
+  const JUNE = { Imsak: '02:38', Fajr: '02:48', Sunrise: '04:54', Dhuhr: '12:43', Asr: '16:45', Maghrib: '20:22', Isha: '22:18' };
+
+  beforeEach(() => {
+    globalThis.fetch = jest.fn();
+  });
+
+  const okResponse = (timings: Record<string, string>) => ({ ok: true, json: async () => makeAladhanResponse('21-06-2026', timings) });
+  const requestedAdjustment = (call: number) => new URL((globalThis.fetch as jest.Mock).mock.calls[call][0]).searchParams.get('latitudeAdjustmentMethod');
+
+  it('asks for angle-based below 48° and downloads once', async () => {
+    (globalThis.fetch as jest.Mock).mockResolvedValueOnce(okResponse(JUNE));
+
+    const result = await getYearlyPrayerTimes(TETOVO, 2026, 'MK');
+
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+    expect(requestedAdjustment(0)).toBe('3');
+    expect(result['2026-06-21'].Isha).toBe('22:18');
+  });
+
+  it('asks for One-Seventh from 48°', async () => {
+    (globalThis.fetch as jest.Mock).mockResolvedValueOnce(okResponse(JUNE));
+
+    await getYearlyPrayerTimes(VALID_LOCATION, 2026, 'AT');
+
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+    expect(requestedAdjustment(0)).toBe('2');
+  });
+
+  it('downloads again with One-Seventh when angle-based puts Isha after midnight', async () => {
+    (globalThis.fetch as jest.Mock)
+      .mockResolvedValueOnce(okResponse({ ...JUNE, Maghrib: '22:16', Isha: '00:23' }))
+      .mockResolvedValueOnce(okResponse({ ...JUNE, Maghrib: '22:16', Isha: '23:10' }));
+
+    const result = await getYearlyPrayerTimes(SANTIAGO, 2026, 'ES');
+
+    expect(globalThis.fetch).toHaveBeenCalledTimes(2);
+    expect(requestedAdjustment(0)).toBe('3');
+    expect(requestedAdjustment(1)).toBe('2');
+    expect(result['2026-06-21'].Isha).toBe('23:10');
+  });
 });
 
 describe('getYearlyPrayerTimes', () => {

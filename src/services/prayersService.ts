@@ -20,11 +20,23 @@ interface AladhanCalendarResponse {
     data?: Record<string, AladhanDayData[]>; // { "1": [...], "2": [...], ... }
 }
 
-// Latitude Adjustment Method 2: One Seventh of the Night — divides the night into 7 equal
-// parts and derives Fajr/Isha proportionally. Needed at high latitudes (Europe, Canada,
-// northern US, Russia) where persistent summer twilight breaks the angle-based calculation.
-// No effect at normal latitudes, where angle-based is used as-is.
-const ALADHAN_LATITUDE_ADJUSTMENT = 2;
+// Aladhan latitude adjustments: they move Fajr/Isha in summer when the twilight lasts long.
+// Below 48° angle-based matches the local tables (Diyanet checked from Tetovo to Zürich);
+// One-Seventh moved them by up to an hour there. Further north angle-based gives impossible
+// times, so One-Seventh stays (the 48° line is also the adhan library's and Muslim Pro's)
+const ANGLE_BASED = 3;
+const ONE_SEVENTH = 2;
+
+// Raise when the calculation changes: saved years from an older version are downloaded again
+export const PRAYER_RULES_VERSION = 2;
+
+// Latitude adjustment for a position (north or south)
+export function getLatitudeAdjustment(latitude: number): number {
+    if (Math.abs(latitude) < 48) {
+        return ANGLE_BASED;
+    }
+    return ONE_SEVENTH;
+}
 
 // Get calculation method for a given country code, with safe fallback
 export function getMethodForCountry(countryCode: string | null | undefined): number {
@@ -50,12 +62,12 @@ export function getCountryForTimeZone(timeZone = ""): string {
 //
 //   1. Calculation Method — per-country map today; let users pick their local authority
 //      (Diyanet for Turkey, Egyptian for Egypt, …) to match their own mosque.
-//   2. Latitude Adjustment — ONE_SEVENTH (2) today; expose ANGLE_BASED (3) and
-//      MIDDLE_OF_NIGHT (1).
+//   2. Latitude Adjustment — by latitude today (getLatitudeAdjustment); expose ANGLE_BASED (3),
+//      ONE_SEVENTH (2) and MIDDLE_OF_NIGHT (1).
 //   3. Asr School — Standard/Shafi (0) today; toggle to Hanafi (1) for South Asia
 //      (Pakistan, India, Bangladesh).
 //
-// Any change needs a cache invalidation (bump the storage key or reset fetchedYear).
+// Any change needs a cache invalidation (raise PRAYER_RULES_VERSION).
 // ------------------------------------------------------------
 
 // ------------------------------------------------------------
@@ -71,15 +83,28 @@ export async function getYearlyPrayerTimes(location: Cords, year: number, countr
         throw new Error("Invalid location coordinates");
     }
 
+    // Select calculation method based on country code (fallback to MWL if unknown)
+    const method = getMethodForCountry(countryCode);
+    const adjustment = getLatitudeAdjustment(latitude);
+    const prayerTimes = await downloadYear(location, year, method, adjustment);
+
+    // Isha after midnight (western Spain and France with angle-based): the app keeps all prayers on one date
+    if (adjustment === ANGLE_BASED && Object.values(prayerTimes).some((day) => day.Isha < day.Maghrib)) {
+        return downloadYear(location, year, method, ONE_SEVENTH);
+    }
+    return prayerTimes;
+}
+
+// One year from the Aladhan calendar with the given method and latitude adjustment
+async function downloadYear(location: Cords, year: number, method: number, adjustment: number): Promise<YearlyPrayerTimes> {
+    const { latitude, longitude } = location;
+
     // AbortController timeout reference
     let timeout: ReturnType<typeof setTimeout> | undefined;
 
     try {
-        // Select calculation method based on country code (fallback to MWL if unknown)
-        const method = getMethodForCountry(countryCode);
-
-        // Aladhan API URL with method selected by country and ONE_SEVENTH latitude adjustment
-        const url = `${PRAYERS_API_URL}/calendar/${year}?latitude=${latitude}&longitude=${longitude}&method=${method}&latitudeAdjustmentMethod=${ALADHAN_LATITUDE_ADJUSTMENT}`;
+        // Aladhan API URL with method selected by country and the latitude adjustment
+        const url = `${PRAYERS_API_URL}/calendar/${year}?latitude=${latitude}&longitude=${longitude}&method=${method}&latitudeAdjustmentMethod=${adjustment}`;
 
         // Fetch yearly calendar with AbortController (30s timeout for larger payload)
         const controller = new AbortController();
@@ -121,7 +146,7 @@ export async function getYearlyPrayerTimes(location: Cords, year: number, countr
             });
         });
 
-        console.log(`✅ [prayersService] Fetched prayer times for ${Object.keys(prayerTimes).length} days for ${year} (method ${method}, countryCode: ${countryCode || 'unknown'}) from Aladhan API`);
+        console.log(`✅ [prayersService] Fetched prayer times for ${Object.keys(prayerTimes).length} days for ${year} (method ${method}, latitude adjustment ${adjustment}) from Aladhan API`);
 
         return prayerTimes;
 

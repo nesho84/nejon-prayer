@@ -18,6 +18,8 @@ Real flaws, not fixed yet.
 
 - **The 2-minute rule (`getTriggerTime`):** if the notifications are replanned less than 2 minutes before a prayer, that prayer moves to tomorrow and today's notification is lost. Idea: leave that prayer's notification untouched during those 2 minutes.
 - **Too many notifications on Friday:** check what fires on a Friday and decide what to drop or merge.
+- **Summer Fajr and Isha between 45° and 48°:** Zagreb, Ljubljana and Zürich stay 15–30 minutes off Diyanet's own tables in summer (Fajr earlier, Isha later), and from Vienna northwards (One-Seventh) 15–40 minutes the other way. Diyanet estimates there from 45° (about a fifth of the night); Aladhan has no such rule. Matching it means calculating the times on the phone: reproduce every method, a rule per authority, Isha after midnight and nights that never get dark. Calculation preferences (Future features) may be the simpler answer.
+- **Isha at 16°:** Diyanet's own tables use 16° for Isha in Bosnia, Serbia, Croatia, Slovenia, Switzerland, Austria, Germany and Norway, 17° in North Macedonia, Kosovo and Turkey. Aladhan's Diyanet method uses 17°, so Isha there is 4–11 minutes later all year (the safe side).
 
 ## Future features
 

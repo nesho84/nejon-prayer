@@ -47,6 +47,8 @@ export const COUNTRY_METHOD_MAP: Record<string, number> = {
     MK: 13, // North Macedonia
     ME: 13, // Montenegro
     RS: 13, // Serbia
+    HR: 13, // Croatia
+    SI: 13, // Slovenia
     // Western Europe
     GB: 15, // UK — Moonsighting Committee Worldwide
     FR: 12, // France — UOIF
@@ -106,6 +108,8 @@ export const COUNTRY_TIME_ZONES: Record<string, string[]> = {
     MK: ["Europe/Skopje"],
     ME: ["Europe/Podgorica"],
     RS: ["Europe/Belgrade"],
+    HR: ["Europe/Zagreb"],
+    SI: ["Europe/Ljubljana"],
     GB: ["Europe/London"],
     FR: ["Europe/Paris"],
     PT: ["Europe/Lisbon", "Atlantic/Madeira", "Atlantic/Azores"],

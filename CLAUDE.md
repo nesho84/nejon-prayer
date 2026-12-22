@@ -133,7 +133,11 @@ The address lookup asks Google once for both the address and the country, with a
 #### Prayer times
 
 - **The method follows the country.** The ISO code from the reverse-geocoded position is mapped in `COUNTRY_METHOD_MAP` (`src/constants/countries.ts`) to the nearest local authority: Diyanet (13) for Turkey and the Balkans, Egyptian (5) for Egypt, ISNA (2) for the US and Canada. Countries not in the map get MWL (3).
-- **The latitude adjustment** "One-Seventh of the Night" is always on, so Fajr and Isha stay sensible in summer at high latitudes.
+- **The latitude adjustment follows the latitude** (`getLatitudeAdjustment`). It moves Fajr and Isha in summer, when the twilight lasts long.
+  - Below 48° (north or south) angle-based, Aladhan's own default: it matches Diyanet's own tables from Tetovo to Zürich. One-Seventh moved summer Fajr and Isha there by up to an hour.
+  - From 48° One-Seventh, because angle-based gives impossible times further north. The 48° line is also the adhan library's and Muslim Pro's.
+  - When angle-based puts an Isha after midnight (western Spain and France), the year is downloaded again with One-Seventh: the app keeps all prayers on one date.
+  - A change to how the times are calculated raises `PRAYER_RULES_VERSION`, so saved years are downloaded again once online (`fetchedRulesVersion`).
 - **The saved year remembers its country and place** (`fetchedCountry`, `fetchedLocation`):
   - A position found offline gets its country looked up before the download.
   - A year saved for another country is downloaded again.

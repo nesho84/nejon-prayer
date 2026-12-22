@@ -24,6 +24,7 @@ jest.mock('@sentry/react-native', () => ({
 }));
 
 jest.mock('@/services/prayersService', () => ({
+  PRAYER_RULES_VERSION: 2,
   getYearlyPrayerTimes: jest.fn(),
   getCountryForTimeZone: jest.fn((timeZone?: string) => (timeZone === 'Europe/Vienna' ? 'AT' : '')),
 }));
@@ -72,8 +73,8 @@ beforeEach(() => {
     prayerTimes: null, prayerTimesDate: null, prayersError: null,
     prayersOutdated: false, showOutdatedWarning: false, lastFetchedDate: null, lastFetchedAt: null, isLoading: false,
     isReady: false, yearlyPrayerTimes: null, fetchedYear: null, fetchedCountry: null,
-    // Saved times belong to the place most tests use
-    fetchedLocation: { latitude: 48.2, longitude: 16.3 },
+    // Saved times belong to the place most tests use, calculated with the current rules
+    fetchedLocation: { latitude: 48.2, longitude: 16.3 }, fetchedRulesVersion: 2,
   });
   mockLanguageGetState.mockReturnValue({ tr: TR_MOCK, language: 'en' });
 });
@@ -402,6 +403,32 @@ describe('prayersStore — calculation method follows the country', () => {
 
     expect(usePrayersStore.getState().prayerTimes).toEqual(PRAYER_TIMES);
     expect(usePrayersStore.getState().prayersOutdated).toBe(false);
+  });
+
+  it('downloads once for a year saved with older rules (or before they were stored)', async () => {
+    mockLocationGetState.mockReturnValue({ location: LOCATION, timeZone: { countryCode: 'AT' }, refreshAddress: jest.fn() });
+    mockDeviceGetState.mockReturnValue({ internetConnection: true });
+    mockGetYearly.mockResolvedValue(YEARLY);
+    usePrayersStore.setState({ yearlyPrayerTimes: YEARLY, fetchedYear: YEAR, fetchedCountry: 'AT', fetchedRulesVersion: undefined as any });
+
+    await usePrayersStore.getState().loadPrayerTimes();
+    await usePrayersStore.getState().loadPrayerTimes();
+
+    expect(mockGetYearly).toHaveBeenCalledTimes(1);
+    expect(usePrayersStore.getState().fetchedRulesVersion).toBe(2);
+  });
+
+  it('keeps showing a year saved with older rules offline, without a warning', async () => {
+    mockLocationGetState.mockReturnValue({ location: LOCATION, timeZone: { countryCode: 'AT' }, refreshAddress: jest.fn() });
+    mockDeviceGetState.mockReturnValue({ internetConnection: false });
+    usePrayersStore.setState({ yearlyPrayerTimes: YEARLY, fetchedYear: YEAR, fetchedCountry: 'AT', fetchedRulesVersion: 1 });
+
+    await usePrayersStore.getState().loadPrayerTimes();
+
+    expect(mockGetYearly).not.toHaveBeenCalled();
+    expect(usePrayersStore.getState().prayerTimes).toEqual(PRAYER_TIMES);
+    expect(usePrayersStore.getState().prayersOutdated).toBe(false);
+    expect(usePrayersStore.getState().prayersError).toBeNull();
   });
 });
 

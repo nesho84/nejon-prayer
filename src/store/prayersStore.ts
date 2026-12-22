@@ -1,5 +1,5 @@
 import { getUserLocation, differsFromSavedLocation } from '@/services/locationService';
-import { getCountryForTimeZone, getYearlyPrayerTimes } from '@/services/prayersService';
+import { getCountryForTimeZone, getYearlyPrayerTimes, PRAYER_RULES_VERSION } from '@/services/prayersService';
 import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
 import { useLanguageStore } from '@/store/languageStore';
 import { useLocationStore } from '@/store/locationStore';
@@ -29,6 +29,7 @@ interface PrayersState {
   fetchedYear: number | null;
   fetchedCountry: string | null;  // country code the saved year was downloaded for (it picks the calculation method)
   fetchedLocation: Cords | null;  // position the saved year was downloaded for
+  fetchedRulesVersion: number | null;  // PRAYER_RULES_VERSION the saved year was calculated with
   loadPrayerTimes: (forceDownload?: boolean) => Promise<void>;
   reloadPrayerTimes: () => Promise<boolean>;
   retryPrayerTimes: () => Promise<void>;
@@ -56,6 +57,7 @@ export const usePrayersStore = create<PrayersState>()(
       fetchedYear: null,
       fetchedCountry: null,
       fetchedLocation: null,
+      fetchedRulesVersion: null,
 
       // Load prayer times (uses existing location). forceDownload skips this year's saved times
       loadPrayerTimes: async (forceDownload = false) => {
@@ -90,15 +92,16 @@ export const usePrayersStore = create<PrayersState>()(
           const currentYear = now.getFullYear();
           const todayKey = toDateKey(now);
 
-          const { yearlyPrayerTimes, fetchedYear, fetchedCountry, fetchedLocation, lastFetchedAt } = get();
+          const { yearlyPrayerTimes, fetchedYear, fetchedCountry, fetchedLocation, fetchedRulesVersion, lastFetchedAt } = get();
           // False when the download failed during Update Location: the saved year belongs to the old location
           const sameLocation = fetchedLocation?.latitude === location.latitude && fetchedLocation?.longitude === location.longitude;
 
           // Already have data for this year — derive today's times locally
           // @Edge Case (Dec 31): this early return never fetches next year, so "tomorrow" (Jan 1)
           // has no data and Jan 1 notifications use Dec 31 times until the first online reload.
-          // A year downloaded for another country or place (or before they were known) is downloaded again
-          if (!forceDownload && yearlyPrayerTimes && fetchedYear === currentYear && fetchedCountry === countryCode && sameLocation) {
+          // A year downloaded for another country or place (or before they were known), or with older rules, is downloaded again
+          if (!forceDownload && yearlyPrayerTimes && fetchedYear === currentYear && fetchedCountry === countryCode && sameLocation
+            && fetchedRulesVersion === PRAYER_RULES_VERSION) {
             const todaysTimes = yearlyPrayerTimes[todayKey] ?? null;
             if (todaysTimes) {
               set({
@@ -130,6 +133,7 @@ export const usePrayersStore = create<PrayersState>()(
                 fetchedYear: currentYear,
                 fetchedCountry: countryCode,
                 fetchedLocation: location,
+                fetchedRulesVersion: PRAYER_RULES_VERSION,
                 prayerTimes: yearly[todayKey] ?? null,
                 prayerTimesDate: todayKey,
                 lastFetchedDate: new Date().toLocaleString('en-GB'),
@@ -255,6 +259,7 @@ export const usePrayersStore = create<PrayersState>()(
         fetchedYear: state.fetchedYear,
         fetchedCountry: state.fetchedCountry,
         fetchedLocation: state.fetchedLocation,
+        fetchedRulesVersion: state.fetchedRulesVersion,
       }),
       onRehydrateStorage: () => (state) => {
         if (state) {
