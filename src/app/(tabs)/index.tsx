@@ -23,7 +23,6 @@ import { useThemeStore } from "@/store/themeStore";
 import { PrayerCountdown } from "@/types/prayer.types";
 import { formatDateKeyLong } from "@/utils/datetime";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
-import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -204,8 +203,7 @@ export default function HomeScreen() {
                     {/* Notice: last year's times, or the old place's */}
                     {notice === "outdated" && (
                         <AppNotice
-                            icon={<Ionicons name="alert-circle-outline" size={22} color={theme.accent} />}
-                            text={tr.labels.prayerTimesOutdated}
+                            message={tr.labels.prayerTimesOutdated}
                             onPress={() => router.navigate("/(tabs)/settings")}
                         />
                     )}
@@ -213,8 +211,7 @@ export default function HomeScreen() {
                     {/* Notice: moved away from the saved place */}
                     {notice === "moved" && (
                         <AppNotice
-                            icon={<MaterialDesignIcons name="map-marker-radius" size={22} color={theme.accent} />}
-                            text={tr.labels.locationChangedShort}
+                            message={tr.labels.locationChangedShort}
                             onPress={() => router.navigate("/(tabs)/settings")}
                         />
                     )}
@@ -222,10 +219,9 @@ export default function HomeScreen() {
                     {/* Notice: place name missing (position found offline or the lookup failed) */}
                     {notice === "noAddress" && (
                         <AppNotice
-                            icon={<MaterialDesignIcons name="map-marker-question-outline" size={22} color={theme.accent} />}
-                            text={tr.labels.locationNameNotFound}
+                            message={tr.labels.locationNameNotFound}
                             buttonText={tr.buttons.retry}
-                            buttonIcon={<Ionicons name="refresh" size={18} color={theme.accent} />}
+                            buttonIcon="refresh"
                             loading={prayersLoading}
                             onPress={handleLocationRetry}
                         />

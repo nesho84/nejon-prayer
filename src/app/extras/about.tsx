@@ -121,7 +121,8 @@ export default function AboutScreen() {
                     {/* Debug-mode hint (activating only — while on, the badge below counts down) */}
                     {!debugModeEnabled && tapCount >= DEBUG_MODE_TAP_HINT_START && (
                         <StatusBadge
-                            text={`Tap ${tapsLeft} more time${tapsLeft === 1 ? "" : "s"} to activate debug mode.`}
+                            message={`Tap ${tapsLeft} more time${tapsLeft === 1 ? "" : "s"} to activate debug mode.`}
+                            type="neutral"
                             color={theme.placeholder}
                             style={[styles.debugBadge, { borderColor: 'transparent' }]}
                         />
@@ -130,9 +131,12 @@ export default function AboutScreen() {
                     {debugModeEnabled && (
                         <TouchableOpacity onPress={handleVersionTap} activeOpacity={0.6}>
                             <StatusBadge
-                                text={tapCount >= DEBUG_MODE_TAP_HINT_START
+                                message={tapCount >= DEBUG_MODE_TAP_HINT_START
                                     ? `Tap ${tapsLeft} more time${tapsLeft === 1 ? "" : "s"} to deactivate debug mode.`
                                     : `Debug mode activated. Tap ${DEBUG_MODE_TAP_THRESHOLD} times to deactivate.`}
+                                type="error"
+                                icon="alert"
+                                iconColor={theme.danger}
                                 color={theme.placeholder}
                                 style={[styles.debugBadge, { borderColor: theme.danger }]}
                             />

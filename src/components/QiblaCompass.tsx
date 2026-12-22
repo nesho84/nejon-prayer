@@ -418,17 +418,21 @@ export default function QiblaCompass({
                 {/* Instruction for alignment */}
                 {isAligned ? (
                     <StatusBadge
-                        text={tr.labels.compasAligned}
-                        icon={<Ionicons name="checkmark-circle" size={18} color={color} />}
+                        message={tr.labels.compasAligned}
+                        type="success"
                         color={color}
+                        large
                         style={[styles.alignBadge, { backgroundColor: color + '22' }]}
                         textStyle={styles.alignBadgeText}
                     />
                 ) : (
                     <StatusBadge
-                        text={tr.labels.compasNotAligned}
-                        icon={<Ionicons name="arrow-forward" size={18} color={theme.red} />}
+                        message={tr.labels.compasNotAligned}
+                        type="neutral"
+                        icon="arrow-forward"
+                        iconColor={theme.danger}
                         color={textColor}
+                        large
                         style={[styles.alignBadge, { borderColor }]}
                         textStyle={styles.instructionText}
                     />

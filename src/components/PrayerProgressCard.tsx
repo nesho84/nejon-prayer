@@ -243,8 +243,9 @@ const PrayerProgressCard = React.memo(({ empty = false }: Props) => {
       {progressView === 'week' && (
         <View style={styles.monthBadgeRow}>
           <StatusBadge
-            text={empty ? '—' : formattedMonth}
-            icon={<Ionicons name="calendar-outline" size={14} color={theme.textSecondary} style={styles.monthIcon} />}
+            message={empty ? '—' : formattedMonth}
+            icon="calendar-outline"
+            type="neutral"
             color={theme.textSecondary}
             style={[styles.monthBadge, { borderColor: theme.borderCard }]}
             textStyle={styles.monthText}

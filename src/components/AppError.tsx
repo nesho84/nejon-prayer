@@ -9,8 +9,8 @@ interface Props {
     iconColor?: string;
     message?: string;
     buttonText?: string;
-    buttonColor?: string;
     buttonIcon?: IoniconsIconName;
+    buttonColor?: string;
     onPress?: () => void;
 }
 
@@ -19,8 +19,8 @@ export default function AppError({
     iconColor,
     message = 'Something went wrong.',
     buttonText = 'Try Again',
-    buttonColor,
     buttonIcon,
+    buttonColor,
     onPress,
 }: Props) {
     // Stores

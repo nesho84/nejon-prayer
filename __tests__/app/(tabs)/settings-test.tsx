@@ -80,10 +80,17 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 jest.mock('expo-status-bar', () => ({ StatusBar: () => null }));
+// The returned cleanup runs when the screen loses focus: leaveScreen() calls it
+const mockFocusCleanups: (() => void)[] = [];
+const leaveScreen = () => act(() => mockFocusCleanups.forEach((cleanup) => cleanup()));
 jest.mock('expo-router', () => ({
   useFocusEffect: (cb: any) => {
     const React = require('react');
-    React.useEffect(cb, []);
+    React.useEffect(() => {
+      const cleanup = cb();
+      mockFocusCleanups.push(cleanup);
+      return cleanup;
+    }, []);
   },
 }));
 jest.mock('@react-native-vector-icons/ionicons/static', () => {
@@ -199,6 +206,7 @@ const readyNotifications = {
 };
 
 beforeEach(() => {
+  mockFocusCleanups.length = 0;
   useThemeStore.setState({ theme: mockTheme, themeMode: 'light' as any, resolvedTheme: 'light' as any });
   useLanguageStore.setState({ tr: mockTr, language: 'en' as any });
   useDeviceSettingsStore.setState(readyDeviceSettings as any);
@@ -432,7 +440,8 @@ describe('SettingsScreen — store update check', () => {
     (Platform as { OS: string }).OS = 'android';
     useDebugStore.setState({ storeUpdatePreview: 'idle' });
     useModalStore.setState({ visible: false, options: null, resolve: null });
-    netInfoFetch.mockResolvedValue({ isConnected: true });
+    // Reset: a test whose check finds an update leaves its offline answer unused
+    netInfoFetch.mockReset().mockResolvedValue({ isConnected: true });
   });
   afterEach(() => {
     (Platform as { OS: string }).OS = defaultOS;
@@ -521,6 +530,23 @@ describe('SettingsScreen — store update check', () => {
     await waitFor(() => {
       expect(screen.getByText('Could not check for updates')).toBeTruthy();
     });
+  });
+
+  it('clears the result on leaving Settings, but a running check still shows its result', async () => {
+    checkForUpdate.mockRejectedValueOnce(new Error('network down'));
+    render(<SettingsScreen />);
+    fireEvent.press(screen.getByText('Check for Update'));
+    expect(await screen.findByText('Could not check for updates')).toBeTruthy();
+
+    leaveScreen();
+    expect(screen.queryByText('Could not check for updates')).toBeNull();
+
+    let finishCheck: (result: { updateAvailable: boolean }) => void = () => {};
+    checkForUpdate.mockReturnValueOnce(new Promise((resolve) => { finishCheck = resolve; }));
+    fireEvent.press(screen.getByText('Check for Update'));
+    leaveScreen();
+    await act(async () => finishCheck({ updateAvailable: false }));
+    expect(screen.getByText('You are up to date')).toBeTruthy();
   });
 
   describe('debug preview override', () => {

@@ -5,7 +5,6 @@ import { globalStyles, HIT_SLOP_8, LINE_1PX } from "@/constants/styles";
 import { useLanguageStore } from "@/store/languageStore";
 import { useTesbihStore } from "@/store/tesbihStore";
 import { useThemeStore } from "@/store/themeStore";
-import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import * as Haptics from "expo-haptics";
 import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, Vibration, View } from "react-native";
@@ -92,9 +91,11 @@ export default function TesbihScreen() {
         <>
             {/* Instruction at top */}
             <StatusBadge
-                text={tr.labels.tInstruction}
-                icon={<Ionicons name="information-circle" size={18} color={theme.divider} />}
+                message={tr.labels.tInstruction}
+                type="neutral"
+                iconColor={theme.textSecondary}
                 color={theme.text}
+                large
                 style={[styles.instruction, { borderColor: theme.border }]}
                 textStyle={styles.instructionText}
             />

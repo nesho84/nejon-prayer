@@ -146,17 +146,27 @@ translucent token tint (`theme.overlay`, `theme.danger + '20'`).
 reference. Size and shape stay per place: `AppError` keeps its 50px / radius 14 button, the warning notice
 its gold-bordered one.
 
+**Badge or notice** — a status (what a tap or a search did: found, updated, failed) is a `StatusBadge`; a
+message that tells the user what to do (location off, not allowed, times outdated) is an `AppNotice`.
+
 **Error and warning notices** — `AppError` (full screen: bordered card, tinted icon circle, optional
-button) and `AppNotice` (inline: gold box, gold icon box, one text without a title, no chips; `type="error"`
-is the same box in red, `danger` with `dangerSoft` text, for something that really failed; with `buttonText` it adds a full-width button that locks and shows a spinner while `loading`). Failure texts say the data
+button) and `AppNotice` (inline: gold box, a 32px round icon with a `divider2` border, one text without a title,
+no chips; `type="error"` is the same box in red, `danger` with `dangerSoft` text, for something that really
+failed; with `onPress` the whole notice is tappable and ends in a gear (the tint at 0.7); with `buttonText` it adds
+a full-width button with `buttonIcon` that locks and shows a spinner while `loading`). Failure texts say the data
 was not downloaded (sq "… nuk janë shkarkuar. Kontrollo lidhjen e internetit."). Only one app-wide notice shows at a time:
 `useAppNotice` picks it.
 
-**Badge** — `StatusBadge` (icon on the left, text on the right, thin border, fully round). With `ok` it shows
-the result of a tap: green `success` or red `danger`, with its own icon. Without `ok` pass `icon` and `color`.
-The inner spacing, border and radius are set only in the component: `style` is for outer margins and colours,
-`textStyle` for the font (default 12/500 with a 14 icon; 14 text goes with an 18 icon). Not for anything
-tappable: that's a chip.
+**Badge** — `StatusBadge` (round icon on the left, text on the right, thin border, a full pill also on two
+lines). `type="success"`: a solid `theme.green` circle with a white bold check, text and border `leafGreen`;
+`type="error"`: `danger`, a soft circle with a close sign; `type="neutral"`: `textSecondary`. `color` replaces
+the colour (Qibla's own colour, also for the solid circle), `icon` and `iconColor` the sign and its colour.
+Wrapped text gets a bigger icon and 12px around (18 on the right). The inner spacing, border and radius are set
+only in the component: `style` is for outer margins and colours, `textStyle` for the font (default 12/500;
+`large` next to 14 text). Not for anything tappable: that's a chip.
+
+The three share prop names and order: `type`, `icon`, `iconColor`, `message`, `color`, `buttonText`,
+`buttonIcon`, `buttonColor`, `loading`, `onPress`, `style`.
 
 **Chip / preset** — fixed height 30–34, radius = half height, `borderWidth: 1`. Selected:
 `backgroundColor: theme.primary + '20'`, `borderColor: theme.primary`, label `theme.primary`.

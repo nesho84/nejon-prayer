@@ -10,6 +10,7 @@ export type OnboardingTranslations = {
   locationSubtitle: string;
   allowLocation: string;
   skip: string;
+  locationOff: string;
 
   // Step 3: permissions
   permissionsSubtitle: string;
@@ -32,6 +33,7 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
     locationSubtitle: "Enable location to get accurate prayer times for your area.",
     allowLocation: "Allow Location",
     skip: "Skip",
+    locationOff: "Location is turned off. It can be turned on later in Settings.",
     permissionsSubtitle: "Adjust these settings so prayer reminders arrive on time.",
     batteryBody: "Disable battery optimization so reminders arrive on time.",
     alarmBody: "Enable exact alarms for precise prayer reminders.",
@@ -49,6 +51,7 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
     locationSubtitle: "Aktiviere den Standort für genaue Gebetszeiten in deiner Region.",
     allowLocation: "Standort erlauben",
     skip: "Überspringen",
+    locationOff: "Der Standort ist deaktiviert. Er kann später in den Einstellungen aktiviert werden.",
     permissionsSubtitle: "Passe diese Einstellungen an, damit Gebetserinnerungen pünktlich ankommen.",
     batteryBody: "Deaktiviere die Akkuoptimierung, damit Erinnerungen pünktlich ankommen.",
     alarmBody: "Aktiviere exakte Alarme für pünktliche Gebetserinnerungen.",
@@ -66,6 +69,7 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
     locationSubtitle: "Activez la localisation pour des horaires de prière précis dans votre région.",
     allowLocation: "Autoriser la localisation",
     skip: "Passer",
+    locationOff: "La localisation est désactivée. Elle peut être activée plus tard dans les paramètres.",
     permissionsSubtitle: "Ajustez ces réglages pour recevoir vos rappels de prière à l'heure.",
     batteryBody: "Désactivez l'optimisation de la batterie pour que les rappels arrivent à l'heure.",
     alarmBody: "Activez les alarmes exactes pour des rappels de prière précis.",
@@ -83,6 +87,7 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
     locationSubtitle: "Aktivizo lokacionin për kohë të sakta të namazit në vendin tënd.",
     allowLocation: "Lejo lokacionin",
     skip: "Kalo",
+    locationOff: "Lokacioni është i çaktivizuar. Mund të aktivizohet më vonë te Cilësimet.",
     permissionsSubtitle: "Rregullo këto cilësime, që kujtesat e namazit të vijnë në kohë.",
     batteryBody: "Çaktivizo optimizimin e baterisë, që kujtesat të mos vonohen.",
     alarmBody: "Lejo alarmet e sakta për kujtesa pa vonesë.",
@@ -100,6 +105,7 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
     locationSubtitle: "Omogućite lokaciju za tačna vremena namaza u vašem mjestu.",
     allowLocation: "Dozvoli lokaciju",
     skip: "Preskoči",
+    locationOff: "Lokacija je isključena. Može se uključiti kasnije u postavkama.",
     permissionsSubtitle: "Podesite ove postavke da podsjetnici za namaz stižu na vrijeme.",
     batteryBody: "Isključite optimizaciju baterije da podsjetnici stignu na vrijeme.",
     alarmBody: "Uključite tačne alarme za precizne podsjetnike za namaz.",
@@ -117,6 +123,7 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
     locationSubtitle: "Овозможете ја локацијата за точни времиња на намаз во вашето место.",
     allowLocation: "Дозволи локација",
     skip: "Прескокни",
+    locationOff: "Локацијата е исклучена. Може да се вклучи подоцна во поставките.",
     permissionsSubtitle: "Прилагодете ги овие поставки за потсетниците за намаз да стигнуваат навреме.",
     batteryBody: "Исклучете ја оптимизацијата на батеријата за потсетниците да стигнат навреме.",
     alarmBody: "Вклучете точни аларми за прецизни потсетници за намаз.",
@@ -134,6 +141,7 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
     locationSubtitle: "Bölgeniz için doğru namaz vakitleri almak üzere konumu etkinleştirin.",
     allowLocation: "Konuma İzin Ver",
     skip: "Atla",
+    locationOff: "Konum kapalı. Daha sonra Ayarlar'dan açılabilir.",
     permissionsSubtitle: "Namaz hatırlatmalarının zamanında gelmesi için bu ayarları yapın.",
     batteryBody: "Hatırlatmaların zamanında gelmesi için pil optimizasyonunu kapatın.",
     alarmBody: "Hassas namaz hatırlatmaları için tam zamanlı alarmları etkinleştirin.",
@@ -151,6 +159,7 @@ export const ONBOARDING_TR: Record<Language, OnboardingTranslations> = {
     locationSubtitle: "فعّل الموقع للحصول على مواقيت صلاة دقيقة لمنطقتك.",
     allowLocation: "السماح بالموقع",
     skip: "تخطي",
+    locationOff: "الموقع متوقف. يمكن تفعيله لاحقًا في الإعدادات.",
     permissionsSubtitle: "اضبط هذه الإعدادات لتصلك تذكيرات الصلاة في وقتها.",
     batteryBody: "أوقف تحسين البطارية حتى تصل التذكيرات في وقتها.",
     alarmBody: "فعّل المنبهات الدقيقة لتذكيرات صلاة دقيقة.",

@@ -209,9 +209,9 @@ export default function HolidaysScreen() {
                             // Dates not downloaded
                             <AppNotice
                                 type={internetConnection ? "error" : "warning"}
-                                text={holidaysTr.noDatesText}
+                                message={holidaysTr.noDatesText}
                                 buttonText={tr.buttons.retry}
-                                buttonIcon={<Ionicons name="refresh" size={18} color={internetConnection ? theme.danger : theme.accent} />}
+                                buttonIcon="refresh"
                                 loading={isLoading}
                                 onPress={handleRetry}
                                 style={styles.notice}

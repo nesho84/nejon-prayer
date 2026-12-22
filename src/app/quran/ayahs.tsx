@@ -394,9 +394,9 @@ export default function AyahsScreen() {
         <View style={styles.translationNotice}>
           <AppNotice
             type={internetConnection ? "error" : "warning"}
-            text={tr.labels.quranAyahsError}
+            message={tr.labels.quranAyahsError}
             buttonText={tr.buttons.retry}
-            buttonIcon={<Ionicons name="refresh" size={18} color={internetConnection ? theme.danger : theme.accent} />}
+            buttonIcon="refresh"
             loading={retrying}
             onPress={handleRetry}
           />

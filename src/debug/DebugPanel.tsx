@@ -54,6 +54,7 @@ export default function DebugPanel() {
   const forceLocationChange = useDebugStore((state) => state.forceLocationChange);
   const forceNoPlaceName = useDebugStore((state) => state.forceNoPlaceName);
   const forceNoPrayerTimes = useDebugStore((state) => state.forceNoPrayerTimes);
+  const forceSheetNoTimes = useDebugStore((state) => state.forceSheetNoTimes);
   const forceError = useDebugStore((state) => state.forceError);
   const forceStoreUpdateOnLaunch = useDebugStore((state) => state.forceStoreUpdateOnLaunch);
   const adsEnabled = useDebugStore((state) => state.adsEnabled);
@@ -65,6 +66,7 @@ export default function DebugPanel() {
   const toggleLocationChange = useDebugStore((state) => state.toggleLocationChange);
   const toggleNoPlaceName = useDebugStore((state) => state.toggleNoPlaceName);
   const toggleNoPrayerTimes = useDebugStore((state) => state.toggleNoPrayerTimes);
+  const toggleSheetNoTimes = useDebugStore((state) => state.toggleSheetNoTimes);
   const toggleError = useDebugStore((state) => state.toggleError);
   const toggleStoreUpdateOnLaunch = useDebugStore((state) => state.toggleStoreUpdateOnLaunch);
   const toggleAds = useDebugStore((state) => state.toggleAds);
@@ -80,7 +82,7 @@ export default function DebugPanel() {
   // Is a test of this section on? Shown as ON beside its title, also when it's closed
   const hasError = (...errors: ErrorPreview[]) => forceError !== null && errors.includes(forceError);
   const hasPrayersTest =
-    forceNoPrayerTimes !== null || forceOutdated !== null || forceLocationChange || forceNoPlaceName || forceFriday;
+    forceNoPrayerTimes !== null || forceSheetNoTimes || forceOutdated !== null || forceLocationChange || forceNoPlaceName || forceFriday;
 
   // Shared params and handlers
   const notifSeconds = 10; // seconds until the test notification fires
@@ -106,11 +108,15 @@ export default function DebugPanel() {
     <View style={styles.body}>
 
       {/* App */}
-      <DebugSection title="App" color={theme.danger} active={hasError("onboardingLocation")}>
+      <DebugSection title="App" color={theme.danger}>
         <DebugButton label="Turn Off Debug Mode" color={theme.danger} onPress={turnOffDebugMode} />
+        <DebugButton label="Ads" hint={HINTS.ads} onPress={toggleAds} right={adsBadge} />
+      </DebugSection>
+
+      {/* Onboarding */}
+      <DebugSection title="Onboarding" color={theme.turquoise} active={hasError("onboardingLocation")}>
         <DebugButton label="Onboarding Screen" onPress={() => useOnboardingStore.getState().setOnboarding(false)} />
         <DebugToggle label="Onboarding Location Failed" value={forceError === "onboardingLocation"} hint={HINTS.onboardingLocation} onPress={() => toggleError("onboardingLocation")} />
-        <DebugButton label="Ads" hint={HINTS.ads} onPress={toggleAds} right={adsBadge} />
       </DebugSection>
 
       {/* Prayers */}
@@ -120,6 +126,7 @@ export default function DebugPanel() {
         <DebugToggle label="No Times: Location Failed" value={forceNoPrayerTimes === "locationError"} hint={HINTS.noTimesPosition} onPress={() => toggleNoPrayerTimes("locationError")} />
         <DebugToggle label="No Times: Server Not Answering" value={forceNoPrayerTimes === "prayersError"} hint={HINTS.noTimesServer} onPress={() => toggleNoPrayerTimes("prayersError")} />
         <DebugToggle label="No Times: Loading Failed" value={forceNoPrayerTimes === "prayersLoadError"} hint={HINTS.noTimesLoading} onPress={() => toggleNoPrayerTimes("prayersLoadError")} />
+        <DebugToggle label="Sheet: Day Without Times" value={forceSheetNoTimes} hint={HINTS.sheetNoTimes} onPress={toggleSheetNoTimes} />
         <DebugToggle label="Times Outdated" value={forceOutdated === "outdated"} hint={HINTS.outdated} onPress={() => toggleOutdated("outdated")} />
         <DebugToggle label="Times Older Than 1 Month" value={forceOutdated === "month"} hint={HINTS.outdatedMonth} onPress={() => toggleOutdated("month")} />
         <DebugToggle label="Location Changed" value={forceLocationChange} hint={HINTS.locationChanged} onPress={toggleLocationChange} />
@@ -141,10 +148,13 @@ export default function DebugPanel() {
       </DebugSection>
 
       {/* Settings */}
-      <DebugSection title="Settings" color={theme.yellow} active={hasError("settingsNotRead", "updateFailed", "updateOffline")}>
+      <DebugSection title="Settings" color={theme.yellow} active={storeUpdatePreview !== "idle" || hasError("settingsNotRead", "updateDone", "updateFailed", "updateOffline")}>
         <DebugToggle label="Device Settings Not Read" value={forceError === "settingsNotRead"} hint={HINTS.settingsNotRead} onPress={() => toggleError("settingsNotRead")} />
-        <DebugToggle label="Update Failed" value={forceError === "updateFailed"} hint={HINTS.updateFailed} onPress={() => toggleError("updateFailed")} />
-        <DebugToggle label="Update Without Internet" value={forceError === "updateOffline"} hint={HINTS.updateOffline} onPress={() => toggleError("updateOffline")} />
+        <DebugToggle label="Location/Times Update Done" value={forceError === "updateDone"} hint={HINTS.updateDone} onPress={() => toggleError("updateDone")} />
+        <DebugToggle label="Location/Times Update Failed" value={forceError === "updateFailed"} hint={HINTS.updateFailed} onPress={() => toggleError("updateFailed")} />
+        <DebugToggle label="Location/Times Update Offline" value={forceError === "updateOffline"} hint={HINTS.updateOffline} onPress={() => toggleError("updateOffline")} />
+        <DebugToggle label="Up to date line" value={storeUpdatePreview === "upToDate"} hint={HINTS.upToDate} onPress={() => togglePreview("upToDate")} />
+        <DebugToggle label="Check failed line" value={storeUpdatePreview === "error"} hint={HINTS.checkFailed} onPress={() => togglePreview("error")} />
       </DebugSection>
 
       {/* Quran */}
@@ -174,13 +184,6 @@ export default function DebugPanel() {
         <DebugButton label="Islamic Holidays JSON" json onPress={showHolidaysJsonModal} />
       </DebugSection>
 
-      {/* Store Update: Settings "Check for update" status lines + update on launch */}
-      <DebugSection title="Store Update" color={theme.turquoise} active={storeUpdatePreview !== "idle" || forceStoreUpdateOnLaunch}>
-        <DebugToggle label="Up to date line" value={storeUpdatePreview === "upToDate"} hint={HINTS.upToDate} onPress={() => togglePreview("upToDate")} />
-        <DebugToggle label="Check failed line" value={storeUpdatePreview === "error"} hint={HINTS.checkFailed} onPress={() => togglePreview("error")} />
-        <DebugToggle label="Update available On Launch" value={forceStoreUpdateOnLaunch} hint={HINTS.storeUpdateLaunch} onPress={toggleStoreUpdateOnLaunch} />
-      </DebugSection>
-
       {/* Feedback: opens from About, not an auto modal */}
       <DebugSection title="Feedback" color={theme.rose}>
         <DebugButton label="Feedback Modal" hint={HINTS.feedback} onPress={previewFeedbackModal} />
@@ -201,8 +204,9 @@ export default function DebugPanel() {
       </DebugSection>
 
       {/* Auto modals — a preview each, one JSON for their shared store */}
-      <DebugSection title="Auto Modals" color={theme.emerald}>
+      <DebugSection title="Auto Modals" color={theme.emerald} active={forceStoreUpdateOnLaunch}>
         <DebugButton label="Store Update Modal" hint={HINTS.storeUpdate} onPress={previewStoreUpdateModal} />
+        <DebugToggle label="Update available On Launch" value={forceStoreUpdateOnLaunch} hint={HINTS.storeUpdateLaunch} onPress={toggleStoreUpdateOnLaunch} />
         <DebugButton label="Notif Reminder Modal" hint={HINTS.notifReminder} onPress={previewNotifReminderModal} />
         <DebugButton label="Store Review Modal" hint={HINTS.storeReview} onPress={previewStoreReviewModal} />
         <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />

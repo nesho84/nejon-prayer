@@ -26,6 +26,9 @@ export const HINTS = {
   noTimesServer:
     "Real: Home is empty with a red notice, and Settings shows the same text, when there is internet but the prayer " +
     "times server didn't answer, and nothing is saved. Clears after a Retry that works.",
+  sheetNoTimes:
+    "Real: the prayer times bottom sheet shows a gold notice with Retry instead of the list, for a day without saved " +
+    "times. Can't happen today: the arrows stay inside the saved year. Here: every day.",
   noTimesLoading:
     "Real: Home is empty with a red notice, and Settings shows the same text, when loading broke off with an unexpected " +
     "error in the app. Clears after a Retry that works. Rare, and reported to Sentry.",
@@ -46,6 +49,9 @@ export const HINTS = {
   settingsNotRead:
     "Real: replaces the whole Settings screen when the phone's permissions and settings couldn't be read. " +
     "Clears after Retry, or the next return to the app. Rare.",
+  updateDone:
+    "Real: green line under Update Location after a new position was saved, and under the prayer times after Refresh " +
+    "got new times. Clears when you leave Settings. Here: both lines at once.",
   updateFailed:
     "Real: red line under Update Location when the position couldn't be read, and under the prayer times when Refresh " +
     "got no new times although there is internet. Clears on the next try. Here: both lines at once.",

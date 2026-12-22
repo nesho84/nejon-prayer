@@ -1,5 +1,6 @@
 import AppLayout from "@/components/AppLayout";
 import AppLoading from "@/components/AppLoading";
+import AppNotice from "@/components/AppNotice";
 import CustomPicker from "@/components/CustomPicker";
 import StatusBadge from "@/components/StatusBadge";
 import { globalStyles, LINE_1PX } from "@/constants/styles";
@@ -19,6 +20,9 @@ import { useRef, useState } from "react";
 import { Alert, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import notifee, { AuthorizationStatus } from "react-native-notify-kit";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+// The last location try on step 2: the step shows it and only the user moves on
+type LocationStatus = "found" | "refused" | "failed" | null;
 
 export default function OnboardingScreen() {
   // Stores
@@ -42,10 +46,11 @@ export default function OnboardingScreen() {
   // Local state
   const [localLoading, setLocalLoading] = useState(false);
   const [step, setStep] = useState(1);
-  const [locationFailed, setLocationFailed] = useState(false);
+  const [locationStatus, setLocationStatus] = useState<LocationStatus>(null);
 
-  // DEBUG: force-show the failed location step (Debug Panel toggle)
+  // DEBUG: force-show the failed location step (Debug Panel toggle), also over a real "found"
   const forceLocationFailed = useDebugStore((state) => state.forceError === "onboardingLocation");
+  const shownStatus = forceLocationFailed ? "failed" : locationStatus;
 
   // Refs for onboarding data
   const languageRef = useRef(language);
@@ -93,11 +98,12 @@ export default function OnboardingScreen() {
         await useDeviceSettingsStore.getState().syncDeviceSettings();
         const { locationServices, locationPermission } = useDeviceSettingsStore.getState();
         if (locationServices && locationPermission) {
-          setLocationFailed(true);
+          setLocationStatus("failed");
           return;
         }
-        console.log("📍 Location access denied, continuing anyway");
-        setStep(3);
+        // Not allowed: the permission modals say why. Off: the step's gold line says it
+        console.log("📍 Location not allowed or off: staying, Skip shows");
+        setLocationStatus("refused");
         return;
       }
 
@@ -106,7 +112,7 @@ export default function OnboardingScreen() {
       fullAddressRef.current = newLocation.fullAddress;
       timeZoneRef.current = newLocation.timeZone;
 
-      setStep(3);
+      setLocationStatus("found");
     } catch (err) {
       console.error("❌ Location access error:", err);
     } finally {
@@ -160,7 +166,10 @@ export default function OnboardingScreen() {
   }
 
   function locationButtonLabel() {
-    if (locationFailed || forceLocationFailed) {
+    if (shownStatus === "found") {
+      return tr.buttons.continue;
+    }
+    if (shownStatus === "failed") {
       return tr.buttons.retry;
     }
     if (locationServices && locationPermission) {
@@ -230,24 +239,28 @@ export default function OnboardingScreen() {
             <Text style={[styles.subtitle, { color: theme.textMuted }]}>
               {onboardingTr.locationSubtitle}
             </Text>
-            {(locationFailed || forceLocationFailed) && (
-              <StatusBadge
-                text={tr.labels.locationError}
-                icon={<Ionicons name="alert-circle-outline" size={18} color={theme.danger} />}
-                color={theme.danger}
-                style={[styles.locationBadge, { backgroundColor: theme.danger + '15', borderColor: theme.danger + '60' }]}
-                textStyle={styles.locationBadgeText}
+            {shownStatus === "found" && (
+              <StatusBadge type="success" message={tr.labels.locationSetDone} style={styles.locationBadge} />
+            )}
+            {/* Not allowed or off: the step keeps saying it after the modal is closed */}
+            {shownStatus === "refused" && (!locationPermission || !locationServices) && (
+              <AppNotice
+                message={locationPermission ? onboardingTr.locationOff : tr.labels.locationDeniedMessage}
+                style={styles.locationNotice}
               />
+            )}
+            {shownStatus === "failed" && (
+              <StatusBadge type="error" message={tr.labels.locationError} style={styles.locationBadge} />
             )}
             <TouchableOpacity
               style={[styles.button, { backgroundColor: theme.primary }]}
-              onPress={requestLocation}
+              onPress={shownStatus === "found" ? () => setStep(3) : requestLocation}
             >
               <Text style={[styles.buttonText, { color: theme.white }]}>
                 {locationButtonLabel()}
               </Text>
             </TouchableOpacity>
-            {(locationFailed || forceLocationFailed) && (
+            {(shownStatus === "failed" || shownStatus === "refused") && (
               <TouchableOpacity
                 style={[styles.button, styles.skipButton, { borderColor: theme.primary + '60' }]}
                 onPress={() => setStep(3)}
@@ -405,13 +418,15 @@ const styles = StyleSheet.create({
     width: "100%",
     marginBottom: 24,
   },
+  locationNotice: {
+    marginTop: 0,
+    marginBottom: 24,
+    marginHorizontal: 0,
+    alignSelf: "stretch",
+  },
   locationBadge: {
     marginTop: 0,
     marginBottom: 24,
-  },
-  locationBadgeText: {
-    fontSize: 14,
-    fontWeight: "600",
   },
   permissionGroup: {
     width: "100%",

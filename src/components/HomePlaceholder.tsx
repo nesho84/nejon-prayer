@@ -121,9 +121,9 @@ export default function HomePlaceholder() {
                     {/* Why there are no times, with Retry */}
                     <AppNotice
                         type={loadFailed ? "error" : "warning"}
-                        text={tr.labels[prayersError]}
+                        message={tr.labels[prayersError]}
                         buttonText={tr.buttons.retry}
-                        buttonIcon={<Ionicons name="refresh" size={18} color={loadFailed ? theme.danger : theme.accent} />}
+                        buttonIcon="refresh"
                         onPress={handleRetry}
                     />
 

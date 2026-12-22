@@ -119,11 +119,12 @@ export default function SettingsScreen() {
         }
     }, [internetConnection]);
 
-    // The status belongs to this visit: another screen can change the place meanwhile
+    // The results belong to this visit: another screen can change the place meanwhile
     useFocusEffect(
         useCallback(() => {
             return () => {
                 setUpdateStatus((status) => (status === "searching" ? status : "idle"));
+                setStoreUpdateStatus((status) => (status === "checking" ? status : "idle"));
             };
         }, [])
     );
@@ -551,21 +552,25 @@ export default function SettingsScreen() {
                         </Text>
                     </TouchableOpacity>
 
-                    {/* Update Location status */}
-                    {updateStatus === "locationSet" && <StatusBadge ok={true} text={tr.labels.locationSetDone} />}
-                    {updateStatus === "locationUpdated" && <StatusBadge ok={true} text={tr.labels.locationUpdated} />}
-                    {(updateStatus === "locationFailed" || forceError === "updateFailed") && (
-                        <StatusBadge ok={false} text={location ? tr.labels.locationUpdateError : tr.labels.locationSetError} />
-                    )}
-                    {(updateStatus === "locationOffline" || forceError === "updateOffline") && (
-                        <StatusBadge ok={false} text={tr.labels.locationUpdateOffline} />
-                    )}
-
                     {/* fullAddress */}
                     {fullAddress && (
                         <Text style={[styles.infoText, { color: theme.placeholder, marginHorizontal: 2 }]}>
                             {fullAddress || (tr.labels.loading)}
                         </Text>
+                    )}
+
+                    {/* Update Location status */}
+                    {(updateStatus === "locationSet" || (forceError === "updateDone" && !location)) && (
+                        <StatusBadge type="success" message={tr.labels.locationSetDone} />
+                    )}
+                    {(updateStatus === "locationUpdated" || (forceError === "updateDone" && location)) && (
+                        <StatusBadge type="success" message={tr.labels.locationUpdated} />
+                    )}
+                    {(updateStatus === "locationFailed" || forceError === "updateFailed") && (
+                        <StatusBadge type="error" message={location ? tr.labels.locationUpdateError : tr.labels.locationSetError} />
+                    )}
+                    {(updateStatus === "locationOffline" || forceError === "updateOffline") && (
+                        <StatusBadge type="error" message={tr.labels.locationUpdateOffline} />
                     )}
 
                     {/* Hint while searching without internet */}
@@ -634,12 +639,14 @@ export default function SettingsScreen() {
                     </View>
 
                     {/* Refresh status */}
-                    {updateStatus === "timesDownloaded" && <StatusBadge ok={true} text={tr.labels.prayersDownloaded} />}
+                    {(updateStatus === "timesDownloaded" || forceError === "updateDone") && (
+                        <StatusBadge type="success" message={tr.labels.prayersDownloaded} />
+                    )}
                     {(updateStatus === "timesFailed" || forceError === "updateFailed") && (
-                        <StatusBadge ok={false} text={tr.labels.prayersDownloadError} />
+                        <StatusBadge type="error" message={tr.labels.prayersDownloadError} />
                     )}
                     {(updateStatus === "timesOffline" || forceError === "updateOffline") && (
-                        <StatusBadge ok={false} text={tr.labels.prayersDownloadOffline} />
+                        <StatusBadge type="error" message={tr.labels.prayersDownloadOffline} />
                     )}
 
                     {/* prayersError */}
@@ -949,10 +956,10 @@ export default function SettingsScreen() {
 
                     {/* Store check status */}
                     {(storeUpdateStatus === "upToDate" || storeUpdatePreview === "upToDate") && (
-                        <StatusBadge ok={true} text={tr.labels.upToDateMessage} style={{ marginTop: 6 }} />
+                        <StatusBadge type="success" message={tr.labels.upToDateMessage} style={{ marginTop: 6 }} />
                     )}
                     {(storeUpdateStatus === "error" || storeUpdatePreview === "error") && (
-                        <StatusBadge ok={false} text={tr.labels.updateCheckError} style={{ marginTop: 6 }} />
+                        <StatusBadge type="error" message={tr.labels.updateCheckError} style={{ marginTop: 6 }} />
                     )}
                 </AppCard>
 

@@ -245,7 +245,7 @@ Android only for now. The one-time **Forever supporter** unlock removes ads and 
 
 ### Debug tools
 
-The debug panel opens from the right-edge tab once debug mode is on (5 taps on the version in About). It is reachable in release builds on purpose. Its files live in `src/debug/` and have no tests.
+The debug panel opens from the right-edge tab once debug mode is on (5 taps on the version in About). It is reachable in release builds on purpose. Its files live in `src/debug/` and have no tests. Turning debug mode off turns every switch off (`SWITCHES_OFF` in `debugStore`), except Ads, which keeps what you set.
 
 ## Refactoring checklist
 
@@ -342,8 +342,8 @@ staying on `@sentry/react-native ~8.28.0`. The cause and when to upgrade are in 
 - Saved stores use `persist` with `mmkvStorage`, and `partialize` to choose what is saved. A breaking change to a saved shape gets a new storage name (`-v2`, `-v3`, …).
 - Save what data was made from next to the data (year, country, place, edition) and check it before reusing the data, as `prayersStore` does with `fetchedYear`, `fetchedCountry` and `fetchedLocation`.
 - Network: every download has a time limit through `AbortController`, and a failed download never overwrites good saved data. Offline: say so clearly and offer Retry; reload by itself when the internet returns. No artificial waiting. If a newer request can start before an older one ends, the older answer is ignored (see `fetchAyahs` in `quranStore` and the location check in `loadPrayerTimes`).
-- Errors: show an alert only for a failure that can really happen. Use `AppLoading`, `AppError` and `AppNotice` for loading, errors and warnings. Every error the user can fix needs a way out (Retry, Back, Settings); without `onPress` `AppError` shows no button (no compass sensor).
-- One problem at a time: `useAppNotice` picks the most important app-wide problem (no times, moved, outdated, address missing, older than a month), and Home and Settings show only that one (the prayer times bottom sheet shows it when its times are outdated). A new app-wide problem gets its place in that order, never its own check in a screen. A problem of one screen (a surah's translation, holiday dates, a day without times) stays in that screen. In Settings a failed result after a tap replaces the notice while it shows; a green one doesn't.
+- Errors: show an alert only for a failure that can really happen. Use `AppLoading`, `AppError` and `AppNotice` for loading, errors and warnings, and `StatusBadge` for the result of a tap or a search. Every error the user can fix needs a way out (Retry, Back, Settings); without `onPress` `AppError` shows no button (no compass sensor).
+- One problem at a time: `useAppNotice` picks the most important app-wide problem (no times, moved, outdated, address missing, older than a month), and Home and Settings show only that one (the prayer times bottom sheet shows it when its times are outdated). A new app-wide problem gets its place in that order, never its own check in a screen. A problem of one screen (a surah's translation, holiday dates, a day without times) stays in that screen. In Settings a failed result after a tap replaces the notice while it shows; a green one doesn't. Leaving Settings clears only the badges a tap showed (Update Location, Refresh, Check for update); the notices, such as the prayer times warnings, stay. A search or check that is still running shows its badge when you come back.
 - Screen titles come from the native header, not from a heading in the page.
 - Links and API addresses live in `constants/links.ts`.
 - On Android, notification text longer than one line needs `BIGTEXT`.
