@@ -1,9 +1,9 @@
-import { DEFAULT_QURAN_FONT, QuranFontKey } from "@/constants/fonts";
+import { DEFAULT_QURAN_FONT } from "@/constants/fonts";
 import { fetchAyahsFromApi, loadQuranTransliterationJson, QURAN_TEXT_EDITIONS } from "@/services/quranService";
 import { useLanguageStore } from "@/store/languageStore";
 import { mmkvStorage } from "@/store/storage";
 import { Language } from "@/types/language.types";
-import { Ayah, FavoriteAyah, Quran, Surah } from '@/types/quran.types';
+import { Ayah, FavoriteAyah, Quran, QuranFontKey, Surah } from '@/types/quran.types';
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 

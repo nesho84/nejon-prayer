@@ -1,7 +1,7 @@
-import { getQuranFont, QuranFontKey } from "@/constants/fonts";
+import { getQuranFont } from "@/constants/fonts";
 import { globalStyles, HIT_SLOP_8, LINE_1PX } from "@/constants/styles";
-import { Verse } from '@/types/quran.types';
 import { Translations } from "@/types/language.types";
+import { QuranFontKey, Verse } from '@/types/quran.types';
 import { ThemeColors } from "@/types/theme.types";
 import { copyText, shareText } from "@/utils/system";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
@@ -62,6 +62,7 @@ const QuranAyahRow = React.memo(({
     await copyText(title, body);
   };
 
+  // Main Component
   return (
     <TouchableOpacity
       activeOpacity={0.7}

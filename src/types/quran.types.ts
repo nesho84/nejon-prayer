@@ -1,3 +1,5 @@
+import { Translations } from "@/types/language.types";
+
 export interface Verse {
   id: number;              // Verse number within the surah
   text: string;            // Arabic (Uthmani) text
@@ -28,4 +30,14 @@ export type FavoriteAyah = {
   ayahId: number;             // verse number within the surah
   arabicText: string;         // stored at save time — works offline
   translation: string | null; // stored at save time, null if Arabic language
+}
+
+export type QuranFontKey = "system" | "uthmani" | "amiri";
+
+export interface QuranFontDefinition {
+  key: QuranFontKey;
+  labelKey: keyof Translations["labels"];
+  family: string | undefined;   // undefined => platform default
+  sizeScale: number;            // multiplier on the user's chosen size
+  lineHeightRatio: number;      // multiplier on the computed size
 }

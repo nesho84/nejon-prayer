@@ -1,5 +1,5 @@
-import { GiftId } from "@/constants/supporter";
 import { Language } from "@/types/language.types";
+import { GiftId } from "@/types/supporter.types";
 
 export type SupporterTranslations = {
   // Screen

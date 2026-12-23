@@ -1,4 +1,5 @@
-import { DEFAULT_QURAN_FONT, getQuranFont, QURAN_FONTS, QuranFontKey } from '@/constants/fonts';
+import { DEFAULT_QURAN_FONT, getQuranFont, QURAN_FONTS } from '@/constants/fonts';
+import { QuranFontKey } from '@/types/quran.types';
 
 describe('getQuranFont', () => {
   it('falls back to the default definition for undefined', () => {

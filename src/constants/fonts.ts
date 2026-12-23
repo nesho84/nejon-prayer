@@ -1,14 +1,4 @@
-import { Translations } from "@/types/language.types";
-
-export type QuranFontKey = "system" | "uthmani" | "amiri";
-
-export interface QuranFontDefinition {
-  key: QuranFontKey;
-  labelKey: keyof Translations["labels"];
-  family: string | undefined;   // undefined => platform default
-  sizeScale: number;            // multiplier on the user's chosen size
-  lineHeightRatio: number;      // multiplier on the computed size
-}
+import { QuranFontDefinition, QuranFontKey } from "@/types/quran.types";
 
 // ------------------------------------------------------------
 // Quran ayah fonts — embedded at build time via the expo-font
