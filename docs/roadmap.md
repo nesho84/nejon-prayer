@@ -6,10 +6,10 @@ What comes later: known issues, work that starts only when named, and future fea
 
 Real flaws, not fixed yet.
 
-- **Fajr can fire at yesterday's time** (found 20 December 2026).
-  - Cause: if the app already replanned between midnight and Fajr (for example because it was opened), nothing replans when Fajr fires, so the daily repeat keeps today's time for tomorrow's Fajr. With Fajr turned off it can hit the next prayer instead.
-  - Effect: off by 0–3 minutes; about an hour if the clocks change that night (too early in March, too late in October). The next replan corrects it, also when the app is opened again before Fajr.
-  - Idea for a fix: make "the first prayer of the day has passed" part of the schedule hash, so the app replans once after it.
+- **A prayer that has fired keeps that day's time until the next replan** (found 20 December 2026, widened 23 December 2026).
+  - Cause: the prayers repeat daily, so after a delivery notify-kit plans the same time for the next day. Only a replan brings the new day's times, and `syncNotifications` replans only when its hash changes: today's times and the settings, not which prayers have passed. The background sync also runs once a day. So the day's first check decides the plan until the next day: a check before Fajr (the app opened, another notification) plans all five with that day's times, and after a prayer has fired, its alarm for tomorrow carries today's time.
+  - Effect: the next morning's first check replans before the later prayers are due, so only the day's first notification (usually Fajr; with Fajr off the next prayer) can fire at yesterday's time: off by 0–3 minutes; about an hour if the clocks change that night (too early in March, too late in October). Opening the app between midnight and Fajr corrects it. Until that check, the debug JSON shows tomorrow's alarms with today's times (`prayerDate` a day before `scheduledFor`).
+  - Idea for a fix: plan "the next day" once Isha has passed: the plan day and its times go into the hash, and the background sync counts by plan day. Still one replan a day, moved to the evening, so the first notification is always right. Not wanted: a replan after every delivery or app start.
 - **A prayer notification is rarely missed (Android).** The main cause we found is fixed (20 December 2026): a replan deleted every alarm first, and when Android closed the app halfway, the next prayers had none. The earlier misses (19 October, 13 December, Fajr after a change around midnight) all came after a replan and probably had the same cause. Look again only if it happens with the new version.
   - Still possible: a replan in the last 2 minutes before a prayer (see "Later").
   - Ruled out by tests: the same prayer time on several days, the daily repeat, Doze, replans hours before Fajr, notifications turned back on at night, app updates.

@@ -6,6 +6,7 @@ import { useNotificationsStore } from '@/store/notificationsStore';
 import { usePrayersStore } from '@/store/prayersStore';
 import { useThemeStore } from '@/store/themeStore';
 import { act, render } from '@testing-library/react-native';
+import { RefreshControl } from 'react-native';
 
 jest.mock('@/store/storage', () => ({
   mmkvStorage: { getItem: jest.fn(() => null), setItem: jest.fn(), removeItem: jest.fn() },
@@ -138,5 +139,24 @@ describe('HomeScreen', () => {
 
     act(() => useDeviceSettingsStore.setState({ internetConnection: true } as any));
     expect(loadPrayerTimes).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the pull spinner only for its own pull, not for a load started elsewhere', async () => {
+    let finishLoad = () => { };
+    const loadPrayerTimes = jest.fn(() => new Promise<void>((resolve) => { finishLoad = resolve; }));
+    usePrayersStore.setState({ loadPrayerTimes } as any);
+    const { UNSAFE_getByType } = render(<HomeScreen />);
+    const spinner = () => UNSAFE_getByType(RefreshControl).props.refreshing;
+
+    // Settings (Update Location, Refresh) loads while Home already has times
+    act(() => usePrayersStore.setState({ isLoading: true } as any));
+    expect(spinner()).toBe(false);
+    act(() => usePrayersStore.setState({ isLoading: false } as any));
+
+    // Home's own pull: on while it loads, off when it is done
+    act(() => { UNSAFE_getByType(RefreshControl).props.onRefresh(); });
+    expect(spinner()).toBe(true);
+    await act(async () => finishLoad());
+    expect(spinner()).toBe(false);
   });
 });

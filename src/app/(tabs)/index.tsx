@@ -49,6 +49,8 @@ export default function HomeScreen() {
 
     // Local state
     const [refreshKey, setRefreshKey] = useState(0);
+    // Only Home's own pull: other screens' loads must not reach this spinner
+    const [refreshing, setRefreshing] = useState(false);
 
     // Prayers countdown state
     const {
@@ -87,10 +89,13 @@ export default function HomeScreen() {
         setRefreshKey((prev) => prev + 1);
 
         // Reload prayer times
+        setRefreshing(true);
         try {
             await usePrayersStore.getState().loadPrayerTimes();
         } catch (err) {
             console.warn("Prayer times refresh failed:", err);
+        } finally {
+            setRefreshing(false);
         }
     }, []);
 
@@ -135,7 +140,7 @@ export default function HomeScreen() {
                 showsVerticalScrollIndicator={false}
                 refreshControl={
                     <RefreshControl
-                        refreshing={prayersLoading}
+                        refreshing={refreshing}
                         onRefresh={handleOnRefresh}
                         tintColor={theme.accent}
                         colors={[theme.accent]}
