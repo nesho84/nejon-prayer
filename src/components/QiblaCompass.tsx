@@ -280,7 +280,7 @@ export default function QiblaCompass({
     // No compass sensor
     if (!hasCompass || forceError === "noCompass") {
         return (
-            <AppError icon="compass-outline" iconColor={theme.coral} message={tr.labels.compassUnavailable} />
+            <AppError icon={<Ionicons name="compass-outline" size={40} color={theme.coral} />} iconColor={theme.coral} message={tr.labels.compassUnavailable} />
         );
     }
 
@@ -288,18 +288,20 @@ export default function QiblaCompass({
     if (!latitude || !longitude || forceError === "noQiblaLocation") {
         return (
             <AppError
-                icon="location-outline"
+                icon={<Ionicons name="location-outline" size={40} color={theme.coral} />}
                 iconColor={theme.coral}
                 message={tr.labels.compassNoLocation}
                 buttonText={tr.labels.goToSettings}
                 buttonColor={color}
-                buttonIcon="settings-outline"
+                buttonIcon={<Ionicons name="settings-outline" size={18} color={color} />}
                 onPress={() => router.navigate("/(tabs)/settings")}
             />
         );
     }
 
+    // ------------------------------------------------------------
     // Direction & Location Display: above the compass, or beside it in landscape
+    // ------------------------------------------------------------
     const headingDisplay = (
         <>
             <Text style={[styles.degreeText, isLandscape && styles.degreeTextLandscape, { color: isAligned ? color : textColor }]}>
@@ -311,7 +313,9 @@ export default function QiblaCompass({
         </>
     );
 
+    // ------------------------------------------------------------
     // Warning Banners: floating above the compass, or at the top of the texts in landscape
+    // ------------------------------------------------------------
     const warnings = (
         <View style={isLandscape ? styles.warningsLandscape : styles.warnings}>
             {(!isFlat || forceError === "holdFlat") && (
@@ -344,6 +348,7 @@ export default function QiblaCompass({
         </View>
     );
 
+    // Main Component
     return (
         <View style={[styles.container, isLandscape && styles.containerLandscape, { backgroundColor: bgColor }]}>
 
@@ -418,17 +423,20 @@ export default function QiblaCompass({
                 {/* Instruction for alignment */}
                 {isAligned ? (
                     <StatusBadge
-                        text={tr.labels.compasAligned}
-                        icon={<Ionicons name="checkmark-circle" size={18} color={color} />}
+                        message={tr.labels.compasAligned}
+                        type="success"
                         color={color}
+                        size="md"
                         style={[styles.alignBadge, { backgroundColor: color + '22' }]}
                         textStyle={styles.alignBadgeText}
                     />
                 ) : (
                     <StatusBadge
-                        text={tr.labels.compasNotAligned}
-                        icon={<Ionicons name="arrow-forward" size={18} color={theme.red} />}
+                        message={tr.labels.compasNotAligned}
+                        icon={<Ionicons name="arrow-forward" size={12} color={theme.danger} />}
+                        iconColor={theme.danger}
                         color={textColor}
+                        size="md"
                         style={[styles.alignBadge, { borderColor }]}
                         textStyle={styles.instructionText}
                     />

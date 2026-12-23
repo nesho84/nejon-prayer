@@ -1,9 +1,10 @@
 import AppCard from "@/components/AppCard";
+import AppNotice from "@/components/AppNotice";
 import ModalSheet, { ModalSheetRef } from "@/components/ModalSheet";
 import PrayerRow from "@/components/PrayerRow";
 import { showStoreReviewModal } from "@/components/StoreReviewModal";
-import AppNotice from "@/components/AppNotice";
 import { globalStyles } from "@/constants/styles";
+import { useDebugStore } from "@/debug/debugStore";
 import { useAppNotice } from "@/hooks/useAppNotice";
 import { canShowStoreReview } from "@/hooks/useAutoModalsSync";
 import { useDeviceSettingsStore } from "@/store/deviceSettingsStore";
@@ -37,6 +38,7 @@ export default function PrayerTimingsScreen() {
     const tracking = usePrayersTrackingStore((state) => state.tracking);
     const markPrayed = usePrayersTrackingStore((state) => state.markPrayed);
     const unmarkPrayed = usePrayersTrackingStore((state) => state.unmarkPrayed);
+    const forceSheetNoTimes = useDebugStore((state) => state.forceSheetNoTimes);
 
     // The one problem to show (same as on Home)
     const notice = useAppNotice();
@@ -144,7 +146,8 @@ export default function PrayerTimingsScreen() {
     // ------------------------------------------------------------
     // Prayer times for the selected date, read from the saved year
     // ------------------------------------------------------------
-    const selectedTimes = yearlyPrayerTimes?.[selectedDateKey];
+    // DEBUG: every day without times (Debug Panel toggle)
+    const selectedTimes = forceSheetNoTimes ? undefined : yearlyPrayerTimes?.[selectedDateKey];
     const prayerEntries = selectedTimes ? (Object.entries(selectedTimes) as PrayerTimeEntry[]) : [];
 
     // Fixed Footer with Cancel/Today buttons — a plain element, not a component
@@ -175,7 +178,7 @@ export default function PrayerTimingsScreen() {
         </View>
     );
 
-    // Main Content
+    // Main Component
     return (
         <ModalSheet
             ref={modalSheetRef}
@@ -277,8 +280,10 @@ export default function PrayerTimingsScreen() {
                     {/* Notice: the old place's times. A day without times has its own notice below */}
                     {notice === "outdated" && prayerEntries.length > 0 && (
                         <AppNotice
+                            type="warning"
+                            variant="link"
                             icon={<Ionicons name="alert-circle-outline" size={22} color={theme.accent} />}
-                            text={tr.labels.prayerTimesOutdated}
+                            message={tr.labels.prayerTimesOutdated}
                             onPress={handleOpenSettings}
                         />
                     )}
@@ -316,7 +321,10 @@ export default function PrayerTimingsScreen() {
                             })
                         ) : (
                             <AppNotice
-                                text={internetConnection ? tr.labels.prayersDownloadError : tr.labels.prayersDownloadOffline}
+                                type="warning"
+                                variant="button"
+                                icon={<Ionicons name={internetConnection ? "alert-circle-outline" : "cloud-offline-outline"} size={22} color={theme.accent} />}
+                                message={internetConnection ? tr.labels.prayersDownloadError : tr.labels.prayersDownloadOffline}
                                 buttonText={tr.buttons.retry}
                                 buttonIcon={<Ionicons name="refresh" size={18} color={theme.accent} />}
                                 loading={prayersLoading}

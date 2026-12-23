@@ -89,7 +89,9 @@ export default function AyahsScreen() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const verses = getSurahById(surahIdNum)?.verses ?? [];
 
+  // ------------------------------------------------------------
   // Translation keyed by verse number for fast lookup
+  // ------------------------------------------------------------
   const translationMap = useMemo(() =>
     new Map(ayahs?.map((a) => [a.numberInSurah, a.text])),
     [ayahs]);
@@ -121,8 +123,10 @@ export default function AyahsScreen() {
     }
   };
 
+  // ------------------------------------------------------------
   // Internet back while the translation notice shows: retry by itself.
   // After the fetch effect above, which already cleared the error on a fresh open
+  // ------------------------------------------------------------
   useEffect(() => {
     if (!isQuranReady || !internetConnection || !useQuranStore.getState().ayahsError) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -143,9 +147,9 @@ export default function AyahsScreen() {
   }, [selectedAyah, verses]);
 
   // ------------------------------------------------------------
-  // Handle viewable items change to update last read only after user interaction
-  // ------------------------------------------------------------
+  // Handle viewable items change to update last read only after user interaction.
   // Identity stays stable for FlashList: params and store setters never change per mount
+  // ------------------------------------------------------------
   const onViewableItemsChanged = useCallback(({ viewableItems }: { viewableItems: ViewToken<Verse>[] }) => {
     if (!userInteractedRef.current) return; // <-- do nothing until user scrolls or taps
 
@@ -363,6 +367,7 @@ export default function AyahsScreen() {
     return <AppLoading text={tr.labels.loading} />;
   }
 
+  // Main Component
   return (
     <AppLayout>
 
@@ -394,7 +399,11 @@ export default function AyahsScreen() {
         <View style={styles.translationNotice}>
           <AppNotice
             type={internetConnection ? "error" : "warning"}
-            text={tr.labels.quranAyahsError}
+            variant="button"
+            icon={internetConnection
+                ? <Ionicons name="alert-circle-outline" size={22} color={theme.danger} />
+                : <Ionicons name="cloud-offline-outline" size={22} color={theme.accent} />}
+            message={tr.labels.quranAyahsError}
             buttonText={tr.buttons.retry}
             buttonIcon={<Ionicons name="refresh" size={18} color={internetConnection ? theme.danger : theme.accent} />}
             loading={retrying}

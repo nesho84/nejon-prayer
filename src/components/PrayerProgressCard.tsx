@@ -56,9 +56,8 @@ const PrayerProgressCard = React.memo(({ empty = false }: Props) => {
     .replace(/^\p{L}/gu, c => c.toUpperCase());
 
   // ------------------------------------------------------------
-  // Renders a single day cell
+  // Returns the opacity for a cell based on whether it's in the future or outside the month
   // ------------------------------------------------------------
-  // Future days faintest, then days outside the shown month
   const getCellOpacity = (isFuture: boolean, isOutsideMonth: boolean) => {
     if (isFuture) {
       return 0.25;
@@ -69,6 +68,9 @@ const PrayerProgressCard = React.memo(({ empty = false }: Props) => {
     return 0.8;
   };
 
+  // ------------------------------------------------------------
+  // Renders a single day cell
+  // ------------------------------------------------------------
   const renderDayCell = (
     dateKey: string,
     dateNumber: number,
@@ -135,7 +137,7 @@ const PrayerProgressCard = React.memo(({ empty = false }: Props) => {
     );
   };
 
-  // Main Content
+  // Main Component
   return (
     <View style={styles.container} pointerEvents={empty ? 'none' : 'auto'}>
 
@@ -243,8 +245,8 @@ const PrayerProgressCard = React.memo(({ empty = false }: Props) => {
       {progressView === 'week' && (
         <View style={styles.monthBadgeRow}>
           <StatusBadge
-            text={empty ? '—' : formattedMonth}
-            icon={<Ionicons name="calendar-outline" size={14} color={theme.textSecondary} style={styles.monthIcon} />}
+            message={empty ? '—' : formattedMonth}
+            icon={<Ionicons name="calendar-outline" size={11} color={theme.textSecondary} />}
             color={theme.textSecondary}
             style={[styles.monthBadge, { borderColor: theme.borderCard }]}
             textStyle={styles.monthText}

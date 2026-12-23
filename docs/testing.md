@@ -87,7 +87,7 @@ Tests show the logic is right; the phone shows the app is. Every change is tried
 | Case | How |
 | --- | --- |
 | Offline | Wi-Fi and mobile data off. Check the notices, the saved data, Retry (locked with a spinner), and the automatic reload when the internet returns |
-| No GPS fix | Airplane mode with location on. Without airplane mode the phone finds a position from cell towers in seconds |
+| No GPS fix | Airplane mode with location on. Without airplane mode the phone finds a position from cell towers in seconds. A fix that never comes can't be forced on a phone (Google's location ignores `cmd location` test providers). On the emulator it can: `appops set com.android.shell android:mock_location allow`, then `cmd location providers add-test-provider` and `set-test-provider-enabled … true` for `gps`, `network` and `fused`, without a location. Onboarding then shows "position not found" after 30 s (2 minutes offline). Remove the providers afterwards |
 | Location off | the phone's location switch off; the app must use the saved place without a second dialog |
 | Slow or dropped network | route the app through a local proxy that throttles or cuts the connection to one host (e.g. `api.aladhan.com`). Let plain HTTP pass through, or Metro breaks |
 | Closed app | `adb shell am force-stop com.nejon.nejonprayer`, then wait for a notification |

@@ -1,6 +1,7 @@
 import AppCard from "@/components/AppCard";
 import AppLayout from "@/components/AppLayout";
 import AppLoading from "@/components/AppLoading";
+import AppNotice from "@/components/AppNotice";
 import HolidaysCard from "@/components/HolidaysCard";
 import HomePlaceholder from "@/components/HomePlaceholder";
 import PrayerCountdownCard from "@/components/PrayerCountdownCard";
@@ -9,7 +10,6 @@ import PrayersList from "@/components/PrayersList";
 import QuotesCarouselCard from "@/components/QuotesCarouselCard";
 import QuranPlaying from "@/components/QuranPlaying";
 import RamadanCard from "@/components/RamadanCard";
-import AppNotice from "@/components/AppNotice";
 import { globalStyles } from "@/constants/styles";
 import { useDebugStore } from "@/debug/debugStore";
 import { useAppNotice } from "@/hooks/useAppNotice";
@@ -47,7 +47,7 @@ export default function HomeScreen() {
     // DEBUG: force-show the no-prayer-times placeholder (Debug Panel toggles)
     const forceNoPrayerTimes = useDebugStore((state) => state.forceNoPrayerTimes);
 
-    // Local State
+    // Local state
     const [refreshKey, setRefreshKey] = useState(0);
 
     // Prayers countdown state
@@ -122,7 +122,7 @@ export default function HomeScreen() {
         return <HomePlaceholder />;
     }
 
-    // Main Content
+    // Main Component
     return (
         <AppLayout>
 
@@ -204,8 +204,10 @@ export default function HomeScreen() {
                     {/* Notice: last year's times, or the old place's */}
                     {notice === "outdated" && (
                         <AppNotice
+                            type="warning"
+                            variant="link"
                             icon={<Ionicons name="alert-circle-outline" size={22} color={theme.accent} />}
-                            text={tr.labels.prayerTimesOutdated}
+                            message={tr.labels.prayerTimesOutdated}
                             onPress={() => router.navigate("/(tabs)/settings")}
                         />
                     )}
@@ -213,8 +215,10 @@ export default function HomeScreen() {
                     {/* Notice: moved away from the saved place */}
                     {notice === "moved" && (
                         <AppNotice
+                            type="warning"
+                            variant="link"
                             icon={<MaterialDesignIcons name="map-marker-radius" size={22} color={theme.accent} />}
-                            text={tr.labels.locationChangedShort}
+                            message={tr.labels.locationChangedShort}
                             onPress={() => router.navigate("/(tabs)/settings")}
                         />
                     )}
@@ -222,8 +226,10 @@ export default function HomeScreen() {
                     {/* Notice: place name missing (position found offline or the lookup failed) */}
                     {notice === "noAddress" && (
                         <AppNotice
+                            type="warning"
+                            variant="button"
                             icon={<MaterialDesignIcons name="map-marker-question-outline" size={22} color={theme.accent} />}
-                            text={tr.labels.locationNameNotFound}
+                            message={tr.labels.locationNameNotFound}
                             buttonText={tr.buttons.retry}
                             buttonIcon={<Ionicons name="refresh" size={18} color={theme.accent} />}
                             loading={prayersLoading}

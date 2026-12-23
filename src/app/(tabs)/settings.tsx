@@ -82,12 +82,10 @@ export default function SettingsScreen() {
 
     // DEBUG: force-show why there are no prayer times (Debug Panel toggles)
     const forceNoPrayerTimes = useDebugStore((state) => state.forceNoPrayerTimes);
-
     // DEBUG: force-show the settings error or the failed results (Debug Panel toggles)
     const forceError = useDebugStore((state) => state.forceError);
-
     // DEBUG: force-show the store check's result (Debug Panel toggles)
-    const storeUpdatePreview = useDebugStore((state) => state.debugModeEnabled ? state.storeUpdatePreview : "idle");
+    const forceStoreUpdate = useDebugStore((state) => state.debugModeEnabled ? state.forceStoreUpdate : null);
 
     // Local state
     const [localLoading, setLocalLoading] = useState(false);
@@ -104,14 +102,17 @@ export default function SettingsScreen() {
     // A red status replaces the notice
     const updateFailed = updateStatus === "locationFailed" || updateStatus === "timesFailed"
         || updateStatus === "locationOffline" || updateStatus === "timesOffline"
-        || forceError === "updateFailed" || forceError === "updateOffline";
+        || forceError === "locationFailed" || forceError === "locationOffline"
+        || forceError === "timesFailed" || forceError === "timesOffline";
 
     // Safe area insets
     const insets = useSafeAreaInsets();
     const topInset = insets.top + 4;
     const bottomInset = insets.bottom + 12;
 
+    // ------------------------------------------------------------
     // Internet back: "no internet" is over, also when it drops again
+    // ------------------------------------------------------------
     useEffect(() => {
         if (internetConnection) {
             // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -119,11 +120,14 @@ export default function SettingsScreen() {
         }
     }, [internetConnection]);
 
-    // The status belongs to this visit: another screen can change the place meanwhile
+    // ------------------------------------------------------------
+    // The results belong to this visit: another screen can change the place meanwhile
+    // ------------------------------------------------------------
     useFocusEffect(
         useCallback(() => {
             return () => {
                 setUpdateStatus((status) => (status === "searching" ? status : "idle"));
+                setStoreUpdateStatus((status) => (status === "checking" ? status : "idle"));
             };
         }, [])
     );
@@ -429,18 +433,18 @@ export default function SettingsScreen() {
     if (deviceSettingsError || forceError === "settingsNotRead") {
         return (
             <AppError
-                icon="settings-outline"
+                icon={<Ionicons name="settings-outline" size={40} color={theme.primary} />}
                 iconColor={theme.primary}
                 message={tr.labels.deviceSettingsError}
                 buttonText={tr.buttons.retry}
                 buttonColor={theme.primary}
-                buttonIcon="refresh"
+                buttonIcon={<Ionicons name="refresh" size={18} color={theme.primary} />}
                 onPress={() => useDeviceSettingsStore.getState().syncDeviceSettings()}
             />
         );
     }
 
-    // Main Content
+    // Main Component
     return (
         <AppLayout>
             {/* Inline Loading */}
@@ -551,21 +555,25 @@ export default function SettingsScreen() {
                         </Text>
                     </TouchableOpacity>
 
-                    {/* Update Location status */}
-                    {updateStatus === "locationSet" && <StatusBadge ok={true} text={tr.labels.locationSetDone} />}
-                    {updateStatus === "locationUpdated" && <StatusBadge ok={true} text={tr.labels.locationUpdated} />}
-                    {(updateStatus === "locationFailed" || forceError === "updateFailed") && (
-                        <StatusBadge ok={false} text={location ? tr.labels.locationUpdateError : tr.labels.locationSetError} />
-                    )}
-                    {(updateStatus === "locationOffline" || forceError === "updateOffline") && (
-                        <StatusBadge ok={false} text={tr.labels.locationUpdateOffline} />
-                    )}
-
                     {/* fullAddress */}
                     {fullAddress && (
                         <Text style={[styles.infoText, { color: theme.placeholder, marginHorizontal: 2 }]}>
                             {fullAddress || (tr.labels.loading)}
                         </Text>
+                    )}
+
+                    {/* Update Location status */}
+                    {(updateStatus === "locationSet" || (forceError === "locationDone" && !location)) && (
+                        <StatusBadge type="success" message={tr.labels.locationSetDone} />
+                    )}
+                    {(updateStatus === "locationUpdated" || (forceError === "locationDone" && location)) && (
+                        <StatusBadge type="success" message={tr.labels.locationUpdated} />
+                    )}
+                    {(updateStatus === "locationFailed" || forceError === "locationFailed") && (
+                        <StatusBadge type="error" message={location ? tr.labels.locationUpdateError : tr.labels.locationSetError} />
+                    )}
+                    {(updateStatus === "locationOffline" || forceError === "locationOffline") && (
+                        <StatusBadge type="error" message={tr.labels.locationUpdateOffline} />
                     )}
 
                     {/* Hint while searching without internet */}
@@ -634,12 +642,14 @@ export default function SettingsScreen() {
                     </View>
 
                     {/* Refresh status */}
-                    {updateStatus === "timesDownloaded" && <StatusBadge ok={true} text={tr.labels.prayersDownloaded} />}
-                    {(updateStatus === "timesFailed" || forceError === "updateFailed") && (
-                        <StatusBadge ok={false} text={tr.labels.prayersDownloadError} />
+                    {(updateStatus === "timesDownloaded" || forceError === "timesDone") && (
+                        <StatusBadge type="success" message={tr.labels.prayersDownloaded} />
                     )}
-                    {(updateStatus === "timesOffline" || forceError === "updateOffline") && (
-                        <StatusBadge ok={false} text={tr.labels.prayersDownloadOffline} />
+                    {(updateStatus === "timesFailed" || forceError === "timesFailed") && (
+                        <StatusBadge type="error" message={tr.labels.prayersDownloadError} />
+                    )}
+                    {(updateStatus === "timesOffline" || forceError === "timesOffline") && (
+                        <StatusBadge type="error" message={tr.labels.prayersDownloadOffline} />
                     )}
 
                     {/* prayersError */}
@@ -941,18 +951,18 @@ export default function SettingsScreen() {
                     </Text>
 
                     {/* Hint before and during the check */}
-                    {(storeUpdateStatus === "idle" || storeUpdateStatus === "checking") && storeUpdatePreview === "idle" && (
+                    {(storeUpdateStatus === "idle" || storeUpdateStatus === "checking") && !forceStoreUpdate && (
                         <Text style={[styles.hintText, { color: theme.placeholder, marginTop: 4 }]}>
                             {tr.labels.checkUpdateInfo}
                         </Text>
                     )}
 
                     {/* Store check status */}
-                    {(storeUpdateStatus === "upToDate" || storeUpdatePreview === "upToDate") && (
-                        <StatusBadge ok={true} text={tr.labels.upToDateMessage} style={{ marginTop: 6 }} />
+                    {(storeUpdateStatus === "upToDate" || forceStoreUpdate === "upToDate") && (
+                        <StatusBadge type="success" message={tr.labels.upToDateMessage} style={{ marginTop: 6 }} />
                     )}
-                    {(storeUpdateStatus === "error" || storeUpdatePreview === "error") && (
-                        <StatusBadge ok={false} text={tr.labels.updateCheckError} style={{ marginTop: 6 }} />
+                    {(storeUpdateStatus === "error" || forceStoreUpdate === "error") && (
+                        <StatusBadge type="error" message={tr.labels.updateCheckError} style={{ marginTop: 6 }} />
                     )}
                 </AppCard>
 

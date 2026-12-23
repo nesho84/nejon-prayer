@@ -1,31 +1,34 @@
 import AppCard from '@/components/AppCard';
 import { globalStyles, LINE_1PX } from '@/constants/styles';
 import { useThemeStore } from '@/store/themeStore';
-import { Ionicons, IoniconsIconName } from "@react-native-vector-icons/ionicons/static";
+import { Ionicons } from "@react-native-vector-icons/ionicons/static";
+import { ReactNode } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface Props {
-    icon?: IoniconsIconName;
-    iconColor?: string;
+    icon?: ReactNode;
+    iconColor?: string; // the circle and the default icon (6-digit hex)
     message?: string;
     buttonText?: string;
+    buttonIcon?: ReactNode;
     buttonColor?: string;
-    buttonIcon?: IoniconsIconName;
     onPress?: () => void;
 }
 
+// Replaces the whole screen. Every part can be changed; the defaults are the red error
 export default function AppError({
-    icon = 'alert-circle-outline',
+    icon,
     iconColor,
     message = 'Something went wrong.',
     buttonText = 'Try Again',
-    buttonColor,
     buttonIcon,
+    buttonColor,
     onPress,
 }: Props) {
     // Stores
     const theme = useThemeStore((state) => state.theme);
 
+    // Colors: the circle and the default icon (6-digit hex) and the button (6-digit hex)
     const iconTint = iconColor ?? theme.danger;
     const buttonTint = buttonColor ?? theme.primary;
 
@@ -34,7 +37,7 @@ export default function AppError({
             <AppCard style={[styles.errorCard, { borderColor: theme.borderCard }]}>
                 <View style={globalStyles.bannerContainer}>
                     <View style={[styles.iconCircle, { backgroundColor: iconTint + '20' }]}>
-                        <Ionicons name={icon} size={40} color={iconTint} />
+                        {icon ?? <Ionicons name="alert-circle-outline" size={40} color={iconTint} />}
                     </View>
                     <Text style={[globalStyles.bannerMessage, styles.errorText, { color: theme.text2 }]}>
                         {message}
@@ -48,7 +51,7 @@ export default function AppError({
                         onPress={onPress}
                         activeOpacity={0.8}
                     >
-                        {buttonIcon && <Ionicons name={buttonIcon} size={18} color={buttonTint} />}
+                        {buttonIcon}
                         <Text style={[styles.errorButtonText, { color: buttonTint }]}>
                             {buttonText}
                         </Text>

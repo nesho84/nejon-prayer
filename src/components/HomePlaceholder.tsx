@@ -1,11 +1,11 @@
 import AppCard from "@/components/AppCard";
 import AppLayout from "@/components/AppLayout";
+import AppNotice from "@/components/AppNotice";
 import HolidaysCard from "@/components/HolidaysCard";
 import PrayerProgressCard from "@/components/PrayerProgressCard";
 import PrayerRow from "@/components/PrayerRow";
 import QuotesCarouselCard from "@/components/QuotesCarouselCard";
 import QuranPlaying from "@/components/QuranPlaying";
-import AppNotice from "@/components/AppNotice";
 import { globalStyles } from "@/constants/styles";
 import { useDebugStore } from "@/debug/debugStore";
 import { useLanguageStore } from "@/store/languageStore";
@@ -44,10 +44,29 @@ export default function HomePlaceholder() {
     const topInset = insets.top + 4;
     const bottomInset = insets.bottom + 12;
 
+    // ------------------------------------------------------------
+    // Handle Retry: re-fetch the prayer times (AppLoading shows while loading)
+    // ------------------------------------------------------------
     const handleRetry = () => usePrayersStore.getState().retryPrayerTimes();
 
+    // ------------------------------------------------------------
+    // The icon says why: no location, no internet, or a failure
+    // ------------------------------------------------------------
+    function getNoticeIcon() {
+        const color = loadFailed ? theme.danger : theme.accent;
+        if (prayersError === "locationSet" || prayersError === "locationError") {
+            return <MaterialDesignIcons name="map-marker-off-outline" size={22} color={color} />;
+        }
+        if (prayersError === "prayersDownloadOffline") {
+            return <Ionicons name="cloud-offline-outline" size={22} color={color} />;
+        }
+        return <Ionicons name="alert-circle-outline" size={22} color={color} />;
+    }
+
+    // Main Component
     return (
         <AppLayout>
+
             <ScrollView
                 style={[globalStyles.scrollContainer, { backgroundColor: theme.bg }]}
                 contentContainerStyle={[globalStyles.scrollContent, { paddingTop: topInset, paddingBottom: bottomInset }]}
@@ -57,6 +76,7 @@ export default function HomePlaceholder() {
                     <RefreshControl refreshing={false} onRefresh={handleRetry} tintColor={theme.accent} colors={[theme.accent]} />
                 }
             >
+
                 {/* 1. Empty countdown ring */}
                 <AppCard>
                     <View style={styles.ringRow}>
@@ -121,7 +141,9 @@ export default function HomePlaceholder() {
                     {/* Why there are no times, with Retry */}
                     <AppNotice
                         type={loadFailed ? "error" : "warning"}
-                        text={tr.labels[prayersError]}
+                        variant="button"
+                        icon={getNoticeIcon()}
+                        message={tr.labels[prayersError]}
                         buttonText={tr.buttons.retry}
                         buttonIcon={<Ionicons name="refresh" size={18} color={loadFailed ? theme.danger : theme.accent} />}
                         onPress={handleRetry}
@@ -148,6 +170,7 @@ export default function HomePlaceholder() {
                 <AppCard>
                     <PrayerProgressCard empty />
                 </AppCard>
+
             </ScrollView>
         </AppLayout>
     );

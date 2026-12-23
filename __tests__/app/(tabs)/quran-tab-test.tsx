@@ -34,7 +34,7 @@ jest.mock('expo-router', () => ({
   router: { navigate: jest.fn() },
   useFocusEffect: (cb: any) => {
     const React = require('react');
-    React.useEffect(cb, []);
+    React.useEffect(() => cb(), [cb]);
   },
 }));
 jest.mock('@react-native-vector-icons/ionicons/static', () => {

@@ -1,11 +1,11 @@
 import AppCard from "@/components/AppCard";
 import AppLayout from "@/components/AppLayout";
-import HolidaysCard from "@/components/HolidaysCard";
 import AppNotice from "@/components/AppNotice";
+import HolidaysCard from "@/components/HolidaysCard";
 import { globalStyles, HIT_SLOP_8 } from "@/constants/styles";
 import { HOLIDAYS_TR } from "@/constants/translations/holidays.tr";
-import { getRamadanStatus } from "@/services/holidaysService";
 import { useDebugStore } from "@/debug/debugStore";
+import { getRamadanStatus } from "@/services/holidaysService";
 import { useDeviceSettingsStore } from "@/store/deviceSettingsStore";
 import { useHolidaysStore } from "@/store/holidaysStore";
 import { useLanguageStore } from "@/store/languageStore";
@@ -54,8 +54,7 @@ export default function HolidaysScreen() {
     const bottomInset = insets.bottom + 12;
 
     // ------------------------------------------------------------
-    // Items — the selected year's dates (a holiday can fall twice in one year)
-    // sorted chronologically, past ones flagged
+    // Every holiday's dates over the downloaded years, without duplicates, sorted
     // ------------------------------------------------------------
     const ALL_DATES = useMemo(() => {
         if (!yearlyHolidays) return {} as Record<HolidayName, string[]>;
@@ -66,6 +65,9 @@ export default function HolidaysScreen() {
         return result;
     }, [yearlyHolidays]);
 
+    // ------------------------------------------------------------
+    // This year and next, when they have dates
+    // ------------------------------------------------------------
     const AVAILABLE_YEARS = useMemo(() => {
         const currentYear = new Date().getFullYear();
         const allDates = Object.values(ALL_DATES).flat();
@@ -74,6 +76,10 @@ export default function HolidaysScreen() {
             .sort();
     }, [ALL_DATES]);
 
+    // ------------------------------------------------------------
+    // Items — the selected year's dates (a holiday can fall twice in one year)
+    // sorted chronologically, past ones flagged
+    // ------------------------------------------------------------
     const ITEMS: HolidayItem[] = useMemo(() => {
         if (!yearlyHolidays) return [];
         const today = toDateKey();
@@ -127,7 +133,7 @@ export default function HolidaysScreen() {
         />
     ), []);
 
-    // Main Content
+    // Main Component
     return (
         <AppLayout>
             {/* Settings icon (only with dates) */}
@@ -209,7 +215,11 @@ export default function HolidaysScreen() {
                             // Dates not downloaded
                             <AppNotice
                                 type={internetConnection ? "error" : "warning"}
-                                text={holidaysTr.noDatesText}
+                                variant="button"
+                                icon={internetConnection
+                                    ? <Ionicons name="alert-circle-outline" size={22} color={theme.danger} />
+                                    : <Ionicons name="cloud-offline-outline" size={22} color={theme.accent} />}
+                                message={holidaysTr.noDatesText}
                                 buttonText={tr.buttons.retry}
                                 buttonIcon={<Ionicons name="refresh" size={18} color={internetConnection ? theme.danger : theme.accent} />}
                                 loading={isLoading}

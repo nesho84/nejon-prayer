@@ -311,17 +311,18 @@ export default function QuranTabScreen() {
   if (quranError || forceNoSurahs) {
     return (
       <AppError
-        icon="book-outline"
+        icon={<Ionicons name="book-outline" size={40} color={theme.gold} />}
         iconColor={theme.gold}
         message={tr.labels.quranSurahsError}
         buttonText={tr.buttons.retry}
         buttonColor={theme.gold}
-        buttonIcon="refresh"
+        buttonIcon={<Ionicons name="refresh" size={18} color={theme.gold} />}
         onPress={() => useQuranStore.getState().loadFullQuran()}
       />
     );
   }
 
+  // Main Component
   return (
     <AppLayout>
       <View style={[
