@@ -110,7 +110,7 @@ APKs use the v2/v3 signature scheme, which `keytool` can't always read, so check
 
 - **Version:** a patch bump that rolls over after 9 (2.3.9 → 2.4.0).
 - **Build number:** `versionCode` (Android) and `buildNumber` (iOS) go up by 1 for every store build and are always equal.
-- **One commit,** "New Version X (code)", changes `app.json`, `package.json` and package-lock's own two version fields. Then add an annotated tag X.
+- **One commit,** "New Version X (code)", changes `app.json`, `package.json` and package-lock's own two version fields. It goes through a PR like any change; after the merge, add an annotated tag X to that commit on `develop`.
 - `eas.json` uses `appVersionSource: "local"`, so EAS takes these numbers from `app.json`.
 - **OTA updates don't change** the version or the build number.
 
@@ -140,7 +140,7 @@ APKs use the v2/v3 signature scheme, which `keytool` can't always read, so check
 
 An OTA changes no version files, so it gets no commit of its own: it is the last commit plus a tag.
 
-1. **Everything is committed and pushed.** `git status` must be clean: EAS saves the commit that is checked out, and with uncommitted changes that commit isn't the shipped code.
+1. **Everything is merged and `develop` is pulled.** The PRs for the OTA are merged, and you are on `develop` with `git status` clean: EAS saves the commit that is checked out, and with uncommitted changes that commit isn't the shipped code.
 2. **Tag the latest commit** with the OTA's text and push the tag:
 
    ```bash
