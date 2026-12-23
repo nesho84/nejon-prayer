@@ -1,26 +1,27 @@
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { LINE_1PX } from "@/constants/styles";
+import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { useState } from "react";
-import { FlatList, Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-
-export interface Item {
-  label: string;
-  value: string | number;
-  icon?: string;
-  color?: string;
-}
+import { FlatList, Modal, StyleProp, StyleSheet, Text, TouchableOpacity, View, ViewStyle } from "react-native";
 
 interface Props {
   items: Item[];
   selectedValue: string | number;
   onValueChange: (value: string | number) => void;
   placeholder?: string;
-  style?: any;
+  style?: StyleProp<ViewStyle>;
   textColor?: string;
   selectedColor?: string;
   backgroundColor?: string;
   modalBackgroundColor?: string;
   borderColor?: string;
   enabled?: boolean;
+}
+
+interface Item {
+  label: string;
+  value: string | number;
+  icon?: string;
+  color?: string;
 }
 
 export default function CustomPicker({
@@ -36,14 +37,19 @@ export default function CustomPicker({
   borderColor = "#ddd",
   enabled = true,
 }: Props) {
+  // Local state
   const [modalVisible, setModalVisible] = useState(false);
   const selectedItem = items.find(item => item.value === selectedValue);
 
+  // ------------------------------------------------------------
+  // Handle Option Select
+  // ------------------------------------------------------------
   const handleSelect = (value: string | number) => {
     onValueChange(value);
     setModalVisible(false);
   };
 
+  // Main Component
   return (
     <>
       <TouchableOpacity
@@ -58,7 +64,7 @@ export default function CustomPicker({
       >
         {selectedItem ? (
           <>
-            {/* Selected Item icon/emojie */}
+            {/* Selected Item icon/emoji */}
             {selectedItem.icon && (
               <Text style={styles.selectedIcon}>{selectedItem.icon}</Text>
             )}
@@ -74,7 +80,7 @@ export default function CustomPicker({
           </Text>
         )}
         {/* Selected Item icon right */}
-        <MaterialCommunityIcons
+        <MaterialDesignIcons
           name="chevron-down"
           size={24}
           color={selectedColor}
@@ -100,20 +106,20 @@ export default function CustomPicker({
             <FlatList
               data={items}
               keyExtractor={(item) => String(item.value)}
+              ItemSeparatorComponent={() => <View style={[styles.separator, { backgroundColor: borderColor }]} />}
               renderItem={({ item }) => (
                 <TouchableOpacity
                   style={[
                     styles.option,
                     {
                       backgroundColor: selectedValue === item.value
-                        ? `${selectedColor}15`
+                        ? selectedColor + '15'
                         : 'transparent',
-                      borderBottomColor: borderColor,
                     }
                   ]}
                   onPress={() => handleSelect(item.value)}
                 >
-                  {/* Item icon/emojie */}
+                  {/* Item icon/emoji */}
                   {item.icon && (
                     <Text style={styles.selectedIcon}>{item.icon}</Text>
                   )}
@@ -123,7 +129,7 @@ export default function CustomPicker({
                   </Text>
                   {/* Item icon right */}
                   {selectedValue === item.value && (
-                    <MaterialCommunityIcons
+                    <MaterialDesignIcons
                       name="check-circle"
                       size={24}
                       color={selectedColor}
@@ -180,7 +186,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  separator: {
+    height: LINE_1PX,
   },
   optionText: {
     fontSize: 17,

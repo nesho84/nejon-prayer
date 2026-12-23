@@ -1,0 +1,134 @@
+# Roadmap
+
+What comes later: known issues, work that starts only when named, and future features. The working rules are in CLAUDE.md ("How we work"); what stays as it is by decision is in "Known and accepted" at the end of this file.
+
+## Known issues
+
+Real flaws, not fixed yet.
+
+- **A prayer that has fired keeps that day's time until the next replan** (found 20 December 2026, widened 23 December 2026).
+  - Cause: the prayers repeat daily, so after a delivery notify-kit plans the same time for the next day. Only a replan brings the new day's times, and `syncNotifications` replans only when its hash changes: today's times and the settings, not which prayers have passed. The background sync also runs once a day. So the day's first check decides the plan until the next day: a check before Fajr (the app opened, another notification) plans all five with that day's times, and after a prayer has fired, its alarm for tomorrow carries today's time.
+  - Effect: the next morning's first check replans before the later prayers are due, so only the day's first notification (usually Fajr; with Fajr off the next prayer) can fire at yesterday's time: off by 0–3 minutes; about an hour if the clocks change that night (too early in March, too late in October). Opening the app between midnight and Fajr corrects it. Until that check, the debug JSON shows tomorrow's alarms with today's times (`prayerDate` a day before `scheduledFor`).
+  - Idea for a fix: plan "the next day" once Isha has passed: the plan day and its times go into the hash, and the background sync counts by plan day. Still one replan a day, moved to the evening, so the first notification is always right. Not wanted: a replan after every delivery or app start.
+- **A prayer notification is rarely missed (Android).** The main cause we found is fixed (20 December 2026): a replan deleted every alarm first, and when Android closed the app halfway, the next prayers had none. The earlier misses (19 October, 13 December, Fajr after a change around midnight) all came after a replan and probably had the same cause. Look again only if it happens with the new version.
+  - Still possible: a replan in the last 2 minutes before a prayer (see "Later").
+  - Ruled out by tests: the same prayer time on several days, the daily repeat, Doze, replans hours before Fajr, notifications turned back on at night, app updates.
+- **Old notification channels stay on long-running installs** (found 23 December 2026). `nejonprayer-vib-short` and `nejonprayer-vib-medium` (replaced by the `-v2` channels with the new short vibration) and `default_channel_id` "Now playing" (no current package creates it; most likely react-native-track-player, replaced by expo-audio) are never deleted. Nothing uses them, but Android's notification settings for the app list "SHORT" and "MEDIUM" twice. New installs don't have them.
+  - Idea for a fix: delete those three ids once in `createNotificationsChannels`, after checking that nothing else (expo-audio) uses "Now playing".
+
+## Later, start only when named
+
+- **The 2-minute rule (`getTriggerTime`):** if the notifications are replanned less than 2 minutes before a prayer, that prayer moves to tomorrow and today's notification is lost. Idea: leave that prayer's notification untouched during those 2 minutes.
+- **Too many notifications on Friday:** check what fires on a Friday and decide what to drop or merge.
+- **Summer Fajr and Isha between 45° and 48°:** Zagreb, Ljubljana and Zürich stay 15–30 minutes off Diyanet's own tables in summer (Fajr earlier, Isha later), and from Vienna northwards (One-Seventh) 15–40 minutes the other way. Diyanet estimates there from 45° (about a fifth of the night); Aladhan has no such rule. Matching it means calculating the times on the phone: reproduce every method, a rule per authority, Isha after midnight and nights that never get dark. Calculation preferences (Future features) may be the simpler answer.
+- **Location and prayer times as one Settings section:** today a problem shows in only one of the two cards: "No times" (also the debug "No Times: Location Failed"), "Outdated" and "Older than a month" in Prayer times, "You moved" and "Place name missing" in Location, while the other card looks fine. Idea: one card like Notifications (button and address, a divider, the prayer times row), with every notice at the bottom of it; the badges stay under what was tapped. Needs a new title in 8 languages (draft: "Lokacioni dhe oraret").
+- **Tell users why the app needs internet:** onboarding and Settings ask for location access but never say that the first setup also needs internet. Users should know the app works offline once it has a location and has downloaded the year's prayer times (again only once a year or for a new place). Idea: a short info line in onboarding's location step, and an internet line or section in Settings.
+- **Isha at 16°:** Diyanet's own tables use 16° for Isha in Bosnia, Serbia, Croatia, Slovenia, Switzerland, Austria, Germany and Norway, 17° in North Macedonia, Kosovo and Turkey. Aladhan's Diyanet method uses 17°, so Isha there is 4–11 minutes later all year (the safe side).
+
+## Future features
+
+- **Arabic right to left:** with the app in Arabic, every screen stays left to right.
+  - Switching to or from Arabic (Settings, onboarding): `I18nManager.forceRTL(...)`, then a restart as Reset does. Android already allows it (`supportsRtl="true"`).
+  - Rows and start/end spacing flip by themselves. About 80 fixed left/right styles, and the arrows and chevrons, need checking one by one.
+  - Check every screen in Arabic on the phone; the Quran's Arabic text is already right to left. iOS too.
+
+- **Monthly history summary:** prayed marks older than 403 days (about 13 months) are deleted. Keep a small summary per month, so older months can still be seen. Needed within about a year of the next release, before the first month gets deleted.
+- **iOS:** native notification sounds (`.caf` files, the `@TODO (iOS)` notes in `sounds.ts` and `notificationsService.ts`), Supporter purchases, the App Store id in `links.ts`, and a check that the rounded section cards keep their shadow.
+- **Calculation preferences (advanced prayer times):** a Settings row opens a modal where advanced users choose the method, the latitude adjustment and other settings for custom or more accurate times (`@TODO` in `prayersService.ts`). Optional: per-prayer minute adjustments for Imsak, Fajr and Maghrib.
+- **Large system text:** at font size 1.5–2.0 some texts are cut or overlap (Rekat table, Home countdown, Settings, About links, bottom sheet buttons, Tesbih). Fix only the screens that look bad. Two earlier fixes (Rekat table, Settings) were reverted.
+- **Home screen widget (Expo widgets):** something simple, clean and easy to maintain.
+- **Prayer times for another place:** in the prayer times modal, type a location or pick a country and city to see its times. Local state only; it needs its own API call, because the saved yearly times belong to the user's own location.
+- **Imsakija (Ramadan timetable):** pick a city, build the Ramadan timetable (every prayer time for each day) from the app's prayer time data, and export it as a branded PDF to share.
+- **What's New:** a screen or modal shown once after an app update, without getting in the way of the other auto modals. Start static: versioned notes in a `.tr.ts` file. Works offline, needs no backend, and is updated with each release.
+- **Backend content (admin dashboard):** use the existing backend for dynamic What's New content, conditional Home cards and feature visibility, managed from an admin dashboard.
+- **Prayer notification without "Anulo":** only "✓ Falur" and "Më kujto më vonë", as Google Calendar does for tasks; swiping the notification away (`ongoing: false`) takes the place of "Anulo" and also stops the azan. Downside: "Clear all" then removes it too, and on the lock screen it can't be swiped, so marking or snoozing is the only way to stop the azan there. Notifications planned before the update keep the button for about a day, so the `dismiss` handler stays one release.
+
+## Known and accepted
+
+Things a review may flag as wrong, unused, repeated or unfinished, but that stay as they are: by decision, because they can't be fixed, or because a fix isn't worth it. A review checks this list first and doesn't propose these again.
+
+### Accepted flaws
+
+Levels, by what the user experiences. **Critical**: wrong prayer times or missed notifications that nobody can notice; never accepted, always fixed. **High**: the core job (times, notifications) goes wrong in a rare case. **Medium**: a feature is slow, limited or needs a manual step in an uncommon case. **Low**: a small limit, a wording, or code only.
+
+| Level | What | Why it stays |
+| --- | --- | --- |
+| Low | One GPS attempt, no retry in `getUserLocation`'s catch | The retry (ask the permission again, try GPS again) was added on 9 January 2026 (Expo SDK 54) because the first try often failed right after "Allow"; it was removed in December 2026. Checked on 13 December 2026: 20 "Allow" rounds on Android 17 (phone) and Android 13 (emulator), in the onboarding and Settings, all found the position on the first try. The only failure found (indoors, mobile data only, location just turned on) failed on the retry too, so the retry would only delay the error from ~35 s to ~70 s. If "fails right after Allow" is ever reported again: retry only after a fast failure. |
+| Low | A failed yearly download is not retried when the app comes back to the foreground | Decided 15 December 2026: a retry makes it worse (with a failing server every return shows loading for up to 30 s). The "outdated" strip stays and opens Settings (Refresh); the next start, the internet coming back, a new day and pull-to-refresh retry anyway. |
+| Low | Quran audio: swiping the app from recents is inconsistent (the first swipe in a session stops the audio and its notification, a later one leaves both running); stopping from the tray and reopening can show a stale "playing" icon | Investigated August 2026: no data loss, and pressing stop clears the icon. The findings are under "Findings" below. |
+| Low | Turning quotes or the notification permission off and on again can show a second quote that day | Accepted, no extra code. |
+| Low | Festat Islame always opens on the current year, so in December the list is all past dates | Decided 14 December 2026. Opening on the next holiday's year was built and undone: too complicated for what it gives. |
+| Low | On 1 January the prayer times bottom sheet can't go back to 31 December | Decided 14 December 2026. Only the bottom sheet is limited: Home marks only today, and a notification's "Done" after midnight still marks 31 December. Opening 31 December would need last year's times, which the new year's download replaces. |
+| Low | English words in the app: Light/Dark/System, off/short/min, "Ayah" when sharing, the About links, the time-zone name | Decided 13 December 2026: only the onboarding was translated. The Qibla accuracy was translated later (14 December 2026). |
+| Low | Supporter screen: when the internet returns, "Try again" turns into the buy button in the same spot, so a tap at that moment opens Google Play's window | Decided 19 December 2026. Only the window opens: nobody pays without confirming in Google Play. Locking the buy button for a second is more code than the rare case is worth. |
+| Low | Large system text cuts the bottom sheet footer on small screens | Dropped: large text cuts things in the whole app, not only there. |
+| Low | Metro's Sentry "router-store … rore.js" warning | Accepted, staying on `@sentry/react-native ~8.28.0`. The cause and when to upgrade are under "Findings" below. |
+
+### Not an issue
+
+Intended, by design, or removed from the audit by the developer. No level.
+
+| What | Why it stays |
+| --- | --- |
+| Albanian has fewer texts in Namazet tjera (60, other languages 91) | The missing ones are optional fields that stay hidden when empty. Decided 13 and 14 December 2026. |
+| The 3-line cap on `AppNotice`'s `variant="link"` | The strip above the prayers must not grow. Long texts are shortened instead; never raise `numberOfLines`. |
+| An azan volume of 10% for new users | Intended. |
+| "sq." and "ar." before translator and reciter names | Intended. |
+| Content scrolling behind the transparent status bar | Normal edge-to-edge behaviour on Android and iOS. |
+| The grey Android button bar (app Light, phone dark, after Back and reopen) | Removed from the audit by the developer. |
+| The prayer notification bottom sheet's 28 px left-aligned title | Removed from the audit by the developer. |
+| `ModalSheet`'s `closeIcon`, which no caller turns on | Removed from the audit by the developer. |
+| A debug toggle that fakes travel | Dropped: the debug strip toggle and the tests already cover it. |
+| Every try/catch with `console.error` in the Settings and onboarding handlers | They read better, even where nothing can throw today. |
+| The 29- or 30-day length of Ramadan can't be set in the date settings | Not an issue. |
+| Night holidays (Miraxh, Berat, Kadr) as the API gives them; no "Start of the Three Holy Months" | Decided 11 December 2026. Only Regaib is calculated. |
+| Quote hours are random | By design. |
+| Bottom sheet header and footer styles copied in each bottom sheet | Removed from the audit by the developer. |
+| Theme colours no screen uses yet (`card3`, `borderCard2`, `borderCard3`, `divider3`, `iconActive`, `iconInactive`, `tab`, `tabDivider`, `tabActiveIndicator`, `highlight`, `sage`, `shadow`) | By design (removed from the audit 14 December 2026). |
+| Supporter: a failed Play query never revokes the entitlement | Play is the source of truth; an error is not an answer. |
+| The debug panel and its ads toggle are reachable in release | Intended (5 taps on the About version). |
+
+### Findings
+
+Investigated and accepted. Each one says when to look at it again.
+
+#### Quran audio: swiping the app from recents
+
+**Known regression vs RNTP — investigated Aug 2026, accepted, not being chased.** Swiping the
+app from recents is **not consistent**: the first kill in a session tears down audio and the
+notification, a later kill leaves both running. Stopping from the tray then reopening shows a
+stale "playing" icon that pressing stop clears — low frequency, no data loss, hence parked.
+**The JS runtime is not dead** — the media foreground service keeps the process alive, so
+`quranAudioStore` (not persisted) is never reset and freezes at the last tick received. Do not
+assume a dead process here; a JS-side *recovery* is possible. What was ruled out and found:
+- expo-audio 57.0.4 / expo 57.0.15 — the fix for expo#46137 shipped as expo#46147 in 56.0.10
+  and is already in our copy. **Upgrading is not the answer.**
+- `AudioControlsService.setPlayerOptions` branches on player identity: the first activation
+  calls `startForeground()`, later activations with the *same* player only call `notify()`.
+  With a module-singleton player, a second `playSurah` in a surviving runtime always takes the
+  weaker branch.
+- `stopPlayback()` → `clearLockScreenControls()` → `unregisterPlayer()` calls
+  `stopForeground(STOP_FOREGROUND_REMOVE)` but never unbinds, and media3 treats `stopSelf` as a
+  no-op while a controller is still bound.
+- `AudioControlsService` has no `onTaskRemoved` handler (RNTP used
+  `AppKilledPlaybackBehavior.StopPlaybackAndRemoveNotification`), so *clearing the notification*
+  still needs native work. Upstream: androidx/media#805 — `onTaskRemoved` not called on recents
+  dismissal, OEM-conditional.
+- Starting point if a frozen-state report ever comes in: `player.currentStatus` is a
+  synchronous property read that needs no live subscription.
+
+#### Metro's router-store warning (Sentry)
+
+**Known warning: Metro's "invalid package.json … expo-router … router-store … rore.js" (Nov 2026,
+accepted, staying on `@sentry/react-native ~8.28.0`).**
+- **Cause:** Sentry 8.28 requires `expo-router/build/global-state/router-store`, which expo-router 58
+  removed. Metro warns 3× per bundle and falls back; at runtime Sentry's `try/catch` returns `null`.
+  It only affects Sentry's expo-router route tagging, which we don't use.
+- **Fix exists:** `@sentry/react-native` 8.33.0+ (getsentry/sentry-react-native#6923). Tested with
+  8.35.0: no warning, tsc/lint/Jest all pass.
+- **Why we didn't take it:** Expo's SDK 58 list still expects `~8.28.0`, so expo-doctor fails for
+  any newer Sentry unless we add an `expo.install.exclude`. We chose to keep expo-doctor green.
+- **Upgrade when** Expo's list moves to ≥ 8.33.0, or with the next Expo SDK upgrade.
+  Re-check with `npx expo install --check`.
+- **When upgrading,** also bump the pinned `"@sentry/cli@<version>": true` entry in `allowScripts`
+  (`package.json`), or npm blocks the new CLI's install script.

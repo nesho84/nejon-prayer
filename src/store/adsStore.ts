@@ -1,0 +1,50 @@
+import { gatherConsentAndInitialize, showPrivacyOptions } from "@/services/adsService";
+import { create } from "zustand";
+
+interface AdsState {
+  canRequestAds: boolean;
+  // Settings shows the "Ad privacy" card only when Google requires it
+  privacyOptionsRequired: boolean;
+  bannerLoaded: boolean;
+  bannerDismissed: boolean;
+  initializeAds: () => Promise<void>;
+  openPrivacyOptions: () => Promise<void>;
+  markBannerLoaded: () => void;
+  dismissBanner: () => void;
+  restoreBanner: () => void;
+}
+
+// Consent status is never persisted — UMP owns it and it is re-evaluated on every launch.
+export const useAdsStore = create<AdsState>((set) => ({
+  canRequestAds: false,
+  privacyOptionsRequired: false,
+  bannerLoaded: false,
+  bannerDismissed: false,
+
+  // Runs once at launch (useAdsSync). Gates whether any ad component may render.
+  initializeAds: async () => {
+    try {
+      set(await gatherConsentAndInitialize());
+    } catch (err) {
+      console.error("❌ Failed to initialize ads:", err);
+    }
+  },
+
+  // Settings' "Ad privacy" button. Applies the new consent at once: a withdrawal unmounts the
+  // banner, a grant lets it load. Errors propagate so the screen can alert, like its other actions.
+  openPrivacyOptions: async () => {
+    set(await showPrivacyOptions());
+  },
+
+  // Lives here, not in AdBanner, so layout code can react to the banner taking space.
+  // One-way on purpose: banners auto-refresh, and a failed refresh must not hide an ad
+  // the native view is still showing.
+  markBannerLoaded: () => set({ bannerLoaded: true }),
+
+  // Until the next return to the app (AdBanner's resume handler ends it).
+  dismissBanner: () => set({ bannerDismissed: true }),
+
+  // Ends a dismissal. bannerLoaded resets too: a fresh native view mounts, so the banner
+  // collapses again until that view has an ad, instead of showing an empty box.
+  restoreBanner: () => set({ bannerDismissed: false, bannerLoaded: false }),
+}));

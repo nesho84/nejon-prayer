@@ -1,0 +1,316 @@
+import AppCard from "@/components/AppCard";
+import AppLayout from "@/components/AppLayout";
+import SupporterBanner from "@/components/SupporterBanner";
+import { globalStyles, LINE_1PX } from "@/constants/styles";
+import { useLanguageStore } from "@/store/languageStore";
+import { useThemeStore } from "@/store/themeStore";
+import { Ionicons } from "@react-native-vector-icons/ionicons/static";
+import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
+import { Href, router } from "expo-router";
+import React, { useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+interface SubMenuItem {
+    href: Href;
+    label: string;
+}
+
+interface MenuItem {
+    id: number;
+    href: Href;
+    label: string;
+    description: string;
+    bg: string;
+    icon: React.ReactNode;
+    subItems?: SubMenuItem[];
+}
+
+export default function ExtrasTabScreen() {
+    // Stores
+    const theme = useThemeStore((state) => state.theme);
+    const tr = useLanguageStore((state) => state.tr);
+
+    // Safe area insets
+    const insets = useSafeAreaInsets();
+    const topInset = insets.top + 4;
+    const bottomInset = insets.bottom + 12;
+
+    // Local state
+    const [expandedId, setExpandedId] = useState<number | null>(null);
+
+    // ------------------------------------------------------------
+    // Features data
+    // ------------------------------------------------------------
+    const FEATURES: MenuItem[] = [
+        {
+            id: 1,
+            href: "/extras/abdesi",
+            label: tr.labels.abdes,
+            description: tr.labels.abdesDesc || "Step by step ablution guide",
+            bg: theme.secondary + "20",
+            icon: <MaterialDesignIcons name="shimmer" size={32} color={theme.secondary} />
+        },
+        {
+            id: 2,
+            href: "/extras/namazi/namazi-guide",
+            label: tr.labels.namaz,
+            description: tr.labels.namazDesc || "Mëso dhe praktiko Namazin",
+            bg: theme.islamicGreen + "20",
+            icon: <MaterialDesignIcons name="mosque-outline" size={32} color={theme.islamicGreen} />,
+            subItems: [
+                { href: "/extras/namazi/namazi-guide", label: tr.labels.namazGuideItem || "Udhëzuesi i Namazit" },
+                { href: "/extras/namazi/namazi-table", label: tr.labels.namazTableItem || "Tabela e Rekateve" },
+                { href: "/extras/namazi/namazi-plus", label: tr.labels.namazPlusItem || "Namazet tjera" },
+            ],
+        },
+        {
+            id: 3,
+            href: "/extras/tesbih",
+            label: tr.labels.tesbih,
+            description: tr.labels.tesbihDesc || "Digital prayer beads counter",
+            bg: theme.pink + "20",
+            icon: <MaterialDesignIcons name="counter" size={36} color={theme.pink} />,
+        },
+        {
+            id: 4,
+            href: "/extras/ramazani",
+            label: tr.labels.ramadan,
+            description: tr.labels.ramadanDesc || "Digital prayer beads counter",
+            bg: theme.violet + "25",
+            icon: <Ionicons name="moon-outline" size={32} color={theme.violet} />
+        },
+        {
+            id: 5,
+            href: "/extras/holidays",
+            label: tr.labels.holidays,
+            description: tr.labels.holidaysDesc || "Islamic holidays calendar",
+            bg: theme.gray + "25",
+            icon: <Ionicons name="calendar-outline" size={32} color={theme.gray} />
+        },
+        {
+            id: 6,
+            href: "/extras/quotes",
+            label: tr.labels.quotes,
+            description: tr.labels.quotesDesc || "Daily inspiration from Quran & Hadith",
+            bg: theme.danger + "20",
+            icon: <MaterialDesignIcons name="book-outline" size={32} color={theme.accent2} />
+        },
+        {
+            id: 7,
+            href: "/extras/about",
+            label: tr.labels.about,
+            description: tr.labels.aboutDesc || "App information & credits",
+            bg: theme.primary + "17",
+            icon: <MaterialDesignIcons name="information-outline" size={34} color={theme.primary} />
+        },
+    ];
+
+    // Main Component
+    return (
+        <AppLayout>
+            <ScrollView
+                style={[globalStyles.scrollContainer, { backgroundColor: theme.bg }]}
+                contentContainerStyle={[
+                    globalStyles.scrollContent,
+                    { paddingTop: topInset, paddingBottom: bottomInset }
+                ]}
+                showsVerticalScrollIndicator={false}
+            >
+
+                {/* Hero Header Section */}
+                <AppCard style={[styles.headerHeroCard, { backgroundImage: `linear-gradient(160deg, #f59e0b40 0%, ${theme.card} 70%)` }]}>
+                    <View style={[styles.headerHeroIconContainer, { backgroundColor: "#f59e0b26" }]}>
+                        <Ionicons name="apps" size={42} color={theme.accent} />
+                    </View>
+                    <Text style={[styles.headerHeroTitle, { color: theme.text }]}>
+                        {tr.labels.extrasTitle || "Explore Features"}
+                    </Text>
+                    <Text style={[styles.headerHeroSubtitle, { color: theme.textSecondary }]}>
+                        {tr.labels.extrasSubtitle || "Enhance your spiritual journey with these tools"}
+                    </Text>
+                </AppCard>
+
+                {/* Support Card */}
+                <SupporterBanner variant="card" />
+
+                {/* Feature List Card */}
+                <AppCard style={styles.listCard}>
+                    {FEATURES.map((item, index) => {
+
+                        // Renders each item in the list, wrapped in the appropriate Pressable/Link based on type
+                        const renderItem = (chevron: 'chevron-forward' | 'chevron-down' | 'chevron-up' = 'chevron-forward') => (
+                            <View style={styles.listItem}>
+                                {/* Left: Icon */}
+                                <View style={[styles.itemIconContainer, { backgroundColor: item.bg, borderColor: theme.divider2 }]}>
+                                    {item.icon}
+                                </View>
+
+                                {/* Center: Item title and description below */}
+                                <View style={styles.itemTextContainer}>
+                                    <Text style={[styles.itemTitle, { color: theme.text }]} numberOfLines={1}>
+                                        {item.label}
+                                    </Text>
+                                    <Text style={[styles.itemDescription, { color: theme.textSecondary }]} numberOfLines={2}>
+                                        {item.description}
+                                    </Text>
+                                </View>
+
+                                {/* Right: Chevron */}
+                                <Ionicons name={chevron} size={20} color={theme.text2} />
+                            </View>
+                        );
+
+                        return (
+                            <View key={item.id}>
+                                {/* Internal Link */}
+                                {!item.subItems && (
+                                    <Pressable
+                                        style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
+                                        android_ripple={{ color: theme.overlayLight, borderless: false }}
+                                        onPress={() => router.navigate(item.href)}
+                                    >
+                                        {renderItem()}
+                                    </Pressable>
+                                )}
+
+                                {/* Sub-items accordion */}
+                                {item.subItems && (
+                                    <>
+                                        <Pressable
+                                            style={({ pressed }) => [{ opacity: pressed ? 0.65 : 1 }]}
+                                            android_ripple={{ color: theme.overlayLight, borderless: false }}
+                                            onPress={() => setExpandedId((prev) => (prev === item.id ? null : item.id))}
+                                        >
+                                            {renderItem(expandedId === item.id ? 'chevron-up' : 'chevron-down')}
+                                        </Pressable>
+                                        {expandedId === item.id && (
+                                            <>
+                                                <View style={[styles.itemDivider, { backgroundColor: theme.divider2 }]} />
+                                                <View style={[styles.subContainer, { opacity: 0.65 }]}>
+                                                    {item.subItems.map((sub, subIndex) => (
+                                                        <View key={subIndex}>
+                                                            {subIndex > 0 && <View style={[styles.subItemDivider, { backgroundColor: theme.divider2 }]} />}
+                                                            <Pressable
+                                                                style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
+                                                                android_ripple={{ color: theme.overlayLight, borderless: false }}
+                                                                onPress={() => router.navigate(sub.href)}
+                                                            >
+                                                                <View style={styles.subRow}>
+                                                                    <Ionicons name="return-down-forward" size={14} color={theme.textSecondary} />
+                                                                    <Text style={[styles.subLabel, { color: theme.text2 }]} numberOfLines={1}>
+                                                                        {sub.label}
+                                                                    </Text>
+                                                                    <Ionicons name="chevron-forward" size={18} color={theme.text2} />
+                                                                </View>
+                                                            </Pressable>
+                                                        </View>
+                                                    ))}
+                                                </View>
+                                            </>
+                                        )}
+                                    </>
+                                )}
+
+                                {index < FEATURES.length - 1 && (
+                                    <View style={[styles.itemDivider, { backgroundColor: theme.divider2 }]} />
+                                )}
+                            </View>
+                        );
+                    })}
+                </AppCard>
+
+            </ScrollView>
+        </AppLayout>
+    );
+}
+
+const styles = StyleSheet.create({
+    // Header Hero Section
+    headerHeroCard: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: 24,
+        paddingHorizontal: 16,
+    },
+    headerHeroIconContainer: {
+        width: 68,
+        height: 68,
+        borderRadius: 17,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: 16,
+    },
+    headerHeroTitle: {
+        fontSize: 21,
+        textAlign: 'center',
+        fontWeight: '700',
+        marginBottom: 6,
+        letterSpacing: -0.3,
+    },
+    headerHeroSubtitle: {
+        fontSize: 14,
+        textAlign: 'center',
+        lineHeight: 18,
+    },
+
+    // List Card
+    listCard: {
+        flex: 1,
+        paddingVertical: 8,
+        overflow: 'hidden',
+    },
+    listItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingVertical: 16,
+        paddingHorizontal: 16,
+        gap: 14,
+    },
+    itemIconContainer: {
+        width: 56,
+        height: 56,
+        borderWidth: 1,
+        borderRadius: 14,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    itemTextContainer: {
+        flex: 1,
+        gap: 4,
+    },
+    itemTitle: {
+        fontSize: 17,
+        fontWeight: '600',
+        includeFontPadding: false,
+    },
+    itemDescription: {
+        fontSize: 14,
+        opacity: 0.7,
+        includeFontPadding: false,
+    },
+    itemDivider: {
+        height: LINE_1PX,
+        marginHorizontal: 18,
+    },
+    subContainer: {
+        overflow: 'hidden',
+    },
+    subItemDivider: {
+        height: StyleSheet.hairlineWidth,
+        marginHorizontal: 16,
+    },
+    subRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+        paddingVertical: 14,
+        paddingLeft: 62,
+        paddingRight: 20,
+    },
+    subLabel: {
+        fontSize: 15,
+        flex: 1,
+        includeFontPadding: false,
+    },
+});

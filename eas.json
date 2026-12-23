@@ -7,6 +7,7 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
+      "node": "24.19.0",
       "android": {
         "buildType": "apk"
       },
@@ -15,6 +16,7 @@
     },
     "release-apk": {
       "distribution": "internal",
+      "node": "24.19.0",
       "android": {
         "buildType": "apk"
       },
@@ -23,14 +25,34 @@
     },
     "preview": {
       "distribution": "internal",
+      "node": "24.19.0",
       "android": {
         "buildType": "app-bundle"
       },
       "autoIncrement": false,
       "channel": "preview"
     },
+    "ios-sim": {
+      "distribution": "internal",
+      "node": "24.19.0",
+      "ios": {
+        "simulator": true
+      },
+      "autoIncrement": false,
+      "channel": "ios-sim"
+    },
+    "ios-device": {
+      "distribution": "internal",
+      "node": "24.19.0",
+      "ios": {
+        "simulator": false
+      },
+      "autoIncrement": false,
+      "channel": "ios-device"
+    },
     "production": {
       "distribution": "store",
+      "node": "24.19.0",
       "android": {
         "buildType": "app-bundle"
       },
