@@ -291,12 +291,13 @@ staying on `@sentry/react-native ~8.28.0`. The cause and when to upgrade are in 
 
 **Git**
 
-- Claude commits only when asked. During the audit, each finished fix was committed and pushed to `refactor/audit-fixes`. "Commit and push so I can review" means a new feature branch.
+- Claude commits only when asked, and then through a pull request: a branch per topic, commit, push, and a PR into `develop` opened with `gh` (installed at `C:\Program Files\GitHub CLI\gh.exe`): what changed and how it was tested. The developer reviews it on GitHub and merges with **Squash and merge** (one commit per PR: the title plus "(#N)"), then deletes the branch. Claude never merges. Afterwards Claude updates `develop` locally and deletes its branch.
+- Small things (a doc line) wait for the next PR, they don't get one of their own.
 - Commit messages are short: `type(scope): text`. The scope names the exact module (`prayer-progress`, not `prayers`). No attribution lines.
-- Releases: a patch bump that rolls over after 9 (2.3.9 → 2.4.0), with versionCode and buildNumber +1. Make one "New Version X (code)" commit that includes package-lock's own version fields, and an annotated tag X. See [docs/release.md](docs/release.md).
+- Releases: a patch bump that rolls over after 9 (2.3.9 → 2.4.0), with versionCode and buildNumber +1. Make one "New Version X (code)" commit that includes package-lock's own version fields (through a PR like any change), and after the merge an annotated tag X on that commit in `develop`. See [docs/release.md](docs/release.md).
 - Use EAS only for production builds; test builds run locally (`npx expo run:android`). The developer runs long builds (prebuild, gradle, release) in their own terminal.
 - OTA updates go only to a runtime version that is already live on Play. A git tag doesn't mean it's released.
-- An OTA is published from a clean, pushed commit. Before publishing, that commit gets an annotated tag `X-otaN` (`2.4.3-ota1`) with the `--message` text. See [docs/release.md](docs/release.md).
+- An OTA is published from a clean `develop` with everything merged and pulled. Before publishing, its latest commit gets an annotated tag `X-otaN` (`2.4.3-ota1`) with the `--message` text. See [docs/release.md](docs/release.md).
 
 **Checking**
 
