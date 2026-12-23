@@ -1,6 +1,5 @@
 import AppLayout from "@/components/AppLayout";
 import { globalStyles, LINE_1PX } from "@/constants/styles";
-import { GIFT_IDS, SUPPORTER_UNLOCK_ID } from "@/constants/supporter";
 import { SUPPORTER_TR, SupporterTranslations } from "@/constants/translations/supporter.tr";
 import { useDebugStore } from "@/debug/debugStore";
 import { getSupporterPreview, SupporterView } from "@/debug/debugSupporter";
@@ -8,6 +7,7 @@ import { useDeviceSettingsStore } from "@/store/deviceSettingsStore";
 import { useLanguageStore } from "@/store/languageStore";
 import { useSupporterStore } from "@/store/supporterStore";
 import { useThemeStore } from "@/store/themeStore";
+import { GIFT_IDS, SUPPORTER_UNLOCK_ID } from "@/types/supporter.types";
 import { ThemeColors } from "@/types/theme.types";
 import { formatDate } from "@/utils/datetime";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
@@ -15,7 +15,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-type RestoreResult = "done" | "nothing" | "failed";
+type PurchaseRestoreResult = "done" | "nothing" | "failed";
 type IconName = React.ComponentProps<typeof MaterialDesignIcons>["name"];
 
 interface StatusLine {
@@ -33,7 +33,7 @@ interface UnlockIcon {
 // Restore result stays in place for this long
 const RESTORE_RESULT_MS = 10000;
 
-const RESTORE_ICONS: Record<RestoreResult, IconName> = {
+const RESTORE_ICONS: Record<PurchaseRestoreResult, IconName> = {
     done: "check",
     nothing: "information-outline",
     failed: "wifi-off",
@@ -103,7 +103,7 @@ function getGiftStatus(view: SupporterView, supporterTr: SupporterTranslations, 
 // ------------------------------------------------------------
 // Restore result label
 // ------------------------------------------------------------
-function getRestoreLabel(result: RestoreResult | null, supporterTr: SupporterTranslations): string {
+function getRestoreLabel(result: PurchaseRestoreResult | null, supporterTr: SupporterTranslations): string {
     if (result === "done") {
         return supporterTr.restoreDone;
     }
@@ -116,7 +116,7 @@ function getRestoreLabel(result: RestoreResult | null, supporterTr: SupporterTra
     return supporterTr.restore;
 }
 
-// Main component
+// Main Component
 export default function SupporterScreen() {
     // Stores
     const theme = useThemeStore((state) => state.theme);
@@ -134,7 +134,7 @@ export default function SupporterScreen() {
     const productsFresh = useSupporterStore((state) => state.productsFresh);
     const purchasingId = useSupporterStore((state) => state.purchasingId);
     const debugModeEnabled = useDebugStore((state) => state.debugModeEnabled);
-    const supporterPreview = useDebugStore((state) => state.supporterPreview);
+    const forceSupporter = useDebugStore((state) => state.forceSupporter);
     const forceSupporterGift = useDebugStore((state) => state.forceSupporterGift);
 
     const supporterTr = SUPPORTER_TR[language] ?? SUPPORTER_TR.en;
@@ -146,7 +146,7 @@ export default function SupporterScreen() {
 
     // Local state
     const [restoring, setRestoring] = useState(false);
-    const [restoreResult, setRestoreResult] = useState<RestoreResult | null>(null);
+    const [restoreResult, setRestoreResult] = useState<PurchaseRestoreResult | null>(null);
 
     // ------------------------------------------------------------
     // Fresh product details on every visit
@@ -181,7 +181,7 @@ export default function SupporterScreen() {
     // ------------------------------------------------------------
     const view = getSupporterPreview(
         { isSupporter, supporterSince, unlockPending, giftPending, lastGiftAt, lastKnownPrices, playStatus, productsFresh, purchasingId },
-        debugModeEnabled ? supporterPreview : "idle",
+        debugModeEnabled ? forceSupporter : null,
         debugModeEnabled && forceSupporterGift,
     );
 
@@ -260,6 +260,7 @@ export default function SupporterScreen() {
         </View>
     );
 
+    // Main Component
     return (
         <AppLayout>
             <ScrollView

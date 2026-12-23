@@ -104,6 +104,7 @@ APKs use the v2/v3 signature scheme, which `keytool` can't always read, so check
 2. **Checks:** `npx tsc --noEmit`, `npm run lint` and `npm test`.
 3. **If anything native changed** (a package with native code, `app.json`): `npx expo prebuild --clean`, a new dev build and a test on the phone.
 4. **Version and build number:** see "Versions".
+5. **Then a new dev build, every time:** `npx expo prebuild --clean` and `npx expo run:android`. The bump changes `app.json`, so `android/` and the phone's dev client still have the old version until they are built again. Test on the phone; debug panel → App → **Running Update** must show the new `version` and `build`.
 
 ## Versions
 
@@ -137,13 +138,29 @@ APKs use the v2/v3 signature scheme, which `keytool` can't always read, so check
 
 > Do **not** bump `version` or `versionCode` for OTA — those are for store releases only.
 
-```bash
-# All platforms
-eas update --branch production --platform all --message "fix: description"
+An OTA changes no version files, so it gets no commit of its own: it is the last commit plus a tag.
 
-# Android only
-eas update --branch production --platform android --message "fix: description"
-```
+1. **Everything is committed and pushed.** `git status` must be clean: EAS saves the commit that is checked out, and with uncommitted changes that commit isn't the shipped code.
+2. **Publish:**
+
+   ```bash
+   # All platforms
+   eas update --branch production --platform all --message "fix: description"
+
+   # Android only
+   eas update --branch production --platform android --message "fix: description"
+   ```
+
+3. **Only after it worked,** tag the same commit with the same text and push the tag:
+
+   ```bash
+   git tag -a 2.4.3-ota1 -m "fix: description"
+   git push origin 2.4.3-ota1
+   ```
+
+   The count starts at `ota1` for each version (`2.4.3-ota2` next, `2.4.4-ota1` after the next store release). `git tag -l "2.4.3-*"` lists the OTAs of a version, `git show 2.4.3-ota1` its date, message and code.
+
+On a phone, debug panel → App → **Running Update** shows `Store build`, `OTA` and the update's date (match it with the OTA's git tag), or `Dev`. A tap shows the version, the build, and under `OTA` the running one, the next one (downloaded: applies on the next start), the last check and any error.
 
 ### Setup (one-time)
 

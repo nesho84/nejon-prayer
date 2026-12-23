@@ -33,22 +33,29 @@ export default function SupporterBanner({ variant, onOpen, style }: Props) {
   const language = useLanguageStore((state) => state.language);
   const isSupporter = useSupporterStore((state) => state.isSupporter);
   const bannerVisible = useSupporterStore((state) => state.bannerVisible);
+
+  // Texts in the current language, English as the fallback
   const supporterTr = SUPPORTER_TR[language] ?? SUPPORTER_TR.en;
 
   // DEBUG: force-show the banner, and fake the supporter state on cards (Debug Panel toggles)
   const debugModeEnabled = useDebugStore((state) => state.debugModeEnabled);
   const forceBanner = useDebugStore((state) => state.forceSupporterBanner);
-  const supporterPreview = useDebugStore((state) => state.supporterPreview);
+  const forceSupporter = useDebugStore((state) => state.forceSupporter);
 
   // Side insets
   const insets = useSafeAreaInsets();
 
+  // Android only for now: Play Billing
   if (Platform.OS !== "android") {
     return null;
   }
 
+  // Gold box, the same for the banner and the card
   const boxColors = { backgroundColor: theme.bgGold, borderColor: theme.borderGold };
 
+  // ------------------------------------------------------------
+  // Open the support screen; the caller can close what it sits in first
+  // ------------------------------------------------------------
   const openSupporterScreen = () => {
     onOpen?.();
     router.navigate("/extras/supporter");
@@ -61,7 +68,9 @@ export default function SupporterBanner({ variant, onOpen, style }: Props) {
       return null;
     }
 
-    // The X also ends a debug preview
+    // ------------------------------------------------------------
+    // The X: hides the banner, and also ends a debug preview
+    // ------------------------------------------------------------
     const closeBanner = () => {
       useSupporterStore.getState().hideBanner();
       if (forceBanner) {
@@ -104,9 +113,11 @@ export default function SupporterBanner({ variant, onOpen, style }: Props) {
     );
   }
 
-  // Card: Extras and Feedback — long description, supporter badge
-  const shownSupporter = debugModeEnabled && supporterPreview !== "idle" ? supporterPreview === "supporter" : isSupporter;
+  // Card: Extras and Feedback — long description, supporter badge.
+  // A debug preview can fake the supporter state
+  const shownSupporter = debugModeEnabled && forceSupporter ? forceSupporter === "supporter" : isSupporter;
 
+  // Main Component
   return (
     <View style={[styles.card, boxColors, style]}>
       <Pressable

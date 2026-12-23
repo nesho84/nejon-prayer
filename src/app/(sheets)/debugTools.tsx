@@ -39,7 +39,7 @@ export default function DebugToolsScreen() {
     lastScrollY = e.nativeEvent.contentOffset.y;
   };
 
-  // Main Content
+  // Main Component
   return (
     <ModalSheet size="xxl" scrolling={false} colors={{ sheetBackgroundColor: theme.bg2, handleColor: theme.handle }}>
       <ScrollView

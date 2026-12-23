@@ -21,9 +21,14 @@ import { formatDateAndTime } from "@/utils/datetime";
 import { shareText } from "@/utils/system";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
+import * as Application from "expo-application";
+import { CurrentlyRunningInfo, UseUpdatesReturnType } from "expo-updates";
 import { Alert, Platform, StyleSheet, Text, View } from "react-native";
 import { getScheduledNData } from "./debugNotifs";
 import { showJsonViewerModal } from "./debugUi";
+
+// The OTA badge: "02/12, 08:03"
+const SHORT_DATE: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" };
 
 // ------------------------------------------------------------
 // Debug utility: preview a prayer-complete celebration (random localized)
@@ -233,6 +238,50 @@ export function showSupporterJsonModal() {
     lastGiftAt: formatDateAndTime(lastGiftAt),
     lastKnownPrices,
     playStatus,
+  });
+}
+
+// ------------------------------------------------------------
+// The JS this phone runs: Metro on the dev client, the store build's own, or an OTA (its date, as on its git tag)
+// ------------------------------------------------------------
+export function getRunningUpdateLabel(running: CurrentlyRunningInfo) {
+  if (__DEV__) {
+    return "Dev";
+  }
+  if (running.isEmbeddedLaunch || !running.createdAt) {
+    return "Store build";
+  }
+  return `OTA ${running.createdAt.toLocaleString("en-GB", SHORT_DATE)}`;
+}
+
+// The update a later start brings: downloaded (applies on the next start), being downloaded, or found
+function getNextOta(updates: UseUpdatesReturnType) {
+  const { downloadedUpdate, availableUpdate, isUpdatePending, isDownloading } = updates;
+  if (isUpdatePending && downloadedUpdate) {
+    return `${formatDateAndTime(downloadedUpdate.createdAt.getTime())}: downloaded, applies on the next start`;
+  }
+  if (isDownloading) {
+    return "downloading…";
+  }
+  if (availableUpdate) {
+    return `${formatDateAndTime(availableUpdate.createdAt.getTime())}: found, not downloaded yet`;
+  }
+  return "none";
+}
+
+export function showRunningUpdateJsonModal(updates: UseUpdatesReturnType) {
+  const { currentlyRunning, lastCheckForUpdateTimeSinceRestart, checkError, downloadError } = updates;
+  const running = currentlyRunning.isEmbeddedLaunch ? null : currentlyRunning.createdAt;
+  showJsonViewerModal("Running Update", {
+    version: Application.nativeApplicationVersion,
+    build: Number(Application.nativeBuildVersion),
+    OTA: {
+      running: running ? formatDateAndTime(running.getTime()) : "none",
+      next: getNextOta(updates),
+      lastCheck: formatDateAndTime(lastCheckForUpdateTimeSinceRestart?.getTime() ?? null),
+      checkError: checkError?.message ?? null,
+      downloadError: downloadError?.message ?? null,
+    },
   });
 }
 

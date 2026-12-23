@@ -1,5 +1,5 @@
-import { SupporterProductId } from "@/constants/supporter";
 import { SupporterPreview } from "@/debug/debugStore";
+import { SupporterProductId } from "@/types/supporter.types";
 
 export interface SupporterView {
   isSupporter: boolean;
@@ -31,7 +31,7 @@ const PREVIEW_BASE: SupporterView = {
   purchasingId: null,
 };
 
-const PREVIEWS: Record<Exclude<SupporterPreview, "idle">, Partial<SupporterView>> = {
+const PREVIEWS: Record<SupporterPreview, Partial<SupporterView>> = {
   canBuy: {},
   pending: { unlockPending: true },
   unreachable: { playStatus: "unavailable", productsFresh: false },
@@ -42,8 +42,8 @@ const PREVIEWS: Record<Exclude<SupporterPreview, "idle">, Partial<SupporterView>
 // ------------------------------------------------------------
 // The real values, or the preview's when one is set
 // ------------------------------------------------------------
-export function getSupporterPreview(real: SupporterView, preview: SupporterPreview, forceGift: boolean): SupporterView {
-  const view = preview === "idle" ? real : { ...PREVIEW_BASE, ...PREVIEWS[preview] };
+export function getSupporterPreview(real: SupporterView, preview: SupporterPreview | null, forceGift: boolean): SupporterView {
+  const view = preview ? { ...PREVIEW_BASE, ...PREVIEWS[preview] } : real;
   if (forceGift) {
     return { ...view, lastGiftAt: PREVIEW_DATE };
   }

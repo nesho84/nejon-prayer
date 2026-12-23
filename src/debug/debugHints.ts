@@ -3,15 +3,19 @@ export const HINTS = {
   ads:
     "OFF hides the ad banner and loads no ads on this phone. Stays OFF across restarts, " +
     "even with debug mode off, until you turn it on here.",
+  runningUpdate:
+    "The JS this phone runs: Dev = Metro, Store build = the build's own, OTA + its date = a published update " +
+    "(match it with the OTA's git tag). Tap for the version, the build, and under OTA: the running one, the next one " +
+    "(downloaded: applies on the next start), the last check and any error.",
   storeUpdateLaunch:
     "When ON, every app start acts as if the store reported an update (no real check, no 5 s wait) — " +
     "so the launch order and the waits apply. Stays ON across restarts until you turn it off " +
     "(or debug mode is turned off).",
   upToDate:
-    "Shows the green line under Settings → \"Check for update\" without a real check, until the app restarts. " +
+    "Shows the green badge under Settings → \"Check for update\" without a real check, until the app restarts. " +
     "Real: shown after a manual check finds no newer store version.",
   checkFailed:
-    "Shows the red line under Settings → \"Check for update\" without a real check, until the app restarts. " +
+    "Shows the red badge under Settings → \"Check for update\" without a real check, until the app restarts. " +
     "Real: shown when a manual check runs offline, or Play can't answer (e.g. the app wasn't installed from Play).",
   noTimesLocation:
     "Real: Home is empty with a gold notice, and Settings shows the same text, when no location is saved yet " +
@@ -26,6 +30,9 @@ export const HINTS = {
   noTimesServer:
     "Real: Home is empty with a red notice, and Settings shows the same text, when there is internet but the prayer " +
     "times server didn't answer, and nothing is saved. Clears after a Retry that works.",
+  sheetNoTimes:
+    "Real: the prayer times bottom sheet shows a gold notice with Retry instead of the list, for a day without saved " +
+    "times. Can't happen today: the arrows stay inside the saved year. Here: every day.",
   noTimesLoading:
     "Real: Home is empty with a red notice, and Settings shows the same text, when loading broke off with an unexpected " +
     "error in the app. Clears after a Retry that works. Rare, and reported to Sentry.",
@@ -46,12 +53,22 @@ export const HINTS = {
   settingsNotRead:
     "Real: replaces the whole Settings screen when the phone's permissions and settings couldn't be read. " +
     "Clears after Retry, or the next return to the app. Rare.",
-  updateFailed:
-    "Real: red line under Update Location when the position couldn't be read, and under the prayer times when Refresh " +
-    "got no new times although there is internet. Clears on the next try. Here: both lines at once.",
-  updateOffline:
-    "Real: red line under Update Location or under the prayer times when you tap it without internet. " +
-    "Clears by itself when the internet returns. Here: both lines at once, also with internet.",
+  locationDone:
+    "Real: green badge under Update Location after a new position was saved (\"set\" the first time, then \"updated\"). " +
+    "Clears when you leave Settings.",
+  locationFailed:
+    "Real: red badge under Update Location when the position couldn't be read. Clears on the next try.",
+  locationOffline:
+    "Real: red badge under Update Location when you tap it without internet. Clears by itself when the internet " +
+    "returns. Here: also with internet.",
+  timesDone:
+    "Real: green badge under the prayer times after Refresh got new times. Clears when you leave Settings.",
+  timesFailed:
+    "Real: red badge under the prayer times when Refresh got no new times although there is internet. " +
+    "Clears on the next try.",
+  timesOffline:
+    "Real: red badge under the prayer times when you tap Refresh without internet. Clears by itself when the " +
+    "internet returns. Here: also with internet.",
   noSurahs:
     "Real: replaces the Quran tab when the surah list, a file inside the app, couldn't be read. " +
     "Clears after Retry. Rare.",
@@ -67,7 +84,7 @@ export const HINTS = {
     "Gold without internet, red with internet. Clears by itself when the internet returns, or after Retry. " +
     "Here: only that screen changes; turn the internet off to see it gold.",
   onboardingLocation:
-    "Real: the onboarding's location step shows a red line with Retry and Skip when location is on and allowed, but the " +
+    "Real: the onboarding's location step shows a red badge with Retry and Skip when location is on and allowed, but the " +
     "position wasn't found. Here: turn this on, then tap \"Onboarding Screen\" and go to step 2.",
   outdated:
     "Real: shown on Home, Settings and the prayerTimings sheet when the saved prayer times are from last year or from the place before an " +
