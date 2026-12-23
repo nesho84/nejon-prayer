@@ -296,7 +296,7 @@ staying on `@sentry/react-native ~8.28.0`. The cause and when to upgrade are in 
 - Releases: a patch bump that rolls over after 9 (2.3.9 → 2.4.0), with versionCode and buildNumber +1. Make one "New Version X (code)" commit that includes package-lock's own version fields, and an annotated tag X. See [docs/release.md](docs/release.md).
 - Use EAS only for production builds; test builds run locally (`npx expo run:android`). The developer runs long builds (prebuild, gradle, release) in their own terminal.
 - OTA updates go only to a runtime version that is already live on Play. A git tag doesn't mean it's released.
-- An OTA is published from a clean, pushed commit, then that commit gets an annotated tag `X-otaN` (`2.4.3-ota1`) with the `--message` text. See [docs/release.md](docs/release.md).
+- An OTA is published from a clean, pushed commit. Before publishing, that commit gets an annotated tag `X-otaN` (`2.4.3-ota1`) with the `--message` text. See [docs/release.md](docs/release.md).
 
 **Checking**
 

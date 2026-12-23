@@ -70,7 +70,6 @@ export async function debugPrayerN({ options, notifSettings, seconds = 10 }: Deb
                     snooze: snooze,
                     prayerName: 'Fajr',
                     prayerDate: toDateKey(new Date(triggerTime)),
-                    scheduledFor: new Date(triggerTime).toLocaleString('en-GB'),
                     reminderTitle: reminderTitle,
                     reminderBody: reminderBody,
                 },
@@ -147,7 +146,6 @@ export async function debugEventN({ options, notifSettings, seconds = 10 }: Debu
                     type: "prayer-event",
                     volume: volume,
                     sound: sound,
-                    scheduledFor: new Date(triggerTime).toLocaleString('en-GB'),
                 },
                 android: {
                     channelId: getVibrationChannelId(vibration),
@@ -256,7 +254,6 @@ export async function debugFridayN({ options, notifSettings, seconds = 10 }: Deb
                 data: {
                     type: "special",
                     subType: "friday-reminder",
-                    scheduledFor: new Date(triggerTime).toLocaleString('en-GB'),
                 },
                 android: {
                     channelId: getVibrationChannelId(vibration),
@@ -311,7 +308,6 @@ export async function debugHolidayN({ options, notifSettings, seconds = 10 }: De
                     type: "special",
                     subType: "islamic-holiday",
                     holidayType: "Ramadan",
-                    scheduledFor: new Date(triggerTime).toLocaleString('en-GB'),
                 },
                 android: {
                     channelId: getVibrationChannelId(vibration),
@@ -364,7 +360,6 @@ export async function debugDailyQuoteN({ options, notifSettings, seconds = 10 }:
                 data: {
                     type: "special",
                     subType: "daily-quote",
-                    scheduledFor: new Date(triggerTime).toLocaleString('en-GB'),
                 },
                 android: {
                     channelId: getVibrationChannelId(vibration),
@@ -411,12 +406,17 @@ export async function getScheduledNData(): Promise<object> {
             vibrationPattern: c.vibrationPattern,
             importance: c.importance,
         })),
-        scheduled: scheduled.map(n => ({
-            id: n.notification.id,
-            channelId: n.notification.android?.channelId,
-            data: n.notification.data,
-            timestamp: (n.trigger as TimestampTrigger)?.timestamp,
-        })),
+        scheduled: scheduled.map(n => {
+            // The real next alarm: notify-kit moves the timestamp after each repeat
+            const timestamp = (n.trigger as TimestampTrigger).timestamp;
+            return {
+                id: n.notification.id,
+                channelId: n.notification.android?.channelId,
+                scheduledFor: new Date(timestamp).toLocaleString('en-GB'),
+                timestamp: timestamp,
+                data: n.notification.data,
+            };
+        }),
         settings: settings,
     };
 }
@@ -437,12 +437,17 @@ export async function logScheduledN() {
         console.log('📡 All channels:', channelsObj);
 
         const scheduled = await notifee.getTriggerNotifications();
-        const scheduledObj = scheduled.map(n => ({
-            id: n.notification.id,
-            channelId: n.notification.android?.channelId,
-            data: n.notification.data,
-            timestamp: (n.trigger as TimestampTrigger)?.timestamp
-        }));
+        const scheduledObj = scheduled.map(n => {
+            // The real next alarm: notify-kit moves the timestamp after each repeat
+            const timestamp = (n.trigger as TimestampTrigger).timestamp;
+            return {
+                id: n.notification.id,
+                channelId: n.notification.android?.channelId,
+                scheduledFor: new Date(timestamp).toLocaleString('en-GB'),
+                timestamp: timestamp,
+                data: n.notification.data,
+            };
+        });
         console.log('⏰ Scheduled trigger notifications:', JSON.stringify(scheduledObj, null, 2));
 
         const settings = await notifee.getNotificationSettings();

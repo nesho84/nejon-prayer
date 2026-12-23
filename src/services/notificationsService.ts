@@ -299,8 +299,7 @@ async function schedulePrayerNotifications(params: ScheduleParams): Promise<stri
           vibration: vibration, // for the reminder to choose the right channel
           snooze: snooze, // for the reminder to set the right trigger time
           prayerName: prayer, // ex. "Fajr"
-          prayerDate: toDateKey(triggerTime), // diagnostic only; goes stale across DAILY repeats — tracking uses the tap moment (see resolveTrackingDate)
-          scheduledFor: triggerTime.toLocaleString('en-GB'), // diagnostic only; same DAILY staleness as prayerDate
+          prayerDate: toDateKey(triggerTime), // the day whose times it carries (repeats keep them); tracking uses the tap moment (see resolveTrackingDate)
           reminderTitle: title,
           reminderBody: tr.labels?.prayerRemindBody || 'Prayer Reminder',
         },
@@ -384,7 +383,6 @@ async function scheduleEventNotifications(params: ScheduleParams): Promise<strin
           type: 'prayer-event',
           volume: volume,
           sound: sound ?? '',
-          scheduledFor: triggerTime.toLocaleString('en-GB'), // diagnostic only; goes stale across DAILY repeats
         },
         android: {
           channelId: getVibrationChannelId(vibration),
@@ -480,7 +478,6 @@ async function scheduleSpecialNotifications(params: ScheduleParams): Promise<str
         data: {
           type: 'special',
           subType: 'friday-reminder',
-          scheduledFor: triggerTime.toLocaleString('en-GB'),
         },
         android: {
           channelId: getVibrationChannelId(vibration),
@@ -562,7 +559,6 @@ async function scheduleSpecialNotifications(params: ScheduleParams): Promise<str
             type: 'special',
             subType: 'islamic-holiday',
             holidayType: name,
-            scheduledFor: triggerTime.toLocaleString('en-GB'),
           },
           android: {
             channelId: getVibrationChannelId(vibration),
@@ -659,7 +655,6 @@ async function scheduleSpecialNotifications(params: ScheduleParams): Promise<str
           data: {
             type: 'special',
             subType: 'daily-quote',
-            scheduledFor: triggerTime.toLocaleString('en-GB'),
           },
           android: {
             channelId: getVibrationChannelId(vibration),

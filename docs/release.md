@@ -116,7 +116,7 @@ APKs use the v2/v3 signature scheme, which `keytool` can't always read, so check
 
 ## OTA updates (EAS Update)
 
-`expo-updates` checks for an update on start (`checkAutomatically: "ON_LOAD"`) and applies it on the next start. Only JS and assets can change this way.
+`expo-updates` checks for an update on start (`checkAutomatically: "ON_LOAD"`) and applies it on the next start. Only JS and assets can change this way. To get a new OTA on a test phone, force-stop the app and open it twice: the first start downloads it, the second runs it. Swiping the app away from recents isn't enough, because the phone can keep it running.
 
 - **The runtime version** follows the app version (`runtimeVersion.policy: "appVersion"`). An update reaches only installs of the same version.
 - **Publish only to a version that is live on Play.** A git tag doesn't mean a version is released; check Play Console first.
@@ -141,17 +141,7 @@ APKs use the v2/v3 signature scheme, which `keytool` can't always read, so check
 An OTA changes no version files, so it gets no commit of its own: it is the last commit plus a tag.
 
 1. **Everything is committed and pushed.** `git status` must be clean: EAS saves the commit that is checked out, and with uncommitted changes that commit isn't the shipped code.
-2. **Publish:**
-
-   ```bash
-   # All platforms
-   eas update --branch production --platform all --message "fix: description"
-
-   # Android only
-   eas update --branch production --platform android --message "fix: description"
-   ```
-
-3. **Only after it worked,** tag the same commit with the same text and push the tag:
+2. **Tag the latest commit** with the OTA's text and push the tag:
 
    ```bash
    git tag -a 2.4.3-ota1 -m "fix: description"
@@ -159,6 +149,16 @@ An OTA changes no version files, so it gets no commit of its own: it is the last
    ```
 
    The count starts at `ota1` for each version (`2.4.3-ota2` next, `2.4.4-ota1` after the next store release). `git tag -l "2.4.3-*"` lists the OTAs of a version, `git show 2.4.3-ota1` its date, message and code.
+
+3. **Publish** with the same text (`--environment` is required with `--non-interactive`):
+
+   ```bash
+   # All platforms
+   eas update --branch production --platform all --environment production --message "fix: description"
+
+   # Android only
+   eas update --branch production --platform android --environment production --message "fix: description"
+   ```
 
 On a phone, debug panel → App → **Running Update** shows `Store build`, `OTA` and the update's date (match it with the OTA's git tag), or `Dev`. A tap shows the version, the build, and under `OTA` the running one, the next one (downloaded: applies on the next start), the last check and any error.
 
