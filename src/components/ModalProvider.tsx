@@ -1,10 +1,12 @@
 import CelebrationFx from '@/components/CelebrationFx';
+import { useLanguageStore } from '@/store/languageStore';
 import { useModalStore } from '@/store/modalStore';
 import { useThemeStore } from '@/store/themeStore';
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import {
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -15,10 +17,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 export default function ModalProvider() {
   // Stores
   const theme = useThemeStore((state) => state.theme);
+  const tr = useLanguageStore((state) => state.tr);
   // Modal store
   const { visible, options, hide } = useModalStore();
 
-  // Safe area insets (base content padding baked in, like ImageViewer)
+  // Safe area insets (content padding included)
   const insets = useSafeAreaInsets();
   const topInset = insets.top + 4;
   const bottomInset = insets.bottom + 10;
@@ -50,6 +53,8 @@ export default function ModalProvider() {
           onPress={handleDismiss}
           hitSlop={8}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel={tr.labels.a11yClose}
         >
           <Ionicons name="close" size={20} color={theme.text2} />
         </TouchableOpacity>
@@ -72,6 +77,7 @@ export default function ModalProvider() {
           }}
           activeOpacity={0.8}
         >
+          {btn.icon}
           <Text style={[styles.btnText, btn.labelStyle]}>
             {btn.label}
           </Text>
@@ -79,6 +85,28 @@ export default function ModalProvider() {
       ))}
     </View>
   );
+
+  // ------------------------------------------------------------
+  // Render scrollable body (content + component) — title and buttons stay fixed
+  // ------------------------------------------------------------
+  const renderBody = () => {
+    if (!options?.content && !options?.component) return null;
+
+    return (
+      <ScrollView
+        contentContainerStyle={styles.bodyContent}
+        bounces={false}
+        showsVerticalScrollIndicator={false}
+      >
+        {options.content && (
+          <Text style={[styles.content, { color: theme.text2 }, options.contentStyle]}>
+            {options.content}
+          </Text>
+        )}
+        {options.component}
+      </ScrollView>
+    );
+  };
 
   // ------------------------------------------------------------
   // ---- Alert ----
@@ -92,8 +120,8 @@ export default function ModalProvider() {
         statusBarTranslucent
         onRequestClose={handleDismiss}
       >
-        <View style={styles.overlay}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={handleDismiss} />
+        <View style={[styles.overlay, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, paddingLeft: insets.left + 24, paddingRight: insets.right + 24 }]}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={handleDismiss} accessible={false} />
           <View style={[styles.alertContainer, { backgroundColor: theme.bg2, shadowColor: theme.black }, options.containerStyle]}>
             {renderCloseIcon()}
             {options.title && (
@@ -101,12 +129,7 @@ export default function ModalProvider() {
                 {options.title}
               </Text>
             )}
-            {options.content && (
-              <Text style={[styles.content, { color: theme.text2 }, options.contentStyle]}>
-                {options.content}
-              </Text>
-            )}
-            {options.component}
+            {renderBody()}
             {options.buttons && renderButtons()}
             {options.celebrationAnimation && <CelebrationFx />}
           </View>
@@ -127,8 +150,8 @@ export default function ModalProvider() {
         statusBarTranslucent
         onRequestClose={() => hide('cancel')}
       >
-        <View style={styles.overlay}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={() => hide('cancel')} />
+        <View style={[styles.overlay, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, paddingLeft: insets.left + 24, paddingRight: insets.right + 24 }]}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => hide('cancel')} accessible={false} />
           <View style={[styles.alertContainer, { backgroundColor: theme.bg2, shadowColor: theme.black }, options.containerStyle]}>
             {renderCloseIcon()}
             {options.title && (
@@ -136,12 +159,7 @@ export default function ModalProvider() {
                 {options.title}
               </Text>
             )}
-            {options.content && (
-              <Text style={[styles.content, { color: theme.text2 }, options.contentStyle]}>
-                {options.content}
-              </Text>
-            )}
-            {options.component}
+            {renderBody()}
             {options.buttons && renderButtons()}
           </View>
         </View>
@@ -161,7 +179,7 @@ export default function ModalProvider() {
         statusBarTranslucent
         onRequestClose={handleDismiss}
       >
-        {/* Solid background — always painted (like the alert overlay) */}
+        {/* Solid background */}
         <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.bg }]} />
 
         <View style={[styles.fullscreen, { paddingTop: topInset, paddingBottom: bottomInset, paddingLeft: leftInset, paddingRight: rightInset }]}>
@@ -179,6 +197,8 @@ export default function ModalProvider() {
                 onPress={handleDismiss}
                 hitSlop={8}
                 activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={tr.labels.a11yClose}
               >
                 <Ionicons name="close" size={20} color={theme.text2} />
               </TouchableOpacity>
@@ -207,10 +227,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 24,
   },
   alertContainer: {
     width: '100%',
+    flexShrink: 1,
     borderRadius: 16,
     padding: 20,
     gap: 12,
@@ -252,6 +272,9 @@ const styles = StyleSheet.create({
   },
   closeIconBtn: {
   },
+  bodyContent: {
+    gap: 12,
+  },
   title: {
     fontSize: 17,
     fontWeight: '700',
@@ -266,13 +289,16 @@ const styles = StyleSheet.create({
   },
   btn: {
     flex: 1,
-    height: 44,
+    height: 50,
     borderRadius: 14,
+    flexDirection: 'row',
+    gap: 6,
     justifyContent: 'center',
     alignItems: 'center',
   },
   btnText: {
     fontSize: 14,
     fontWeight: '600',
+    includeFontPadding: false,
   },
 });

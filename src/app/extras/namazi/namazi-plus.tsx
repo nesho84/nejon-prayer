@@ -1,30 +1,31 @@
 import AppCard from "@/components/AppCard";
 import AppLayout from "@/components/AppLayout";
-import { globalStyles } from "@/constants/styles";
+import { globalStyles, LINE_1PX } from "@/constants/styles";
 import { NAMAZI_PLUS_TR, NamaziPlusContent } from "@/constants/translations/namazi-plus.tr";
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
+import { copyText, shareText } from "@/utils/system";
+import { Feather } from "@react-native-vector-icons/feather/static";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
-import { FlashList } from "@shopify/flash-list";
-import { useCallback, useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Fragment, useMemo, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface ItemType {
-  key: string;
+  id: string;
   prayer: NamaziPlusContent;
 }
 
 export default function NamaziPlusScreen() {
   // Stores
   const theme = useThemeStore((state) => state.theme);
+  const tr = useLanguageStore((state) => state.tr);
   const language = useLanguageStore((state) => state.language);
   const namaziPlusTr = NAMAZI_PLUS_TR[language] ?? NAMAZI_PLUS_TR.sq;
 
   // Local state
-  const [expandedKey, setExpandedKey] = useState<string | null>(null);
-  const [currentItem, setCurrentItem] = useState(1);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   // Safe area insets
   const insets = useSafeAreaInsets();
@@ -35,34 +36,23 @@ export default function NamaziPlusScreen() {
   // Items data
   // ------------------------------------------------------------
   const ITEMS: ItemType[] = useMemo(() => {
-    return Object.entries(namaziPlusTr.prayers).map(([key, prayer]) => ({
-      key,
+    return Object.entries(namaziPlusTr.prayers).map(([id, prayer]) => ({
+      id,
       prayer,
     }));
   }, [namaziPlusTr]);
 
   // ------------------------------------------------------------
-  // Progress tracking
+  // Toggle prayer accordion
   // ------------------------------------------------------------
-  const handleScroll = useCallback((e: { nativeEvent: { contentOffset: { y: number }; contentSize: { height: number }; layoutMeasurement: { height: number } } }) => {
-    const { contentOffset: { y }, contentSize: { height: contentH }, layoutMeasurement: { height: layoutH } } = e.nativeEvent;
-    const maxScroll = contentH - layoutH;
-    if (maxScroll <= 0) return;
-    const s = Math.min(ITEMS.length, Math.max(1, Math.ceil((y / maxScroll) * ITEMS.length)));
-    setCurrentItem(s);
-  }, [ITEMS.length]);
-
-  // ------------------------------------------------------------
-  // Toggle accordion
-  // ------------------------------------------------------------
-  const handleToggle = useCallback((key: string) => {
-    setExpandedKey((prev) => (prev === key ? null : key));
-  }, []);
+  const togglePrayer = (id: string) => {
+    setExpandedId((prev) => (prev === id ? null : id));
+  };
 
   // ------------------------------------------------------------
   // Render field row
   // ------------------------------------------------------------
-  const renderField = useCallback((label: string, value: string | number | undefined) => {
+  const renderField = (label: string, value: string | number | undefined) => {
     if (!value) return null;
     return (
       <View style={styles.fieldRow}>
@@ -70,30 +60,47 @@ export default function NamaziPlusScreen() {
         <Text style={[styles.fieldValue, { color: theme.textSecondary }]}>{String(value)}</Text>
       </View>
     );
-  }, [theme]);
+  };
 
   // ------------------------------------------------------------
-  // Render item with accordion
+  // Field as text for copy/share
   // ------------------------------------------------------------
-  const renderItem = useCallback(({ item }: { item: ItemType }) => {
-    const isExpanded = expandedKey === item.key;
+  const getFieldText = (label: string, value: string | number | undefined) => {
+    if (!value) return "";
+    return `${label}:\n${value}\n\n`;
+  };
+
+  // ------------------------------------------------------------
+  // Render prayer row with accordion
+  // ------------------------------------------------------------
+  const renderItem = (item: ItemType) => {
+    const isExpanded = expandedId === item.id;
+    const shareBody = (
+      getFieldText(namaziPlusTr.fieldDesc, item.prayer.description) +
+      getFieldText(namaziPlusTr.fieldTime, item.prayer.time) +
+      getFieldText(namaziPlusTr.fieldRakats, item.prayer.rakats) +
+      getFieldText(namaziPlusTr.fieldMethod, item.prayer.method) +
+      getFieldText(namaziPlusTr.fieldForm, item.prayer.form) +
+      getFieldText(namaziPlusTr.fieldStatus, item.prayer.status) +
+      getFieldText(namaziPlusTr.fieldNotes, item.prayer.notes)
+    ).trim();
 
     return (
-      <AppCard style={[styles.itemCard, { backgroundColor: theme.card }]}>
+      <View>
         <Pressable
-          onPress={() => handleToggle(item.key)}
-          style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
+          onPress={() => togglePrayer(item.id)}
+          style={({ pressed }) => [isExpanded && [styles.expandedHeader, { backgroundColor: theme.card }], { opacity: pressed ? 0.7 : 1 }]}
           android_ripple={{ color: theme.overlayLight, borderless: false }}
         >
           <View style={styles.itemRow}>
-            <MaterialDesignIcons name="mosque-outline" size={22} color={theme.islamicGreen} />
+            <View style={[styles.itemIcon, { backgroundColor: theme.islamicGreen + '25' }]}>
+              <MaterialDesignIcons name="rug" size={20} color={theme.islamicGreen2} />
+            </View>
             <View style={styles.itemContent}>
               <Text style={[styles.itemTitle, { color: theme.text2 }]}>{item.prayer.name}</Text>
-              {!isExpanded && (
-                <Text style={[styles.itemDesc, { color: theme.textMuted }]} numberOfLines={1}>
-                  {item.prayer.description}
-                </Text>
-              )}
+              <Text style={[styles.itemDesc, { color: theme.textMuted }]} numberOfLines={1}>
+                {item.prayer.description}
+              </Text>
             </View>
             <Ionicons
               name={isExpanded ? "chevron-up" : "chevron-down"}
@@ -104,7 +111,7 @@ export default function NamaziPlusScreen() {
         </Pressable>
 
         {isExpanded && (
-          <View style={[styles.detailContainer, { borderTopColor: theme.divider2 }]}>
+          <View style={[styles.detailContainer, { backgroundColor: theme.insetBg }]}>
             {renderField(namaziPlusTr.fieldDesc, item.prayer.description)}
             {renderField(namaziPlusTr.fieldTime, item.prayer.time)}
             {renderField(namaziPlusTr.fieldRakats, item.prayer.rakats)}
@@ -112,97 +119,132 @@ export default function NamaziPlusScreen() {
             {renderField(namaziPlusTr.fieldForm, item.prayer.form)}
             {renderField(namaziPlusTr.fieldStatus, item.prayer.status)}
             {renderField(namaziPlusTr.fieldNotes, item.prayer.notes)}
+
+            <View style={styles.actionsRow}>
+              {/* Copy button */}
+              <TouchableOpacity
+                onPress={() => copyText(item.prayer.name, shareBody)}
+                style={globalStyles.actionButton}
+              >
+                <Feather name="copy" size={16} color={theme.actionLink} />
+                <Text style={[globalStyles.actionText, { color: theme.actionLink }]}>
+                  {tr.buttons.copy}
+                </Text>
+              </TouchableOpacity>
+              {/* Share button */}
+              <TouchableOpacity
+                onPress={() => shareText(item.prayer.name, shareBody)}
+                style={globalStyles.actionButton}
+              >
+                <Feather name="share-2" size={16} color={theme.actionLink} />
+                <Text style={[globalStyles.actionText, { color: theme.actionLink }]}>
+                  {tr.buttons.share}
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
         )}
-      </AppCard>
+      </View>
     );
-  }, [expandedKey, theme, handleToggle, namaziPlusTr, renderField]);
+  };
 
-  // Main Content
+  // Main Component
   return (
     <AppLayout>
 
-      {/* PROGRESS */}
-      <View style={[globalStyles.progressWrapper, { backgroundColor: theme.statusbar, borderBottomColor: theme.divider2 }]}>
-        <View style={[globalStyles.progressTrack, { backgroundColor: theme.border }]}>
-          <View style={[globalStyles.progressFill, { backgroundColor: theme.islamicGreen, width: `${(currentItem / ITEMS.length) * 100}%` as any }]} />
-        </View>
-        <Text style={[styles.progressText, { color: theme.placeholder }]}>
-          {currentItem} / {ITEMS.length}
-        </Text>
-      </View>
-
-      {/* ITEMS List */}
-      <FlashList
-        data={ITEMS}
-        keyExtractor={(item) => String(item.key)}
-        ListHeaderComponent={
-          // HEADER
-          <AppCard style={[globalStyles.headerCard, { backgroundColor: theme.card, borderColor: theme.islamicGreen }]}>
-            <Text style={globalStyles.headerIcon}>🕌</Text>
-            <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{namaziPlusTr.headerTitle}</Text>
-            <Text style={[globalStyles.headerSubtitle, { color: theme.placeholder }]}>{namaziPlusTr.headerSubtitle}</Text>
-          </AppCard>
-        }
-        renderItem={renderItem}
-        ListFooterComponent={
-          // FOOTER
-          <AppCard style={[styles.footerCard, { backgroundColor: theme.card, borderLeftColor: theme.placeholder }]}>
-            <Text style={[styles.footerText, { color: theme.placeholder }]}>
-              {namaziPlusTr.footerText}
-            </Text>
-          </AppCard>
-        }
-        contentContainerStyle={{ paddingTop: topInset, paddingBottom: bottomInset }}
+      <ScrollView
+        style={[globalStyles.scrollContainer, { backgroundColor: theme.bg }]}
+        contentContainerStyle={[
+          globalStyles.scrollContent,
+          { paddingTop: topInset, paddingBottom: bottomInset }
+        ]}
         showsVerticalScrollIndicator={false}
-        onScroll={handleScroll}
-      />
+      >
+        {/* HEADER */}
+        <AppCard style={[globalStyles.headerCard, { borderColor: theme.islamicGreen, marginHorizontal: 0, marginBottom: 0, backgroundImage: `linear-gradient(160deg, ${theme.islamicGreen}40 0%, ${theme.card} 70%)` }]}>
+          <View style={globalStyles.headerRow}>
+            <View style={globalStyles.headerText}>
+              <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{namaziPlusTr.headerTitle}</Text>
+              <Text style={[globalStyles.headerSubtitle, { color: theme.textSecondary }]}>{namaziPlusTr.headerSubtitle}</Text>
+            </View>
+            <View style={[globalStyles.headerIcon, { backgroundColor: theme.islamicGreen + '25' }]}>
+              <MaterialDesignIcons name="mosque-outline" size={26} color={theme.islamicGreen2} />
+            </View>
+          </View>
+        </AppCard>
+
+        {/* PRAYERS */}
+        <AppCard style={[styles.sectionCard, { backgroundColor: theme.card }]}>
+          {ITEMS.map((item, index) => (
+            <Fragment key={item.id}>
+              {index > 0 && <View style={[styles.rowDivider, { backgroundColor: theme.divider2 }]} />}
+              {renderItem(item)}
+            </Fragment>
+          ))}
+        </AppCard>
+
+        {/* FOOTER */}
+        <AppCard style={[styles.footerCard, { backgroundColor: theme.card, borderLeftColor: theme.placeholder }]}>
+          <Text style={[styles.footerText, { color: theme.placeholder }]}>{namaziPlusTr.footerText}</Text>
+        </AppCard>
+      </ScrollView>
 
     </AppLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  // Progress indicator
-  progressText: {
-    fontSize: 12,
-    fontWeight: "600",
-    minWidth: 40,
-    textAlign: "right",
+  // Section card
+  sectionCard: {
+    overflow: "hidden",
+  },
+  rowDivider: {
+    height: LINE_1PX,
+    marginHorizontal: 16,
   },
 
-  // Item cards
-  itemCard: {
-    marginHorizontal: 8,
-    marginBottom: 10,
-    overflow: "hidden",
+  // Prayer rows
+  // Shadow below the open header
+  expandedHeader: {
+    zIndex: 1,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
   },
   itemRow: {
     flexDirection: "row",
     alignItems: "center",
     padding: 16,
-    gap: 10,
+    gap: 12,
+  },
+  // Nudged to align with the text below
+  itemIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    transform: [{ translateX: -2 }],
+    alignItems: "center",
+    justifyContent: "center",
   },
   itemContent: {
     flex: 1,
-    gap: 4,
+    gap: 4.5,
   },
   itemTitle: {
-    flex: 1,
     fontSize: 16,
     fontWeight: "600",
+    includeFontPadding: false,
   },
   itemDesc: {
     fontSize: 13,
     fontStyle: "italic",
+    includeFontPadding: false,
   },
 
   // Detail rows
   detailContainer: {
-    backgroundColor: "rgba(0, 0, 0, 0.05)",
-    borderTopWidth: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    padding: 16,
     gap: 10,
   },
   fieldRow: {
@@ -220,12 +262,20 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     fontWeight: "400",
   },
+  // Cancels the buttons' padding
+  actionsRow: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    gap: 8,
+    marginRight: -8,
+    marginTop: -3.5,
+    marginBottom: -5.5,
+  },
 
-  // Footer card
+  // Footer card: scrollContent pads the sides
   footerCard: {
     padding: 22,
     borderLeftWidth: 4,
-    marginHorizontal: 8,
     marginBottom: 10,
   },
   footerText: {

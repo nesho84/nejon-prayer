@@ -1,4 +1,5 @@
 import QuotesCarouselCard from '@/components/QuotesCarouselCard';
+import { QUOTES_TR } from '@/constants/translations/quotes.tr';
 import { useLanguageStore } from '@/store/languageStore';
 import { useThemeStore } from '@/store/themeStore';
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -19,13 +20,8 @@ beforeEach(() => {
 });
 
 describe('QuotesCarouselCard', () => {
-  it('renders empty view before layout is measured', () => {
-    const { toJSON } = render(<QuotesCarouselCard />);
-    // Before onLayout fires, renders a plain View with no quotes
-    expect(toJSON()).toBeTruthy();
-  });
 
-  it('renders quotes after layout is measured', () => {
+  it('shows 7 different quotes once its width is known', () => {
     const { UNSAFE_getAllByType } = render(<QuotesCarouselCard />);
     const { View } = require('react-native');
 
@@ -39,7 +35,8 @@ describe('QuotesCarouselCard', () => {
 
     fireEvent(layoutView, 'layout', { nativeEvent: { layout: { width: 300 } } });
 
-    // After layout, FlatList should be rendered
-    expect(screen.getAllByTestId('icon-book-outline').length).toBeGreaterThan(0);
+    // Seven different quotes, each in its own card
+    expect(screen.getAllByTestId('icon-book-outline')).toHaveLength(7);
+    expect(QUOTES_TR.en.filter((quote) => screen.queryByText(quote))).toHaveLength(7);
   });
 });

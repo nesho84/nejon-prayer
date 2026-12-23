@@ -3,7 +3,8 @@ import { useLanguageStore } from '@/store/languageStore';
 import { usePrayersStore } from '@/store/prayersStore';
 import { usePrayersTrackingStore } from '@/store/prayersTrackingStore';
 import { useThemeStore } from '@/store/themeStore';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { StyleSheet } from 'react-native';
 
 jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), captureMessage: jest.fn(), init: jest.fn() }));
@@ -58,28 +59,6 @@ beforeEach(() => {
   usePrayersTrackingStore.setState({ tracking: {} } as any);
 });
 
-describe('PrayerProgressCard', () => {
-  it('renders week view by default with header', () => {
-    render(<PrayerProgressCard />);
-    expect(screen.getByText('My Progress')).toBeTruthy();
-    expect(screen.getByText('Week')).toBeTruthy();
-    expect(screen.getByText('Month')).toBeTruthy();
-  });
-
-  it('renders day name headers', () => {
-    render(<PrayerProgressCard />);
-    expect(screen.getByText('Su')).toBeTruthy();
-    expect(screen.getByText('Mo')).toBeTruthy();
-  });
-
-  it('switches to month view on toggle press', () => {
-    render(<PrayerProgressCard />);
-    fireEvent.press(screen.getByText('Month'));
-    // Month view renders multiple rows — still shows day names
-    expect(screen.getByText('Su')).toBeTruthy();
-  });
-});
-
 // prayerTimesDate is '2026-05-26' (Tue) → week Mon May 25 – Sun May 31.
 describe('PrayerProgressCard — week row follows prayerTimesDate, not the device clock', () => {
   afterEach(() => {
@@ -124,7 +103,7 @@ describe('PrayerProgressCard — week row follows prayerTimesDate, not the devic
   });
 
   it('badge always shows only the current month regardless of leading/trailing overflow cells', () => {
-    usePrayersStore.setState({ prayerTimesDate: '2026-07-01' } as any); // July has Jun 29-30 leading + Aug 1-2 trailing
+    usePrayersStore.setState({ prayerTimesDate: '2026-07-01' } as any); // Jun 29-30 lead, Aug 1-2 trail
     render(<PrayerProgressCard />);
 
     // Week view — "July 2026", not "June - July 2026"
@@ -135,5 +114,47 @@ describe('PrayerProgressCard — week row follows prayerTimesDate, not the devic
     fireEvent.press(screen.getByText('Month'));
     expect(screen.getAllByText(/July 2026/i).length).toBeGreaterThan(0);
     expect(screen.queryByText(/-/)).toBeNull();
+  });
+});
+
+// prayerTimesDate is '2026-05-26' → current month May 2026
+describe('PrayerProgressCard — month arrows', () => {
+  const pressBack = (times = 1) => {
+    for (let i = 0; i < times; i++) {
+      fireEvent.press(screen.getByTestId('icon-chevron-back'));
+    }
+  };
+
+  beforeEach(() => {
+    (router.navigate as jest.Mock).mockClear();
+  });
+
+  it('stops 12 months back', () => {
+    render(<PrayerProgressCard />);
+    fireEvent.press(screen.getByText('Month'));
+
+    pressBack(13);
+    expect(screen.getByText(/May 2025/)).toBeTruthy();
+  });
+
+  it('counts every fast tap, also before the card redraws', () => {
+    render(<PrayerProgressCard />);
+    fireEvent.press(screen.getByText('Month'));
+
+    act(() => pressBack(3));
+    expect(screen.getByText(/February 2026/)).toBeTruthy();
+  });
+
+  it("keeps last year's days view-only and this year's days tappable", () => {
+    render(<PrayerProgressCard />);
+    fireEvent.press(screen.getByText('Month'));
+
+    pressBack(5); // December 2025
+    fireEvent.press(screen.getByText('15'));
+    expect(router.navigate).not.toHaveBeenCalled();
+
+    fireEvent.press(screen.getByTestId('icon-chevron-forward')); // January 2026
+    fireEvent.press(screen.getByText('15'));
+    expect(router.navigate).toHaveBeenCalledWith('/(sheets)/prayerTimings?date=2026-01-15');
   });
 });

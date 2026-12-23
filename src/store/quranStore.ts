@@ -1,8 +1,9 @@
+import { DEFAULT_QURAN_FONT } from "@/constants/fonts";
 import { fetchAyahsFromApi, loadQuranTransliterationJson, QURAN_TEXT_EDITIONS } from "@/services/quranService";
 import { useLanguageStore } from "@/store/languageStore";
 import { mmkvStorage } from "@/store/storage";
 import { Language } from "@/types/language.types";
-import { Ayah, FavoriteAyah, Quran, Surah } from '@/types/quran.types';
+import { Ayah, FavoriteAyah, Quran, QuranFontKey, Surah } from '@/types/quran.types';
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -35,6 +36,7 @@ type AyahFavoritesData = {
 type QuranSettings = {
   arabicFontSize: number;
   translationFontSize: number;
+  arabicFontKey: QuranFontKey;
   selectedEditions: Record<string, string>;
 }
 
@@ -65,6 +67,9 @@ const DEFAULT_EDITIONS: Record<string, string> = {
   tr: QURAN_TEXT_EDITIONS.tr.diyanet,
 } satisfies Record<Exclude<Language, 'ar'>, string>;
 
+// Only the newest fetchAyahs may write: a slower, older answer would show another surah's translation
+let latestAyahsRequest = 0;
+
 export const useQuranStore = create<QuranState>()(
   persist(
     (set, get) => ({
@@ -91,6 +96,7 @@ export const useQuranStore = create<QuranState>()(
       // Settings
       arabicFontSize: 19,
       translationFontSize: 15,
+      arabicFontKey: DEFAULT_QURAN_FONT,
       selectedEditions: DEFAULT_EDITIONS,
 
       // Favorites
@@ -121,10 +127,15 @@ export const useQuranStore = create<QuranState>()(
       // Fetch ayahs for a surah from API in the selected language/edition
       fetchAyahs: async (surahId) => {
         const { language } = useLanguageStore.getState();
+        const request = ++latestAyahsRequest;
 
         // Arabic — already in local JSON, use getSurahById()
         // AyahsScreen reads verses directly from getSurahById() for Arabic
-        if (language === "ar") return;
+        // Clears an old error (Retry would do nothing) and drops a translation still downloading
+        if (language === "ar") {
+          set({ ayahsError: null, isLoadingAyahs: false });
+          return;
+        }
 
         // Use the stored edition, fall back to English if somehow missing
         const edition = get().selectedEditions[language] ?? QURAN_TEXT_EDITIONS.en.sahih;
@@ -132,12 +143,20 @@ export const useQuranStore = create<QuranState>()(
         set({ isLoadingAyahs: true, ayahsError: null, ayahs: [] });
         try {
           const data = await fetchAyahsFromApi(surahId, edition);
+          if (request !== latestAyahsRequest) {
+            return;
+          }
           set({ ayahs: data });
         } catch (err) {
+          if (request !== latestAyahsRequest) {
+            return;
+          }
           console.error("❌ Failed to fetch ayahs:", err);
           set({ ayahsError: err });
         } finally {
-          set({ isLoadingAyahs: false });
+          if (request === latestAyahsRequest) {
+            set({ isLoadingAyahs: false });
+          }
         }
       },
 
@@ -209,6 +228,7 @@ export const useQuranStore = create<QuranState>()(
         khatamCount: state.khatamCount,
         arabicFontSize: state.arabicFontSize,
         translationFontSize: state.translationFontSize,
+        arabicFontKey: state.arabicFontKey,
         selectedEditions: state.selectedEditions,
         favoriteAyahs: state.favoriteAyahs,
       }),

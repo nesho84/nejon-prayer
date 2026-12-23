@@ -1,7 +1,10 @@
+import AdBanner from "@/components/AdBanner";
+import SupporterBanner from "@/components/SupporterBanner";
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { Tabs } from "expo-router";
+import { BottomTabBar } from "expo-router/js-tabs";
 import { StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -15,6 +18,13 @@ export default function TabLayout() {
 
     return (
         <Tabs
+            tabBar={(props) => (
+                <>
+                    <AdBanner />
+                    <SupporterBanner variant="banner" />
+                    <BottomTabBar {...props} />
+                </>
+            )}
             screenOptions={{
                 headerShown: false,
                 headerStyle: { backgroundColor: theme.bg },
@@ -65,10 +75,9 @@ export default function TabLayout() {
             <Tabs.Screen
                 name="extras-tab"
                 options={{
-                    title: "More",
-                    tabBarLabel: tr.labels.more,
-                    tabBarIcon: ({ focused, color, size }) =>
-                        <MaterialDesignIcons name={focused ? "apps" : "apps"} size={size} color={color} />,
+                    title: tr.labels.more,
+                    tabBarIcon: ({ color, size }) =>
+                        <MaterialDesignIcons name="apps" size={size} color={color} />,
                 }}
             />
         </Tabs>

@@ -1,15 +1,19 @@
 import AppCard from "@/components/AppCard";
-import AppError from "@/components/AppError";
 import AppLayout from "@/components/AppLayout";
 import AppLoading from "@/components/AppLoading";
+import AppNotice from "@/components/AppNotice";
 import HolidaysCard from "@/components/HolidaysCard";
+import HomePlaceholder from "@/components/HomePlaceholder";
 import PrayerCountdownCard from "@/components/PrayerCountdownCard";
 import PrayerProgressCard from "@/components/PrayerProgressCard";
 import PrayersList from "@/components/PrayersList";
 import QuotesCarouselCard from "@/components/QuotesCarouselCard";
 import QuranPlaying from "@/components/QuranPlaying";
+import RamadanCard from "@/components/RamadanCard";
 import { globalStyles } from "@/constants/styles";
-import useNextPrayer from "@/hooks/useNextPrayer";
+import { useDebugStore } from "@/debug/debugStore";
+import { useAppNotice } from "@/hooks/useAppNotice";
+import { useNextPrayer } from "@/hooks/useNextPrayer";
 import { useDeviceSettingsStore } from "@/store/deviceSettingsStore";
 import { useLanguageStore } from "@/store/languageStore";
 import { useLocationStore } from "@/store/locationStore";
@@ -17,8 +21,9 @@ import { useNotificationsStore } from "@/store/notificationsStore";
 import { usePrayersStore } from "@/store/prayersStore";
 import { useThemeStore } from "@/store/themeStore";
 import { PrayerCountdown } from "@/types/prayer.types";
+import { formatDateKeyLong } from "@/utils/datetime";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
-import { MaterialIcons } from "@react-native-vector-icons/material-icons/static";
+import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -28,9 +33,9 @@ export default function HomeScreen() {
     // Stores
     const theme = useThemeStore((state) => state.theme);
     const tr = useLanguageStore((state) => state.tr);
-    const locationPermission = useDeviceSettingsStore((state) => state.locationPermission);
     const deviceSettingsReady = useDeviceSettingsStore((state) => state.isReady);
-    const location = useLocationStore((state) => state.location);
+    const internetConnection = useDeviceSettingsStore((state) => state.internetConnection);
+    const fullAddress = useLocationStore((state) => state.fullAddress);
     const timeZone = useLocationStore((state) => state.timeZone);
     const locationReady = useLocationStore((state) => state.isReady);
     const prayerTimes = usePrayersStore((state) => state.prayerTimes);
@@ -39,8 +44,13 @@ export default function HomeScreen() {
     const prayersLoading = usePrayersStore((state) => state.isLoading);
     const notifReady = useNotificationsStore((state) => state.isReady);
 
-    // Local State
+    // DEBUG: force-show the no-prayer-times placeholder (Debug Panel toggles)
+    const forceNoPrayerTimes = useDebugStore((state) => state.forceNoPrayerTimes);
+
+    // Local state
     const [refreshKey, setRefreshKey] = useState(0);
+    // Only Home's own pull: other screens' loads must not reach this spinner
+    const [refreshing, setRefreshing] = useState(false);
 
     // Prayers countdown state
     const {
@@ -53,20 +63,23 @@ export default function HomeScreen() {
         totalSeconds
     } = useNextPrayer(prayerTimes);
 
+    // The one problem to show
+    const notice = useAppNotice();
+
     // Safe area insets
     const insets = useSafeAreaInsets();
     const topInset = insets.top + 4;
     const bottomInset = insets.bottom + 12;
 
     // ------------------------------------------------------------
-    // Load prayer times on mount
+    // Load prayer times on mount, or when the internet comes back
     // ------------------------------------------------------------
     useEffect(() => {
         if (!deviceSettingsReady || !locationReady) return;
 
         usePrayersStore.getState().loadPrayerTimes();
 
-    }, [deviceSettingsReady, locationReady]);
+    }, [deviceSettingsReady, locationReady, internetConnection]);
 
     // ------------------------------------------------------------
     // Handle pull-to-refresh
@@ -76,10 +89,24 @@ export default function HomeScreen() {
         setRefreshKey((prev) => prev + 1);
 
         // Reload prayer times
+        setRefreshing(true);
         try {
             await usePrayersStore.getState().loadPrayerTimes();
         } catch (err) {
             console.warn("Prayer times refresh failed:", err);
+        } finally {
+            setRefreshing(false);
+        }
+    }, []);
+
+    // ------------------------------------------------------------
+    // Look the place name up again: loadPrayerTimes does it when online
+    // ------------------------------------------------------------
+    const handleLocationRetry = useCallback(async () => {
+        try {
+            await usePrayersStore.getState().loadPrayerTimes();
+        } catch (err) {
+            console.error("Location retry failed:", err);
         }
     }, []);
 
@@ -87,12 +114,7 @@ export default function HomeScreen() {
     // Formatted date string for the prayers List date header (e.g. "Monday, 12 June 2026")
     // ------------------------------------------------------------
     const formattedDateHeader = useMemo(() => {
-        return new Date(prayerTimesDate + 'T00:00:00').toLocaleDateString(tr.labels.localeDate, {
-            weekday: "long",
-            day: "2-digit",
-            month: "long",
-            year: "numeric",
-        }).replace(/^\p{L}|\s\p{L}/gu, c => c.toUpperCase());
+        return prayerTimesDate && formatDateKeyLong(prayerTimesDate, tr.labels.localeDate);
     }, [tr, prayerTimesDate]);
 
     // Loading state
@@ -100,35 +122,12 @@ export default function HomeScreen() {
         return <AppLoading text={tr.labels.loading} />;
     }
 
-    // No location set
-    if (!locationPermission && !location) {
-        return (
-            <AppError
-                icon="location-outline"
-                iconColor={theme.danger}
-                message={tr.labels.locationSet}
-                buttonText={tr.labels.goToSettings}
-                buttonColor={theme.danger}
-                onPress={() => router.navigate("/(tabs)/settings")}
-            />
-        );
+    // No prayer times (offline / no location) — explorable placeholder with a retry notice
+    if (!prayerTimes || prayersError || forceNoPrayerTimes) {
+        return <HomePlaceholder />;
     }
 
-    // Prayer times error
-    if (!prayerTimes || prayersError) {
-        return (
-            <AppError
-                icon="time-outline"
-                iconColor={theme.danger}
-                message={prayersError || tr.labels.prayersError}
-                buttonText={tr.buttons.retry}
-                buttonColor={theme.danger}
-                onPress={handleOnRefresh}
-            />
-        );
-    }
-
-    // Main Content
+    // Main Component
     return (
         <AppLayout>
 
@@ -141,7 +140,7 @@ export default function HomeScreen() {
                 showsVerticalScrollIndicator={false}
                 refreshControl={
                     <RefreshControl
-                        refreshing={prayersLoading}
+                        refreshing={refreshing}
                         onRefresh={handleOnRefresh}
                         tintColor={theme.accent}
                         colors={[theme.accent]}
@@ -167,21 +166,23 @@ export default function HomeScreen() {
 
                 {/* 2. QUOTES Carousel CARD (Dynamic) */}
                 <QuotesCarouselCard refreshKey={refreshKey} />
-                {/* 3. Islamic HOLIDAYS Card (Dynamic) */}
+                {/* 3. RAMADAN Card (Dynamic) */}
+                <RamadanCard />
+                {/* 4. Islamic HOLIDAYS Card (Dynamic) */}
                 <HolidaysCard />
-                {/* 4. QURAN Playing... CARD (Dynamic) */}
+                {/* 5. QURAN Playing... CARD (Dynamic) */}
                 <QuranPlaying />
 
-                {/* 5. PRAYERS TIMES/LIST CARD */}
+                {/* 6. PRAYERS TIMES/LIST CARD */}
                 <AppCard style={styles.prayersListContainer}>
                     {/* Prayers Date Header */}
                     <TouchableOpacity
-                        style={[styles.prayersListHeader, { backgroundColor: 'rgba(0,0,0,0.02)' }]}
+                        style={[styles.prayersListHeader, { backgroundColor: theme.card }]}
                         delayPressIn={0}
                         delayPressOut={0}
                         activeOpacity={0.3}
                         disabled={!prayerTimes}
-                        onPress={() => router.navigate('/(modals)/prayerTimings')}
+                        onPress={() => router.navigate('/(sheets)/prayerTimings')}
                     >
                         {/* Left: Calendar icon */}
                         <View style={styles.calendarLeftIcon}>
@@ -189,13 +190,13 @@ export default function HomeScreen() {
                         </View>
                         {/* Center: Date & Location/Timezone */}
                         <View style={styles.dateLocationRow}>
-                            <Text style={[styles.dateInfoText, { color: theme.text2, opacity: 0.88 }]}>
+                            <Text style={[styles.dateInfoText, { color: theme.text2, opacity: 0.88 }]} numberOfLines={1} adjustsFontSizeToFit>
                                 {formattedDateHeader}
                             </Text>
                             <View style={styles.locationInfoRow}>
-                                <MaterialIcons name="my-location" size={14} color={theme.accent} style={{ marginLeft: -4, marginTop: 0.8 }} />
+                                <Ionicons name="navigate-circle-outline" size={14} color={theme.accent} style={{ marginLeft: -4, marginTop: 0.8 }} />
                                 <Text style={[styles.locationInfoText, { color: theme.text2 }]} numberOfLines={1} ellipsizeMode="tail">
-                                    {timeZone?.location || "Location"}
+                                    {timeZone?.location || fullAddress}
                                 </Text>
                             </View>
                         </View>
@@ -205,8 +206,41 @@ export default function HomeScreen() {
                         </View>
                     </TouchableOpacity>
 
-                    {/* Divider */}
-                    <View style={[globalStyles.fullDivider, { backgroundColor: theme.divider2 }]} />
+                    {/* Notice: last year's times, or the old place's */}
+                    {notice === "outdated" && (
+                        <AppNotice
+                            type="warning"
+                            variant="link"
+                            icon={<Ionicons name="alert-circle-outline" size={22} color={theme.accent} />}
+                            message={tr.labels.prayerTimesOutdated}
+                            onPress={() => router.navigate("/(tabs)/settings")}
+                        />
+                    )}
+
+                    {/* Notice: moved away from the saved place */}
+                    {notice === "moved" && (
+                        <AppNotice
+                            type="warning"
+                            variant="link"
+                            icon={<MaterialDesignIcons name="map-marker-radius" size={22} color={theme.accent} />}
+                            message={tr.labels.locationChangedShort}
+                            onPress={() => router.navigate("/(tabs)/settings")}
+                        />
+                    )}
+
+                    {/* Notice: place name missing (position found offline or the lookup failed) */}
+                    {notice === "noAddress" && (
+                        <AppNotice
+                            type="warning"
+                            variant="button"
+                            icon={<MaterialDesignIcons name="map-marker-question-outline" size={22} color={theme.accent} />}
+                            message={tr.labels.locationNameNotFound}
+                            buttonText={tr.buttons.retry}
+                            buttonIcon={<Ionicons name="refresh" size={18} color={theme.accent} />}
+                            loading={prayersLoading}
+                            onPress={handleLocationRetry}
+                        />
+                    )}
 
                     {/* Prayers List */}
                     <PrayersList
@@ -216,7 +250,7 @@ export default function HomeScreen() {
                     />
                 </AppCard>
 
-                {/* 6. PRAYER PROGRESS CARD */}
+                {/* 7. PRAYER PROGRESS CARD */}
                 <AppCard>
                     <PrayerProgressCard />
                 </AppCard>
@@ -236,8 +270,14 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingVertical: 10,
+        paddingVertical: 13,
         paddingHorizontal: 12,
+        // Soft shadow below instead of a divider
+        zIndex: 1,
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.1,
+        shadowRadius: 2,
+        elevation: 2,
     },
     calendarLeftIcon: {
         width: 32,
@@ -255,7 +295,8 @@ const styles = StyleSheet.create({
         fontWeight: '600',
         letterSpacing: 0.3,
         // textTransform: 'uppercase',
-        marginBottom: 4,
+        marginBottom: 7,
+        includeFontPadding: false,
     },
     locationInfoRow: {
         flexDirection: 'row',
@@ -267,6 +308,7 @@ const styles = StyleSheet.create({
     locationInfoText: {
         fontSize: 13,
         letterSpacing: 0.3,
+        includeFontPadding: false,
     },
     chevronRightIcon: {
         width: 32,

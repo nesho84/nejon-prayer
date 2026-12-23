@@ -1,5 +1,5 @@
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { forwardRef, useCallback, useEffect, useImperativeHandle } from 'react';
 import {
   BackHandler,
@@ -96,12 +96,15 @@ const ModalSheet = forwardRef<ModalSheetRef, Props>(({
   const rightInset = insets.right;
 
   // Layout
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
 
-  // Max sheet height based on size prop, clamped to 10-100% of screen height
-  const sheetMaxHeight = typeof size === 'number'
-    ? height * Math.min(Math.max(size, 0.1), 1)
-    : height * SIZES_MAP[size ?? 'full'];
+  // Max bottom sheet height based on size prop, clamped to 10-100% of screen height. Landscape leaves
+  // little height, so any bottom sheet may use all of it — content still decides how tall it gets.
+  const sheetMaxHeight = width > height
+    ? height * SIZES_MAP.full
+    : typeof size === 'number'
+      ? height * Math.min(Math.max(size, 0.1), 1)
+      : height * SIZES_MAP[size ?? 'full'];
 
   // Animated values
   const translateY = useSharedValue(0);
@@ -114,16 +117,18 @@ const ModalSheet = forwardRef<ModalSheetRef, Props>(({
   const handleClose = useCallback(() => {
     onClose?.();
     router.back();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onClose, router]);
 
   // ------------------------------------------------------------
-  // Animate sheet off screen then navigate back
+  // Animate the bottom sheet off screen then navigate back
   // ------------------------------------------------------------
   const animatedClose = useCallback(() => {
     translateY.value = withTiming(height, { duration: ANIMATION_DURATION });
     backdropOpacity.value = withTiming(0, { duration: ANIMATION_DURATION }, (finished) => {
       if (finished) scheduleOnRN(handleClose);
     });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [height, handleClose]);
 
   // ------------------------------------------------------------
@@ -147,22 +152,26 @@ const ModalSheet = forwardRef<ModalSheetRef, Props>(({
       backdropOpacity.value = withTiming(1, { duration: ANIMATION_DURATION });
     }, BACKDROP_DELAY);
     return () => clearTimeout(t);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ------------------------------------------------------------
-  // Android hardware back — silent no-op in staticMode
+  // Android hardware back — silent no-op in staticMode. Only while focused, so a screen
+  // opened above the bottom sheet gets its own back press
   // ------------------------------------------------------------
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (staticMode) return true;
-      animatedClose();
-      return true;
-    });
-    return () => subscription.remove();
-  }, [animatedClose, staticMode]);
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (staticMode) return true;
+        animatedClose();
+        return true;
+      });
+      return () => subscription.remove();
+    }, [animatedClose, staticMode])
+  );
 
   // ------------------------------------------------------------
-  // Keyboard — shift sheet up so focused inputs stay visible
+  // Keyboard — shift the bottom sheet up so focused inputs stay visible
   // ------------------------------------------------------------
   useEffect(() => {
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -178,6 +187,7 @@ const ModalSheet = forwardRef<ModalSheetRef, Props>(({
       subShow.remove();
       subHide.remove();
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ------------------------------------------------------------
@@ -201,7 +211,7 @@ const ModalSheet = forwardRef<ModalSheetRef, Props>(({
     });
 
   // ------------------------------------------------------------
-  // Sheet position — drag offset minus keyboard upward shift
+  // Bottom sheet position — drag offset minus keyboard upward shift
   // ------------------------------------------------------------
   const animatedStyle = useAnimatedStyle(() => {
     const safeHeight = height - topInset - bottomInset;
@@ -241,9 +251,9 @@ const ModalSheet = forwardRef<ModalSheetRef, Props>(({
         ]}
       >
 
-        {/* Tap outside sheet to dismiss */}
+        {/* Tap outside the bottom sheet to dismiss */}
         {!staticMode && (
-          <Pressable style={StyleSheet.absoluteFill} onPress={animatedClose} />
+          <Pressable style={StyleSheet.absoluteFill} onPress={animatedClose} accessible={false} />
         )}
 
         <GestureDetector gesture={gesture}>
@@ -260,7 +270,7 @@ const ModalSheet = forwardRef<ModalSheetRef, Props>(({
             <View style={[styles.headerBarContainer, { borderBottomColor: colors?.headerBarBorderColor ?? HEADER_BAR_BORDER_COLOR }]}>
               <View style={[styles.handleIcon, { backgroundColor: colors?.handleColor ?? HANDLE_COLOR }]} />
               {!staticMode && closeIcon && (
-                <Pressable onPress={animatedClose} style={styles.closeIcon} hitSlop={12}>
+                <Pressable onPress={animatedClose} style={({ pressed }) => [styles.closeIcon, { opacity: pressed ? 0.3 : 1 }]} hitSlop={12}>
                   <Ionicons name="close" size={24} color={colors?.closeIconColor ?? CLOSE_ICON_COLOR} />
                 </Pressable>
               )}
@@ -296,6 +306,8 @@ const ModalSheet = forwardRef<ModalSheetRef, Props>(({
     </View>
   );
 });
+
+ModalSheet.displayName = 'ModalSheet';
 
 export default ModalSheet;
 

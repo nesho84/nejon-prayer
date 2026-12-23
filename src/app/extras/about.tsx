@@ -1,5 +1,9 @@
 import AppLayout from "@/components/AppLayout";
+import { showFeedbackModal } from "@/components/FeedbackModal";
+import StatusBadge from "@/components/StatusBadge";
+import { showStoreReviewModal } from "@/components/StoreReviewModal";
 import {
+    APP_WEBSITE_URL,
     APPLE_STORE_URL,
     CONTACT_EMAIL,
     GOOGLE_PLAY_URL,
@@ -7,19 +11,18 @@ import {
     MORE_APPS_APP_STORE_URL,
     MORE_APPS_GOOGLE_PLAY_URL,
     NEJON_WEBSITE_URL,
-    PAYPAL_DONATE_URL,
     PRIVACY_POLICY_URL
 } from "@/constants/links";
-import { globalStyles } from "@/constants/styles";
+import { globalStyles, HIT_SLOP_8 } from "@/constants/styles";
 import { useDebugStore } from "@/debug/debugStore";
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
-import { openExternalUrl, openStoreListing, shareText } from "@/utils/system";
+import { openExternalUrl, shareText } from "@/utils/system";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import Constants from "expo-constants";
 import { Stack } from "expo-router";
 import { useState } from "react";
-import { Image, Linking, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const DEBUG_MODE_TAP_THRESHOLD = 5;
@@ -47,8 +50,11 @@ export default function AboutScreen() {
         Linking.openSettings();
     };
 
+    // Taps still needed to toggle debug mode
+    const tapsLeft = DEBUG_MODE_TAP_THRESHOLD - tapCount;
+
     // ------------------------------------------------------------
-    // Tap the version number N times to toggle debug mode
+    // Tap the version number (or the debug badge) N times to toggle debug mode
     // ------------------------------------------------------------
     const handleVersionTap = () => {
         const nextCount = tapCount + 1;
@@ -69,6 +75,7 @@ export default function AboutScreen() {
         await shareText(appName, storeUrl, tr.labels.shareApp);
     };
 
+    // Main Component
     return (
         <AppLayout>
             <ScrollView
@@ -85,9 +92,15 @@ export default function AboutScreen() {
                     options={{
                         title: tr.labels.about,
                         headerRight: () => (
-                            <TouchableOpacity onPress={openAppInfo} style={styles.infoIcon} activeOpacity={0.3}>
+                            <Pressable
+                                style={({ pressed }) => [globalStyles.iconButton, styles.infoIcon, pressed && { backgroundColor: theme.pressed }]}
+                                onPress={openAppInfo}
+                                hitSlop={HIT_SLOP_8}
+                                accessibilityRole="button"
+                                accessibilityLabel={tr.labels.a11yInfo}
+                            >
                                 <MaterialDesignIcons name="information-outline" size={22} color={theme.text} />
-                            </TouchableOpacity>
+                            </Pressable>
                         ),
                     }}
                 />
@@ -106,43 +119,35 @@ export default function AboutScreen() {
                             Version {Constants?.expoConfig?.version}
                         </Text>
                     </TouchableOpacity>
-                    {/* Debug-mode hint */}
-                    {tapCount >= DEBUG_MODE_TAP_HINT_START && (
-                        <View style={[styles.debugBadge, { borderColor: 'transparent' }]}>
-                            <Text style={[styles.debugBadgeText, { color: theme.placeholder }]}>
-                                Tap {DEBUG_MODE_TAP_THRESHOLD - tapCount} more time{DEBUG_MODE_TAP_THRESHOLD - tapCount === 1 ? "" : "s"} to {debugModeEnabled ? "deactivate" : "activate"} debug mode.
-                            </Text>
-                        </View>
+                    {/* Debug-mode hint (activating only — while on, the badge below counts down) */}
+                    {!debugModeEnabled && tapCount >= DEBUG_MODE_TAP_HINT_START && (
+                        <StatusBadge
+                            message={`Tap ${tapsLeft} more time${tapsLeft === 1 ? "" : "s"} to activate debug mode.`}
+                            type="info"
+                            color={theme.placeholder}
+                            style={[styles.debugBadge, { borderColor: 'transparent' }]}
+                        />
                     )}
-                    {/* Debug-mode status badge*/}
-                    {tapCount < DEBUG_MODE_TAP_HINT_START && debugModeEnabled && (
-                        <View style={[styles.debugBadge, { borderColor: theme.danger }]}>
-                            <Text style={[styles.debugBadgeText, { color: theme.placeholder }]}>
-                                Debug mode activated. Tap {DEBUG_MODE_TAP_THRESHOLD} times to deactivate.
-                            </Text>
-                        </View>
+                    {/* Debug-mode badge — taps count like the version; the tools open from the edge tab */}
+                    {debugModeEnabled && (
+                        <TouchableOpacity onPress={handleVersionTap} activeOpacity={0.6}>
+                            <StatusBadge
+                                message={tapCount >= DEBUG_MODE_TAP_HINT_START
+                                    ? `Tap ${tapsLeft} more time${tapsLeft === 1 ? "" : "s"} to deactivate debug mode.`
+                                    : `Debug mode activated. Tap ${DEBUG_MODE_TAP_THRESHOLD} times to deactivate.`}
+                                type="warning"
+                                iconColor={theme.danger}
+                                color={theme.placeholder}
+                                style={[styles.debugBadge, { borderColor: theme.danger }]}
+                            />
+                        </TouchableOpacity>
                     )}
                 </View>
 
                 {/* Action Cards */}
                 <View style={[styles.cardGroup, { backgroundColor: theme.secondary + '20' }]}>
-                    {/* Support / PayPal */}
-                    <TouchableOpacity style={styles.cardRow} onPress={() => openExternalUrl(PAYPAL_DONATE_URL)} activeOpacity={0.3}>
-                        <View style={[styles.iconContainer, { backgroundColor: theme.primary + '15' }]}>
-                            <MaterialDesignIcons name="heart-outline" size={22} color={theme.danger} />
-                        </View>
-                        <View style={styles.cardTextContainer}>
-                            <Text style={[styles.cardTitle, { color: theme.textSecondary }]}>{tr.labels.supportDesc}</Text>
-                            <Text style={[styles.cardSubtitle, { color: theme.textMuted }]} numberOfLines={1}>via PayPal</Text>
-                        </View>
-                        <MaterialDesignIcons name="open-in-new" size={16} color={theme.textMuted} />
-                    </TouchableOpacity>
-
-                    {/* Divider */}
-                    <View style={[styles.cardDivider, { backgroundColor: theme.bg }]} />
-
                     {/* Rate the App */}
-                    <TouchableOpacity style={styles.cardRow} onPress={openStoreListing} activeOpacity={0.3}>
+                    <TouchableOpacity style={styles.cardRow} onPress={() => showStoreReviewModal(true)} activeOpacity={0.3}>
                         <View style={[styles.iconContainer, { backgroundColor: theme.primary + '15' }]}>
                             <MaterialDesignIcons name="star-outline" size={22} color={theme.primary} />
                         </View>
@@ -150,7 +155,22 @@ export default function AboutScreen() {
                             <Text style={[styles.cardTitle, { color: theme.textSecondary }]}>{tr.labels.rateApp}</Text>
                             <Text style={[styles.cardSubtitle, { color: theme.textMuted }]} numberOfLines={1}>{tr.labels.rateAppDesc}</Text>
                         </View>
-                        <MaterialDesignIcons name="open-in-new" size={16} color={theme.textMuted} />
+                        <MaterialDesignIcons name="chevron-right" size={16} color={theme.textMuted} />
+                    </TouchableOpacity>
+
+                    {/* Divider */}
+                    <View style={[styles.cardDivider, { backgroundColor: theme.bg }]} />
+
+                    {/* Send Feedback (opens the questionnaire directly, skipping the intro) */}
+                    <TouchableOpacity style={styles.cardRow} onPress={() => showFeedbackModal()} activeOpacity={0.3}>
+                        <View style={[styles.iconContainer, { backgroundColor: theme.primary + '15' }]}>
+                            <MaterialDesignIcons name="message-draw" size={22} color={theme.primary} />
+                        </View>
+                        <View style={styles.cardTextContainer}>
+                            <Text style={[styles.cardTitle, { color: theme.textSecondary }]}>{tr.labels.feedback}</Text>
+                            <Text style={[styles.cardSubtitle, { color: theme.textMuted }]} numberOfLines={1}>{tr.labels.feedbackDesc}</Text>
+                        </View>
+                        <MaterialDesignIcons name="chevron-right" size={16} color={theme.textMuted} />
                     </TouchableOpacity>
 
                     {/* Divider */}
@@ -207,6 +227,9 @@ export default function AboutScreen() {
                     <TouchableOpacity onPress={() => openExternalUrl(HELP_EMAIL)} activeOpacity={0.6}>
                         <Text style={[styles.bottomLinkText, { color: theme.textMuted }]}>Help</Text>
                     </TouchableOpacity>
+                    <TouchableOpacity onPress={() => openExternalUrl(APP_WEBSITE_URL)} activeOpacity={0.6}>
+                        <Text style={[styles.bottomLinkText, { color: theme.textMuted }]}>Website</Text>
+                    </TouchableOpacity>
                     <TouchableOpacity onPress={() => openExternalUrl(NEJON_WEBSITE_URL)} activeOpacity={0.6}>
                         <Text style={[styles.bottomLinkText, { color: theme.textMuted }]}>nejon.net</Text>
                     </TouchableOpacity>
@@ -219,9 +242,9 @@ export default function AboutScreen() {
 
 const styles = StyleSheet.create({
     // Native Header
+    // Lines the icon up with the screen edge
     infoIcon: {
-        paddingHorizontal: 8,
-        paddingVertical: 4,
+        marginRight: -4,
     },
 
     // Hero section — fixed top
@@ -248,19 +271,7 @@ const styles = StyleSheet.create({
         fontWeight: "400",
     },
     debugBadge: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderWidth: 1,
-        borderRadius: 20,
         marginTop: 6,
-        paddingHorizontal: 12,
-        paddingVertical: 6,
-        gap: 6,
-    },
-    debugBadgeText: {
-        fontSize: 12,
-        fontWeight: '500',
-        includeFontPadding: false,
     },
 
     // Action cards
@@ -286,17 +297,19 @@ const styles = StyleSheet.create({
     },
     cardTextContainer: {
         flex: 1,
-        gap: 3,
+        gap: 4.5,
     },
     cardTitle: {
         fontSize: 16,
         fontWeight: "600",
         letterSpacing: -0.3,
+        includeFontPadding: false,
     },
     cardSubtitle: {
         fontSize: 14,
         fontWeight: "400",
         opacity: 0.6,
+        includeFontPadding: false,
     },
     cardDivider: {
         height: 3,

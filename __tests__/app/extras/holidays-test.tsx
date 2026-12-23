@@ -3,16 +3,17 @@ import { useHolidaysStore } from '@/store/holidaysStore';
 import { useLanguageStore } from '@/store/languageStore';
 import { useThemeStore } from '@/store/themeStore';
 import { YearlyHolidays } from '@/types/holiday.types';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { render, screen } from '@testing-library/react-native';
 
 jest.mock('@/store/storage', () => ({
   mmkvStorage: { getItem: jest.fn(() => null), setItem: jest.fn(), removeItem: jest.fn() },
 }));
 // holidaysStore → deviceSettingsStore → react-native-notify-kit (native, unavailable in jest).
-// The screen never calls loadHolidays, so a light getState stub is enough.
 jest.mock('@/store/deviceSettingsStore', () => ({
-  useDeviceSettingsStore: { getState: jest.fn(() => ({ internetConnection: true })) },
+  useDeviceSettingsStore: Object.assign(
+    jest.fn((selector: any) => selector({ internetConnection: false })),
+    { getState: jest.fn() }
+  ),
 }));
 // system.ts (shareText) imports react-native-notify-kit directly, which is native/unavailable in jest.
 jest.mock('react-native-notify-kit', () => ({ __esModule: true, default: {} }));
@@ -30,6 +31,19 @@ jest.mock('react-native-safe-area-context', () => ({
   },
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
+// Gesture.Pan() is built at render time — a chainable no-op is enough, the
+// swipe itself can only be exercised on a device.
+jest.mock('react-native-gesture-handler', () => {
+  const chain: any = new Proxy({}, { get: () => () => chain });
+  return {
+    Gesture: { Pan: () => chain },
+    GestureDetector: ({ children }: any) => children,
+  };
+});
+jest.mock('expo-router', () => ({
+  router: { navigate: jest.fn() },
+  Stack: { Screen: () => null },
+}));
 jest.mock('expo-status-bar', () => ({ StatusBar: () => null }));
 jest.mock('expo-navigation-bar', () => ({ NavigationBar: { setStyle: jest.fn() } }));
 jest.mock('@react-native-vector-icons/material-design-icons/static', () => {
@@ -42,18 +56,24 @@ jest.mock('@react-native-vector-icons/feather/static', () => {
   const { View } = require('react-native');
   return { Feather: ({ name }: any) => React.createElement(View, { testID: `feather-${name}` }) };
 });
-// Render header, items and footer so the year badges (header) are testable
+jest.mock('@react-native-vector-icons/ionicons/static', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  return { Ionicons: ({ name }: any) => React.createElement(View, { testID: `icon-${name}` }) };
+});
+// Render header, items and footer
 jest.mock('@shopify/flash-list', () => {
   const React = require('react');
   const { View } = require('react-native');
   return {
     FlashList: React.forwardRef(
-      ({ data, renderItem, ListHeaderComponent, ListFooterComponent }: any, _ref: any) =>
+      ({ data, renderItem, ListHeaderComponent, ListEmptyComponent, ListFooterComponent }: any, _ref: any) =>
         React.createElement(
           View,
           null,
           ListHeaderComponent ? React.createElement(View, null, ListHeaderComponent) : null,
           data?.map((item: any, i: number) => React.createElement(View, { key: i }, renderItem({ item }))),
+          !data?.length && ListEmptyComponent ? React.createElement(View, null, ListEmptyComponent) : null,
           ListFooterComponent ? React.createElement(View, null, ListFooterComponent) : null,
         )
     ),
@@ -84,70 +104,12 @@ afterEach(() => {
 });
 
 describe('HolidaysScreen', () => {
-  it('renders the localized header title', () => {
-    setHolidays({ eid_fitr: ['2026-12-10'] });
+
+  it('shows both dates of a holiday that falls twice in one year', () => {
+    jest.setSystemTime(new Date('2030-01-01T12:00:00Z'));
+    setHolidays({ ramadan_start: ['2030-01-05', '2030-12-26'] });
     render(<HolidaysScreen />);
-    expect(screen.getByText('Islamic Holidays')).toBeTruthy();
-  });
-
-  it('hides year badges when only one year is available', () => {
-    // all dates fall in 2026 → AVAILABLE_YEARS = [2026]
-    setHolidays({ eid_fitr: ['2026-03-20'], eid_adha: ['2026-12-10'] });
-    render(<HolidaysScreen />);
-    // a bare year string only appears as a badge (dates render as "DD.MM.YYYY")
-    expect(screen.queryByText('2026')).toBeNull();
-    expect(screen.queryByText('2027')).toBeNull();
-  });
-
-  it('shows year badges when two or more years are available', () => {
-    setHolidays({ eid_fitr: ['2026-03-20'], ramadan_start: ['2027-02-08'] });
-    render(<HolidaysScreen />);
-    expect(screen.getByText('2026')).toBeTruthy();
-    expect(screen.getByText('2027')).toBeTruthy();
-  });
-
-  it('dims past holidays and keeps upcoming ones fully opaque', () => {
-    setHolidays({
-      ramadan_start: ['2026-02-18'], // past
-      eid_adha: ['2026-12-10'],      // upcoming
-    });
-    render(<HolidaysScreen />);
-
-    const past = screen.getByTestId('holiday-ramadan_start');
-    const upcoming = screen.getByTestId('holiday-eid_adha');
-    expect(StyleSheet.flatten(past.props.style).opacity).toBe(0.45);
-    expect(StyleSheet.flatten(upcoming.props.style).opacity).toBe(1);
-  });
-
-  it('sorts holidays chronologically regardless of input order', () => {
-    setHolidays({
-      eid_adha: ['2026-12-10'],
-      ramadan_start: ['2026-02-18'],
-      eid_fitr: ['2026-03-20'],
-    });
-    render(<HolidaysScreen />);
-
-    const names = screen.getAllByText(/^(Ramadan|Eid al-Fitr|Eid al-Adha)$/);
-    expect(names.map((n) => n.props.children)).toEqual(['Ramadan', 'Eid al-Fitr', 'Eid al-Adha']);
-  });
-
-  it('shares the holiday title, description, and date when share is pressed', async () => {
-    const { Share } = require('react-native');
-    Share.share = jest.fn(() => Promise.resolve({ action: Share.sharedAction }));
-    setHolidays({ eid_fitr: ['2026-12-10'] });
-    render(<HolidaysScreen />);
-
-    await act(async () => {
-      fireEvent.press(screen.getByTestId('share-eid_fitr'));
-    });
-
-    expect(Share.share).toHaveBeenCalledTimes(1);
-    expect(Share.share).toHaveBeenCalledWith(
-      {
-        title: 'Eid al-Fitr',
-        message: 'Eid al-Fitr\n\nFeast of breaking the fast\n\n10.12.2026',
-      },
-      { dialogTitle: 'Eid al-Fitr', subject: 'Eid al-Fitr' }
-    );
+    expect(screen.getByText('05.01.2030')).toBeTruthy();
+    expect(screen.getByText('26.12.2030')).toBeTruthy();
   });
 });

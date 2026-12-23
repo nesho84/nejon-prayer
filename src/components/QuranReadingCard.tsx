@@ -1,3 +1,4 @@
+import { globalStyles, HIT_SLOP_8, LINE_1PX } from "@/constants/styles";
 import { useLanguageStore } from "@/store/languageStore";
 import { useQuranStore } from "@/store/quranStore";
 import { useThemeStore } from "@/store/themeStore";
@@ -5,7 +6,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialIcons } from "@react-native-vector-icons/material-icons/static";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 
 type ReadingMode = "reading" | "khatam";
 
@@ -40,7 +41,7 @@ export default function QuranReadingCard() {
   const hasStarted = isReading ? !!lastReadSurahId : !!lastKhatamSurahId;
 
   // ------------------------------------------------------------
-  // Card label logic
+  // Card label text based on reading mode
   // ------------------------------------------------------------
   const cardLabel = hasStarted
     ? (isReading ? tr.labels.continueReading : tr.labels.continueKhatam)
@@ -74,28 +75,36 @@ export default function QuranReadingCard() {
     );
   };
 
+  // Main Component
   return (
     <View style={styles.container}>
 
       {/* View Mode toggle Buttons */}
-      <View style={[styles.toggleRow, { backgroundColor: theme.overlayLight, borderColor: theme.border }]}>
+      <View style={[styles.toggleRow, { backgroundColor: theme.overlayLight, borderColor: theme.divider2 }]}>
         {(["reading", "khatam"] as ReadingMode[]).map((m) => (
-          <TouchableOpacity
+          <Pressable
             key={m}
-            activeOpacity={0.7}
-            style={[styles.toggleBtn, mode === m && { backgroundColor: theme.card, borderColor: theme.borderCard, borderWidth: 0.4 }]}
+            style={({ pressed }) => [
+              styles.toggleBtn,
+              mode === m && { backgroundColor: theme.card, borderColor: theme.divider2, borderWidth: 0.5 },
+              pressed && mode !== m && { backgroundColor: theme.pressed },
+            ]}
             onPress={() => setMode(m)}
           >
             <Text style={[styles.toggleBtnText, { color: mode === m ? theme.text : theme.text2 }]}>
               {m === "reading" ? tr.labels.read : tr.labels.khatam}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         ))}
       </View>
 
       {/* Reading mode Card */}
-      <TouchableOpacity activeOpacity={0.7} onPress={handlePress}>
-        <View style={[styles.card, { backgroundColor: theme.overlayLight, borderColor: theme.border, borderLeftColor: theme.gold }]}>
+      <View style={[styles.card, { backgroundColor: theme.overlayLight, borderColor: theme.divider2, borderLeftColor: theme.gold }]}>
+        <Pressable
+          style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
+          android_ripple={{ color: theme.pressed, borderless: false }}
+          onPress={handlePress}
+        >
 
           {/* Main content */}
           <View style={styles.cardMain}>
@@ -126,18 +135,21 @@ export default function QuranReadingCard() {
                     × {tr.labels.khatam}
                   </Text>
                 </View>
-                <TouchableOpacity
+                <Pressable
+                  style={({ pressed }) => [globalStyles.iconButton, styles.resetButton, pressed && { backgroundColor: theme.pressed }]}
                   onPress={handleReset}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  hitSlop={HIT_SLOP_8}
+                  accessibilityRole="button"
+                  accessibilityLabel={tr.labels.khatamResetTitle}
                 >
                   <Ionicons name="refresh-outline" size={18} color={theme.placeholder} />
-                </TouchableOpacity>
+                </Pressable>
               </View>
             </>
           )}
 
-        </View>
-      </TouchableOpacity>
+        </Pressable>
+      </View>
 
     </View>
   );
@@ -208,7 +220,7 @@ const styles = StyleSheet.create({
 
   // Khatam footer (inside card)
   cardDivider: {
-    height: 1,
+    height: LINE_1PX,
     marginHorizontal: 14,
   },
   khatamFooter: {
@@ -218,6 +230,11 @@ const styles = StyleSheet.create({
     paddingTop: 6,
     paddingBottom: 12,
     paddingHorizontal: 16,
+  },
+  // 26px pressed circle
+  resetButton: {
+    padding: 4,
+    margin: -4,
   },
   khatamCountContainer: {
     flexDirection: "row",

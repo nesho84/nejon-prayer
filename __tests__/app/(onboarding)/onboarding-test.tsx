@@ -1,116 +1,109 @@
 import OnboardingScreen from '@/app/(onboarding)/onboarding';
-import { useLanguageStore } from '@/store/languageStore';
-import { useOnboardingStore } from '@/store/onboardingStore';
-import { useThemeStore } from '@/store/themeStore';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { GLOBAL_TR } from '@/constants/translations/global.tr';
+import { ONBOARDING_TR } from '@/constants/translations/onboarding.tr';
+import { getUserLocation } from '@/services/locationService';
+import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import notifee from 'react-native-notify-kit';
 
 jest.mock('@/store/storage', () => ({
   mmkvStorage: { getItem: jest.fn(() => null), setItem: jest.fn(), removeItem: jest.fn() },
 }));
-jest.mock('react-native-safe-area-context', () => ({
-  SafeAreaView: ({ children }: any) => {
-    const React = require('react');
-    const { View } = require('react-native');
-    return React.createElement(View, null, children);
-  },
-  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
-}));
-jest.mock('expo-status-bar', () => ({ StatusBar: () => null }));
+jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), init: jest.fn() }));
 jest.mock('react-native-notify-kit', () => ({
   __esModule: true,
-  default: {
-    requestPermission: jest.fn(() =>
-      Promise.resolve({ authorizationStatus: 1 })
-    ),
-  },
+  default: { requestPermission: jest.fn() },
   AuthorizationStatus: { AUTHORIZED: 1, DENIED: 0 },
+  AndroidNotificationSetting: { ENABLED: 1 },
 }));
-jest.mock('@/services/locationService', () => ({
-  getUserLocation: jest.fn(() => Promise.resolve(null)),
+jest.mock('@/services/locationService', () => ({ getUserLocation: jest.fn() }));
+jest.mock('@/components/CustomPicker', () => () => null);
+jest.mock('react-native-safe-area-context', () => ({
+  SafeAreaView: ({ children }: any) => children,
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
-jest.mock('@/components/CustomPicker', () => {
-  const React = require('react');
-  const { View } = require('react-native');
-  return () => React.createElement(View, { testID: 'language-picker' });
-});
-jest.mock('@react-native-vector-icons/ionicons/static', () => {
-  const React = require('react');
-  return {
-    Ionicons: ({ name }: { name: string }) =>
-      React.createElement('View', { testID: `icon-${name}` }),
-  };
-});
-jest.mock('@react-native-vector-icons/material-design-icons/static', () => {
-  const React = require('react');
-  return {
-    MaterialDesignIcons: ({ name }: { name: string }) =>
-      React.createElement('View', { testID: `mci-${name}` }),
-  };
-});
 
-const mockTheme = {
-  bg: '#fff', text: '#111', text2: '#555', textMuted: '#999',
-  primary: '#007AFF', danger: '#FF3B30', divider: '#eee', white: '#fff', card: '#f5f5f5',
-} as any;
+const { labels, buttons } = GLOBAL_TR.en;
 
-beforeEach(() => {
-  useThemeStore.setState({ theme: mockTheme, resolvedTheme: 'light' as any });
-  useLanguageStore.setState({ language: 'en' as any });
-  useOnboardingStore.setState({ onboardingComplete: false } as any);
-  jest.clearAllMocks();
+describe('OnboardingScreen — offline', () => {
+  it('shows the location search text only while the location is searched', async () => {
+    useDeviceSettingsStore.setState({
+      internetConnection: false, locationServices: true, locationPermission: true, notificationPermission: false,
+    } as any);
+    let foundLocation = (_: any) => { };
+    jest.mocked(getUserLocation).mockReturnValue(new Promise((resolve) => { foundLocation = resolve; }));
+    jest.mocked(notifee.requestPermission).mockReturnValue(new Promise(() => { })); // Android's dialog stays open
+
+    render(<OnboardingScreen />);
+    fireEvent.press(screen.getByText(ONBOARDING_TR.en.next));
+    fireEvent.press(screen.getByText(buttons.continue));
+    expect(screen.getByText(labels.locatingOffline)).toBeTruthy();
+
+    await act(async () => foundLocation({ location: {}, fullAddress: null, timeZone: null }));
+    fireEvent.press(screen.getByText(buttons.continue));
+    fireEvent.press(screen.getByText(labels.notifications));
+    expect(screen.getByText(labels.loading)).toBeTruthy();
+    expect(screen.queryByText(labels.locatingOffline)).toBeNull();
+  });
 });
 
-describe('OnboardingScreen', () => {
-  it('renders step 1 with language picker and Next button', () => {
-    render(<OnboardingScreen />);
-    expect(screen.getByText('Choose Your Language')).toBeTruthy();
-    expect(screen.getByTestId('language-picker')).toBeTruthy();
-    expect(screen.getByText('Next')).toBeTruthy();
-  });
+describe('OnboardingScreen — location not allowed or off', () => {
+  it.each([
+    ['not allowed', { locationServices: true, locationPermission: false }, labels.locationDeniedMessage],
+    ['off', { locationServices: false, locationPermission: true }, ONBOARDING_TR.en.locationOff],
+  ])('stays on the location step with its line and Skip when location is %s', async (_, settings, line) => {
+    useDeviceSettingsStore.setState({
+      internetConnection: true, notificationPermission: false, ...settings, syncDeviceSettings: jest.fn(),
+    } as any);
+    jest.mocked(getUserLocation).mockResolvedValue(null);
 
-  it('advances to step 2 when Next is pressed', async () => {
     render(<OnboardingScreen />);
-    fireEvent.press(screen.getByText('Next'));
-    await waitFor(() => {
-      expect(screen.getByText('Enable Location')).toBeTruthy();
-      expect(screen.getByText('Allow Location')).toBeTruthy();
-    });
-  });
+    fireEvent.press(screen.getByText(ONBOARDING_TR.en.next));
+    await act(async () => fireEvent.press(screen.getByText(ONBOARDING_TR.en.allowLocation)));
+    expect(screen.getByText(labels.locationAccessTitle)).toBeTruthy();
+    expect(screen.queryByText(labels.locationError)).toBeNull();
+    expect(screen.getByText(line)).toBeTruthy();
 
-  it('advances to step 3 when Allow Location is pressed', async () => {
-    render(<OnboardingScreen />);
-    fireEvent.press(screen.getByText('Next'));
-    await waitFor(() => screen.getByText('Allow Location'));
-    fireEvent.press(screen.getByText('Allow Location'));
-    await waitFor(() => {
-      expect(screen.getByText('Stay Updated')).toBeTruthy();
-      expect(screen.getByText('Notifications')).toBeTruthy();
-      expect(screen.getByText('Finish')).toBeTruthy();
-    });
+    fireEvent.press(screen.getByText(ONBOARDING_TR.en.skip));
+    expect(screen.getByText(labels.notifReminderTitle)).toBeTruthy();
   });
+});
 
-  it('calls setOnboarding(true) when Finish is pressed on step 3', async () => {
+describe('OnboardingScreen — position not found', () => {
+  it('stays on the location step with the error, Retry and Skip when location is on and allowed', async () => {
+    useDeviceSettingsStore.setState({
+      internetConnection: true, locationServices: true, locationPermission: true, notificationPermission: false,
+      syncDeviceSettings: jest.fn(),
+    } as any);
+    jest.mocked(getUserLocation).mockResolvedValue(null);
+
     render(<OnboardingScreen />);
-    fireEvent.press(screen.getByText('Next'));
-    await waitFor(() => screen.getByText('Allow Location'));
-    fireEvent.press(screen.getByText('Allow Location'));
-    await waitFor(() => screen.getByText('Finish'));
-    fireEvent.press(screen.getByText('Finish'));
-    await waitFor(() => {
-      expect(useOnboardingStore.getState().onboardingComplete).toBe(true);
-    });
+    fireEvent.press(screen.getByText(ONBOARDING_TR.en.next));
+    await act(async () => fireEvent.press(screen.getByText(buttons.continue)));
+    expect(screen.getByText(labels.locationError)).toBeTruthy();
+    expect(screen.getByText(buttons.retry)).toBeTruthy();
+    expect(screen.queryByText(labels.notifReminderTitle)).toBeNull();
+
+    fireEvent.press(screen.getByText(ONBOARDING_TR.en.skip));
+    expect(screen.getByText(labels.notifReminderTitle)).toBeTruthy();
   });
+});
 
-  it('calls notifee.requestPermission when the Notifications row is pressed', async () => {
-    const notifee = require('react-native-notify-kit').default;
+describe('OnboardingScreen — location found', () => {
+  it('stays on the location step until Continue is pressed', async () => {
+    useDeviceSettingsStore.setState({
+      internetConnection: true, locationServices: false, locationPermission: false, notificationPermission: false,
+    } as any);
+    jest.mocked(getUserLocation).mockResolvedValue({ location: {}, fullAddress: null, timeZone: null } as any);
+
     render(<OnboardingScreen />);
-    fireEvent.press(screen.getByText('Next'));
-    await waitFor(() => screen.getByText('Allow Location'));
-    fireEvent.press(screen.getByText('Allow Location'));
-    await waitFor(() => screen.getByText('Notifications'));
-    fireEvent.press(screen.getByText('Notifications'));
-    await waitFor(() => {
-      expect(notifee.requestPermission).toHaveBeenCalledTimes(1);
-    });
+    fireEvent.press(screen.getByText(ONBOARDING_TR.en.next));
+    await act(async () => fireEvent.press(screen.getByText(ONBOARDING_TR.en.allowLocation)));
+    expect(screen.getByText(labels.locationSetDone)).toBeTruthy();
+    expect(screen.queryByText(ONBOARDING_TR.en.skip)).toBeNull();
+    expect(screen.queryByText(labels.notifReminderTitle)).toBeNull();
+
+    fireEvent.press(screen.getByText(buttons.continue));
+    expect(screen.getByText(labels.notifReminderTitle)).toBeTruthy();
   });
 });

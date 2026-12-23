@@ -1,3 +1,4 @@
+import { QURAN_API_URL, QURAN_AUDIO_URL } from '@/constants/links';
 import { Ayah, Quran } from '@/types/quran.types';
 
 // ------------------------------------------------------------
@@ -73,7 +74,7 @@ export async function fetchAyahsFromApi(surahId: number, edition: string): Promi
 
   try {
     const response = await fetch(
-      `https://api.alquran.cloud/v1/surah/${surahId}/${edition}`,
+      `${QURAN_API_URL}/surah/${surahId}/${edition}`,
       { signal: controller.signal }
     );
 
@@ -102,9 +103,8 @@ export const AUDIO_EDITIONS = {
 // ------------------------------------------------------------
 // Audio CDN URL for a given surah id and edition
 // ------------------------------------------------------------
-const AUDIO_CDN = "https://cdn.islamic.network/quran/audio-surah";
 const BITRATE = 128;
 
 export function getSurahAudioUrl(surahId: number, edition: string = AUDIO_EDITIONS.alafasy): string {
-  return `${AUDIO_CDN}/${BITRATE}/${edition}/${surahId}.mp3`;
+  return `${QURAN_AUDIO_URL}/${BITRATE}/${edition}/${surahId}.mp3`;
 }

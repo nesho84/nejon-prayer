@@ -1,9 +1,12 @@
-import { Verse } from '@/types/quran.types';
+import { getQuranFont } from "@/constants/fonts";
+import { globalStyles, HIT_SLOP_8, LINE_1PX } from "@/constants/styles";
+import { Translations } from "@/types/language.types";
+import { QuranFontKey, Verse } from '@/types/quran.types';
 import { ThemeColors } from "@/types/theme.types";
 import { copyText, shareText } from "@/utils/system";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 interface Props {
   surahId: number;
@@ -11,8 +14,10 @@ interface Props {
   verse: Verse;               // Arabic — always from local JSON
   translation: string | null; // User language — from API, null if Arabic
   theme: ThemeColors;
+  tr: Translations;
   arabicFontSize: number;
   translationFontSize: number;
+  arabicFontKey: QuranFontKey;
   isSelected: boolean;
   isAyahFavorited: boolean;
   onPress: () => void;
@@ -26,13 +31,19 @@ const QuranAyahRow = React.memo(({
   verse,
   translation,
   theme,
+  tr,
   arabicFontSize,
   translationFontSize,
+  arabicFontKey,
   isSelected,
   isAyahFavorited,
   onPress,
   onToggleAyahFavorite,
 }: Props) => {
+  // Each face has its own optical size, so scale the user's chosen size per font
+  const arabicFont = getQuranFont(arabicFontKey);
+  const arabicSize = arabicFontSize * arabicFont.sizeScale;
+
   // ------------------------------------------------------------
   // Share text cross-platform
   // ------------------------------------------------------------
@@ -51,6 +62,7 @@ const QuranAyahRow = React.memo(({
     await copyText(title, body);
   };
 
+  // Main Component
   return (
     <TouchableOpacity
       activeOpacity={0.7}
@@ -75,26 +87,45 @@ const QuranAyahRow = React.memo(({
           {/* Share + Copy + Bookmark */}
           <View style={styles.icons}>
             {/* Share button */}
-            <TouchableOpacity onPress={handleShare} hitSlop={8}>
+            <Pressable
+              style={({ pressed }) => [globalStyles.iconButton, pressed && { backgroundColor: theme.pressed }]}
+              hitSlop={HIT_SLOP_8}
+              onPress={handleShare}
+              accessibilityRole="button"
+              accessibilityLabel={tr.buttons.share}
+            >
               <Ionicons name="share-social-outline" size={22} color={theme.accent} />
-            </TouchableOpacity>
+            </Pressable>
             {/* Copy button */}
-            <TouchableOpacity onPress={handleCopy} hitSlop={8}>
+            <Pressable
+              style={({ pressed }) => [globalStyles.iconButton, pressed && { backgroundColor: theme.pressed }]}
+              hitSlop={HIT_SLOP_8}
+              onPress={handleCopy}
+              accessibilityRole="button"
+              accessibilityLabel={tr.buttons.copy}
+            >
               <Ionicons name="copy-outline" size={22} color={theme.accent} />
-            </TouchableOpacity>
+            </Pressable>
             {/* Bookmark button */}
-            <TouchableOpacity onPress={onToggleAyahFavorite} hitSlop={8}>
+            <Pressable
+              style={({ pressed }) => [globalStyles.iconButton, pressed && { backgroundColor: theme.pressed }]}
+              hitSlop={HIT_SLOP_8}
+              onPress={onToggleAyahFavorite}
+              accessibilityRole="togglebutton"
+              accessibilityLabel={tr.labels.a11yBookmark}
+              accessibilityState={{ checked: isAyahFavorited }}
+            >
               <Ionicons
                 name={isAyahFavorited ? "bookmark" : "bookmark-outline"}
                 size={22}
                 color={isAyahFavorited ? theme.linkHover : theme.accent}
               />
-            </TouchableOpacity>
+            </Pressable>
           </View>
         </View>
 
         {/* Arabic text */}
-        <Text style={[styles.arabicText, { color: theme.accent, fontSize: arabicFontSize, lineHeight: arabicFontSize * 1.85 }]}>
+        <Text style={[styles.arabicText, { color: theme.accent, fontFamily: arabicFont.family, fontSize: arabicSize, lineHeight: arabicSize * arabicFont.lineHeightRatio }]}>
           {verse.text}
         </Text>
 
@@ -108,11 +139,13 @@ const QuranAyahRow = React.memo(({
       </View>
 
       {/* Divider */}
-      <View style={[styles.divider, { backgroundColor: theme.divider }]} />
+      <View style={[styles.divider, { backgroundColor: theme.divider2 }]} />
 
     </TouchableOpacity>
   );
 });
+
+QuranAyahRow.displayName = 'QuranAyahRow';
 
 export default QuranAyahRow;
 
@@ -126,7 +159,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 16,
+    marginRight: -8,
+    marginBottom: 8,
   },
   badge: {
     paddingHorizontal: 10,
@@ -140,7 +174,7 @@ const styles = StyleSheet.create({
   },
   icons: {
     flexDirection: "row",
-    gap: 36,
+    gap: 20,
   },
   arabicText: {
     fontSize: 26,
@@ -154,7 +188,7 @@ const styles = StyleSheet.create({
     textAlign: "justify",
   },
   divider: {
-    height: 1,
+    height: LINE_1PX,
     marginHorizontal: 16,
   },
 });

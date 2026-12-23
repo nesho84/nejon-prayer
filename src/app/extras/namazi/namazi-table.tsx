@@ -1,15 +1,16 @@
 import AppCard from "@/components/AppCard";
 import AppLayout from "@/components/AppLayout";
-import { globalStyles } from "@/constants/styles";
+import { globalStyles, LINE_1PX } from "@/constants/styles";
 import { NAMAZI_SURAHS } from "@/constants/translations/namazi-guide.tr";
 import { NAMAZI_TABLE_TR } from "@/constants/translations/namazi-table.tr";
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
+import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { useMemo } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-interface TableType {
+interface TableRowType {
     name: string;
     sunnet: string;
     farz: string;
@@ -32,7 +33,7 @@ export default function NamaziTableScreen() {
     // ------------------------------------------------------------
     // Prayer table data
     // ------------------------------------------------------------
-    const prayerTableData: TableType[] = useMemo(() => {
+    const prayerTableData: TableRowType[] = useMemo(() => {
         return [
             { name: tr.prayers.Fajr, sunnet: "2", farz: "2", sunnet2: "", vitri: "" },
             { name: tr.prayers.Dhuhr, sunnet: "4", farz: "4", sunnet2: "2", vitri: "" },
@@ -67,50 +68,50 @@ export default function NamaziTableScreen() {
             {
                 // Fajr: 2 sunnah + 2 farz (shortest prayer, no middle rak'ats)
                 name: tr.prayers.Fajr, summary: `2 ${sun} + 2 ${farz}`, sections: [
-                    { label: `${sun} (2 ${rek}):`, isFarz: false, rows: [rakatOpening, rakatClosing] },
-                    { label: `${farz} (2 ${rek}):`, isFarz: true, rows: [rakatOpening, rakatClosing] },
+                    { label: `${sun} (2 ${rek}):`, rows: [rakatOpening, rakatClosing] },
+                    { label: `${farz} (2 ${rek}):`, rows: [rakatOpening, rakatClosing] },
                 ]
             },
             {
                 // Dhuhr: 4 sunnah + 4 farz + 2 sunnah
                 name: tr.prayers.Dhuhr, summary: `4 ${sun} + 4 ${farz} + 2 ${sun}`, sections: [
-                    { label: `${sun} (4 ${rek}):`, isFarz: false, rows: [rakatOpening, rakatMiddle, rakatSunnahMid, rakatClosing] },
-                    { label: `${farz} (4 ${rek}):`, isFarz: true, rows: [rakatOpening, rakatMiddle, rakatFarzThird, rakatFarzClosing] },
-                    { label: `${sun} (2 ${rek}):`, isFarz: false, rows: [rakatOpening, rakatClosing] },
+                    { label: `${sun} (4 ${rek}):`, rows: [rakatOpening, rakatMiddle, rakatSunnahMid, rakatClosing] },
+                    { label: `${farz} (4 ${rek}):`, rows: [rakatOpening, rakatMiddle, rakatFarzThird, rakatFarzClosing] },
+                    { label: `${sun} (2 ${rek}):`, rows: [rakatOpening, rakatClosing] },
                 ]
             },
             {
                 // Asr: 4 sunnah (optional) + 4 farz
-                name: tr.prayers.Asr, summary: `(4 ${sun}) + 4 ${farz}`, sections: [
-                    { label: `(4 ${sun}):`, isFarz: false, rows: [rakatOpening, rakatMiddle, rakatSunnahMid, rakatClosing] },
-                    { label: `${farz} (4 ${rek}):`, isFarz: true, rows: [rakatOpening, rakatMiddle, rakatFarzThird, rakatFarzClosing] },
+                name: tr.prayers.Asr, summary: `4 ${sun} + 4 ${farz}`, sections: [
+                    { label: `${sun} (4 ${rek}):`, rows: [rakatOpening, rakatMiddle, rakatSunnahMid, rakatClosing] },
+                    { label: `${farz} (4 ${rek}):`, rows: [rakatOpening, rakatMiddle, rakatFarzThird, rakatFarzClosing] },
                 ]
             },
             {
                 // Maghrib: 3 farz + 2 sunnah (only 3-rak'at farz, no 4th rak'at)
                 name: tr.prayers.Maghrib, summary: `3 ${farz} + 2 ${sun}`, sections: [
-                    { label: `${farz} (3 ${rek}):`, isFarz: true, rows: [rakatOpening, rakatMiddle, rakatFarzClosing] },
-                    { label: `${sun} (2 ${rek}):`, isFarz: false, rows: [rakatOpening, rakatClosing] },
+                    { label: `${farz} (3 ${rek}):`, rows: [rakatOpening, rakatMiddle, rakatFarzClosing] },
+                    { label: `${sun} (2 ${rek}):`, rows: [rakatOpening, rakatClosing] },
                 ]
             },
             {
                 // Isha: 4 sunnah (optional) + 4 farz + 2 sunnah + 3 witr
-                name: tr.prayers.Isha, summary: `(4 ${sun}) + 4 ${farz} + 2 ${sun} + 3 ${vitr}`, sections: [
-                    { label: `(4 ${sun}):`, isFarz: false, rows: [rakatOpening, rakatMiddle, rakatSunnahMid, rakatClosing] },
-                    { label: `${farz} (4 ${rek}):`, isFarz: true, rows: [rakatOpening, rakatMiddle, rakatFarzThird, rakatFarzClosing] },
-                    { label: `${sun} (2 ${rek}):`, isFarz: false, rows: [rakatOpening, rakatClosing] },
+                name: tr.prayers.Isha, summary: `4 ${sun} + 4 ${farz} + 2 ${sun} + 3 ${vitr}`, sections: [
+                    { label: `${sun} (4 ${rek}):`, rows: [rakatOpening, rakatMiddle, rakatSunnahMid, rakatClosing] },
+                    { label: `${farz} (4 ${rek}):`, rows: [rakatOpening, rakatMiddle, rakatFarzThird, rakatFarzClosing] },
+                    { label: `${sun} (2 ${rek}):`, rows: [rakatOpening, rakatClosing] },
                     // Witr 3rd rak'at adds Kunut dua before the final tashahhud
-                    { label: `${vitr} (3 ${rek}):`, isFarz: false, rows: [rakatOpening, rakatMiddle, `${fatiha} » ${ikhlas} » Kunut » ${attahiyyatu} + ${sel}`] },
+                    { label: `${vitr} (3 ${rek}):`, rows: [rakatOpening, rakatMiddle, `${fatiha} » ${ikhlas} » Kunut » ${attahiyyatu} + ${sel}`] },
                 ]
             },
         ];
     }, [namaziTr, tr]);
 
     // Reusable styles
-    const borderLeft = { borderLeftWidth: 1, borderLeftColor: theme.border };
+    const borderLeft = { borderLeftWidth: LINE_1PX, borderLeftColor: theme.divider2 };
     const farzColumn = { ...borderLeft, backgroundColor: theme.overlay };
 
-    // Main Content
+    // Main Component
     return (
         <AppLayout>
             <ScrollView
@@ -122,16 +123,22 @@ export default function NamaziTableScreen() {
                 showsVerticalScrollIndicator={false}
             >
                 {/* HEADER */}
-                <AppCard style={[globalStyles.headerCard, { backgroundColor: theme.card, borderColor: theme.islamicGreen, marginHorizontal: 0, marginBottom: 0 }]}>
-                    <Text style={globalStyles.headerIcon}>📝</Text>
-                    <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{namaziTr.headerTitle}</Text>
-                    <Text style={[globalStyles.headerSubtitle, { color: theme.placeholder }]}>{namaziTr.headerSubtitle}</Text>
+                <AppCard style={[globalStyles.headerCard, { borderColor: theme.islamicGreen, marginHorizontal: 0, marginBottom: 0, backgroundImage: `linear-gradient(160deg, ${theme.islamicGreen}40 0%, ${theme.card} 70%)` }]}>
+                    <View style={globalStyles.headerRow}>
+                        <View style={globalStyles.headerText}>
+                            <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{namaziTr.headerTitle}</Text>
+                            <Text style={[globalStyles.headerSubtitle, { color: theme.textSecondary }]}>{namaziTr.headerSubtitle}</Text>
+                        </View>
+                        <View style={[globalStyles.headerIcon, { backgroundColor: theme.islamicGreen + '25' }]}>
+                            <MaterialDesignIcons name="table-large" size={26} color={theme.islamicGreen2} />
+                        </View>
+                    </View>
                 </AppCard>
 
                 {/* --- Rekate Table --- */}
                 <AppCard style={[styles.tableCard, { backgroundColor: theme.card }]}>
                     {/* Header Row */}
-                    <View style={[styles.tableRow, { borderBottomWidth: 2, borderBottomColor: theme.border }]}>
+                    <View style={[styles.tableRow, { borderBottomWidth: LINE_1PX * 2, borderBottomColor: theme.divider2 }]}>
                         <View style={[styles.tableCell, styles.nameColumn, styles.cornerCell]}>
                             <Text style={[styles.cornerTopText, { color: theme.text2 }]}>
                                 {namaziTr.tableRekatetLabel}
@@ -163,7 +170,7 @@ export default function NamaziTableScreen() {
                     </View>
                     {/* Data Rows */}
                     {prayerTableData.map((prayer, idx) => (
-                        <View key={idx} style={[styles.tableRow, { borderTopWidth: 1, borderTopColor: theme.border }]}>
+                        <View key={idx} style={[styles.tableRow, { borderTopWidth: LINE_1PX, borderTopColor: theme.divider2 }]}>
                             <View style={[styles.tableCell, styles.nameColumn, { backgroundColor: theme.overlay }]}>
                                 <Text style={[styles.tableCellText, { color: theme.text2, fontStyle: 'italic' }]}>
                                     {prayer.name}
@@ -196,7 +203,7 @@ export default function NamaziTableScreen() {
                 {/* --- Surahs Per Rak'ah Card --- */}
                 <AppCard style={[styles.prayerSurahCard, { backgroundColor: theme.card }]}>
                     {prayerSurahsData.map((prayer, pIdx) => (
-                        <View key={pIdx} style={pIdx > 0 ? [styles.prayerDivider, { borderTopColor: theme.borderCard }] : undefined}>
+                        <View key={pIdx} style={pIdx > 0 ? [styles.prayerDivider, { borderTopColor: theme.divider2 }] : undefined}>
                             <View style={styles.prayerHeader}>
                                 <Text style={[styles.prayerSurahTitle, { color: theme.text2 }]}>{prayer.name}</Text>
                                 <Text style={[styles.prayerSummary, { color: theme.text2 }]}> — {prayer.summary}</Text>
@@ -291,7 +298,7 @@ const styles = StyleSheet.create({
     prayerDivider: {
         marginTop: 14,
         paddingTop: 14,
-        borderTopWidth: 1,
+        borderTopWidth: LINE_1PX,
     },
     prayerHeader: {
         flexDirection: "row",

@@ -14,6 +14,7 @@ import {
 } from '@/types/notification.types';
 import { toDateKey } from '@/utils/datetime';
 import * as Sentry from '@sentry/react-native';
+import { Platform } from 'react-native';
 import notifee, { AuthorizationStatus } from 'react-native-notify-kit';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
@@ -24,6 +25,8 @@ type SyncResult = 'rescheduled' | 'skipped' | 'failed';
 // Coalescing mutex — one sync at a time; calls during an active sync queue exactly one re-run
 let syncInProgress: Promise<SyncResult> | null = null;
 let syncQueued = false;
+// Android 14 and older don't restore alarms after a force-stop: plan once per app start
+let plannedThisStart = Platform.OS !== 'android' || Platform.Version >= 35;
 
 interface NotificationsState {
   notifSettings: NotifSettings;
@@ -124,16 +127,19 @@ export const useNotificationsStore = create<NotificationsState>()(
               language,
               volume: notifSettings.volume,
               vibration: notifSettings.vibration,
-              snooze: notifSettings.snooze
+              snooze: notifSettings.snooze,
+              // A new Android version can drop the planned notifications
+              osVersion: Platform.Version
             });
 
             // 2. Compare with last scheduled hash to avoid unnecessary rescheduling
-            if (get().lastScheduledHash === currentHash) {
+            if (plannedThisStart && get().lastScheduledHash === currentHash) {
               console.log('⏸️ [notificationsStore] Notification unchanged, skipping reschedule');
               return 'skipped';
             }
 
-            set({ isLoading: true });
+            // Forget the old plan: a run that stops halfway must not be skipped next time
+            set({ isLoading: true, lastScheduledHash: null });
 
             try {
               // 3. Call service to schedule notifications with current settings and prayer times
@@ -148,6 +154,7 @@ export const useNotificationsStore = create<NotificationsState>()(
 
               // 4. Save hash after successful scheduling
               set({ lastScheduledHash: currentHash });
+              plannedThisStart = true;
               return 'rescheduled';
             } catch (err) {
               console.error('❌ Failed to schedule notifications:', err);
@@ -204,23 +211,18 @@ export const useNotificationsStore = create<NotificationsState>()(
             set({ lastBackgroundSync: today });
           }
 
+          // Log the actual result — console calls become breadcrumbs on real errors
           const prayerTimes = usePrayersStore.getState().prayerTimes;
 
-          // Log result to Sentry for monitoring
-          const extra = { at: new Date().toISOString(), today, prayerTimes };
-
           if (result === 'rescheduled') {
-            // Confirms the reschedule ran
-            Sentry.captureMessage('[notificationsStore:Background] Daily reschedule OK', { level: 'info', extra });
+            console.log('✅ [notificationsStore:Background] Daily reschedule OK', { today, prayerTimes });
           } else if (result === 'skipped') {
             // Settings/times unchanged since last schedule — existing DAILY triggers re-fire
-            Sentry.captureMessage('[notificationsStore:Background] Daily reschedule SKIPPED (hash unchanged)', { level: 'info', extra });
+            console.log('⏸️ [notificationsStore:Background] Daily reschedule skipped (hash unchanged)', { today });
           } else {
-            // Clear failure signal for diagnosing missed notifications ('failed' or missing prayerTimes)
-            Sentry.captureMessage('[notificationsStore:Background] Daily reschedule FAILED', { level: 'warning', extra });
+            // Cause already warned or captured in syncNotifications
+            console.warn('⚠️ [notificationsStore:Background] Daily reschedule failed, retrying on next delivery', { today, prayerTimes });
           }
-
-          console.log('✅ [notificationsStore:Background] Notifications synced successfully');
         } catch (err) {
           console.error('❌ [notificationsStore:Background] Notifications sync failed:', err);
           Sentry.captureException(err);

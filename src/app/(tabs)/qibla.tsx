@@ -11,6 +11,7 @@ export default function QiblaScreen() {
     const theme = useThemeStore((state) => state.theme);
     const isReady = useLocationStore((state) => state.isReady);
     const location = useLocationStore((state) => state.location);
+    const fullAddress = useLocationStore((state) => state.fullAddress);
     const timeZone = useLocationStore((state) => state.timeZone);
 
     // Safe area insets
@@ -18,6 +19,7 @@ export default function QiblaScreen() {
     const topInset = insets.top + 4;
     const bottomInset = insets.bottom + 12;
 
+    // Main Component
     return (
         <AppLayout>
             <ScrollView
@@ -33,10 +35,11 @@ export default function QiblaScreen() {
                     loading={!isReady}
                     latitude={location?.latitude}
                     longitude={location?.longitude}
-                    timeZone={timeZone?.location}
+                    timeZone={timeZone?.location || fullAddress || undefined}
                     bgColor={theme.bg}
                     color={theme.primary}
                     textColor={theme.text}
+                    borderColor={theme.border}
                 />
 
             </ScrollView>

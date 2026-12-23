@@ -42,7 +42,7 @@ const QuotesCarouselCard = React.memo(({ refreshKey }: Props) => {
     const flatListRef = useRef<FlatList>(null);
     const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
     const activeIndexRef = useRef(0);
-    const appStateRef = useRef<AppStateStatus>(AppState.currentState);
+    const appStateRef = useRef(AppState.currentState);
 
     // Calculate item width based on container width and spacing
     const itemWidth = containerWidth !== null ? containerWidth - INSET * 2 : 0;
@@ -65,6 +65,7 @@ const QuotesCarouselCard = React.memo(({ refreshKey }: Props) => {
         }
 
         return arr;
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [refreshKey, language]);
 
     // ------------------------------------------------------------
@@ -175,8 +176,10 @@ const QuotesCarouselCard = React.memo(({ refreshKey }: Props) => {
                 </Text>
             </View>
         </View>
-    ), [itemWidth, theme.accent, theme.text2]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    ), [itemWidth, theme]);
 
+    // Main Component
     return (
         <View style={[styles.container, { backgroundColor: theme.card }]}>
 
@@ -222,6 +225,8 @@ const QuotesCarouselCard = React.memo(({ refreshKey }: Props) => {
         </View>
     );
 });
+
+QuotesCarouselCard.displayName = 'QuotesCarouselCard';
 
 export default QuotesCarouselCard;
 

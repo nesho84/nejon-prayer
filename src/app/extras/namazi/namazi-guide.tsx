@@ -1,20 +1,22 @@
 import AppCard from "@/components/AppCard";
 import AppLayout from "@/components/AppLayout";
 import ImageViewer from "@/components/ImageViewer";
-import { globalStyles } from "@/constants/styles";
+import { globalStyles, LINE_1PX } from "@/constants/styles";
 import { NAMAZI_GUIDE_TR, NAMAZI_SURAHS } from "@/constants/translations/namazi-guide.tr";
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
+import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { FlashList } from "@shopify/flash-list";
+import { Image } from "expo-image";
 import { useCallback, useMemo, useState } from "react";
-import { Image, ImageSourcePropType, Pressable, StyleSheet, Text, View } from "react-native";
+import { ImageRequireSource, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface StepType {
     id: number;
     text: string;
-    image?: ImageSourcePropType;
+    image?: ImageRequireSource;
 }
 
 export default function NamaziGuideScreen() {
@@ -27,7 +29,7 @@ export default function NamaziGuideScreen() {
     // Local state
     const [currentStep, setCurrentStep] = useState(1);
     const [expandedSurahs, setExpandedSurahs] = useState<Set<string>>(new Set());
-    const [viewerSource, setViewerSource] = useState<ImageSourcePropType | null>(null);
+    const [viewerSource, setViewerSource] = useState<ImageRequireSource | null>(null);
 
     // Safe area insets
     const insets = useSafeAreaInsets();
@@ -39,21 +41,21 @@ export default function NamaziGuideScreen() {
     // ------------------------------------------------------------
     const STEPS: StepType[] = useMemo(() => {
         return [
-            { id: 1, text: namaziTr.step1, image: require("../../../../assets/images/namazi/step1.png") },
-            { id: 2, text: namaziTr.step2, image: require("../../../../assets/images/namazi/step2.png") },
-            { id: 3, text: namaziTr.step3, image: require("../../../../assets/images/namazi/step3.png") },
-            { id: 4, text: namaziTr.step4, image: require("../../../../assets/images/namazi/step4.png") },
-            { id: 5, text: namaziTr.step5, image: require("../../../../assets/images/namazi/step5.png") },
-            { id: 6, text: namaziTr.step6, image: require("../../../../assets/images/namazi/step6.png") },
-            { id: 7, text: namaziTr.step7, image: require("../../../../assets/images/namazi/step5.png") },
-            { id: 8, text: namaziTr.step8, image: require("../../../../assets/images/namazi/step2.png") },
-            { id: 9, text: namaziTr.step9, image: require("../../../../assets/images/namazi/step3.png") },
-            { id: 10, text: namaziTr.step10, image: require("../../../../assets/images/namazi/step4.png") },
-            { id: 11, text: namaziTr.step11, image: require("../../../../assets/images/namazi/step5.png") },
-            { id: 12, text: namaziTr.step12, image: require("../../../../assets/images/namazi/step6.png") },
-            { id: 13, text: namaziTr.step13, image: require("../../../../assets/images/namazi/step5.png") },
-            { id: 14, text: namaziTr.step14, image: require("../../../../assets/images/namazi/step14.png") },
-            { id: 15, text: namaziTr.step15, image: require("../../../../assets/images/namazi/step15.png") },
+            { id: 1, text: namaziTr.step1, image: require("../../../../assets/images/namazi/step1.svg") },
+            { id: 2, text: namaziTr.step2, image: require("../../../../assets/images/namazi/step2.svg") },
+            { id: 3, text: namaziTr.step3, image: require("../../../../assets/images/namazi/step3.svg") },
+            { id: 4, text: namaziTr.step4, image: require("../../../../assets/images/namazi/step4.svg") },
+            { id: 5, text: namaziTr.step5, image: require("../../../../assets/images/namazi/step5.svg") },
+            { id: 6, text: namaziTr.step6, image: require("../../../../assets/images/namazi/step6.svg") },
+            { id: 7, text: namaziTr.step7, image: require("../../../../assets/images/namazi/step5.svg") },
+            { id: 8, text: namaziTr.step8, image: require("../../../../assets/images/namazi/step2.svg") },
+            { id: 9, text: namaziTr.step9, image: require("../../../../assets/images/namazi/step3.svg") },
+            { id: 10, text: namaziTr.step10, image: require("../../../../assets/images/namazi/step4.svg") },
+            { id: 11, text: namaziTr.step11, image: require("../../../../assets/images/namazi/step5.svg") },
+            { id: 12, text: namaziTr.step12, image: require("../../../../assets/images/namazi/step6.svg") },
+            { id: 13, text: namaziTr.step13, image: require("../../../../assets/images/namazi/step5.svg") },
+            { id: 14, text: namaziTr.step14, image: require("../../../../assets/images/namazi/step14.svg") },
+            { id: 15, text: namaziTr.step15, image: require("../../../../assets/images/namazi/step15.svg") },
         ];
     }, [namaziTr]);
 
@@ -89,23 +91,26 @@ export default function NamaziGuideScreen() {
         const uid = `${stepId}-${key}`;
         const expanded = expandedSurahs.has(uid);
         return (
-            <View key={uid} style={[styles.surahsBlock, { borderTopColor: theme.border }]}>
+            <View key={uid} style={[styles.surahsBlock, { borderTopColor: theme.divider2 }]}>
                 <Pressable
                     style={({ pressed }) => [styles.surahsToggleRow, { opacity: pressed ? 0.4 : 1 }]}
                     onPress={() => toggleSurah(stepId, key)}
                     hitSlop={8}
                 >
-                    <Text style={[styles.surahsName, { color: theme.islamicGreen }]}>{surah.name}</Text>
-                    <Text style={[styles.surahsChevron, { color: theme.islamicGreen }]}>
-                        {expanded ? '▲' : '▼'}
-                    </Text>
+                    <View style={styles.surahsNameRow}>
+                        <View style={[styles.surahsDot, { backgroundColor: theme.islamicGreen }]} />
+                        <Text style={[styles.surahsName, { color: theme.islamicGreen }]}>{surah.name}</Text>
+                    </View>
+                    <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={18} color={theme.text2} style={styles.surahsChevron} />
                 </Pressable>
                 {expanded && (
-                    language === 'ar' ? (
-                        <Text style={[styles.surahsArabic, { color: theme.text }]}>{surah.arabic}</Text>
-                    ) : (
-                        <Text style={[styles.surahsTranslit, { color: theme.placeholder }]}>{surah.transliteration}</Text>
-                    )
+                    <View style={[styles.surahsPanel, { backgroundColor: theme.insetBg }]}>
+                        {language === 'ar' ? (
+                            <Text style={[styles.surahsArabic, { color: theme.text }]}>{surah.arabic}</Text>
+                        ) : (
+                            <Text style={[styles.surahsTranslit, { color: theme.placeholder }]}>{surah.transliteration}</Text>
+                        )}
+                    </View>
                 )}
             </View>
         );
@@ -128,9 +133,11 @@ export default function NamaziGuideScreen() {
                     style={({ pressed }) => [styles.stepImageContainer, { backgroundColor: theme.bg, opacity: pressed ? 0.85 : 1 }]}
                     android_ripple={{ color: theme.overlayLight, borderless: false }}
                     onPress={() => setViewerSource(item.image!)}
+                    accessibilityRole="button"
+                    accessibilityLabel={tr.labels.a11yEnlargeImage}
                 >
                     <View style={styles.stepImageWrap}>
-                        <Image source={item.image} style={styles.stepImage} />
+                        <Image source={item.image} style={styles.stepImage} contentFit="contain" />
                         <View style={[styles.zoomBadge, { backgroundColor: theme.islamicGreen }]}>
                             <Ionicons name="expand" size={13} color={theme.card} />
                         </View>
@@ -165,9 +172,10 @@ export default function NamaziGuideScreen() {
                 </>
             )}
         </AppCard>
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     ), [theme, expandedSurahs, language]);
 
-    // Main Content
+    // Main Component
     return (
         <AppLayout>
 
@@ -187,10 +195,16 @@ export default function NamaziGuideScreen() {
                 keyExtractor={(item) => String(item.id)}
                 ListHeaderComponent={
                     // HEADER
-                    <AppCard style={[globalStyles.headerCard, { backgroundColor: theme.card, borderColor: theme.islamicGreen }]}>
-                        <Text style={globalStyles.headerIcon}>🕌</Text>
-                        <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{namaziTr.headerTitle}</Text>
-                        <Text style={[globalStyles.headerSubtitle, { color: theme.placeholder }]}>{namaziTr.headerSubtitle}</Text>
+                    <AppCard style={[globalStyles.headerCard, { borderColor: theme.islamicGreen, backgroundImage: `linear-gradient(160deg, ${theme.islamicGreen}40 0%, ${theme.card} 70%)` }]}>
+                        <View style={globalStyles.headerRow}>
+                            <View style={globalStyles.headerText}>
+                                <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{namaziTr.headerTitle}</Text>
+                                <Text style={[globalStyles.headerSubtitle, { color: theme.textSecondary }]}>{namaziTr.headerSubtitle}</Text>
+                            </View>
+                            <View style={[globalStyles.headerIcon, { backgroundColor: theme.islamicGreen + '25' }]}>
+                                <MaterialDesignIcons name="book-open-page-variant-outline" size={26} color={theme.islamicGreen2} />
+                            </View>
+                        </View>
                     </AppCard>
                 }
                 renderItem={renderItem}
@@ -264,7 +278,6 @@ const styles = StyleSheet.create({
         width: 241,
         height: 241,
         borderRadius: 12,
-        resizeMode: "contain",
     },
     zoomBadge: {
         position: "absolute",
@@ -281,7 +294,7 @@ const styles = StyleSheet.create({
     surahsBlock: {
         paddingTop: 8,
         marginHorizontal: 8,
-        borderTopWidth: StyleSheet.hairlineWidth,
+        borderTopWidth: LINE_1PX,
         gap: 6,
     },
     surahsToggleRow: {
@@ -290,6 +303,16 @@ const styles = StyleSheet.create({
         justifyContent: "space-between",
         paddingVertical: 4,
     },
+    surahsNameRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 10,
+    },
+    surahsDot: {
+        width: 6,
+        height: 6,
+        borderRadius: 3,
+    },
     surahsName: {
         fontSize: 12,
         fontWeight: "700",
@@ -297,9 +320,12 @@ const styles = StyleSheet.create({
         textTransform: "uppercase",
     },
     surahsChevron: {
-        fontSize: 10,
-        fontWeight: "700",
-        marginRight: 3,
+        marginVertical: -1, // the icon is taller than the name: keeps the row height
+    },
+    surahsPanel: {
+        padding: 12,
+        marginBottom: 8,
+        borderRadius: 12,
     },
     surahsArabic: {
         fontSize: 20,
@@ -311,7 +337,6 @@ const styles = StyleSheet.create({
         fontSize: 14,
         lineHeight: 21,
         fontStyle: "italic",
-        textAlign: "justify",
     },
 
     // Footer card

@@ -18,6 +18,10 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 
+# Signing (local copy of the EAS upload key)
+credentials.json
+/credentials/
+
 # Metro
 .metro-health-check*
 
@@ -45,6 +49,7 @@ example
 # testing
 coverage/
 
-# Claude Code
-.claude/
+# Claude Code (only the design skill is shared)
+.claude/*
+!.claude/skills/
 .claude/settings.local.json

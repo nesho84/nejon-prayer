@@ -1,4 +1,4 @@
-import { isTimePast, keyToDate, toDateKey } from '@/utils/datetime';
+import { formatDate, formatDateAndTime, formatDateKeyLong, formatHoursMinutes, getMinutesUntil, isTimePast, keyToDate, shiftDateKey, toDateKey } from '@/utils/datetime';
 
 describe('toDateKey', () => {
   it('formats a date correctly', () => {
@@ -24,6 +24,49 @@ describe('keyToDate', () => {
     expect(date.getFullYear()).toBe(2024);
     expect(date.getMonth()).toBe(0); // January
     expect(date.getDate()).toBe(5);
+  });
+});
+
+describe('shiftDateKey', () => {
+  it('moves the date both ways, across months and years', () => {
+    expect(shiftDateKey('2027-02-27', 3)).toBe('2027-03-02');
+    expect(shiftDateKey('2027-01-01', -1)).toBe('2026-12-31');
+    expect(shiftDateKey('2027-02-08', 0)).toBe('2027-02-08');
+  });
+});
+
+describe('formatDateKeyLong', () => {
+  it('adds the weekday and capitalizes the words', () => {
+    expect(formatDateKeyLong('2027-02-08', 'en-GB')).toBe('Monday, 08 February 2027');
+    expect(formatDateKeyLong('2027-02-08', 'sq-AL')).toBe('E Hënë, 08 Shkurt 2027');
+    expect(formatDateKeyLong('2027-02-08', 'bs')).toBe('Ponedjeljak, 08. Februar 2027.');
+  });
+
+  it('leaves the Macedonian year mark lowercase', () => {
+    expect(formatDateKeyLong('2027-02-08', 'mk-MK')).toBe('Понеделник, 08 Февруари 2027 г.');
+  });
+});
+
+describe('formatDate', () => {
+  it('formats a timestamp in the given locale', () => {
+    const time = new Date(2026, 10, 23).getTime();
+    expect(formatDate(time, 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })).toBe('23 November 2026');
+  });
+
+  it('formats month and year only', () => {
+    const time = new Date(2026, 10, 23).getTime();
+    expect(formatDate(time, 'en-GB', { month: 'long', year: 'numeric' })).toBe('November 2026');
+  });
+});
+
+describe('formatDateAndTime', () => {
+  it('formats a timestamp as en-GB date and time', () => {
+    const time = new Date(2026, 11, 7, 21, 28, 2).getTime();
+    expect(formatDateAndTime(time)).toBe('07/12/2026, 21:28:02');
+  });
+
+  it('returns null for null', () => {
+    expect(formatDateAndTime(null)).toBeNull();
   });
 });
 
@@ -92,5 +135,40 @@ describe('isTimePast — midnight boundary', () => {
   it('returns true for 23:58 when current time is 23:59', () => {
     jest.setSystemTime(new Date(2024, 0, 15, 23, 59, 0));
     expect(isTimePast('23:58')).toBe(true);
+  });
+});
+
+describe('getMinutesUntil', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date(2024, 0, 15, 12, 0, 30)); // Mon Jan 15 2024 12:00:30
+  });
+
+  afterEach(() => {
+    jest.clearAllTimers();
+    jest.useRealTimers();
+  });
+
+  it('counts the minutes to a time later today, rounding up', () => {
+    expect(getMinutesUntil('17:32')).toBe(332);
+  });
+
+  it('goes to 0 or below once the time has passed', () => {
+    expect(getMinutesUntil('12:00')).toBeLessThanOrEqual(0);
+    expect(getMinutesUntil('11:00')).toBe(-60);
+  });
+});
+
+describe('formatHoursMinutes', () => {
+  it('splits into hours and minutes', () => {
+    expect(formatHoursMinutes(639)).toEqual({ hours: '10', minutes: '39' });
+  });
+
+  it('pads single digits', () => {
+    expect(formatHoursMinutes(120)).toEqual({ hours: '02', minutes: '00' });
+  });
+
+  it('keeps 00 hours under an hour', () => {
+    expect(formatHoursMinutes(45)).toEqual({ hours: '00', minutes: '45' });
   });
 });

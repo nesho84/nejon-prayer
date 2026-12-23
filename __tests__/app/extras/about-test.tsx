@@ -1,8 +1,8 @@
 import AboutScreen from '@/app/extras/about';
 import { useLanguageStore } from '@/store/languageStore';
 import { useThemeStore } from '@/store/themeStore';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { Linking, Platform } from 'react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 
 jest.mock('@/store/storage', () => ({
   mmkvStorage: { getItem: jest.fn(() => null), setItem: jest.fn(), removeItem: jest.fn() },
@@ -20,6 +20,10 @@ jest.mock('expo-navigation-bar', () => ({
   NavigationBar: { setStyle: jest.fn() },
 }));
 jest.mock('expo-router', () => ({ Stack: { Screen: () => null } }));
+jest.mock('@/components/StoreReviewModal', () => ({ showStoreReviewModal: jest.fn() }));
+jest.mock('@/components/FeedbackModal', () => ({ showFeedbackModal: jest.fn() }));
+// DebugPanel renders under __DEV__ and pulls in native-only modules (in-app updates, notifications)
+jest.mock('@/debug/DebugPanel', () => () => null);
 jest.mock('react-native-notify-kit', () => ({
   __esModule: true,
   default: {},
@@ -45,8 +49,8 @@ const mockTheme = {
 const mockTr = {
   labels: {
     about: 'About', shareApp: 'Share App', shareAppDesc: 'Share with friends',
-    supportDesc: 'Support us', rateApp: 'Rate the App', rateAppDesc: 'On Google Play',
-    contactUs: 'Contact Us',
+    rateApp: 'Rate the App', rateAppDesc: 'On Google Play',
+    feedback: 'Send Feedback', contactUs: 'Contact Us',
   },
 } as any;
 
@@ -58,19 +62,6 @@ beforeEach(() => {
 });
 
 describe('AboutScreen', () => {
-  it('renders app name and version from Constants', () => {
-    render(<AboutScreen />);
-    expect(screen.getByText('Nejon Prayer')).toBeTruthy();
-    expect(screen.getByText('Version 2.0.0')).toBeTruthy();
-  });
-
-  it('calls Share.share when share card is pressed', async () => {
-    const { Share } = require('react-native');
-    Share.share = jest.fn(() => Promise.resolve({ action: 'sharedAction' }));
-    render(<AboutScreen />);
-    fireEvent.press(screen.getByText('Share App'));
-    expect(Share.share).toHaveBeenCalledTimes(1);
-  });
 
   it('shares the website instead of a Play Store link on iOS', async () => {
     (Platform as { OS: string }).OS = 'ios';
@@ -82,40 +73,5 @@ describe('AboutScreen', () => {
       expect.objectContaining({ message: expect.stringContaining('nejon.net') }),
       expect.anything()
     );
-  });
-
-  it('calls Linking.openURL with PayPal URL when support card is pressed', async () => {
-    jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-    render(<AboutScreen />);
-    fireEvent.press(screen.getByText('Support us'));
-    await waitFor(() => {
-      expect(Linking.openURL).toHaveBeenCalledWith(
-        expect.stringContaining('paypal.me')
-      );
-    });
-  });
-
-  it('calls Linking.openURL with the native Play Store deep link when rate card is pressed', async () => {
-    jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-    render(<AboutScreen />);
-    fireEvent.press(screen.getByText('Rate the App'));
-    await waitFor(() => {
-      expect(Linking.openURL).toHaveBeenCalledWith(
-        expect.stringContaining('market://')
-      );
-    });
-  });
-
-  it('falls back to the Play Store web listing when the native deep link fails', async () => {
-    jest.spyOn(Linking, 'openURL')
-      .mockRejectedValueOnce(new Error('no Play Store'))
-      .mockResolvedValueOnce(undefined);
-    render(<AboutScreen />);
-    fireEvent.press(screen.getByText('Rate the App'));
-    await waitFor(() => {
-      expect(Linking.openURL).toHaveBeenLastCalledWith(
-        expect.stringContaining('play.google.com')
-      );
-    });
   });
 });

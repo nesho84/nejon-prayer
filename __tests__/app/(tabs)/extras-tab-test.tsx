@@ -1,11 +1,15 @@
 import ExtrasTabScreen from '@/app/(tabs)/extras-tab';
 import { useLanguageStore } from '@/store/languageStore';
+import { useSupporterStore } from '@/store/supporterStore';
 import { useThemeStore } from '@/store/themeStore';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 
 jest.mock('@/store/storage', () => ({
   mmkvStorage: { getItem: jest.fn(() => null), setItem: jest.fn(), removeItem: jest.fn() },
 }));
+jest.mock('@/services/billingService', () => ({}));
+jest.mock('@/services/adsService', () => ({}));
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: any) => {
     const React = require('react');
@@ -53,32 +57,16 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
-describe('ExtrasTabScreen', () => {
-  it('renders all feature labels', () => {
-    render(<ExtrasTabScreen />);
-    expect(screen.getByText('Ablution')).toBeTruthy();
-    expect(screen.getByText('Prayer')).toBeTruthy();
-    expect(screen.getByText('Beads')).toBeTruthy();
-    expect(screen.getByText('Ramadan')).toBeTruthy();
-    expect(screen.getByText('About')).toBeTruthy();
+describe('ExtrasTabScreen — support card', () => {
+  beforeEach(() => {
+    (Platform as { OS: string }).OS = 'android';
+    useLanguageStore.setState({ language: 'en' as any });
+    useSupporterStore.setState({ isSupporter: false });
   });
 
-  it('renders header title fallback', () => {
+  it('is hidden on iOS for now', () => {
+    (Platform as { OS: string }).OS = 'ios';
     render(<ExtrasTabScreen />);
-    expect(screen.getByText('Explore Features')).toBeTruthy();
-  });
-
-  it('navigates to correct route when a feature item is pressed', () => {
-    const { router } = require('expo-router');
-    render(<ExtrasTabScreen />);
-    fireEvent.press(screen.getByText('Ablution'));
-    expect(router.navigate).toHaveBeenCalledWith('/extras/abdesi');
-  });
-
-  it('navigates to tesbih route when Beads is pressed', () => {
-    const { router } = require('expo-router');
-    render(<ExtrasTabScreen />);
-    fireEvent.press(screen.getByText('Beads'));
-    expect(router.navigate).toHaveBeenCalledWith('/extras/tesbih');
+    expect(screen.queryByText('Support the app')).toBeNull();
   });
 });

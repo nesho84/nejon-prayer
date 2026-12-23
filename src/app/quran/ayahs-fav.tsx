@@ -1,5 +1,6 @@
 import AppLayout from '@/components/AppLayout';
 import QuranAyahRow from '@/components/QuranAyahRow';
+import { globalStyles, HIT_SLOP_8 } from '@/constants/styles';
 import { useLanguageStore } from '@/store/languageStore';
 import { useQuranStore } from '@/store/quranStore';
 import { useThemeStore } from '@/store/themeStore';
@@ -8,7 +9,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { FlashList } from '@shopify/flash-list';
 import { router, Stack } from 'expo-router';
 import { useCallback } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function AyahsFavoritesScreen() {
@@ -20,6 +21,7 @@ export default function AyahsFavoritesScreen() {
   const favoriteAyahs = useQuranStore((state) => state.favoriteAyahs);
   const arabicFontSize = useQuranStore((state) => state.arabicFontSize);
   const translationFontSize = useQuranStore((state) => state.translationFontSize);
+  const arabicFontKey = useQuranStore((state) => state.arabicFontKey);
   const toggleAyahFavorite = useQuranStore((state) => state.toggleAyahFavorite);
 
   // Safe area insets
@@ -37,8 +39,10 @@ export default function AyahsFavoritesScreen() {
       verse={{ id: item.ayahId, text: item.arabicText, transliteration: '' }}
       translation={item.translation}
       theme={theme}
+      tr={tr}
       arabicFontSize={arabicFontSize}
       translationFontSize={translationFontSize}
+      arabicFontKey={arabicFontKey}
       isSelected={false}
       isAyahFavorited={true}
       onPress={() => { }}
@@ -50,8 +54,9 @@ export default function AyahsFavoritesScreen() {
         translation: item.translation,
       })}
     />
-  ), [theme, arabicFontSize, translationFontSize, toggleAyahFavorite]);
+  ), [theme, tr, arabicFontSize, translationFontSize, arabicFontKey, toggleAyahFavorite]);
 
+  // Main Component
   return (
     <AppLayout>
 
@@ -60,14 +65,15 @@ export default function AyahsFavoritesScreen() {
         options={{
           title: tr.labels.ayahsFavorites,
           headerRight: () => (
-            <TouchableOpacity
-              delayPressIn={0}
-              delayPressOut={0}
-              activeOpacity={0.3}
-              onPress={() => router.navigate('/(modals)/quranSettings')}
+            <Pressable
+              style={({ pressed }) => [globalStyles.iconButton, { marginRight: -8 }, pressed && { backgroundColor: theme.pressed }]}
+              hitSlop={HIT_SLOP_8}
+              onPress={() => router.navigate('/(sheets)/quranSettings')}
+              accessibilityRole="button"
+              accessibilityLabel={tr.labels.quranSettingsTitle}
             >
               <Ionicons name="settings-outline" size={24} color={theme.text2} />
-            </TouchableOpacity>
+            </Pressable>
           ),
         }}
       />

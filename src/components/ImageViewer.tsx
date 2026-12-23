@@ -1,12 +1,14 @@
+import { useLanguageStore } from "@/store/languageStore";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
-import { Image, ImageSourcePropType, Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Image as ExpoImage } from "expo-image";
+import { AssetRegistry, Image, ImageRequireSource, ImageURISource, Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface Props {
     visible: boolean;
-    source: ImageSourcePropType | null;
+    source: ImageRequireSource | ImageURISource | null;
     onClose: () => void;
 }
 
@@ -14,12 +16,21 @@ interface Props {
 const MAX_SCALE = 4;
 const DOUBLE_TAP_SCALE = 2.5;
 
+// ------------------------------------------------------------
+// RN's Image can't render SVG. require()d sources are asset ids (type comes from the registry), remote ones carry a uri
+// ------------------------------------------------------------
+const isSvgSource = (source: ImageRequireSource | ImageURISource) => {
+    if (typeof source === "number") {
+        return AssetRegistry.getAssetByID(source)?.type === "svg";
+    }
+    return !!source.uri?.split("?")[0].endsWith(".svg");
+};
+
 export default function ImageViewer({ visible, source, onClose }: Props) {
     // Safe area insets
     const insets = useSafeAreaInsets();
-    const topInset = insets.top + 12;
-    const bottomInset = insets.bottom + 12;
-    const rightInset = insets.right + 16;
+    const tr = useLanguageStore((state) => state.tr);
+    const bottomInset = insets.bottom + 24;
 
     // Layout
     const { width, height } = useWindowDimensions();
@@ -114,8 +125,8 @@ export default function ImageViewer({ visible, source, onClose }: Props) {
             }
         });
 
-    // Pinch + pan + double tap all run together; dismissal is via the
-    // close button or the Android back gesture, not a single tap
+    // Pinch + pan + double tap all run together; dismissal is via the close button
+    // or the Android back gesture, not a single tap
     const gesture = Gesture.Simultaneous(pinch, pan, doubleTap);
 
     // ------------------------------------------------------------
@@ -131,6 +142,7 @@ export default function ImageViewer({ visible, source, onClose }: Props) {
 
     if (!source) return null;
 
+    // Main Component
     return (
         <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={handleClose}>
             <GestureHandlerRootView style={styles.root}>
@@ -139,18 +151,22 @@ export default function ImageViewer({ visible, source, onClose }: Props) {
                     {/* Zoomable image */}
                     <GestureDetector gesture={gesture}>
                         <Animated.View style={[styles.imageWrapper, { width, height }, animatedStyle]}>
-                            <Image source={source} style={{ width, height }} resizeMode="contain" />
+                            {isSvgSource(source)
+                                ? <ExpoImage source={source} style={{ width, height }} contentFit="contain" />
+                                : <Image source={source} style={{ width, height }} resizeMode="contain" />}
                         </Animated.View>
                     </GestureDetector>
 
                     {/* Close button */}
                     <Pressable
                         testID="image-viewer-close"
-                        style={[styles.closeButton, { top: topInset, bottom: bottomInset, right: rightInset }]}
+                        style={({ pressed }) => [styles.closeButton, { bottom: bottomInset }, { opacity: pressed ? 0.5 : 1 }]}
                         hitSlop={12}
                         onPress={handleClose}
+                        accessibilityRole="button"
+                        accessibilityLabel={tr.labels.a11yClose}
                     >
-                        <Ionicons name="close" size={28} color="#fff" />
+                        <Ionicons name="close" size={28} color="rgba(255, 255, 255, 0.5)" />
                     </Pressable>
 
                 </View>
@@ -160,15 +176,14 @@ export default function ImageViewer({ visible, source, onClose }: Props) {
 }
 
 const styles = StyleSheet.create({
-    // Layout
     root: {
         flex: 1,
     },
     backdrop: {
         flex: 1,
-        backgroundColor: "rgba(0, 0, 0, 0.92)",
         alignItems: "center",
         justifyContent: "center",
+        backgroundColor: "rgba(0, 0, 0, 0.92)",
     },
     imageWrapper: {
         alignItems: "center",
@@ -178,11 +193,13 @@ const styles = StyleSheet.create({
     // Close button
     closeButton: {
         position: "absolute",
-        width: 44,
-        height: 44,
-        borderRadius: 22,
+        width: 50,
+        height: 50,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "rgba(0, 0, 0, 0.4)",
+        borderWidth: 1,
+        borderRadius: 25,
+        borderColor: "rgba(255, 255, 255, 0.2)",
+        backgroundColor: "rgba(0, 0, 0, 0.2)",
     },
 });

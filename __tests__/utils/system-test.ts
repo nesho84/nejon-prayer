@@ -1,3 +1,4 @@
+import { APPLE_STORE_URL } from '@/constants/links';
 import { copyText, openAlarmPermissionSettings, openBatteryOptimizationSettings, openExternalUrl, openNotificationSettings, openStoreListing, shareText } from '@/utils/system';
 import * as Clipboard from 'expo-clipboard';
 import * as IntentLauncher from 'expo-intent-launcher';
@@ -155,17 +156,25 @@ describe('openStoreListing', () => {
     expect(mockOpenURL).toHaveBeenNthCalledWith(2, 'https://play.google.com/store/apps/details?id=com.nejon.nejonprayer');
   });
 
-  it('opens the website on iOS while the App Store ID is unset', async () => {
+  it('opens the App Store URL on iOS (app website while unpublished)', async () => {
     (Platform as { OS: string }).OS = 'ios';
     mockOpenURL.mockResolvedValue(undefined);
 
     await openStoreListing();
 
-    expect(mockOpenURL).toHaveBeenCalledWith('https://nejon.net');
+    expect(mockOpenURL).toHaveBeenCalledWith(APPLE_STORE_URL);
   });
 });
 
 describe('shareText', () => {
+  // Each test starts after the previous one's share lock ended
+  let now = 0;
+  beforeEach(() => {
+    now += 2000;
+    jest.useFakeTimers({ now });
+  });
+  afterEach(() => jest.useRealTimers());
+
   it('shares a "title\\n\\nbody" message and returns true when shared', async () => {
     mockShare.mockResolvedValue({ action: Share.sharedAction });
 
@@ -210,6 +219,18 @@ describe('shareText', () => {
     mockShare.mockRejectedValue(new Error('share failed'));
 
     expect(await shareText('Title', 'Body')).toBe(false);
+  });
+
+  it('opens one share window for fast repeated taps', async () => {
+    mockShare.mockResolvedValue({ action: Share.sharedAction });
+
+    await Promise.all([shareText('Title', 'Body'), shareText('Title', 'Body'), shareText('Title', 'Body')]);
+    expect(mockShare).toHaveBeenCalledTimes(1);
+
+    // A second later sharing works again
+    jest.advanceTimersByTime(1000);
+    await shareText('Title', 'Body');
+    expect(mockShare).toHaveBeenCalledTimes(2);
   });
 });
 

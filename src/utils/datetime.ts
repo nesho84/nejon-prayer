@@ -17,11 +17,43 @@ export const keyToDate = (dateKey: string): Date => {
 };
 
 // ------------------------------------------------------------
+// Moves a YYYY-MM-DD date key by a number of days
+// ------------------------------------------------------------
+export const shiftDateKey = (dateKey: string, days: number): string => {
+  const date = keyToDate(dateKey);
+  date.setDate(date.getDate() + days);
+  return toDateKey(date);
+};
+
+// ------------------------------------------------------------
 // Formats a YYYY-MM-DD date key into a more human-friendly format like "DD.MM.YYYY"
 // ------------------------------------------------------------
 export const formatDateKey = (dateKey: string): string => {
   const [y, m, d] = dateKey.split('-');
   return `${d}.${m}.${y}`;
+};
+
+// ------------------------------------------------------------
+// Formats a timestamp as a date in the given locale (e.g. "23 November 2026")
+// ------------------------------------------------------------
+export const formatDate = (time: number, locale: string, options: Intl.DateTimeFormatOptions): string => {
+  return new Date(time).toLocaleDateString(locale, options);
+};
+
+// ------------------------------------------------------------
+// Formats a date key in full (e.g. "E Hënë, 08 Shkurt 2027")
+// Words are capitalized, but not the Macedonian year mark ("2027 г.")
+// ------------------------------------------------------------
+export const formatDateKeyLong = (dateKey: string, locale: string): string => {
+  return formatDate(keyToDate(dateKey).getTime(), locale, { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })
+    .replace(/^\p{L}|\s\p{L}(?!\.)/gu, c => c.toUpperCase());
+};
+
+// ------------------------------------------------------------
+// Formats a timestamp as an en-GB date and time (e.g. "07/12/2026, 21:28:02"); null stays null
+// ------------------------------------------------------------
+export const formatDateAndTime = (time: number | null): string | null => {
+  return time ? new Date(time).toLocaleString('en-GB') : null;
 };
 
 // ------------------------------------------------------------
@@ -34,3 +66,21 @@ export const isTimePast = (prayerTime: string): boolean => {
   prayer.setHours(hours, minutes, 0, 0);
   return now > prayer;
 };
+
+// ------------------------------------------------------------
+// Minutes until a "HH:mm" time today, rounded up; 0 or less once it has passed
+// ------------------------------------------------------------
+export const getMinutesUntil = (time: string): number => {
+  const [hours, minutes] = time.split(':').map(Number);
+  const target = new Date();
+  target.setHours(hours, minutes, 0, 0);
+  return Math.ceil((target.getTime() - Date.now()) / 60000);
+};
+
+// ------------------------------------------------------------
+// Splits minutes into padded { hours, minutes } (e.g. 45 -> "00", "45")
+// ------------------------------------------------------------
+export const formatHoursMinutes = (totalMinutes: number) => ({
+  hours: String(Math.floor(totalMinutes / 60)).padStart(2, '0'),
+  minutes: String(totalMinutes % 60).padStart(2, '0'),
+});

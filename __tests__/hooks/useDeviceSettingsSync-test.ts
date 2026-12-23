@@ -1,5 +1,6 @@
 import { useDeviceSettingsSync } from '@/hooks/useDeviceSettingsSync';
 import { useDeviceSettingsStore } from '@/store/deviceSettingsStore';
+import NetInfo from '@react-native-community/netinfo';
 import { renderHook } from '@testing-library/react-native';
 import { AppState } from 'react-native';
 
@@ -15,11 +16,17 @@ jest.mock('react-native', () => ({
   Platform: { OS: 'ios', select: (obj: Record<string, unknown>) => obj.ios ?? obj.default, Version: 0 },
 }));
 
+jest.mock('@react-native-community/netinfo', () => ({
+  __esModule: true,
+  default: { addEventListener: jest.fn() },
+}));
+
 jest.mock('@/store/deviceSettingsStore', () => ({
   useDeviceSettingsStore: jest.fn(),
 }));
 
 const mockAddEventListener = AppState.addEventListener as jest.Mock;
+const mockNetInfoListener = NetInfo.addEventListener as jest.Mock;
 
 let mockSyncDeviceSettings: jest.Mock;
 
@@ -30,12 +37,28 @@ beforeEach(() => {
     selector({ syncDeviceSettings: mockSyncDeviceSettings })
   );
   mockAddEventListener.mockReturnValue({ remove: jest.fn() });
+  mockNetInfoListener.mockReturnValue(jest.fn());
 });
 
 describe('useDeviceSettingsSync — mount', () => {
   it('calls syncDeviceSettings once on mount', () => {
     renderHook(() => useDeviceSettingsSync());
     expect(mockSyncDeviceSettings).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('useDeviceSettingsSync — internet changes', () => {
+  it('calls syncDeviceSettings when the connection changes, until unmount', () => {
+    const unsubscribe = jest.fn();
+    mockNetInfoListener.mockReturnValue(unsubscribe);
+    const { unmount } = renderHook(() => useDeviceSettingsSync());
+    mockSyncDeviceSettings.mockClear();
+
+    mockNetInfoListener.mock.calls[0][0]();
+    expect(mockSyncDeviceSettings).toHaveBeenCalledTimes(1);
+
+    unmount();
+    expect(unsubscribe).toHaveBeenCalled();
   });
 });
 

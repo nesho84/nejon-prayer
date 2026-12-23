@@ -25,6 +25,9 @@ export interface PrayerCountdown {
 // { "2026-03-28": { Fajr: "06:00", ... } }
 export type YearlyPrayerTimes = Record<string, PrayerTimes>;
 
+// Why there are no prayer times
+export type PrayersError = "locationSet" | "prayersDownloadOffline" | "locationError" | "prayersError" | "prayersLoadError";
+
 // For dropdown options
 export type PrayerTimeEntry = [PrayerName, string];
 

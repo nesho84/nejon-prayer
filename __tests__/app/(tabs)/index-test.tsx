@@ -5,7 +5,8 @@ import { useLocationStore } from '@/store/locationStore';
 import { useNotificationsStore } from '@/store/notificationsStore';
 import { usePrayersStore } from '@/store/prayersStore';
 import { useThemeStore } from '@/store/themeStore';
-import { render, screen } from '@testing-library/react-native';
+import { act, render } from '@testing-library/react-native';
+import { RefreshControl } from 'react-native';
 
 jest.mock('@/store/storage', () => ({
   mmkvStorage: { getItem: jest.fn(() => null), setItem: jest.fn(), removeItem: jest.fn() },
@@ -23,8 +24,8 @@ jest.mock('react-native-sound', () => {
 });
 jest.mock('@/services/soundService', () => ({ startSound: jest.fn(), stopSound: jest.fn() }));
 jest.mock('@/services/notificationsService', () => ({ scheduleNotificationsService: jest.fn() }));
-jest.mock('@/services/locationService', () => ({ getUserLocation: jest.fn(), hasLocationChanged: jest.fn() }));
-jest.mock('@/services/prayersService', () => ({ getYearlyPrayerTimes: jest.fn() }));
+jest.mock('@/services/locationService', () => ({ getUserLocation: jest.fn(), differsFromSavedLocation: jest.fn() }));
+jest.mock('@/services/prayersService', () => ({ getYearlyPrayerTimes: jest.fn(), getCountryForTimeZone: jest.fn(() => '') }));
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: any) => {
     const React = require('react');
@@ -47,8 +48,7 @@ jest.mock('@react-native-vector-icons/material-icons/static', () => {
   return { MaterialIcons: ({ name }: any) => React.createElement('View', { testID: `icon-${name}` }) };
 });
 jest.mock('@/hooks/useNextPrayer', () => ({
-  __esModule: true,
-  default: jest.fn(() => ({
+  useNextPrayer: jest.fn(() => ({
     prevPrayer: null,
     currentPrayerName: 'Fajr',
     nextPrayerName: 'Dhuhr',
@@ -69,15 +69,15 @@ jest.mock('@/components/AppLoading', () => {
   const { ActivityIndicator } = require('react-native');
   return ({ text }: any) => React.createElement(ActivityIndicator, { testID: `loading-${text}` });
 });
-jest.mock('@/components/AppError', () => {
+jest.mock('@/components/HomePlaceholder', () => {
   const React = require('react');
   const { View } = require('react-native');
-  return ({ message }: any) => React.createElement(View, { testID: `error-${message}` });
+  return () => React.createElement(View, { testID: 'home-placeholder' });
 });
 
 const mockTheme = {
   bg: '#fff', text: '#111', text2: '#555', accent: '#007AFF',
-  border: '#ccc', divider2: '#ddd', danger: '#FF3B30',
+  border: '#ccc', divider2: '#ddd', danger: '#FF3B30', warning: '#facc15',
   overlay: 'rgba(0,0,0,0.05)', overlayLight: 'rgba(0,0,0,0.02)',
 } as any;
 
@@ -87,6 +87,8 @@ const mockTr = {
     locationSet: 'Please set your location',
     goToSettings: 'Go to Settings',
     prayersError: 'Failed to load prayer times',
+    prayerTimesOutdated: 'Prayer times are outdated',
+    locationChangedShort: 'You seem to have moved',
     localeDate: 'en-US',
   },
   buttons: { retry: 'Retry' },
@@ -102,19 +104,24 @@ beforeEach(() => {
   useLanguageStore.setState({ tr: mockTr, language: 'en' as any });
   useDeviceSettingsStore.setState({
     isReady: true,
+    internetConnection: true,
+    locationServices: true,
     locationPermission: true,
     notificationPermission: true,
   } as any);
   useLocationStore.setState({
     isReady: true,
     location: { latitude: 35, longitude: 51 },
+    fullAddress: 'Lat: 35.0000, Lon: 51.0000',
     timeZone: { location: 'Tehran' },
+    locationChanged: false,
   } as any);
   usePrayersStore.setState({
     isLoading: false,
     prayerTimes: mockPrayerTimes,
     prayerTimesDate: '2024-01-01',
     prayersError: null,
+    prayersOutdated: false,
     loadPrayerTimes: jest.fn(),
   } as any);
   useNotificationsStore.setState({ isReady: true } as any);
@@ -122,41 +129,34 @@ beforeEach(() => {
 });
 
 describe('HomeScreen', () => {
-  it('shows loading when device settings not ready', () => {
-    useDeviceSettingsStore.setState({ isReady: false } as any);
+
+  it('loads the prayer times again when the internet comes back', () => {
+    const loadPrayerTimes = jest.fn();
+    usePrayersStore.setState({ prayerTimes: null, loadPrayerTimes } as any);
+    useDeviceSettingsStore.setState({ internetConnection: false } as any);
     render(<HomeScreen />);
-    expect(screen.getByTestId('loading-Loading')).toBeTruthy();
+    expect(loadPrayerTimes).toHaveBeenCalledTimes(1);
+
+    act(() => useDeviceSettingsStore.setState({ internetConnection: true } as any));
+    expect(loadPrayerTimes).toHaveBeenCalledTimes(2);
   });
 
-  it('shows loading when location not ready', () => {
-    useLocationStore.setState({ isReady: false } as any);
-    render(<HomeScreen />);
-    expect(screen.getByTestId('loading-Loading')).toBeTruthy();
-  });
+  it('shows the pull spinner only for its own pull, not for a load started elsewhere', async () => {
+    let finishLoad = () => { };
+    const loadPrayerTimes = jest.fn(() => new Promise<void>((resolve) => { finishLoad = resolve; }));
+    usePrayersStore.setState({ loadPrayerTimes } as any);
+    const { UNSAFE_getByType } = render(<HomeScreen />);
+    const spinner = () => UNSAFE_getByType(RefreshControl).props.refreshing;
 
-  it('shows location error when no permission and no location', () => {
-    useDeviceSettingsStore.setState({ isReady: true, locationPermission: false } as any);
-    useLocationStore.setState({ isReady: true, location: null } as any);
-    render(<HomeScreen />);
-    expect(screen.getByTestId('error-Please set your location')).toBeTruthy();
-  });
+    // Settings (Update Location, Refresh) loads while Home already has times
+    act(() => usePrayersStore.setState({ isLoading: true } as any));
+    expect(spinner()).toBe(false);
+    act(() => usePrayersStore.setState({ isLoading: false } as any));
 
-  it('shows prayer times error when prayerTimes is null', () => {
-    usePrayersStore.setState({ prayerTimes: null, prayersError: null } as any);
-    render(<HomeScreen />);
-    expect(screen.getByTestId('error-Failed to load prayer times')).toBeTruthy();
-  });
-
-  it('shows prayer times error message when prayersError is set', () => {
-    usePrayersStore.setState({ prayerTimes: null, prayersError: 'Network error' } as any);
-    render(<HomeScreen />);
-    expect(screen.getByTestId('error-Network error')).toBeTruthy();
-  });
-
-  it('renders main content (no loading or error) when everything is ready', () => {
-    render(<HomeScreen />);
-    expect(screen.queryByTestId('loading-Loading')).toBeNull();
-    expect(screen.queryByTestId('error-Please set your location')).toBeNull();
-    expect(screen.queryByTestId('error-Failed to load prayer times')).toBeNull();
+    // Home's own pull: on while it loads, off when it is done
+    act(() => { UNSAFE_getByType(RefreshControl).props.onRefresh(); });
+    expect(spinner()).toBe(true);
+    await act(async () => finishLoad());
+    expect(spinner()).toBe(false);
   });
 });

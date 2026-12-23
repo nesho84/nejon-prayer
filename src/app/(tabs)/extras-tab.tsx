@@ -1,9 +1,9 @@
 import AppCard from "@/components/AppCard";
 import AppLayout from "@/components/AppLayout";
-import { globalStyles } from "@/constants/styles";
+import SupporterBanner from "@/components/SupporterBanner";
+import { globalStyles, LINE_1PX } from "@/constants/styles";
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
-import { openExternalUrl } from "@/utils/system";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { Href, router } from "expo-router";
@@ -18,11 +18,9 @@ interface SubMenuItem {
 
 interface MenuItem {
     id: number;
-    type: 'internal' | 'external';
     href: Href;
     label: string;
     description: string;
-    color: string;
     bg: string;
     icon: React.ReactNode;
     subItems?: SubMenuItem[];
@@ -48,21 +46,17 @@ export default function ExtrasTabScreen() {
         {
             id: 1,
             href: "/extras/abdesi",
-            type: 'internal',
             label: tr.labels.abdes,
             description: tr.labels.abdesDesc || "Step by step ablution guide",
-            color: theme.secondary,
-            bg: `${theme.secondary}20`,
+            bg: theme.secondary + "20",
             icon: <MaterialDesignIcons name="shimmer" size={32} color={theme.secondary} />
         },
         {
             id: 2,
             href: "/extras/namazi/namazi-guide",
-            type: 'internal',
             label: tr.labels.namaz,
             description: tr.labels.namazDesc || "Mëso dhe praktiko Namazin",
-            color: theme.islamicGreen,
-            bg: `${theme.islamicGreen}20`,
+            bg: theme.islamicGreen + "20",
             icon: <MaterialDesignIcons name="mosque-outline" size={32} color={theme.islamicGreen} />,
             subItems: [
                 { href: "/extras/namazi/namazi-guide", label: tr.labels.namazGuideItem || "Udhëzuesi i Namazit" },
@@ -73,55 +67,46 @@ export default function ExtrasTabScreen() {
         {
             id: 3,
             href: "/extras/tesbih",
-            type: 'internal',
             label: tr.labels.tesbih,
             description: tr.labels.tesbihDesc || "Digital prayer beads counter",
-            color: theme.pink,
-            bg: `${theme.pink}20`,
+            bg: theme.pink + "20",
             icon: <MaterialDesignIcons name="counter" size={36} color={theme.pink} />,
         },
         {
             id: 4,
             href: "/extras/ramazani",
-            type: 'internal',
             label: tr.labels.ramadan,
             description: tr.labels.ramadanDesc || "Digital prayer beads counter",
-            color: theme.violet,
-            bg: `${theme.violet}25`,
+            bg: theme.violet + "25",
             icon: <Ionicons name="moon-outline" size={32} color={theme.violet} />
         },
         {
             id: 5,
             href: "/extras/holidays",
-            type: 'internal',
             label: tr.labels.holidays,
             description: tr.labels.holidaysDesc || "Islamic holidays calendar",
-            color: theme.gray,
-            bg: `${theme.gray}25`,
+            bg: theme.gray + "25",
             icon: <Ionicons name="calendar-outline" size={32} color={theme.gray} />
         },
         {
             id: 6,
             href: "/extras/quotes",
-            type: 'internal',
             label: tr.labels.quotes,
             description: tr.labels.quotesDesc || "Daily inspiration from Quran & Hadith",
-            color: theme.danger,
-            bg: `${theme.danger}20`,
+            bg: theme.danger + "20",
             icon: <MaterialDesignIcons name="book-outline" size={32} color={theme.accent2} />
         },
         {
             id: 7,
             href: "/extras/about",
-            type: 'internal',
             label: tr.labels.about,
             description: tr.labels.aboutDesc || "App information & credits",
-            color: theme.primary,
-            bg: `${theme.primary}17`,
+            bg: theme.primary + "17",
             icon: <MaterialDesignIcons name="information-outline" size={34} color={theme.primary} />
         },
     ];
 
+    // Main Component
     return (
         <AppLayout>
             <ScrollView
@@ -134,9 +119,9 @@ export default function ExtrasTabScreen() {
             >
 
                 {/* Hero Header Section */}
-                <AppCard style={styles.headerHeroCard}>
+                <AppCard style={[styles.headerHeroCard, { backgroundImage: `linear-gradient(160deg, #f59e0b40 0%, ${theme.card} 70%)` }]}>
                     <View style={[styles.headerHeroIconContainer, { backgroundColor: "#f59e0b26" }]}>
-                        <Ionicons name="apps" size={52} color={theme.accent} />
+                        <Ionicons name="apps" size={42} color={theme.accent} />
                     </View>
                     <Text style={[styles.headerHeroTitle, { color: theme.text }]}>
                         {tr.labels.extrasTitle || "Explore Features"}
@@ -146,12 +131,15 @@ export default function ExtrasTabScreen() {
                     </Text>
                 </AppCard>
 
+                {/* Support Card */}
+                <SupporterBanner variant="card" />
+
                 {/* Feature List Card */}
                 <AppCard style={styles.listCard}>
                     {FEATURES.map((item, index) => {
 
                         // Renders each item in the list, wrapped in the appropriate Pressable/Link based on type
-                        const renderItem = (chevron: 'chevron-forward' | 'chevron-down' = 'chevron-forward') => (
+                        const renderItem = (chevron: 'chevron-forward' | 'chevron-down' | 'chevron-up' = 'chevron-forward') => (
                             <View style={styles.listItem}>
                                 {/* Left: Icon */}
                                 <View style={[styles.itemIconContainer, { backgroundColor: item.bg, borderColor: theme.divider2 }]}>
@@ -168,7 +156,7 @@ export default function ExtrasTabScreen() {
                                     </Text>
                                 </View>
 
-                                {/* Right: Chevron right */}
+                                {/* Right: Chevron */}
                                 <Ionicons name={chevron} size={20} color={theme.text2} />
                             </View>
                         );
@@ -176,22 +164,11 @@ export default function ExtrasTabScreen() {
                         return (
                             <View key={item.id}>
                                 {/* Internal Link */}
-                                {item.type === 'internal' && !item.subItems && (
+                                {!item.subItems && (
                                     <Pressable
                                         style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
                                         android_ripple={{ color: theme.overlayLight, borderless: false }}
                                         onPress={() => router.navigate(item.href)}
-                                    >
-                                        {renderItem()}
-                                    </Pressable>
-                                )}
-
-                                {/* External Link */}
-                                {item.type === 'external' && (
-                                    <Pressable
-                                        style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
-                                        android_ripple={{ color: theme.overlayLight, borderless: false }}
-                                        onPress={() => openExternalUrl(item.href as string)}
                                     >
                                         {renderItem()}
                                     </Pressable>
@@ -205,30 +182,32 @@ export default function ExtrasTabScreen() {
                                             android_ripple={{ color: theme.overlayLight, borderless: false }}
                                             onPress={() => setExpandedId((prev) => (prev === item.id ? null : item.id))}
                                         >
-                                            {renderItem(expandedId === item.id ? 'chevron-down' : 'chevron-forward')}
+                                            {renderItem(expandedId === item.id ? 'chevron-up' : 'chevron-down')}
                                         </Pressable>
                                         {expandedId === item.id && (
-                                            <View style={[styles.subContainer, { opacity: 0.65 }]}>
+                                            <>
                                                 <View style={[styles.itemDivider, { backgroundColor: theme.divider2 }]} />
-                                                {item.subItems.map((sub, subIndex) => (
-                                                    <View key={subIndex}>
-                                                        {subIndex > 0 && <View style={[styles.subItemDivider, { backgroundColor: theme.divider2 }]} />}
-                                                        <Pressable
-                                                            style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
-                                                            android_ripple={{ color: theme.overlayLight, borderless: false }}
-                                                            onPress={() => router.navigate(sub.href)}
-                                                        >
-                                                            <View style={styles.subRow}>
-                                                                <Ionicons name="return-down-forward" size={14} color={theme.textSecondary} />
-                                                                <Text style={[styles.subLabel, { color: theme.text2 }]} numberOfLines={1}>
-                                                                    {sub.label}
-                                                                </Text>
-                                                                <Ionicons name="chevron-forward" size={18} color={theme.text2} />
-                                                            </View>
-                                                        </Pressable>
-                                                    </View>
-                                                ))}
-                                            </View>
+                                                <View style={[styles.subContainer, { opacity: 0.65 }]}>
+                                                    {item.subItems.map((sub, subIndex) => (
+                                                        <View key={subIndex}>
+                                                            {subIndex > 0 && <View style={[styles.subItemDivider, { backgroundColor: theme.divider2 }]} />}
+                                                            <Pressable
+                                                                style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
+                                                                android_ripple={{ color: theme.overlayLight, borderless: false }}
+                                                                onPress={() => router.navigate(sub.href)}
+                                                            >
+                                                                <View style={styles.subRow}>
+                                                                    <Ionicons name="return-down-forward" size={14} color={theme.textSecondary} />
+                                                                    <Text style={[styles.subLabel, { color: theme.text2 }]} numberOfLines={1}>
+                                                                        {sub.label}
+                                                                    </Text>
+                                                                    <Ionicons name="chevron-forward" size={18} color={theme.text2} />
+                                                                </View>
+                                                            </Pressable>
+                                                        </View>
+                                                    ))}
+                                                </View>
+                                            </>
                                         )}
                                     </>
                                 )}
@@ -255,25 +234,24 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
     },
     headerHeroIconContainer: {
-        width: 80,
-        height: 80,
-        borderRadius: 20,
+        width: 68,
+        height: 68,
+        borderRadius: 17,
         alignItems: 'center',
         justifyContent: 'center',
-        marginBottom: 24,
+        marginBottom: 16,
     },
     headerHeroTitle: {
         fontSize: 21,
         textAlign: 'center',
         fontWeight: '700',
-        marginBottom: 8,
+        marginBottom: 6,
         letterSpacing: -0.3,
     },
     headerHeroSubtitle: {
         fontSize: 14,
         textAlign: 'center',
         lineHeight: 18,
-        opacity: 0.7,
     },
 
     // List Card
@@ -304,21 +282,22 @@ const styles = StyleSheet.create({
     itemTitle: {
         fontSize: 17,
         fontWeight: '600',
+        includeFontPadding: false,
     },
     itemDescription: {
         fontSize: 14,
-        lineHeight: 20,
         opacity: 0.7,
+        includeFontPadding: false,
     },
     itemDivider: {
-        height: 2,
+        height: LINE_1PX,
         marginHorizontal: 18,
     },
     subContainer: {
         overflow: 'hidden',
     },
     subItemDivider: {
-        height: 0.5,
+        height: StyleSheet.hairlineWidth,
         marginHorizontal: 16,
     },
     subRow: {
@@ -332,5 +311,6 @@ const styles = StyleSheet.create({
     subLabel: {
         fontSize: 15,
         flex: 1,
+        includeFontPadding: false,
     },
 });

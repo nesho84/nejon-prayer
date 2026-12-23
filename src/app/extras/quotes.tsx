@@ -6,6 +6,7 @@ import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
 import { copyText, shareText } from "@/utils/system";
 import { Feather } from "@react-native-vector-icons/feather/static";
+import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { FlashList } from "@shopify/flash-list";
 import { useCallback, useMemo, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -19,8 +20,6 @@ export default function QuotesScreen() {
 
   // Local state
   const [currentQuote, setCurrentQuote] = useState(1);
-  const [copiedId, setCopiedId] = useState<number | null>(null);
-  const [sharedId, setSharedId] = useState<number | null>(null);
 
   // Safe area insets
   const insets = useSafeAreaInsets();
@@ -46,58 +45,43 @@ export default function QuotesScreen() {
   }, [quotes.length]);
 
   // ------------------------------------------------------------
-  // Share text cross-platform
-  // ------------------------------------------------------------
-  const handleShare = async (id: number, title: string, body: string) => {
-    if (await shareText(title, body)) {
-      setSharedId(id);
-      setTimeout(() => setSharedId(null), 10000);
-    }
-  };
-
-  // ------------------------------------------------------------
-  // Copy text (title + message)
-  // ------------------------------------------------------------
-  const handleCopy = async (id: number, title: string, body: string) => {
-    if (await copyText(title, body)) {
-      setCopiedId(id);
-      setTimeout(() => setCopiedId(null), 2000);
-    }
-  };
-
-  // ------------------------------------------------------------
   // Render quote item with actions
   // ------------------------------------------------------------
   const renderItem = useCallback(({ item, index }: { item: string; index: number }) => (
     <AppCard style={[styles.quoteCard, { backgroundColor: theme.card }]}>
-      <Text style={[styles.quoteText, { color: theme.text2 }]}>{item}</Text>
+      <View style={styles.quoteHeader}>
+        <View style={[styles.quoteIcon, { backgroundColor: theme.gold + '25' }]}>
+          <MaterialDesignIcons name="format-quote-open" size={20} color={theme.gold} />
+        </View>
+        <Text style={[styles.quoteText, { color: theme.text2 }]}>{item}</Text>
+      </View>
 
       <View style={styles.actionsRow}>
         {/* Copy button */}
         <TouchableOpacity
-          onPress={() => handleCopy(index, tr.labels.quotes, item)}
-          style={[globalStyles.actionButton, { backgroundColor: theme.card2 }]}
+          onPress={() => copyText(tr.labels.quotes, item)}
+          style={globalStyles.actionButton}
         >
-          <Feather name={copiedId === index ? "check" : "copy"} size={16} color={copiedId === index ? theme.success : theme.text2} />
-          <Text style={[globalStyles.actionText, { color: copiedId === index ? theme.success : theme.text2 }]}>
-            {copiedId === index ? tr.buttons.copied : tr.buttons.copy}
+          <Feather name="copy" size={16} color={theme.actionLink} />
+          <Text style={[globalStyles.actionText, { color: theme.actionLink }]}>
+            {tr.buttons.copy}
           </Text>
         </TouchableOpacity>
         {/* Share button */}
         <TouchableOpacity
-          onPress={() => handleShare(index, tr.labels.quotes, item)}
-          style={[globalStyles.actionButton, { backgroundColor: theme.card2 }]}
+          onPress={() => shareText(tr.labels.quotes, item)}
+          style={globalStyles.actionButton}
         >
-          <Feather name={sharedId === index ? "check" : "share-2"} size={16} color={sharedId === index ? theme.success : theme.text2} />
-          <Text style={[globalStyles.actionText, { color: sharedId === index ? theme.success : theme.text2 }]}>
-            {sharedId === index ? tr.buttons.shared : tr.buttons.share}
+          <Feather name="share-2" size={16} color={theme.actionLink} />
+          <Text style={[globalStyles.actionText, { color: theme.actionLink }]}>
+            {tr.buttons.share}
           </Text>
         </TouchableOpacity>
       </View>
     </AppCard>
-  ), [copiedId, sharedId, theme, tr]);
+  ), [theme, tr]);
 
-  // Main Content
+  // Main Component
   return (
     <AppLayout>
 
@@ -117,10 +101,16 @@ export default function QuotesScreen() {
         keyExtractor={(_, idx) => String(idx)}
         ListHeaderComponent={
           // HEADER
-          <AppCard style={[globalStyles.headerCard, { backgroundColor: theme.card, borderColor: theme.accent2 }]}>
-            <Text style={globalStyles.headerIcon}>📜</Text>
-            <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{tr.labels.quotes}</Text>
-            <Text style={[globalStyles.headerSubtitle, { color: theme.placeholder }]}>{tr.labels.quotesDesc}</Text>
+          <AppCard style={[globalStyles.headerCard, { borderColor: theme.accent2, backgroundImage: `linear-gradient(160deg, ${theme.gold}40 0%, ${theme.card} 70%)` }]}>
+            <View style={globalStyles.headerRow}>
+              <View style={globalStyles.headerText}>
+                <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{tr.labels.quotes}</Text>
+                <Text style={[globalStyles.headerSubtitle, { color: theme.textSecondary }]}>{tr.labels.quotesDesc}</Text>
+              </View>
+              <View style={[globalStyles.headerIcon, { backgroundColor: theme.gold + '25' }]}>
+                <MaterialDesignIcons name="book-outline" size={26} color={theme.gold} />
+              </View>
+            </View>
           </AppCard>
         }
         renderItem={renderItem}
@@ -157,7 +147,20 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     gap: 16,
   },
+  quoteHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  quoteIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   quoteText: {
+    flex: 1,
     fontSize: 15,
     lineHeight: 22,
     fontWeight: "400",
@@ -165,9 +168,14 @@ const styles = StyleSheet.create({
   },
 
   // Action Buttons
+  // Cancels the buttons' padding
   actionsRow: {
     flexDirection: "row",
+    justifyContent: "flex-end",
     gap: 8,
+    marginRight: -8,
+    marginTop: -9.5,
+    marginBottom: -5.5,
   },
 
   // Footer card

@@ -23,7 +23,9 @@ type Particle =
   | { kind: 'sparkle'; key: number; left: number; top: number; size: number; glyph: string; delay: number }
   | { kind: 'rise'; key: number; left: number; size: number; color: string; sway: number; delay: number; duration: number };
 
+// Variants available for the celebration effect.
 const VARIANTS: FxVariant[] = ['rain', 'burst', 'sparkle', 'rise'];
+// The colors used for the particles
 const SPARKLE_GLYPHS = ['✨', '⭐'];
 
 // ------------------------------------------------------------
@@ -104,6 +106,7 @@ function ParticleView({ particle }: { particle: Particle }) {
     } else {
       progress.value = withDelay(particle.delay, withTiming(1, { duration: particle.duration, easing: Easing.linear }));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const animatedStyle = useAnimatedStyle(() => {
@@ -192,7 +195,7 @@ function ParticleView({ particle }: { particle: Particle }) {
   );
 }
 
-// Main component
+// Main Component
 const CelebrationFx = React.memo(({ variant }: Props) => {
   // Stores
   const theme = useThemeStore((state) => state.theme);
@@ -215,6 +218,8 @@ const CelebrationFx = React.memo(({ variant }: Props) => {
     </View>
   );
 });
+
+CelebrationFx.displayName = 'CelebrationFx';
 
 export default CelebrationFx;
 

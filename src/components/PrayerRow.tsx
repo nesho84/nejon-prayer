@@ -2,6 +2,8 @@ import PrayerIcon from '@/components/PrayerIcon';
 import { useLanguageStore } from '@/store/languageStore';
 import { useThemeStore } from '@/store/themeStore';
 import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons/static';
+import * as Haptics from 'expo-haptics';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface Props {
@@ -12,14 +14,19 @@ interface Props {
   isCurrent?: boolean;                  // 'card' variant only — current-prayer highlight
   isFriday?: boolean;                   // drives the Xhumaja badge on Dhuhr
   variant?: 'card' | 'plain';           // 'card' = home (border/bg), 'plain' = modal (borderless)
+  readOnly?: boolean;                   // informational row — no tracking icon, no press, full opacity
   notifState?: 'off' | 'on' | 'custom'; // bell icon state (home only); default 'off'
-  onPress?: () => void;                 // mark/unmark; row is a TouchableOpacity only when trackable
+  onTrackingPress?: () => void;         // mark/unmark; row is a TouchableOpacity only when trackable
   onNotifIconPress?: () => void;        // present → render the right-side notification icon (home only)
+  isLocked?: boolean;                   // can't be marked yet — a tap flashes the row red instead (border on 'card' only)
 }
 
+// Default icons sizes
 const TRACKING_ICON_SIZE = 18;
 const CHECK_ICON_SIZE = 11;
 const BELL_ICON_SIZE = 20;
+// How long a locked row stays red after a tap
+const LOCKED_FLASH_MS = 1100;
 
 export default function PrayerRow({
   prayerName,
@@ -29,25 +36,97 @@ export default function PrayerRow({
   isCurrent = false,
   isFriday = false,
   variant = 'card',
+  readOnly = false,
   notifState = 'off',
-  onPress,
+  onTrackingPress,
   onNotifIconPress,
+  isLocked = false,
 }: Props) {
   // Stores
   const theme = useThemeStore((state) => state.theme);
   const tr = useLanguageStore((state) => state.tr);
 
-  // Row variant
-  const isCard = variant === 'card';
-  // Name + time color: accent when current, else text2 (card) / text (plain); non-trackable always text2
-  const textColor = !isTrackable ? theme.text2 : isCurrent ? theme.accent : isCard ? theme.text2 : theme.text;
-  const iconColor = isTrackable && isCurrent ? theme.accent : theme.text2;
+  // Local state — red warning after tapping a locked row
+  const [showLocked, setShowLocked] = useState(false);
+
+  // Refs
+  const lockedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // ------------------------------------------------------------
-  // Tracking icon: dash (non-trackable), empty ring, or green check
+  // Clear a pending reset when the row unmounts
   // ------------------------------------------------------------
-  const trackingIcon = !isTrackable ? (
+  useEffect(() => () => {
+    if (lockedTimer.current) {
+      clearTimeout(lockedTimer.current);
+    }
+  }, []);
+
+  // ------------------------------------------------------------
+  // Flash the row red with a warning haptic — a repeat tap restarts the timer
+  // ------------------------------------------------------------
+  const handleLockedPress = () => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    if (lockedTimer.current) {
+      clearTimeout(lockedTimer.current);
+    }
+    setShowLocked(true);
+    lockedTimer.current = setTimeout(() => setShowLocked(false), LOCKED_FLASH_MS);
+  };
+
+  // Row variant
+  const isCard = variant === 'card';
+
+  // ------------------------------------------------------------
+  // Name + time color: red while flashing locked, accent when current, else text2 (card) / text (plain); non-trackable always text2
+  // ------------------------------------------------------------
+  const getTextColor = () => {
+    if (showLocked) {
+      return theme.danger;
+    }
+    if (!isTrackable) {
+      return theme.text2;
+    }
+    if (isCurrent) {
+      return theme.accent;
+    }
+    return isCard ? theme.text2 : theme.text;
+  };
+  const textColor = getTextColor();
+
+  // ------------------------------------------------------------
+  // Icon color: red while flashing locked, accent when current and trackable
+  // ------------------------------------------------------------
+  const getIconColor = () => {
+    if (showLocked) {
+      return theme.danger;
+    }
+    if (isTrackable && isCurrent) {
+      return theme.accent;
+    }
+    return theme.text2;
+  };
+
+  // ------------------------------------------------------------
+  // Card border: red while flashing locked, accent when current
+  // ------------------------------------------------------------
+  const getCardBorderColor = () => {
+    if (showLocked) {
+      return theme.danger;
+    }
+    if (isCurrent) {
+      return theme.accentLight;
+    }
+    return theme.borderCard;
+  };
+
+  // ------------------------------------------------------------
+  // Tracking icon: dash (non-trackable), red lock (locked tap), empty ring, or green check.
+  // Read-only rows drop it — nothing here is markable.
+  // ------------------------------------------------------------
+  const trackingIcon = readOnly ? null : !isTrackable ? (
     <MaterialDesignIcons name="minus" size={TRACKING_ICON_SIZE} color={theme.placeholder} />
+  ) : showLocked ? (
+    <MaterialDesignIcons name="lock-outline" size={TRACKING_ICON_SIZE} color={theme.danger} />
   ) : !isPrayed ? (
     <View style={[styles.trackCircle, { borderColor: isCurrent ? theme.placeholder : theme.divider2 }]} />
   ) : (
@@ -76,7 +155,7 @@ export default function PrayerRow({
       <Text style={[styles.prayerNameText, { color: textColor }]}>
         {tr.prayers[prayerName as keyof typeof tr.prayers] || prayerName}
       </Text>
-      <PrayerIcon name={prayerName} size={TRACKING_ICON_SIZE} color={iconColor} opacity={isTrackable ? 0.7 : 1} />
+      <PrayerIcon name={prayerName} size={TRACKING_ICON_SIZE} color={getIconColor()} opacity={isTrackable ? 0.7 : 1} />
 
       {/* Xhumaja badge — Fridays only */}
       {isTrackable && prayerName === 'Dhuhr' && isFriday && (
@@ -105,25 +184,32 @@ export default function PrayerRow({
     </>
   );
 
+  // Main Component
   return (
     <View style={[
       styles.prayerRow,
       isCard && styles.cardRow,
       isCard && {
         backgroundColor: isCurrent ? theme.accentLight : theme.card,
-        borderColor: isCurrent ? theme.accentLight : theme.borderCard,
+        borderColor: getCardBorderColor(),
       },
     ]}>
 
-      {/* Left: mark/unmark area (trackable) or plain view (non-trackable) */}
-      {isTrackable ? (
+      {/* Left: read-only view, mark/unmark area (trackable), or dimmed view (non-trackable) */}
+      {readOnly ? (
+        <View style={[styles.prayerRowLeft, isCard ? styles.leftCard : styles.leftPlain]}>
+          {rowContent}
+        </View>
+      ) : isTrackable ? (
         <TouchableOpacity
           style={[styles.prayerRowLeft, isCard ? styles.leftCard : styles.leftPlain]}
           delayPressIn={0}
           delayPressOut={0}
           activeOpacity={0.3}
           hitSlop={8}
-          onPress={onPress}
+          onPress={isLocked ? handleLockedPress : onTrackingPress}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: isPrayed }} // no `disabled`: it would block the locked tap that flashes red
         >
           {rowContent}
         </TouchableOpacity>
@@ -142,6 +228,8 @@ export default function PrayerRow({
           activeOpacity={0.3}
           hitSlop={8}
           onPress={onNotifIconPress}
+          accessibilityRole="button"
+          accessibilityLabel={`${tr.labels.notificationSettings}: ${tr.prayers[prayerName as keyof typeof tr.prayers] || prayerName}`}
         >
           <View style={[styles.notifIcon, { backgroundColor: theme.surfaceBg }]}>
             {renderNotifIcon()}

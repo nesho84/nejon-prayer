@@ -6,15 +6,17 @@ import { ABDESI_TR } from "@/constants/translations/abdesi.tr";
 import { useLanguageStore } from "@/store/languageStore";
 import { useThemeStore } from "@/store/themeStore";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
+import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
 import { FlashList } from "@shopify/flash-list";
+import { Image } from "expo-image";
 import { useCallback, useMemo, useState } from "react";
-import { Image, ImageSourcePropType, Pressable, StyleSheet, Text, View } from "react-native";
+import { ImageRequireSource, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface StepType {
     id: number;
     text: string;
-    image?: ImageSourcePropType;
+    image?: ImageRequireSource;
 }
 
 export default function AbdesiScreen() {
@@ -26,7 +28,7 @@ export default function AbdesiScreen() {
 
     // Local state
     const [currentStep, setCurrentStep] = useState(1);
-    const [viewerSource, setViewerSource] = useState<ImageSourcePropType | null>(null);
+    const [viewerSource, setViewerSource] = useState<ImageRequireSource | null>(null);
 
     // Safe area insets
     const insets = useSafeAreaInsets();
@@ -39,14 +41,14 @@ export default function AbdesiScreen() {
     const STEPS: StepType[] = useMemo(() => {
         return [
             { id: 1, text: abdesiTr.step1 },
-            { id: 2, text: abdesiTr.step2, image: require("../../../assets/images/abdesi/step2.png") },
-            { id: 3, text: abdesiTr.step3, image: require("../../../assets/images/abdesi/step3.png") },
-            { id: 4, text: abdesiTr.step4, image: require("../../../assets/images/abdesi/step4.png") },
-            { id: 5, text: abdesiTr.step5, image: require("../../../assets/images/abdesi/step5.png") },
-            { id: 6, text: abdesiTr.step6, image: require("../../../assets/images/abdesi/step6.png") },
-            { id: 7, text: abdesiTr.step7, image: require("../../../assets/images/abdesi/step7.png") },
-            { id: 8, text: abdesiTr.step8, image: require("../../../assets/images/abdesi/step8.png") },
-            { id: 9, text: abdesiTr.step9, image: require("../../../assets/images/abdesi/step9.png") },
+            { id: 2, text: abdesiTr.step2, image: require("../../../assets/images/abdesi/step2.svg") },
+            { id: 3, text: abdesiTr.step3, image: require("../../../assets/images/abdesi/step3.svg") },
+            { id: 4, text: abdesiTr.step4, image: require("../../../assets/images/abdesi/step4.svg") },
+            { id: 5, text: abdesiTr.step5, image: require("../../../assets/images/abdesi/step5.svg") },
+            { id: 6, text: abdesiTr.step6, image: require("../../../assets/images/abdesi/step6.svg") },
+            { id: 7, text: abdesiTr.step7, image: require("../../../assets/images/abdesi/step7.svg") },
+            { id: 8, text: abdesiTr.step8, image: require("../../../assets/images/abdesi/step8.svg") },
+            { id: 9, text: abdesiTr.step9, image: require("../../../assets/images/abdesi/step9.svg") },
             { id: 10, text: abdesiTr.step10 },
         ];
     }, [abdesiTr]);
@@ -79,17 +81,19 @@ export default function AbdesiScreen() {
                     style={({ pressed }) => [styles.imageContainer, { backgroundColor: theme.bg, opacity: pressed ? 0.85 : 1 }]}
                     android_ripple={{ color: theme.overlayLight, borderless: false }}
                     onPress={() => setViewerSource(item.image!)}
+                    accessibilityRole="button"
+                    accessibilityLabel={tr.labels.a11yEnlargeImage}
                 >
-                    <Image source={item.image} style={styles.stepImage} />
+                    <Image source={item.image} style={styles.stepImage} contentFit="cover" />
                     <View style={[styles.zoomBadge, { backgroundColor: theme.secondary }]}>
                         <Ionicons name="expand" size={13} color={theme.card} />
                     </View>
                 </Pressable>
             )}
         </AppCard>
-    ), [theme]);
+    ), [theme, tr]);
 
-    // Main Content
+    // Main Component
     return (
         <AppLayout>
 
@@ -109,10 +113,16 @@ export default function AbdesiScreen() {
                 keyExtractor={(item) => String(item.id)}
                 ListHeaderComponent={
                     // HEADER
-                    <AppCard style={[globalStyles.headerCard, { backgroundColor: theme.card, borderColor: theme.secondary }]}>
-                        <Text style={globalStyles.headerIcon}>✨</Text>
-                        <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{abdesiTr.headerTitle}</Text>
-                        <Text style={[globalStyles.headerSubtitle, { color: theme.placeholder }]}>{abdesiTr.headerSubtitle}</Text>
+                    <AppCard style={[globalStyles.headerCard, { borderColor: theme.secondary, backgroundImage: `linear-gradient(160deg, ${theme.secondary}40 0%, ${theme.card} 70%)` }]}>
+                        <View style={globalStyles.headerRow}>
+                            <View style={globalStyles.headerText}>
+                                <Text style={[globalStyles.headerTitle, { color: theme.text }]}>{abdesiTr.headerTitle}</Text>
+                                <Text style={[globalStyles.headerSubtitle, { color: theme.textSecondary }]}>{abdesiTr.headerSubtitle}</Text>
+                            </View>
+                            <View style={[globalStyles.headerIcon, { backgroundColor: theme.secondary + '25' }]}>
+                                <MaterialDesignIcons name="shimmer" size={26} color={theme.secondary} />
+                            </View>
+                        </View>
                     </AppCard>
                 }
                 renderItem={renderItem}
@@ -183,7 +193,6 @@ const styles = StyleSheet.create({
         width: 141,
         height: 141,
         borderRadius: 70.5,
-        resizeMode: "cover",
     },
     zoomBadge: {
         position: "absolute",
