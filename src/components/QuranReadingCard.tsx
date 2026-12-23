@@ -41,7 +41,7 @@ export default function QuranReadingCard() {
   const hasStarted = isReading ? !!lastReadSurahId : !!lastKhatamSurahId;
 
   // ------------------------------------------------------------
-  // Card label logic
+  // Card label text based on reading mode
   // ------------------------------------------------------------
   const cardLabel = hasStarted
     ? (isReading ? tr.labels.continueReading : tr.labels.continueKhatam)
@@ -75,6 +75,7 @@ export default function QuranReadingCard() {
     );
   };
 
+  // Main Component
   return (
     <View style={styles.container}>
 

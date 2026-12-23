@@ -103,7 +103,7 @@ export default function PrayerNotificationScreen() {
         setSelectedOffset(current.offset);
         setSelectedSound(current.sound ?? SOUNDS.azan1_short);
         /* eslint-enable react-hooks/set-state-in-effect */
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [prayerName, prayers, events]);
 
     // ------------------------------------------------------------
@@ -128,7 +128,7 @@ export default function PrayerNotificationScreen() {
             }
             stopSound();
         };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // ------------------------------------------------------------
@@ -231,7 +231,7 @@ export default function PrayerNotificationScreen() {
         </View>
     );
 
-    // Main Content
+    // Main Component
     return (
         <ModalSheet
             ref={modalSheetRef}

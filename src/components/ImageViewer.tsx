@@ -16,7 +16,9 @@ interface Props {
 const MAX_SCALE = 4;
 const DOUBLE_TAP_SCALE = 2.5;
 
+// ------------------------------------------------------------
 // RN's Image can't render SVG. require()d sources are asset ids (type comes from the registry), remote ones carry a uri
+// ------------------------------------------------------------
 const isSvgSource = (source: ImageRequireSource | ImageURISource) => {
     if (typeof source === "number") {
         return AssetRegistry.getAssetByID(source)?.type === "svg";
@@ -140,6 +142,7 @@ export default function ImageViewer({ visible, source, onClose }: Props) {
 
     if (!source) return null;
 
+    // Main Component
     return (
         <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={handleClose}>
             <GestureHandlerRootView style={styles.root}>
@@ -173,7 +176,6 @@ export default function ImageViewer({ visible, source, onClose }: Props) {
 }
 
 const styles = StyleSheet.create({
-    // Layout
     root: {
         flex: 1,
     },

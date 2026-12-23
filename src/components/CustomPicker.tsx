@@ -17,7 +17,7 @@ interface Props {
   enabled?: boolean;
 }
 
-export interface Item {
+interface Item {
   label: string;
   value: string | number;
   icon?: string;
@@ -49,7 +49,7 @@ export default function CustomPicker({
     setModalVisible(false);
   };
 
-  // Main component
+  // Main Component
   return (
     <>
       <TouchableOpacity

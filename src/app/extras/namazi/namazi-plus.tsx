@@ -148,7 +148,7 @@ export default function NamaziPlusScreen() {
     );
   };
 
-  // Main Content
+  // Main Component
   return (
     <AppLayout>
 

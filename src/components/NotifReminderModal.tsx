@@ -27,11 +27,14 @@ export function showNotifReminderModal() {
     notifReminderDone: notifReminderShownCount + 1 >= NOTIF_REMINDER_MAX_SHOWS,
   });
 
+  // ------------------------------------------------------------
   // Both buttons count as a close — the 3rd show has no next wait, Done stops it
+  // ------------------------------------------------------------
   const recordClose = () => {
     setAutoModals({ notifReminderNextShowAt: Date.now() + (NOTIF_REMINDER_WAIT_DAYS[notifReminderShownCount] ?? 0) * DAY_MS });
   };
 
+  // Benefits list
   const benefits: { icon: MCIcon; text: string }[] = [
     { icon: "clock-outline", text: tr.labels.notifReminderPrayers },
     { icon: "volume-high", text: tr.labels.notifReminderSound },

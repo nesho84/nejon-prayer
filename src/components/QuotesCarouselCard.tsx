@@ -179,6 +179,7 @@ const QuotesCarouselCard = React.memo(({ refreshKey }: Props) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     ), [itemWidth, theme]);
 
+    // Main Component
     return (
         <View style={[styles.container, { backgroundColor: theme.card }]}>
 

@@ -106,6 +106,7 @@ export default function ExtrasTabScreen() {
         },
     ];
 
+    // Main Component
     return (
         <AppLayout>
             <ScrollView

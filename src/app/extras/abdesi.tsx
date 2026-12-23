@@ -93,7 +93,7 @@ export default function AbdesiScreen() {
         </AppCard>
     ), [theme, tr]);
 
-    // Main Content
+    // Main Component
     return (
         <AppLayout>
 

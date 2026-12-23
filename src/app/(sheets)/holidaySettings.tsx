@@ -103,7 +103,7 @@ export default function HolidaySettingsScreen() {
     </View>
   );
 
-  // Main Content
+  // Main Component
   return (
     <ModalSheet
       ref={modalSheetRef}

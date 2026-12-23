@@ -81,7 +81,7 @@ export default function QuotesScreen() {
     </AppCard>
   ), [theme, tr]);
 
-  // Main Content
+  // Main Component
   return (
     <AppLayout>
 

@@ -17,8 +17,10 @@ export default function AppLayout({ children }: Props) {
     const statusBarStyle = resolvedTheme === "dark" ? "light" : "dark";
     const navigationBarStyle = resolvedTheme === "dark" ? "light" : "dark";
 
+    // ------------------------------------------------------------
     // Set the style imperatively — the <NavigationBar> component's setHidden path
     // throws "ExpoNavigationBar.setHidden has been rejected" during activity teardown
+    // ------------------------------------------------------------
     useEffect(() => {
         NavigationBar.setStyle(navigationBarStyle);
     }, [navigationBarStyle]);

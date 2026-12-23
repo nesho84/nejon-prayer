@@ -15,6 +15,7 @@ export default function AppLoading({ text = "Loading...", textColor, inline = fa
 
     if (!isReady) return null;
 
+    // Determine the container style based on the inline prop
     const containerStyle = inline
         ? [styles.inlineContainer, { backgroundColor: "rgba(0,0,0,0.75)" }]
         : [styles.fullContainer, { backgroundColor: theme.bg }];

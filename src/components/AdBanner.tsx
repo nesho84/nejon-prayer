@@ -48,13 +48,14 @@ export default function AdBanner() {
   const dismissBanner = useAdsStore((state) => state.dismissBanner);
   const restoreBanner = useAdsStore((state) => state.restoreBanner);
 
-  // Debounced connectivity — null until the first NetInfo reading arrives
+  // Local state — Debounced connectivity — null until the first NetInfo reading arrives
   const [online, setOnline] = useState<boolean | null>(null);
-  // One-way latch: gates only the *start* of rendering. Going offline later never unmounts.
+  // Local state — One-way latch: gates only the *start* of rendering. Going offline later never unmounts.
   const [shouldRenderBannerAd, setShouldRenderBannerAd] = useState(false);
-  // Close button waits BANNER_CLOSE_DELAY_MS after the first ad instead of popping in with it
+  // Local state — Close button waits BANNER_CLOSE_DELAY_MS after the first ad instead of popping in with it
   const [showClose, setShowClose] = useState(false);
 
+  // Refs
   const bannerRef = useRef<BannerAd>(null);
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isFirstNetInfoEventRef = useRef(true);
@@ -116,10 +117,12 @@ export default function AdBanner() {
     if (prevOnline === false && wasMounted) bannerRef.current?.load();
   }, [online, loaded, shouldRenderBannerAd]);
 
+  // ------------------------------------------------------------
   // On resume: a dismissal ends — the banner remounts and requests a fresh ad, and the close
   // button waits its delay again. A swipe from recents can keep the process alive, and to JS
   // that reopen is just another resume. Otherwise reload, since the ad's WebView can be
   // reclaimed while the app is suspended.
+  // ------------------------------------------------------------
   useForeground(() => {
     if (dismissed) {
       setShowClose(false);
@@ -130,21 +133,27 @@ export default function AdBanner() {
     bannerRef.current?.load();
   });
 
+  // ------------------------------------------------------------
   // The loaded ad lives in this native view. A reopen after a swipe from recents can rebuild
   // the screen in the same process, so the next mount starts collapsed until its own ad loads.
+  // ------------------------------------------------------------
   useEffect(() => {
     return () => useAdsStore.setState({ bannerLoaded: false });
   }, []);
 
+  // ------------------------------------------------------------
   // Reveal the close button once the first ad has been on screen for a moment
+  // ------------------------------------------------------------
   useEffect(() => {
     if (!loaded) return;
     const timer = setTimeout(() => setShowClose(true), BANNER_CLOSE_DELAY_MS);
     return () => clearTimeout(timer);
   }, [loaded]);
 
+  // ------------------------------------------------------------
   // The X: the supporter banner takes the slot until the ad comes back. Here, not in an effect,
   // so a remount (onboarding, Fast Refresh) can't bring back a supporter banner already closed.
+  // ------------------------------------------------------------
   const closeBanner = () => {
     dismissBanner();
     useSupporterStore.getState().showBanner();
@@ -153,6 +162,7 @@ export default function AdBanner() {
   // Supporters never see it — this also covers an unlock bought mid-session
   if (!canRequestAds || dismissed || isSupporter || !adsEnabled) return null;
 
+  // Main Component
   return (
     // Collapsed to zero height until an ad has actually rendered — the native banner paints
     // its own background, so unstyling the wrapper is not enough to hide it.

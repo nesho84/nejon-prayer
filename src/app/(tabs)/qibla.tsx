@@ -19,6 +19,7 @@ export default function QiblaScreen() {
     const topInset = insets.top + 4;
     const bottomInset = insets.bottom + 12;
 
+    // Main Component
     return (
         <AppLayout>
             <ScrollView

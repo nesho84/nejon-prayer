@@ -112,7 +112,7 @@ const RamadanCard = React.memo(() => {
   const lastDaysTr = lastDays === 10 ? ramazaniTr.lastNights : ramazaniTr.lastDays;
   const [lastDaysBefore, lastDaysAfter] = lastDaysTr.split("{n}");
 
-  // Main Content
+  // Main Component
   return (
     <TouchableOpacity activeOpacity={0.7} onPress={() => router.navigate("/extras/ramazani")}>
       <AppCard style={[styles.card, { backgroundImage: `linear-gradient(160deg, ${theme.islamicGreen2}20 0%, ${theme.card} 50%)` }]}>

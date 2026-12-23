@@ -56,6 +56,7 @@ export default function AyahsFavoritesScreen() {
     />
   ), [theme, tr, arabicFontSize, translationFontSize, arabicFontKey, toggleAyahFavorite]);
 
+  // Main Component
   return (
     <AppLayout>
 

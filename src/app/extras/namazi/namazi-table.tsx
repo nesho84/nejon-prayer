@@ -111,7 +111,7 @@ export default function NamaziTableScreen() {
     const borderLeft = { borderLeftWidth: LINE_1PX, borderLeftColor: theme.divider2 };
     const farzColumn = { ...borderLeft, backgroundColor: theme.overlay };
 
-    // Main Content
+    // Main Component
     return (
         <AppLayout>
             <ScrollView

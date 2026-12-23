@@ -31,7 +31,6 @@ const PrayerCountdownCard = React.memo(({
   strokeColor = "#eee",
   color = "#2563eb",
 }: Props) => {
-
   // Stores
   const theme = useThemeStore((state) => state.theme);
   const tr = useLanguageStore((state) => state.tr);
@@ -50,6 +49,7 @@ const PrayerCountdownCard = React.memo(({
   // nicer than a full circle when time runs out
   const strokeDashoffset = Math.max(circumference * (1 - progress), strokeWidth);
 
+  // Main Component
   return (
     <View style={styles.container}>
 

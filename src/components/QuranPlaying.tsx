@@ -6,6 +6,7 @@ import { router } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 
+// Bar heights and durations for the waveform animation
 const BAR_HEIGHTS = [10, 16, 22, 16, 10]; // base heights for natural shape
 const DURATIONS = [600, 900, 700, 800, 650]; // staggered speeds
 
@@ -16,6 +17,9 @@ function WaveformBars({ color, isActive, isPlaying }: { color: string; isActive:
   const animRefs = useRef<Animated.CompositeAnimation[]>([]);
   const timeoutIdsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
+  // ------------------------------------------------------------
+  //  Start/Stop the animation based on isActive and isPlaying
+  // ------------------------------------------------------------
   useEffect(() => {
     if (!isActive) {
       timeoutIdsRef.current.forEach(clearTimeout);
@@ -50,6 +54,7 @@ function WaveformBars({ color, isActive, isPlaying }: { color: string; isActive:
     };
   }, [isActive, isPlaying, anims]);
 
+  // Main Component (WaveformBars)
   return (
     <View style={styles.waveform}>
       {anims.map((anim, i) => {
@@ -75,7 +80,6 @@ function WaveformBars({ color, isActive, isPlaying }: { color: string; isActive:
   );
 }
 
-// Main component
 const QuranPlaying = React.memo(() => {
   // Stores
   const theme = useThemeStore((state) => state.theme);
@@ -90,6 +94,7 @@ const QuranPlaying = React.memo(() => {
 
   if (!forceQuranPlaying && (!isActive || activeSurahName === null)) return null;
 
+  // Main Component (QuranPlaying)
   return (
     <Pressable onPress={() => router.navigate("/(tabs)/quran-tab")}>
       {({ pressed }) => (

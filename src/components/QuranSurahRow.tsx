@@ -24,7 +24,7 @@ interface Props {
   onStop: (surah: Surah) => void;
 }
 
-// Main Component (memoized for FlatList performance)
+// Memoized for FlatList performance
 const QuranSurahRow = React.memo(({
   surah,
   theme,
@@ -65,6 +65,7 @@ const QuranSurahRow = React.memo(({
     );
   };
 
+  // Main Component
   return (
     <AppCard style={[styles.quranCard, { backgroundColor: theme.card, height: rowHeight }]}>
       <TouchableOpacity

@@ -105,6 +105,7 @@ const HolidaysCard = React.memo(({ holiday, style, dimmed, testID }: Props) => {
     await shareText(holidayTr.name, `${holidayTr.description}\n\n${formattedDate}`);
   };
 
+  // Main content — left icon, middle name/desc/date, right actions or countdown
   const content = (
     <View style={[styles.content, dimmed && styles.dimmed]}>
       {/* Left - Icon Box */}
@@ -155,6 +156,7 @@ const HolidaysCard = React.memo(({ holiday, style, dimmed, testID }: Props) => {
     </View>
   );
 
+  // Either a list row (pressable) or a self-computing card (not pressable)
   const containerStyle = [styles.container, !style && styles.containerPadding, { backgroundColor: theme.card }, style];
 
   // A list row carries its own info button — only the self-computing card is pressable
@@ -162,6 +164,7 @@ const HolidaysCard = React.memo(({ holiday, style, dimmed, testID }: Props) => {
     return <View testID={testID} style={containerStyle}>{content}</View>;
   }
 
+  // Main Component
   return (
     <TouchableOpacity testID={testID} activeOpacity={0.7} onPress={showInfo} style={containerStyle}>
       {content}

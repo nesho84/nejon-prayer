@@ -21,11 +21,12 @@ interface Props {
   isLocked?: boolean;                   // can't be marked yet — a tap flashes the row red instead (border on 'card' only)
 }
 
+// Default icons sizes
 const TRACKING_ICON_SIZE = 18;
-// How long a locked row stays red after a tap
-const LOCKED_FLASH_MS = 1100;
 const CHECK_ICON_SIZE = 11;
 const BELL_ICON_SIZE = 20;
+// How long a locked row stays red after a tap
+const LOCKED_FLASH_MS = 1100;
 
 export default function PrayerRow({
   prayerName,
@@ -47,9 +48,13 @@ export default function PrayerRow({
 
   // Local state — red warning after tapping a locked row
   const [showLocked, setShowLocked] = useState(false);
+
+  // Refs
   const lockedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // ------------------------------------------------------------
   // Clear a pending reset when the row unmounts
+  // ------------------------------------------------------------
   useEffect(() => () => {
     if (lockedTimer.current) {
       clearTimeout(lockedTimer.current);
@@ -70,7 +75,10 @@ export default function PrayerRow({
 
   // Row variant
   const isCard = variant === 'card';
+
+  // ------------------------------------------------------------
   // Name + time color: red while flashing locked, accent when current, else text2 (card) / text (plain); non-trackable always text2
+  // ------------------------------------------------------------
   const getTextColor = () => {
     if (showLocked) {
       return theme.danger;
@@ -85,7 +93,9 @@ export default function PrayerRow({
   };
   const textColor = getTextColor();
 
+  // ------------------------------------------------------------
   // Icon color: red while flashing locked, accent when current and trackable
+  // ------------------------------------------------------------
   const getIconColor = () => {
     if (showLocked) {
       return theme.danger;
@@ -96,7 +106,9 @@ export default function PrayerRow({
     return theme.text2;
   };
 
+  // ------------------------------------------------------------
   // Card border: red while flashing locked, accent when current
+  // ------------------------------------------------------------
   const getCardBorderColor = () => {
     if (showLocked) {
       return theme.danger;
@@ -172,6 +184,7 @@ export default function PrayerRow({
     </>
   );
 
+  // Main Component
   return (
     <View style={[
       styles.prayerRow,

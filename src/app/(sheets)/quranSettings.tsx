@@ -99,7 +99,7 @@ export default function QuranSettingsScreen() {
     </View>
   );
 
-  // Main Content
+  // Main Component
   return (
     <ModalSheet
       ref={modalSheetRef}

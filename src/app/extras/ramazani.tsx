@@ -205,7 +205,7 @@ export default function RamadanScreen() {
         );
     };
 
-    // Main Content
+    // Main Component
     return (
         <AppLayout>
             {/* Settings icon (only with dates) */}

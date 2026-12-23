@@ -172,10 +172,10 @@ export default function NamaziGuideScreen() {
                 </>
             )}
         </AppCard>
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     ), [theme, expandedSurahs, language]);
 
-    // Main Content
+    // Main Component
     return (
         <AppLayout>
 

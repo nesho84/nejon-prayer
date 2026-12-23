@@ -290,6 +290,7 @@ function FeedbackForm({ startAtThanks }: { startAtThanks: boolean }) {
   const nextLabel = isLastQuestion ? feedbackTr.submit : feedbackTr.next;
   const nextIcon = isLastQuestion ? "send-outline" : "chevron-forward";
 
+  // Main Component
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       {/* Close button, top right */}
