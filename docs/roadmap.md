@@ -13,6 +13,8 @@ Real flaws, not fixed yet.
 - **A prayer notification is rarely missed (Android).** The main cause we found is fixed (20 December 2026): a replan deleted every alarm first, and when Android closed the app halfway, the next prayers had none. The earlier misses (19 October, 13 December, Fajr after a change around midnight) all came after a replan and probably had the same cause. Look again only if it happens with the new version.
   - Still possible: a replan in the last 2 minutes before a prayer (see "Later").
   - Ruled out by tests: the same prayer time on several days, the daily repeat, Doze, replans hours before Fajr, notifications turned back on at night, app updates.
+- **Old notification channels stay on long-running installs** (found 23 December 2026). `nejonprayer-vib-short` and `nejonprayer-vib-medium` (replaced by the `-v2` channels with the new short vibration) and `default_channel_id` "Now playing" (no current package creates it; most likely react-native-track-player, replaced by expo-audio) are never deleted. Nothing uses them, but Android's notification settings for the app list "SHORT" and "MEDIUM" twice. New installs don't have them.
+  - Idea for a fix: delete those three ids once in `createNotificationsChannels`, after checking that nothing else (expo-audio) uses "Now playing".
 
 ## Later, start only when named
 
