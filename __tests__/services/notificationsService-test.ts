@@ -411,6 +411,54 @@ describe('scheduleNotificationsService — Daily quote', () => {
   });
 });
 
+describe('scheduleNotificationsService — text time follows the alarm day', () => {
+  // 16 June 2026, 19:00: Asr (15:45) and Sunrise (06:20) have passed, Isha (19:45) is still ahead
+  const NOW = new Date(2026, 5, 16, 19, 0, 0);
+  const TOMORROW = { ...PRAYER_TIMES, Sunrise: '06:21', Asr: '15:46', Isha: '19:46' };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.setSystemTime(NOW);
+  });
+
+  function callFor(id: string) {
+    return mockCreateTrigger.mock.calls.find((c) => c[0]?.id === id)![0];
+  }
+
+  async function schedule() {
+    const params = buildParams({ holidaysEnabled: false });
+    params.tomorrowPrayerTimes = TOMORROW;
+    params.tr = { labels: { prayerNotifBody: 'Time for prayer', eventNotifBody: 'Now' } };
+    params.config.prayers = {
+      Asr: { enabled: true, offset: 0, sound: 'azan.mp3' },
+      Isha: { enabled: true, offset: -10, sound: 'azan.mp3' },
+    };
+    params.config.events = { Sunrise: { enabled: true, offset: 0, sound: 'alarm.mp3' } };
+    await scheduleNotificationsService(params);
+  }
+
+  it('a passed prayer shows tomorrow\'s time in its text and data', async () => {
+    await schedule();
+    const asr = callFor('prayer-asr');
+    expect(asr.body).toBe('Time for prayer (15:46)');
+    expect(asr.data).toMatchObject({ prayerDate: '2026-06-17', prayerTime: '15:46', offset: 0 });
+  });
+
+  it('a prayer still ahead shows today\'s time, before its offset', async () => {
+    await schedule();
+    const isha = callFor('prayer-isha');
+    expect(isha.body).toBe('Time for prayer (19:45)');
+    expect(isha.data).toMatchObject({ prayerDate: '2026-06-16', prayerTime: '19:45', offset: -10 });
+  });
+
+  it('a passed event shows tomorrow\'s time in its text and data', async () => {
+    await schedule();
+    const sunrise = callFor('prayer-event-sunrise');
+    expect(sunrise.body).toContain('(06:21)');
+    expect(sunrise.data).toMatchObject({ eventName: 'Sunrise', eventDate: '2026-06-17', eventTime: '06:21', offset: 0 });
+  });
+});
+
 describe('scheduleNotificationsService — replaces instead of cancelling first', () => {
   const OLD_PLAN = ['prayer-fajr', 'prayer-dhuhr', 'prayer-asr', 'prayer-reminder-for-Fajr-1765500000000'];
 
@@ -579,7 +627,7 @@ describe('handleNotificationEvent', () => {
     // The 'prayer-reminder-' id survives a reschedule; its type and sound make it ring on delivery
     expect(reminder.id).toBe(`prayer-reminder-for-Dhuhr-${now}`);
     expect(reminder.title).toBe('Dhuhr');
-    expect(reminder.data).toEqual({ type: 'prayer-reminder', sound: SOUNDS.alarm1 });
+    expect(reminder.data).toEqual({ type: 'prayer-reminder', sound: SOUNDS.alarm1, vibration: 'medium' });
     expect(reminder.android.channelId).toBe('nejonprayer-vib-medium-v2');
     expect(trigger.timestamp).toBe(now + 10 * 60 * 1000);
     expect(trigger.alarmManager).toBe(true);

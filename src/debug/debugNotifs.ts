@@ -72,15 +72,17 @@ export async function debugPrayerN({ options, notifSettings, seconds = 10 }: Deb
                 body: body,
                 data: {
                     type: "prayer",
-                    volume: volume,
-                    sound: sound,
-                    vibration: vibration,
-                    snooze: snooze,
                     prayerName: 'Fajr',
                     prayerDate: toDateKey(new Date(triggerTime)),
-                    appScheduled: new Date(triggerTime).toLocaleString('en-GB'),
+                    prayerTime: '06:49',
+                    offset: 0,
+                    sound: sound,
+                    volume: volume,
+                    vibration: vibration,
+                    snooze: snooze,
                     reminderTitle: reminderTitle,
                     reminderBody: reminderBody,
+                    appScheduled: new Date(triggerTime).toLocaleString('en-GB'),
                 },
                 android: {
                     channelId: getVibrationChannelId(vibration),
@@ -153,8 +155,13 @@ export async function debugEventN({ options, notifSettings, seconds = 10 }: Debu
                 body: body,
                 data: {
                     type: "prayer-event",
-                    volume: volume,
+                    eventName: 'Imsak',
+                    eventDate: toDateKey(new Date(triggerTime)),
+                    eventTime: '04:52',
+                    offset: 0,
                     sound: sound,
+                    volume: volume,
+                    vibration: vibration ?? 'short',
                     appScheduled: new Date(triggerTime).toLocaleString('en-GB'),
                 },
                 android: {
@@ -211,6 +218,7 @@ export async function debugPrayerReminderN({ options, notifSettings = null, seco
                 data: {
                     type: "prayer-reminder",
                     sound: sound,
+                    vibration: vibration ?? 'short',
                 },
                 android: {
                     channelId: getVibrationChannelId(vibration),
@@ -264,6 +272,7 @@ export async function debugFridayN({ options, notifSettings, seconds = 10 }: Deb
                 data: {
                     type: "special",
                     subType: "friday-reminder",
+                    vibration: vibration,
                     appScheduled: new Date(triggerTime).toLocaleString('en-GB'),
                 },
                 android: {
@@ -319,6 +328,7 @@ export async function debugHolidayN({ options, notifSettings, seconds = 10 }: De
                     type: "special",
                     subType: "islamic-holiday",
                     holidayType: "Ramadan",
+                    vibration: vibration,
                     appScheduled: new Date(triggerTime).toLocaleString('en-GB'),
                 },
                 android: {
@@ -372,6 +382,7 @@ export async function debugDailyQuoteN({ options, notifSettings, seconds = 10 }:
                 data: {
                     type: "special",
                     subType: "daily-quote",
+                    vibration: vibration,
                     appScheduled: new Date(triggerTime).toLocaleString('en-GB'),
                 },
                 android: {
@@ -405,23 +416,20 @@ export async function debugDailyQuoteN({ options, notifSettings, seconds = 10 }:
 }
 
 // ------------------------------------------------------------
-// One scheduled notification: the app's plan next to what the repeat made of it
+// One scheduled notification: data as saved (appScheduled = the app's plan), plus what the repeat made of it
 // ------------------------------------------------------------
 function toScheduledEntry(n: TriggerNotification) {
     const { timestamp, repeatFrequency } = n.trigger as TimestampTrigger;
-    const { appScheduled, ...data } = n.notification.data ?? {};
     const repeat = REPEATS[repeatFrequency ?? RepeatFrequency.NONE];
 
     if (!repeat) {
-        // A one-time alarm never moves, so its own time is the app's plan (reminders save none)
         return {
             id: n.notification.id,
             channelId: n.notification.android?.channelId,
-            appScheduled: appScheduled ?? new Date(timestamp).toLocaleString('en-GB'),
             repeat: 'none',
             repeatScheduled: 'none',
             timestamp: timestamp,
-            data: data,
+            data: n.notification.data,
         };
     }
 
@@ -436,12 +444,10 @@ function toScheduledEntry(n: TriggerNotification) {
     return {
         id: n.notification.id,
         channelId: n.notification.android?.channelId,
-        // Alarms planned before this value existed get it at the next replan
-        appScheduled: appScheduled ?? 'not saved yet (next replan)',
         repeat: repeat.name,
         repeatScheduled: repeatScheduled.toLocaleString('en-GB'),
         timestamp: timestamp,
-        data: data,
+        data: n.notification.data,
     };
 }
 
