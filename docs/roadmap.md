@@ -22,6 +22,11 @@ Real flaws, not fixed yet. Wrong prayer times or missed notifications that nobod
   - Ruled out by tests: the same prayer time on several days, the daily repeat, Doze, replans hours before Fajr, notifications turned back on at night, app updates.
 - **Old notification channels stay on long-running installs** (found 23 December 2026). `nejonprayer-vib-short` and `nejonprayer-vib-medium` (replaced by the `-v2` channels with the new short vibration) and `default_channel_id` "Now playing" (no current package creates it; most likely react-native-track-player, replaced by expo-audio) are never deleted. Nothing uses them, but Android's notification settings for the app list "SHORT" and "MEDIUM" twice. New installs don't have them.
   - Fix idea: delete those three ids once in `createNotificationsChannels`, after checking that nothing else (expo-audio) uses "Now playing".
+- **The address lookup can hang on Android 13+** (found 15 December 2026).
+  - What happens: when Google's address lookup fails, expo-location 58 never answers, so the place name and the country would never arrive.
+  - Cause: a bug in expo-location 58, fixed in Expo SDK 59 (expo/expo#50657).
+  - Workaround: a 10 s limit on the lookup (`GEOCODE_TIMEOUT_MS` in `locationService.ts`). A lookup that runs out counts as offline, and `refreshAddress` repairs it on the next online load, on every return to the app and on Retry in Home's "location name couldn't be found" notice.
+  - Fix: comes with the SDK 59 upgrade. Then check on the phone that a failing lookup answers. Keep the limit, because every request has a time limit, and update the comment in `locationService.ts` and the text in CLAUDE.md.
 
 ## Ideas
 
