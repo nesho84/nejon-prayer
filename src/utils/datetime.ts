@@ -56,7 +56,7 @@ export const formatDateKeyLong = (dateKey: string, locale: string): string => {
 export function formatDateAndTime(time: number): string;
 export function formatDateAndTime(time: number | null): string | null;
 export function formatDateAndTime(time: number | null): string | null {
-  return time ? new Date(time).toLocaleString('en-GB') : null;
+  return time === null ? null : new Date(time).toLocaleString('en-GB');
 }
 
 // ------------------------------------------------------------
