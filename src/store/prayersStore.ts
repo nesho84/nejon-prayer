@@ -6,7 +6,7 @@ import { useLocationStore } from '@/store/locationStore';
 import { mmkvStorage } from '@/store/storage';
 import { Cords } from '@/types/location.types';
 import { PrayersError, PrayerTimes, YearlyPrayerTimes } from '@/types/prayer.types';
-import { toDateKey } from '@/utils/datetime';
+import { formatDateAndTime, toDateKey } from '@/utils/datetime';
 import * as Sentry from '@sentry/react-native';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
@@ -133,7 +133,7 @@ export const usePrayersStore = create<PrayersState>()(
                 fetchedRulesVersion: PRAYER_RULES_VERSION,
                 prayerTimes: yearly[todayKey] ?? null,
                 prayerTimesDate: todayKey,
-                lastFetchedDate: new Date().toLocaleString('en-GB'),
+                lastFetchedDate: formatDateAndTime(Date.now()),
                 lastFetchedAt: Date.now(),
                 prayersOutdated: false,
                 showOutdatedWarning: false,

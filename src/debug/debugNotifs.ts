@@ -2,7 +2,7 @@ import { SOUNDS } from "@/constants/sounds";
 import { getVibrationChannelId } from "@/services/notificationsService";
 import { Cords } from "@/types/location.types";
 import { NotifSettings } from "@/types/notification.types";
-import { toDateKey } from "@/utils/datetime";
+import { formatDate, formatDateAndTime } from "@/utils/datetime";
 import { Alert, Platform } from "react-native";
 import notifee, {
     AndroidCategory,
@@ -30,6 +30,19 @@ const REPEATS: Partial<Record<RepeatFrequency, { name: string; days: number }>> 
     [RepeatFrequency.DAILY]: { name: 'daily', days: 1 },
     [RepeatFrequency.WEEKLY]: { name: 'weekly', days: 7 },
 };
+
+// The code's key order for data: Android hands the keys back in its own order
+const DATA_ORDER = [
+    'type', 'subType', 'holidayType', 'prayerName', 'prayerDate', 'prayerTime', 'eventName', 'eventDate', 'eventTime',
+    'offset', 'sound', 'volume', 'vibration', 'snooze', 'reminderTitle', 'reminderBody', 'appScheduled',
+];
+
+// Unknown keys go last
+function sortData(data: TriggerNotification['notification']['data']) {
+    if (!data) return data;
+    const rank = (key: string) => (DATA_ORDER.indexOf(key) + 1) || DATA_ORDER.length + 1;
+    return Object.fromEntries(Object.entries(data).sort(([a], [b]) => rank(a) - rank(b)));
+}
 
 // ------------------------------------------------------------
 // Bail out (with a heads-up alert) if notifications are disabled on the
@@ -67,13 +80,13 @@ export async function debugPrayerN({ options, notifSettings, seconds = 10 }: Deb
         await notifee.createTriggerNotification(
             {
                 // Fajr is the useful case — its delivery sweeps all other notifications
-                id: "prayer-fajr",
+                id: "prayer-test",
                 title: title,
                 body: body,
                 data: {
                     type: "prayer",
                     prayerName: 'Fajr',
-                    prayerDate: toDateKey(new Date(triggerTime)),
+                    prayerDate: formatDate(triggerTime, 'en-GB'),
                     prayerTime: '06:49',
                     offset: 0,
                     sound: sound,
@@ -82,7 +95,7 @@ export async function debugPrayerN({ options, notifSettings, seconds = 10 }: Deb
                     snooze: snooze,
                     reminderTitle: reminderTitle,
                     reminderBody: reminderBody,
-                    appScheduled: new Date(triggerTime).toLocaleString('en-GB'),
+                    appScheduled: formatDateAndTime(triggerTime),
                 },
                 android: {
                     channelId: getVibrationChannelId(vibration),
@@ -90,7 +103,7 @@ export async function debugPrayerN({ options, notifSettings, seconds = 10 }: Deb
                     smallIcon: "ic_stat_prayer",
                     largeIcon: require("../../assets/images/moon-islam.png"),
                     color: AndroidColor.OLIVE,
-                    style: { type: AndroidStyle.INBOX, lines: ["Koha për namaz. (06:15)"] },
+                    style: { type: AndroidStyle.INBOX, lines: [body] },
                     actions: [
                         { title: "✓ Falur", pressAction: { id: 'done' } },
                         { title: "Anulo", pressAction: { id: "dismiss" } },
@@ -156,13 +169,13 @@ export async function debugEventN({ options, notifSettings, seconds = 10 }: Debu
                 data: {
                     type: "prayer-event",
                     eventName: 'Imsak',
-                    eventDate: toDateKey(new Date(triggerTime)),
+                    eventDate: formatDate(triggerTime, 'en-GB'),
                     eventTime: '04:52',
                     offset: 0,
                     sound: sound,
                     volume: volume,
                     vibration: vibration ?? 'short',
-                    appScheduled: new Date(triggerTime).toLocaleString('en-GB'),
+                    appScheduled: formatDateAndTime(triggerTime),
                 },
                 android: {
                     channelId: getVibrationChannelId(vibration),
@@ -273,7 +286,7 @@ export async function debugFridayN({ options, notifSettings, seconds = 10 }: Deb
                     type: "special",
                     subType: "friday-reminder",
                     vibration: vibration,
-                    appScheduled: new Date(triggerTime).toLocaleString('en-GB'),
+                    appScheduled: formatDateAndTime(triggerTime),
                 },
                 android: {
                     channelId: getVibrationChannelId(vibration),
@@ -329,7 +342,7 @@ export async function debugHolidayN({ options, notifSettings, seconds = 10 }: De
                     subType: "islamic-holiday",
                     holidayType: "Ramadan",
                     vibration: vibration,
-                    appScheduled: new Date(triggerTime).toLocaleString('en-GB'),
+                    appScheduled: formatDateAndTime(triggerTime),
                 },
                 android: {
                     channelId: getVibrationChannelId(vibration),
@@ -383,7 +396,7 @@ export async function debugDailyQuoteN({ options, notifSettings, seconds = 10 }:
                     type: "special",
                     subType: "daily-quote",
                     vibration: vibration,
-                    appScheduled: new Date(triggerTime).toLocaleString('en-GB'),
+                    appScheduled: formatDateAndTime(triggerTime),
                 },
                 android: {
                     channelId: getVibrationChannelId(vibration),
@@ -416,7 +429,7 @@ export async function debugDailyQuoteN({ options, notifSettings, seconds = 10 }:
 }
 
 // ------------------------------------------------------------
-// One scheduled notification: data as saved (appScheduled = the app's plan), plus what the repeat made of it
+// One scheduled notification: data as saved, in the code's key order (appScheduled = the app's plan), plus what the repeat made of it
 // ------------------------------------------------------------
 function toScheduledEntry(n: TriggerNotification) {
     const { timestamp, repeatFrequency } = n.trigger as TimestampTrigger;
@@ -429,7 +442,7 @@ function toScheduledEntry(n: TriggerNotification) {
             repeat: 'none',
             repeatScheduled: 'none',
             timestamp: timestamp,
-            data: n.notification.data,
+            data: sortData(n.notification.data),
         };
     }
 
@@ -445,9 +458,9 @@ function toScheduledEntry(n: TriggerNotification) {
         id: n.notification.id,
         channelId: n.notification.android?.channelId,
         repeat: repeat.name,
-        repeatScheduled: repeatScheduled.toLocaleString('en-GB'),
+        repeatScheduled: formatDateAndTime(repeatScheduled.getTime()),
         timestamp: timestamp,
-        data: n.notification.data,
+        data: sortData(n.notification.data),
     };
 }
 

@@ -1,6 +1,6 @@
 import { mmkvStorage } from '@/store/storage';
 import { MAIN_PRAYERS, PrayerName } from '@/types/prayer.types';
-import { toDateKey } from '@/utils/datetime';
+import { formatDateAndTime, toDateKey } from '@/utils/datetime';
 import { countCompleteDaysTo } from '@/utils/tracking';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
@@ -72,7 +72,7 @@ export const usePrayersTrackingStore = create<PrayersTrackingState>()(
           const prev = state.tracking[key]?.[prayer];
           const mark: PrayerMark = {
             status: 'prayed',
-            markedAt: new Date().toLocaleString('en-GB'),
+            markedAt: formatDateAndTime(Date.now()),
             unmarkedAt: prev?.unmarkedAt ?? null,
             source,
             toggles: (prev?.toggles ?? 0) + 1,
@@ -94,7 +94,7 @@ export const usePrayersTrackingStore = create<PrayersTrackingState>()(
           const mark: PrayerMark = {
             status: null,
             markedAt: prev?.markedAt ?? null,
-            unmarkedAt: new Date().toLocaleString('en-GB'),
+            unmarkedAt: formatDateAndTime(Date.now()),
             source,
             toggles: (prev?.toggles ?? 0) + 1,
           };
