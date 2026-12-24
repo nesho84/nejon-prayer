@@ -31,6 +31,19 @@ const REPEATS: Partial<Record<RepeatFrequency, { name: string; days: number }>> 
     [RepeatFrequency.WEEKLY]: { name: 'weekly', days: 7 },
 };
 
+// The code's key order for data: Android hands the keys back in its own order
+const DATA_ORDER = [
+    'type', 'subType', 'holidayType', 'prayerName', 'prayerDate', 'prayerTime', 'eventName', 'eventDate', 'eventTime',
+    'offset', 'sound', 'volume', 'vibration', 'snooze', 'reminderTitle', 'reminderBody', 'appScheduled',
+];
+
+// Unknown keys go last
+function sortData(data: TriggerNotification['notification']['data']) {
+    if (!data) return data;
+    const rank = (key: string) => (DATA_ORDER.indexOf(key) + 1) || DATA_ORDER.length + 1;
+    return Object.fromEntries(Object.entries(data).sort(([a], [b]) => rank(a) - rank(b)));
+}
+
 // ------------------------------------------------------------
 // Bail out (with a heads-up alert) if notifications are disabled on the
 // device — otherwise the test schedules silently and never fires
@@ -67,7 +80,7 @@ export async function debugPrayerN({ options, notifSettings, seconds = 10 }: Deb
         await notifee.createTriggerNotification(
             {
                 // Fajr is the useful case — its delivery sweeps all other notifications
-                id: "prayer-fajr",
+                id: "prayer-test",
                 title: title,
                 body: body,
                 data: {
@@ -90,7 +103,7 @@ export async function debugPrayerN({ options, notifSettings, seconds = 10 }: Deb
                     smallIcon: "ic_stat_prayer",
                     largeIcon: require("../../assets/images/moon-islam.png"),
                     color: AndroidColor.OLIVE,
-                    style: { type: AndroidStyle.INBOX, lines: ["Koha për namaz. (06:15)"] },
+                    style: { type: AndroidStyle.INBOX, lines: [body] },
                     actions: [
                         { title: "✓ Falur", pressAction: { id: 'done' } },
                         { title: "Anulo", pressAction: { id: "dismiss" } },
@@ -416,7 +429,7 @@ export async function debugDailyQuoteN({ options, notifSettings, seconds = 10 }:
 }
 
 // ------------------------------------------------------------
-// One scheduled notification: data as saved (appScheduled = the app's plan), plus what the repeat made of it
+// One scheduled notification: data as saved, in the code's key order (appScheduled = the app's plan), plus what the repeat made of it
 // ------------------------------------------------------------
 function toScheduledEntry(n: TriggerNotification) {
     const { timestamp, repeatFrequency } = n.trigger as TimestampTrigger;
@@ -429,7 +442,7 @@ function toScheduledEntry(n: TriggerNotification) {
             repeat: 'none',
             repeatScheduled: 'none',
             timestamp: timestamp,
-            data: n.notification.data,
+            data: sortData(n.notification.data),
         };
     }
 
@@ -447,7 +460,7 @@ function toScheduledEntry(n: TriggerNotification) {
         repeat: repeat.name,
         repeatScheduled: formatDateAndTime(repeatScheduled.getTime()),
         timestamp: timestamp,
-        data: n.notification.data,
+        data: sortData(n.notification.data),
     };
 }
 
