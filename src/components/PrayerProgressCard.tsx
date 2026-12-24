@@ -5,7 +5,7 @@ import { usePrayersStore } from '@/store/prayersStore';
 import { usePrayersTrackingStore } from '@/store/prayersTrackingStore';
 import { useThemeStore } from '@/store/themeStore';
 import { getMonthRows, getWeekDays } from '@/utils/calendar';
-import { keyToDate, toDateKey } from '@/utils/datetime';
+import { formatDate, keyToDate, toDateKey } from '@/utils/datetime';
 import { getDayPrayedCount } from '@/utils/tracking';
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
@@ -51,8 +51,7 @@ const PrayerProgressCard = React.memo(({ empty = false }: Props) => {
   // ------------------------------------------------------------
   // Formatted month (e.g. "June 2026"), the viewed month in month view
   // ------------------------------------------------------------
-  const formattedMonth = (progressView === 'month' ? viewedMonth : todayDate)
-    .toLocaleDateString(tr.labels.localeDate, { month: 'long', year: 'numeric' })
+  const formattedMonth = formatDate((progressView === 'month' ? viewedMonth : todayDate).getTime(), tr.labels.localeDate, { month: 'long', year: 'numeric' })
     .replace(/^\p{L}/gu, c => c.toUpperCase());
 
   // ------------------------------------------------------------

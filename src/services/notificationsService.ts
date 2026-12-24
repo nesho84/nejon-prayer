@@ -10,7 +10,7 @@ import { HOLIDAY_CONFIG, UPCOMING_HOLIDAYS, YearlyHolidays } from "@/types/holid
 import { Language, Translations } from '@/types/language.types';
 import { EventSettings, NotifSettings, PrayerEventType, PrayerSettings, PrayerType, SpecialSettings, SpecialType } from '@/types/notification.types';
 import { MAIN_PRAYERS, PRAYER_EVENTS, PrayerTimes } from "@/types/prayer.types";
-import { formatDateKey, toDateKey } from '@/utils/datetime';
+import { formatDate, formatDateAndTime, formatDateKey, toDateKey } from '@/utils/datetime';
 import * as Sentry from '@sentry/react-native';
 import { Platform } from "react-native";
 import notifee, {
@@ -285,8 +285,8 @@ async function schedulePrayerNotifications(params: ScheduleParams): Promise<stri
     const snooze = config.notifSettings.snooze;
     const vibration = config.notifSettings.vibration;
     // A passed prayer is planned for tomorrow: its text shows tomorrow's time, like its alarm
-    const prayerDate = toDateKey(triggerTime);
-    const prayerTime = prayerDate === toDateKey() ? timeString : (tomorrowPrayerTimes?.[prayer] ?? timeString);
+    const prayerDate = formatDate(triggerTime.getTime(), 'en-GB');
+    const prayerTime = prayerDate === formatDate(Date.now(), 'en-GB') ? timeString : (tomorrowPrayerTimes?.[prayer] ?? timeString);
     const body = `${tr.labels?.prayerNotifBody} (${prayerTime})`;
 
     // Create prayer notification
@@ -307,7 +307,7 @@ async function schedulePrayerNotifications(params: ScheduleParams): Promise<stri
           snooze: snooze, // for the reminder to set the right trigger time
           reminderTitle: title,
           reminderBody: tr.labels?.prayerRemindBody || 'Prayer Reminder',
-          appScheduled: triggerTime.toLocaleString('en-GB'), // debug JSON only: the app's plan, a repeat moves only the alarm
+          appScheduled: formatDateAndTime(triggerTime.getTime()), // debug JSON only: the app's plan, a repeat moves only the alarm
         },
         android: {
           channelId: getVibrationChannelId(vibration),
@@ -343,7 +343,7 @@ async function schedulePrayerNotifications(params: ScheduleParams): Promise<stri
     );
     plannedIds.push(plannedId);
 
-    const formatted = triggerTime.toLocaleString('en-GB');
+    const formatted = formatDateAndTime(triggerTime.getTime());
     const offsetInfo = offset !== 0 ? ` (${offset > 0 ? '+' : ''}${offset} min)` : '';
     console.log(`⏰ Scheduled ${title} at ${formatted}${offsetInfo}`);
   }
@@ -378,8 +378,8 @@ async function scheduleEventNotifications(params: ScheduleParams): Promise<strin
     const volume = config.notifSettings.volume;
     const vibration = config.notifSettings.vibration;
     // A passed event is planned for tomorrow: its text shows tomorrow's time, like its alarm
-    const eventDate = toDateKey(triggerTime);
-    const eventTime = eventDate === toDateKey() ? timeString : (tomorrowPrayerTimes?.[event] ?? timeString);
+    const eventDate = formatDate(triggerTime.getTime(), 'en-GB');
+    const eventTime = eventDate === formatDate(Date.now(), 'en-GB') ? timeString : (tomorrowPrayerTimes?.[event] ?? timeString);
     const body = `${tr.labels?.eventNotifBody} (${tr.prayers?.[event] || event}) (${eventTime})`;
 
     // Create event notification
@@ -397,7 +397,7 @@ async function scheduleEventNotifications(params: ScheduleParams): Promise<strin
           sound: sound ?? '',
           volume: volume,
           vibration: vibration, // debug JSON only: the channel decides the vibration
-          appScheduled: triggerTime.toLocaleString('en-GB'), // debug JSON only: the app's plan, a repeat moves only the alarm
+          appScheduled: formatDateAndTime(triggerTime.getTime()), // debug JSON only: the app's plan, a repeat moves only the alarm
         },
         android: {
           channelId: getVibrationChannelId(vibration),
@@ -426,7 +426,7 @@ async function scheduleEventNotifications(params: ScheduleParams): Promise<strin
     );
     plannedIds.push(plannedId);
 
-    const formatted = triggerTime.toLocaleString('en-GB');
+    const formatted = formatDateAndTime(triggerTime.getTime());
     const offsetInfo = offset !== 0 ? ` (${offset > 0 ? '+' : ''}${offset} min)` : '';
     console.log(`⏰ Scheduled ${title} at ${formatted}${offsetInfo}`);
   }
@@ -494,7 +494,7 @@ async function scheduleSpecialNotifications(params: ScheduleParams): Promise<str
           type: 'special',
           subType: 'friday-reminder',
           vibration: vibration, // debug JSON only: the channel decides the vibration
-          appScheduled: triggerTime.toLocaleString('en-GB'), // debug JSON only: the app's plan, a repeat moves only the alarm
+          appScheduled: formatDateAndTime(triggerTime.getTime()), // debug JSON only: the app's plan, a repeat moves only the alarm
         },
         android: {
           channelId: getVibrationChannelId(vibration),
@@ -520,7 +520,7 @@ async function scheduleSpecialNotifications(params: ScheduleParams): Promise<str
     );
     plannedIds.push(plannedId);
 
-    console.log(`🕌 Scheduled '${title}' at ${triggerTime.toLocaleString('en-GB')}`);
+    console.log(`🕌 Scheduled '${title}' at ${formatDateAndTime(triggerTime.getTime())}`);
   }
 
   // --- Special 2: Islamic Holidays Reminders (Olny 4 Holidays: Most important ones!) ---
@@ -577,7 +577,7 @@ async function scheduleSpecialNotifications(params: ScheduleParams): Promise<str
             subType: 'islamic-holiday',
             holidayType: name,
             vibration: vibration, // debug JSON only: the channel decides the vibration
-            appScheduled: triggerTime.toLocaleString('en-GB'), // debug JSON only: the app's plan
+            appScheduled: formatDateAndTime(triggerTime.getTime()), // debug JSON only: the app's plan
           },
           android: {
             channelId: getVibrationChannelId(vibration),
@@ -602,7 +602,7 @@ async function scheduleSpecialNotifications(params: ScheduleParams): Promise<str
       );
       plannedIds.push(plannedId);
 
-      console.log(`🌙 Scheduled '${title}' at ${triggerTime.toLocaleString('en-GB')}`);
+      console.log(`🌙 Scheduled '${title}' at ${formatDateAndTime(triggerTime.getTime())}`);
     }
   }
 
@@ -675,7 +675,7 @@ async function scheduleSpecialNotifications(params: ScheduleParams): Promise<str
             type: 'special',
             subType: 'daily-quote',
             vibration: vibration, // debug JSON only: the channel decides the vibration
-            appScheduled: triggerTime.toLocaleString('en-GB'), // debug JSON only: the app's plan
+            appScheduled: formatDateAndTime(triggerTime.getTime()), // debug JSON only: the app's plan
           },
           android: {
             channelId: getVibrationChannelId(vibration),

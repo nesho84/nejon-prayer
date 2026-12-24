@@ -14,7 +14,7 @@ import { usePrayersStore } from "@/store/prayersStore";
 import { usePrayersTrackingStore } from "@/store/prayersTrackingStore";
 import { useThemeStore } from "@/store/themeStore";
 import { MAIN_PRAYERS, PrayerName, PrayerTimeEntry } from "@/types/prayer.types";
-import { isTimePast, toDateKey } from "@/utils/datetime";
+import { formatDate, isTimePast, toDateKey } from "@/utils/datetime";
 import { getDayPrayedCount } from "@/utils/tracking";
 import DateTimePicker, { DateTimePickerChangeEvent } from '@react-native-community/datetimepicker';
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
@@ -222,7 +222,7 @@ export default function PrayerTimingsScreen() {
                         >
                             <Ionicons name="calendar-outline" size={20} color={theme.accent} />
                             <Text style={[styles.dateInputText, { color: theme.text }]}>
-                                {selectedDate.toLocaleDateString(tr.labels.localeDate, {
+                                {formatDate(selectedDate.getTime(), tr.labels.localeDate, {
                                     day: "numeric",
                                     month: "long",
                                     year: "numeric",

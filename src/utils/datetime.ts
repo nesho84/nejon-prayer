@@ -34,9 +34,9 @@ export const formatDateKey = (dateKey: string): string => {
 };
 
 // ------------------------------------------------------------
-// Formats a timestamp as a date in the given locale (e.g. "23 November 2026")
+// Formats a timestamp as a date in the given locale (e.g. "23 November 2026"; no options: "23/11/2026" in en-GB)
 // ------------------------------------------------------------
-export const formatDate = (time: number, locale: string, options: Intl.DateTimeFormatOptions): string => {
+export const formatDate = (time: number, locale: string, options?: Intl.DateTimeFormatOptions): string => {
   return new Date(time).toLocaleDateString(locale, options);
 };
 
@@ -52,9 +52,11 @@ export const formatDateKeyLong = (dateKey: string, locale: string): string => {
 // ------------------------------------------------------------
 // Formats a timestamp as an en-GB date and time (e.g. "07/12/2026, 21:28:02"); null stays null
 // ------------------------------------------------------------
-export const formatDateAndTime = (time: number | null): string | null => {
+export function formatDateAndTime(time: number): string;
+export function formatDateAndTime(time: number | null): string | null;
+export function formatDateAndTime(time: number | null): string | null {
   return time ? new Date(time).toLocaleString('en-GB') : null;
-};
+}
 
 // ------------------------------------------------------------
 // Checks if a given prayer time (in "HH:mm" format) has already passed today

@@ -2,7 +2,7 @@ import { SOUNDS } from "@/constants/sounds";
 import { getVibrationChannelId } from "@/services/notificationsService";
 import { Cords } from "@/types/location.types";
 import { NotifSettings } from "@/types/notification.types";
-import { toDateKey } from "@/utils/datetime";
+import { formatDate, formatDateAndTime } from "@/utils/datetime";
 import { Alert, Platform } from "react-native";
 import notifee, {
     AndroidCategory,
@@ -73,7 +73,7 @@ export async function debugPrayerN({ options, notifSettings, seconds = 10 }: Deb
                 data: {
                     type: "prayer",
                     prayerName: 'Fajr',
-                    prayerDate: toDateKey(new Date(triggerTime)),
+                    prayerDate: formatDate(triggerTime, 'en-GB'),
                     prayerTime: '06:49',
                     offset: 0,
                     sound: sound,
@@ -82,7 +82,7 @@ export async function debugPrayerN({ options, notifSettings, seconds = 10 }: Deb
                     snooze: snooze,
                     reminderTitle: reminderTitle,
                     reminderBody: reminderBody,
-                    appScheduled: new Date(triggerTime).toLocaleString('en-GB'),
+                    appScheduled: formatDateAndTime(triggerTime),
                 },
                 android: {
                     channelId: getVibrationChannelId(vibration),
@@ -156,13 +156,13 @@ export async function debugEventN({ options, notifSettings, seconds = 10 }: Debu
                 data: {
                     type: "prayer-event",
                     eventName: 'Imsak',
-                    eventDate: toDateKey(new Date(triggerTime)),
+                    eventDate: formatDate(triggerTime, 'en-GB'),
                     eventTime: '04:52',
                     offset: 0,
                     sound: sound,
                     volume: volume,
                     vibration: vibration ?? 'short',
-                    appScheduled: new Date(triggerTime).toLocaleString('en-GB'),
+                    appScheduled: formatDateAndTime(triggerTime),
                 },
                 android: {
                     channelId: getVibrationChannelId(vibration),
@@ -273,7 +273,7 @@ export async function debugFridayN({ options, notifSettings, seconds = 10 }: Deb
                     type: "special",
                     subType: "friday-reminder",
                     vibration: vibration,
-                    appScheduled: new Date(triggerTime).toLocaleString('en-GB'),
+                    appScheduled: formatDateAndTime(triggerTime),
                 },
                 android: {
                     channelId: getVibrationChannelId(vibration),
@@ -329,7 +329,7 @@ export async function debugHolidayN({ options, notifSettings, seconds = 10 }: De
                     subType: "islamic-holiday",
                     holidayType: "Ramadan",
                     vibration: vibration,
-                    appScheduled: new Date(triggerTime).toLocaleString('en-GB'),
+                    appScheduled: formatDateAndTime(triggerTime),
                 },
                 android: {
                     channelId: getVibrationChannelId(vibration),
@@ -383,7 +383,7 @@ export async function debugDailyQuoteN({ options, notifSettings, seconds = 10 }:
                     type: "special",
                     subType: "daily-quote",
                     vibration: vibration,
-                    appScheduled: new Date(triggerTime).toLocaleString('en-GB'),
+                    appScheduled: formatDateAndTime(triggerTime),
                 },
                 android: {
                     channelId: getVibrationChannelId(vibration),
@@ -445,7 +445,7 @@ function toScheduledEntry(n: TriggerNotification) {
         id: n.notification.id,
         channelId: n.notification.android?.channelId,
         repeat: repeat.name,
-        repeatScheduled: repeatScheduled.toLocaleString('en-GB'),
+        repeatScheduled: formatDateAndTime(repeatScheduled.getTime()),
         timestamp: timestamp,
         data: n.notification.data,
     };
