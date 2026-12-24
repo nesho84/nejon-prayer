@@ -52,7 +52,7 @@ export const formatDateKeyLong = (dateKey: string, locale: string): string => {
 // ------------------------------------------------------------
 // Formats a timestamp as an en-GB date and time (e.g. "07/12/2026, 21:28:02"); null stays null
 // ------------------------------------------------------------
-// Overloads (types only, one body): a number gives a string (notify-kit's data refuses null)
+// Overloads (types only, one body): a number gives a string, only a null input gives null
 export function formatDateAndTime(time: number): string;
 export function formatDateAndTime(time: number | null): string | null;
 export function formatDateAndTime(time: number | null): string | null {
