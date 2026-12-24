@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Docs
 
-`docs/` holds the project documents: `roadmap.md` (known issues, later work, future features, and its
+`docs/` holds the project documents: `roadmap.md` (Issues, Ideas, and its
 **Known and accepted** section: check it before proposing a change), `testing.md` and `release.md`. Keep them current in the same change. How we work is the last section of this file.
 
 ## Critical: Design system
@@ -171,7 +171,7 @@ Built on `react-native-notify-kit` (a Notifee fork). Exact alarms, Android 12+ (
 - **The azan** plays through `react-native-sound` from `handleNotificationEvent`. It pauses the Quran player first when the sound is on.
 - **Channels:** one per vibration pattern (`nejonprayer-vib-*`).
 - **Hand-kept copy:** `src/debug/debugNotifs.ts` copies the notification payloads to fire test notifications. It is not imported from `notificationsService.ts`: a change to a payload's `data`/`android`/`ios` (channels, categories, actions, fields) goes into both files, or the debug tool silently tests a stale shape.
-- **A prayer notification is rarely missed (Android):** one cause is fixed (a replan that stopped halfway). What is still open is in `docs/roadmap.md`, "Known issues".
+- **A prayer notification is rarely missed (Android):** one cause is fixed (a replan that stopped halfway). What is still open is in `docs/roadmap.md`, "Issues".
 
 #### Audio
 
