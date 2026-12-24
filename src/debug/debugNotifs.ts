@@ -3,13 +3,15 @@ import { getVibrationChannelId } from "@/services/notificationsService";
 import { Cords } from "@/types/location.types";
 import { NotifSettings } from "@/types/notification.types";
 import { toDateKey } from "@/utils/datetime";
-import { Alert } from "react-native";
+import { Alert, Platform } from "react-native";
 import notifee, {
     AndroidCategory,
     AndroidColor,
     AndroidStyle,
     AuthorizationStatus,
+    RepeatFrequency,
     TimestampTrigger,
+    TriggerNotification,
     TriggerType
 } from "react-native-notify-kit";
 
@@ -22,6 +24,12 @@ interface DebugNParams {
     notifSettings?: NotifSettings | null;
     seconds?: number;
 }
+
+// The repeats the app uses: name in the JSON, days between rings
+const REPEATS: Partial<Record<RepeatFrequency, { name: string; days: number }>> = {
+    [RepeatFrequency.DAILY]: { name: 'daily', days: 1 },
+    [RepeatFrequency.WEEKLY]: { name: 'weekly', days: 7 },
+};
 
 // ------------------------------------------------------------
 // Bail out (with a heads-up alert) if notifications are disabled on the
@@ -70,6 +78,7 @@ export async function debugPrayerN({ options, notifSettings, seconds = 10 }: Deb
                     snooze: snooze,
                     prayerName: 'Fajr',
                     prayerDate: toDateKey(new Date(triggerTime)),
+                    appScheduled: new Date(triggerTime).toLocaleString('en-GB'),
                     reminderTitle: reminderTitle,
                     reminderBody: reminderBody,
                 },
@@ -146,6 +155,7 @@ export async function debugEventN({ options, notifSettings, seconds = 10 }: Debu
                     type: "prayer-event",
                     volume: volume,
                     sound: sound,
+                    appScheduled: new Date(triggerTime).toLocaleString('en-GB'),
                 },
                 android: {
                     channelId: getVibrationChannelId(vibration),
@@ -254,6 +264,7 @@ export async function debugFridayN({ options, notifSettings, seconds = 10 }: Deb
                 data: {
                     type: "special",
                     subType: "friday-reminder",
+                    appScheduled: new Date(triggerTime).toLocaleString('en-GB'),
                 },
                 android: {
                     channelId: getVibrationChannelId(vibration),
@@ -308,6 +319,7 @@ export async function debugHolidayN({ options, notifSettings, seconds = 10 }: De
                     type: "special",
                     subType: "islamic-holiday",
                     holidayType: "Ramadan",
+                    appScheduled: new Date(triggerTime).toLocaleString('en-GB'),
                 },
                 android: {
                     channelId: getVibrationChannelId(vibration),
@@ -360,6 +372,7 @@ export async function debugDailyQuoteN({ options, notifSettings, seconds = 10 }:
                 data: {
                     type: "special",
                     subType: "daily-quote",
+                    appScheduled: new Date(triggerTime).toLocaleString('en-GB'),
                 },
                 android: {
                     channelId: getVibrationChannelId(vibration),
@@ -392,6 +405,47 @@ export async function debugDailyQuoteN({ options, notifSettings, seconds = 10 }:
 }
 
 // ------------------------------------------------------------
+// One scheduled notification: the app's plan next to what the repeat made of it
+// ------------------------------------------------------------
+function toScheduledEntry(n: TriggerNotification) {
+    const { timestamp, repeatFrequency } = n.trigger as TimestampTrigger;
+    const { appScheduled, ...data } = n.notification.data ?? {};
+    const repeat = REPEATS[repeatFrequency ?? RepeatFrequency.NONE];
+
+    if (!repeat) {
+        // A one-time alarm never moves, so its own time is the app's plan (reminders save none)
+        return {
+            id: n.notification.id,
+            channelId: n.notification.android?.channelId,
+            appScheduled: appScheduled ?? new Date(timestamp).toLocaleString('en-GB'),
+            repeat: 'none',
+            repeatScheduled: 'none',
+            timestamp: timestamp,
+            data: data,
+        };
+    }
+
+    // Android moves the alarm after each ring; iOS keeps the first time and rings the same clock time on later days
+    const repeatScheduled = new Date(timestamp);
+    if (Platform.OS === 'ios') {
+        while (repeatScheduled.getTime() <= Date.now()) {
+            repeatScheduled.setDate(repeatScheduled.getDate() + repeat.days);
+        }
+    }
+
+    return {
+        id: n.notification.id,
+        channelId: n.notification.android?.channelId,
+        // Alarms planned before this value existed get it at the next replan
+        appScheduled: appScheduled ?? 'not saved yet (next replan)',
+        repeat: repeat.name,
+        repeatScheduled: repeatScheduled.toLocaleString('en-GB'),
+        timestamp: timestamp,
+        data: data,
+    };
+}
+
+// ------------------------------------------------------------
 // All channels + scheduled notifications, for the debug JSON viewer modal
 // ------------------------------------------------------------
 export async function getScheduledNData(): Promise<object> {
@@ -406,17 +460,7 @@ export async function getScheduledNData(): Promise<object> {
             vibrationPattern: c.vibrationPattern,
             importance: c.importance,
         })),
-        scheduled: scheduled.map(n => {
-            // The real next alarm: notify-kit moves the timestamp after each repeat
-            const timestamp = (n.trigger as TimestampTrigger).timestamp;
-            return {
-                id: n.notification.id,
-                channelId: n.notification.android?.channelId,
-                scheduledFor: new Date(timestamp).toLocaleString('en-GB'),
-                timestamp: timestamp,
-                data: n.notification.data,
-            };
-        }),
+        scheduled: scheduled.map(toScheduledEntry),
         settings: settings,
     };
 }
@@ -437,17 +481,7 @@ export async function logScheduledN() {
         console.log('📡 All channels:', channelsObj);
 
         const scheduled = await notifee.getTriggerNotifications();
-        const scheduledObj = scheduled.map(n => {
-            // The real next alarm: notify-kit moves the timestamp after each repeat
-            const timestamp = (n.trigger as TimestampTrigger).timestamp;
-            return {
-                id: n.notification.id,
-                channelId: n.notification.android?.channelId,
-                scheduledFor: new Date(timestamp).toLocaleString('en-GB'),
-                timestamp: timestamp,
-                data: n.notification.data,
-            };
-        });
+        const scheduledObj = scheduled.map(toScheduledEntry);
         console.log('⏰ Scheduled trigger notifications:', JSON.stringify(scheduledObj, null, 2));
 
         const settings = await notifee.getNotificationSettings();
