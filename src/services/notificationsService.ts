@@ -300,6 +300,7 @@ async function schedulePrayerNotifications(params: ScheduleParams): Promise<stri
           snooze: snooze, // for the reminder to set the right trigger time
           prayerName: prayer, // ex. "Fajr"
           prayerDate: toDateKey(triggerTime), // the day whose times it carries (repeats keep them); tracking uses the tap moment (see resolveTrackingDate)
+          appScheduled: triggerTime.toLocaleString('en-GB'), // debug JSON only: the app's plan, a repeat moves only the alarm
           reminderTitle: title,
           reminderBody: tr.labels?.prayerRemindBody || 'Prayer Reminder',
         },
@@ -383,6 +384,7 @@ async function scheduleEventNotifications(params: ScheduleParams): Promise<strin
           type: 'prayer-event',
           volume: volume,
           sound: sound ?? '',
+          appScheduled: triggerTime.toLocaleString('en-GB'),
         },
         android: {
           channelId: getVibrationChannelId(vibration),
@@ -478,6 +480,7 @@ async function scheduleSpecialNotifications(params: ScheduleParams): Promise<str
         data: {
           type: 'special',
           subType: 'friday-reminder',
+          appScheduled: triggerTime.toLocaleString('en-GB'),
         },
         android: {
           channelId: getVibrationChannelId(vibration),
@@ -559,6 +562,7 @@ async function scheduleSpecialNotifications(params: ScheduleParams): Promise<str
             type: 'special',
             subType: 'islamic-holiday',
             holidayType: name,
+            appScheduled: triggerTime.toLocaleString('en-GB'),
           },
           android: {
             channelId: getVibrationChannelId(vibration),
@@ -655,6 +659,7 @@ async function scheduleSpecialNotifications(params: ScheduleParams): Promise<str
           data: {
             type: 'special',
             subType: 'daily-quote',
+            appScheduled: triggerTime.toLocaleString('en-GB'),
           },
           android: {
             channelId: getVibrationChannelId(vibration),
