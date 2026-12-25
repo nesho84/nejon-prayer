@@ -10,7 +10,7 @@ import { HOLIDAY_CONFIG, HOLIDAY_REMINDER_HOUR, HOLIDAY_REMINDER_MINUTE, UPCOMIN
 import { Language, Translations } from '@/types/language.types';
 import { EventSettings, NotifSettings, PrayerEventType, PrayerSettings, PrayerType, SpecialSettings, SpecialType } from '@/types/notification.types';
 import { MAIN_PRAYERS, PRAYER_EVENTS, PrayerTimes } from "@/types/prayer.types";
-import { formatDateAndTime, formatDateKey, toDateKey } from '@/utils/datetime';
+import { formatDateAndTime, formatDateKey, keyToDate, shiftDateKey, toDateKey } from '@/utils/datetime';
 import * as Sentry from '@sentry/react-native';
 import { Platform } from "react-native";
 import notifee, {
@@ -543,9 +543,8 @@ async function scheduleSpecialNotifications(params: ScheduleParams): Promise<str
       }
 
       // Build trigger date — N days before holiday at HOLIDAY_REMINDER_HOUR ----
-      const [y, m, d] = gregorianDate.split("-");
-      const triggerTime = new Date(Number(y), Number(m) - 1, Number(d), HOLIDAY_REMINDER_HOUR, HOLIDAY_REMINDER_MINUTE, 0, 0);
-      triggerTime.setDate(triggerTime.getDate() - holidayConfig.reminderDaysBefore);
+      const triggerTime = keyToDate(shiftDateKey(gregorianDate, -holidayConfig.reminderDaysBefore));
+      triggerTime.setHours(HOLIDAY_REMINDER_HOUR, HOLIDAY_REMINDER_MINUTE);
 
       // Skip if reminder time already passed (notifee rejects a past timestamp) ----
       if (triggerTime.getTime() <= Date.now()) {

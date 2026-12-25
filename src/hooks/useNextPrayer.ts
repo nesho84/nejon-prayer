@@ -1,5 +1,5 @@
 import { ALL_PRAYERS, MAIN_PRAYERS, PrayerCountdown, PrayerEntry, PrayerName, PrayerTimes } from '@/types/prayer.types';
-import { isTimePast } from '@/utils/datetime';
+import { isTimePast, parseTime } from '@/utils/datetime';
 import { useIsFocused } from 'expo-router';
 import { useEffect, useRef, useState } from "react";
 import { AppState } from 'react-native';
@@ -27,9 +27,7 @@ function getNextPrayer(prayerTimes: PrayerTimes | null): { name: PrayerName; tim
         const timeStr = prayerTimes[name];
         if (!timeStr) continue;
 
-        const [hour, minute] = timeStr.split(":").map(Number);
-        const prayerDate = new Date();
-        prayerDate.setHours(hour, minute, 0, 0);
+        const prayerDate = parseTime(timeStr);
 
         if (prayerDate > now) {
             return { name, time: prayerDate, previousTime: previousPrayer };
@@ -40,11 +38,9 @@ function getNextPrayer(prayerTimes: PrayerTimes | null): { name: PrayerName; tim
 
     // No more prayers today — use tomorrow's Fajr
     if (prayerTimes.Fajr) {
-        const [hour, minute] = prayerTimes.Fajr.split(":").map(Number);
-        const tomorrowFajr = new Date();
-        tomorrowFajr.setDate(tomorrowFajr.getDate() + 1);
-        tomorrowFajr.setHours(hour, minute, 0, 0);
-        return { name: "Fajr", time: tomorrowFajr, previousTime: previousPrayer };
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        return { name: "Fajr", time: parseTime(prayerTimes.Fajr, tomorrow), previousTime: previousPrayer };
     }
 
     return null;

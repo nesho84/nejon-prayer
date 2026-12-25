@@ -14,7 +14,7 @@ import { usePrayersStore } from "@/store/prayersStore";
 import { usePrayersTrackingStore } from "@/store/prayersTrackingStore";
 import { useThemeStore } from "@/store/themeStore";
 import { MAIN_PRAYERS, PrayerName, PrayerTimeEntry } from "@/types/prayer.types";
-import { formatDate, isTimePast, toDateKey } from "@/utils/datetime";
+import { formatDate, isTimePast, keyToDate, toDateKey } from "@/utils/datetime";
 import { getDayPrayedCount } from "@/utils/tracking";
 import DateTimePicker, { DateTimePickerChangeEvent } from '@react-native-community/datetimepicker';
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
@@ -49,8 +49,7 @@ export default function PrayerTimingsScreen() {
     // Local state
     const [selectedDate, setSelectedDate] = useState(() => {
         if (dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
-            const [y, m, d] = dateParam.split('-').map(Number);
-            return new Date(y, m - 1, d);
+            return keyToDate(dateParam);
         }
         return new Date();
     });

@@ -26,18 +26,50 @@ export const shiftDateKey = (dateKey: string, days: number): string => {
 };
 
 // ------------------------------------------------------------
-// Formats a YYYY-MM-DD date key into a more human-friendly format like "DD.MM.YYYY"
+// Reads a "HH:mm" time as a moment on the given day (defaults to today)
 // ------------------------------------------------------------
-export const formatDateKey = (dateKey: string): string => {
-  const [y, m, d] = dateKey.split('-');
-  return `${d}.${m}.${y}`;
+export const parseTime = (time: string, day: Date = new Date()): Date => {
+  const [hours, minutes] = time.split(':').map(Number);
+  const date = new Date(day);
+  date.setHours(hours, minutes, 0, 0);
+  return date;
 };
+
+// ------------------------------------------------------------
+// Checks if a given prayer time (in "HH:mm" format) has already passed today
+// ------------------------------------------------------------
+export const isTimePast = (prayerTime: string): boolean => {
+  return new Date() > parseTime(prayerTime);
+};
+
+// ------------------------------------------------------------
+// Minutes until a "HH:mm" time today, rounded up; 0 or less once it has passed
+// ------------------------------------------------------------
+export const getMinutesUntil = (time: string): number => {
+  return Math.ceil((parseTime(time).getTime() - Date.now()) / 60000);
+};
+
+// ------------------------------------------------------------
+// Splits minutes into padded { hours, minutes } (e.g. 45 -> "00", "45")
+// ------------------------------------------------------------
+export const formatHoursMinutes = (totalMinutes: number) => ({
+  hours: String(Math.floor(totalMinutes / 60)).padStart(2, '0'),
+  minutes: String(totalMinutes % 60).padStart(2, '0'),
+});
 
 // ------------------------------------------------------------
 // Formats a date or timestamp in the given locale (e.g. "23 November 2026"; no options: "23/11/2026" in en-GB)
 // ------------------------------------------------------------
 export const formatDate = (date: Date | number, locale: string, options?: Intl.DateTimeFormatOptions): string => {
   return new Date(date).toLocaleDateString(locale, options);
+};
+
+// ------------------------------------------------------------
+// Formats a YYYY-MM-DD date key into a more human-friendly format like "DD.MM.YYYY"
+// ------------------------------------------------------------
+export const formatDateKey = (dateKey: string): string => {
+  const [y, m, d] = dateKey.split('-');
+  return `${d}.${m}.${y}`;
 };
 
 // ------------------------------------------------------------
@@ -69,32 +101,3 @@ export function formatDateAndTime(time: number | null): string | null {
     second: '2-digit',
   });
 }
-
-// ------------------------------------------------------------
-// Checks if a given prayer time (in "HH:mm" format) has already passed today
-// ------------------------------------------------------------
-export const isTimePast = (prayerTime: string): boolean => {
-  const [hours, minutes] = prayerTime.split(':').map(Number);
-  const now = new Date();
-  const prayer = new Date();
-  prayer.setHours(hours, minutes, 0, 0);
-  return now > prayer;
-};
-
-// ------------------------------------------------------------
-// Minutes until a "HH:mm" time today, rounded up; 0 or less once it has passed
-// ------------------------------------------------------------
-export const getMinutesUntil = (time: string): number => {
-  const [hours, minutes] = time.split(':').map(Number);
-  const target = new Date();
-  target.setHours(hours, minutes, 0, 0);
-  return Math.ceil((target.getTime() - Date.now()) / 60000);
-};
-
-// ------------------------------------------------------------
-// Splits minutes into padded { hours, minutes } (e.g. 45 -> "00", "45")
-// ------------------------------------------------------------
-export const formatHoursMinutes = (totalMinutes: number) => ({
-  hours: String(Math.floor(totalMinutes / 60)).padStart(2, '0'),
-  minutes: String(totalMinutes % 60).padStart(2, '0'),
-});
