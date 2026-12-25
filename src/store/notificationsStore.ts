@@ -12,9 +12,9 @@ import {
   SpecialSettings,
   SpecialType
 } from '@/types/notification.types';
-import { toDateKey } from '@/utils/datetime';
+import { formatDateAndTime, toDateKey } from '@/utils/datetime';
 import * as Sentry from '@sentry/react-native';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import notifee, { AuthorizationStatus } from 'react-native-notify-kit';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
@@ -22,11 +22,28 @@ import { useHolidaysStore } from './holidaysStore';
 
 type SyncResult = 'rescheduled' | 'skipped' | 'failed';
 
+// Debug JSON only: when the last replan ran, where, and which parts of the plan changed
+type LastReschedule = { at: string; appState: string; changed: string[] };
+
 // Coalescing mutex — one sync at a time; calls during an active sync queue exactly one re-run
 let syncInProgress: Promise<SyncResult> | null = null;
 let syncQueued = false;
 // Android 14 and older don't restore alarms after a force-stop: plan once per app start
 let plannedThisStart = Platform.OS !== 'android' || Platform.Version >= 35;
+
+// The hash parts that differ from the last plan (debug JSON only)
+function getChangedParts(previousHash: string | null, currentHash: string): string[] {
+  if (!previousHash) {
+    return ['no previous plan'];
+  }
+  const previous = JSON.parse(previousHash);
+  const current = JSON.parse(currentHash);
+  const changed = Object.keys(current).filter((key) => JSON.stringify(previous[key]) !== JSON.stringify(current[key]));
+  if (changed.length === 0) {
+    return ['app start (Android 14 and older)'];
+  }
+  return changed;
+}
 
 interface NotificationsState {
   notifSettings: NotifSettings;
@@ -35,6 +52,7 @@ interface NotificationsState {
   specials: Record<SpecialType, SpecialSettings>;
   lastScheduledHash: string | null;
   lastBackgroundSync: string | null;
+  lastReschedule: LastReschedule | null;
   isLoading: boolean;
   isReady: boolean;
   syncNotifications: () => Promise<SyncResult>;
@@ -79,6 +97,7 @@ export const useNotificationsStore = create<NotificationsState>()(
       specials: DEFAULT_SPECIAL_SETTINGS,
       lastScheduledHash: null,
       lastBackgroundSync: null,
+      lastReschedule: null,
       isLoading: false,
       isReady: false,
 
@@ -139,6 +158,7 @@ export const useNotificationsStore = create<NotificationsState>()(
             }
 
             // Forget the old plan: a run that stops halfway must not be skipped next time
+            const previousHash = get().lastScheduledHash;
             set({ isLoading: true, lastScheduledHash: null });
 
             try {
@@ -153,7 +173,10 @@ export const useNotificationsStore = create<NotificationsState>()(
               });
 
               // 4. Save hash after successful scheduling
-              set({ lastScheduledHash: currentHash });
+              set({
+                lastScheduledHash: currentHash,
+                lastReschedule: { at: formatDateAndTime(Date.now()), appState: AppState.currentState ?? 'unknown', changed: getChangedParts(previousHash, currentHash) },
+              });
               plannedThisStart = true;
               return 'rescheduled';
             } catch (err) {
@@ -288,6 +311,7 @@ export const useNotificationsStore = create<NotificationsState>()(
         events: state.events,
         specials: state.specials,
         lastScheduledHash: state.lastScheduledHash,
+        lastReschedule: state.lastReschedule,
       }),
       onRehydrateStorage: () => (state) => {
         if (state) {
