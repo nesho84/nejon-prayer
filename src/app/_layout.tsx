@@ -12,6 +12,8 @@ import { useQuranSync } from "@/hooks/useQuranSync";
 import { useSupporterSync } from "@/hooks/useSupporterSync";
 import { useSystemThemeSync } from "@/hooks/useSystemThemeSync";
 import { useOnboardingStore } from "@/store/onboardingStore";
+// Resets Hermes' time zone cache after a zone change (React Native doesn't yet); drop it once React Native does
+import '@callstack/timezone-hermes-fix';
 import * as Sentry from '@sentry/react-native';
 import { Stack } from "expo-router";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
