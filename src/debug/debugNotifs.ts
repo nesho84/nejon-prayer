@@ -476,7 +476,7 @@ export async function getScheduledNData(): Promise<object> {
             id: c.id,
             name: c.name,
             vibration: c.vibration,
-            vibrationPattern: c.vibrationPattern,
+            vibrationPattern: c.vibrationPattern?.join(', '), // one line instead of one per number
             importance: c.importance,
         })),
         scheduled: scheduled.map(toScheduledEntry),
@@ -494,7 +494,7 @@ export async function logScheduledN() {
             id: c.id,
             name: c.name,
             vibration: c.vibration,
-            vibrationPattern: c.vibrationPattern,
+            vibrationPattern: c.vibrationPattern?.join(', '), // one line instead of one per number
             importance: c.importance
         }));
         console.log('📡 All channels:', channelsObj);
