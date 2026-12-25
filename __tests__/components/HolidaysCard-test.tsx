@@ -3,6 +3,7 @@ import { useDebugStore } from '@/debug/debugStore';
 import { useHolidaysStore } from '@/store/holidaysStore';
 import { useLanguageStore } from '@/store/languageStore';
 import { useModalStore } from '@/store/modalStore';
+import { useNotificationsStore } from '@/store/notificationsStore';
 import { usePrayersStore } from '@/store/prayersStore';
 import { useThemeStore } from '@/store/themeStore';
 import { YearlyHolidays } from '@/types/holiday.types';
@@ -11,13 +12,20 @@ import React from 'react';
 
 // system.ts (shareText) imports react-native-notify-kit directly, which is native/unavailable in jest.
 jest.mock('react-native-notify-kit', () => ({ __esModule: true, default: {} }));
+// notificationsStore → notificationsService → sound + Quran player (native, unavailable in jest)
+jest.mock('react-native-sound', () => ({ __esModule: true, default: function () { } }));
+jest.mock('@/services/quranAudioService', () => ({ pausePlayback: jest.fn() }));
 jest.mock('@/store/storage', () => ({
   mmkvStorage: { getItem: jest.fn(() => null), setItem: jest.fn(), removeItem: jest.fn() },
 }));
 // holidaysStore → deviceSettingsStore → react-native-notify-kit (native, unavailable in jest)
-jest.mock('@/store/deviceSettingsStore', () => ({
-  useDeviceSettingsStore: { getState: jest.fn(() => ({ internetConnection: true })) },
-}));
+let mockNotificationPermission = true;
+jest.mock('@/store/deviceSettingsStore', () => {
+  const getState = () => ({ internetConnection: true, notificationPermission: mockNotificationPermission });
+  const useDeviceSettingsStore = (selector: (state: any) => any) => selector(getState());
+  useDeviceSettingsStore.getState = getState;
+  return { useDeviceSettingsStore };
+});
 jest.mock('@sentry/react-native', () => ({
   captureException: jest.fn(),
   captureMessage: jest.fn(),
@@ -54,6 +62,8 @@ beforeEach(() => {
   useDebugStore.setState({ forceHoliday: null });
   usePrayersStore.setState({ prayerTimesDate: null } as any);
   useModalStore.setState({ visible: false, options: null, resolve: null });
+  useNotificationsStore.setState({ specials: { Friday: { enabled: true }, Holidays: { enabled: true }, DailyQuote: { enabled: true } } });
+  mockNotificationPermission = true;
   jest.clearAllMocks();
 });
 
@@ -115,6 +125,55 @@ describe('HolidaysCard', () => {
         fireEvent.press(screen.getByTestId('share-eid_fitr'));
       });
       expect(Share.share).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  // Reminder bell on the list rows (holidays with a reminder only)
+  describe('reminder bell', () => {
+    it('is on before the reminder time and shows the check from it', () => {
+      // Eid al-Fitr 9 March, reminder 2 days before at 09:00
+      jest.setSystemTime(new Date(2027, 2, 7, 8, 59));
+      const { rerender } = render(<HolidaysCard holiday={{ name: 'eid_fitr', gregorianDate: '2027-03-09' }} />);
+      expect(screen.getByTestId('mci-bell-outline')).toBeTruthy();
+
+      jest.setSystemTime(new Date(2027, 2, 7, 9, 0));
+      rerender(<HolidaysCard holiday={{ name: 'eid_fitr', gregorianDate: '2027-03-09' }} style={{}} />);
+      expect(screen.getByTestId('mci-bell-check-outline')).toBeTruthy();
+    });
+
+    it('uses the days of each holiday (Laylat al-Qadr: 1 day before)', () => {
+      jest.setSystemTime(new Date(2027, 2, 4, 9, 0));
+      render(<HolidaysCard holiday={{ name: 'laylat_qadr', gregorianDate: '2027-03-05' }} />);
+      expect(screen.getByTestId('mci-bell-check-outline')).toBeTruthy();
+    });
+
+    it('is off when the holiday reminders are turned off', () => {
+      useNotificationsStore.setState({ specials: { Friday: { enabled: true }, Holidays: { enabled: false }, DailyQuote: { enabled: true } } });
+      render(<HolidaysCard holiday={{ name: 'ramadan_start', gregorianDate: '2027-02-08' }} />);
+      expect(screen.getByTestId('mci-bell-off-outline')).toBeTruthy();
+    });
+
+    it('is off when notifications are not allowed', () => {
+      mockNotificationPermission = false;
+      render(<HolidaysCard holiday={{ name: 'ramadan_start', gregorianDate: '2027-02-08' }} />);
+      expect(screen.getByTestId('mci-bell-off-outline')).toBeTruthy();
+    });
+
+    it('shows the check on a past row', () => {
+      jest.setSystemTime(new Date(2026, 11, 25, 12, 0));
+      render(<HolidaysCard holiday={{ name: 'eid_adha', gregorianDate: '2026-05-27' }} dimmed />);
+      expect(screen.getByTestId('mci-bell-check-outline')).toBeTruthy();
+    });
+
+    it('is not shown for a holiday without a reminder', () => {
+      render(<HolidaysCard holiday={{ name: 'arafah', gregorianDate: '2027-05-15' }} />);
+      expect(screen.queryByTestId(/^mci-bell/)).toBeNull();
+    });
+
+    it('is not shown on the self-computing card', () => {
+      setHolidays({ eid_adha: ['2026-06-19'] });
+      render(<HolidaysCard />);
+      expect(screen.queryByTestId(/^mci-bell/)).toBeNull();
     });
   });
 });

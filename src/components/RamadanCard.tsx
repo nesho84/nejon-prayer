@@ -99,9 +99,9 @@ const RamadanCard = React.memo(() => {
       return <MaterialDesignIcons name="bell-off-outline" size={BELL_ICON_SIZE} color={theme.text2} style={[styles.bell, { opacity: 0.3 }]} />;
     }
     if (settings.offset === 0) {
-      return <MaterialDesignIcons name="bell-outline" size={BELL_ICON_SIZE} color={theme.islamicGreen} style={styles.bell} />;
+      return <MaterialDesignIcons name="bell-outline" size={BELL_ICON_SIZE} color={theme.green} style={styles.bell} />;
     }
-    return <MaterialDesignIcons name="bell-cog-outline" size={BELL_ICON_SIZE} color={theme.islamicGreen} style={styles.bell} />;
+    return <MaterialDesignIcons name="bell-cog-outline" size={BELL_ICON_SIZE} color={theme.green} style={styles.bell} />;
   };
 
   // Derived data for the tiles and the info line

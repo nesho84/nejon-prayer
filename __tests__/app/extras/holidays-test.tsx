@@ -17,6 +17,9 @@ jest.mock('@/store/deviceSettingsStore', () => ({
 }));
 // system.ts (shareText) imports react-native-notify-kit directly, which is native/unavailable in jest.
 jest.mock('react-native-notify-kit', () => ({ __esModule: true, default: {} }));
+// HolidaysCard → notificationsStore → notificationsService → sound + Quran player (native, unavailable in jest)
+jest.mock('react-native-sound', () => ({ __esModule: true, default: function () { } }));
+jest.mock('@/services/quranAudioService', () => ({ pausePlayback: jest.fn() }));
 jest.mock('@sentry/react-native', () => ({
   captureException: jest.fn(),
   captureMessage: jest.fn(),
