@@ -10,7 +10,7 @@ import { HOLIDAY_CONFIG, HOLIDAY_REMINDER_HOUR, HOLIDAY_REMINDER_MINUTE, UPCOMIN
 import { Language, Translations } from '@/types/language.types';
 import { EventSettings, NotifSettings, PrayerEventType, PrayerSettings, PrayerType, SpecialSettings, SpecialType } from '@/types/notification.types';
 import { MAIN_PRAYERS, PRAYER_EVENTS, PrayerTimes } from "@/types/prayer.types";
-import { formatDate, formatDateAndTime, formatDateKey, toDateKey } from '@/utils/datetime';
+import { formatDateAndTime, formatDateKey, toDateKey } from '@/utils/datetime';
 import * as Sentry from '@sentry/react-native';
 import { Platform } from "react-native";
 import notifee, {
@@ -285,8 +285,8 @@ async function schedulePrayerNotifications(params: ScheduleParams): Promise<stri
     const snooze = config.notifSettings.snooze;
     const vibration = config.notifSettings.vibration;
     // A passed prayer is planned for tomorrow: its text shows tomorrow's time, like its alarm
-    const prayerDate = formatDate(triggerTime.getTime(), 'en-GB');
-    const prayerTime = prayerDate === formatDate(Date.now(), 'en-GB') ? timeString : (tomorrowPrayerTimes?.[prayer] ?? timeString);
+    const prayerDate = toDateKey(triggerTime);
+    const prayerTime = prayerDate === toDateKey() ? timeString : (tomorrowPrayerTimes?.[prayer] ?? timeString);
     const body = `${tr.labels?.prayerNotifBody} (${prayerTime})`;
 
     // Create prayer notification
@@ -378,8 +378,8 @@ async function scheduleEventNotifications(params: ScheduleParams): Promise<strin
     const volume = config.notifSettings.volume;
     const vibration = config.notifSettings.vibration;
     // A passed event is planned for tomorrow: its text shows tomorrow's time, like its alarm
-    const eventDate = formatDate(triggerTime.getTime(), 'en-GB');
-    const eventTime = eventDate === formatDate(Date.now(), 'en-GB') ? timeString : (tomorrowPrayerTimes?.[event] ?? timeString);
+    const eventDate = toDateKey(triggerTime);
+    const eventTime = eventDate === toDateKey() ? timeString : (tomorrowPrayerTimes?.[event] ?? timeString);
     const body = `${tr.labels?.eventNotifBody} (${tr.prayers?.[event] || event}) (${eventTime})`;
 
     // Create event notification

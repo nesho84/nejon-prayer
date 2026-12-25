@@ -222,7 +222,7 @@ export default function PrayerTimingsScreen() {
                         >
                             <Ionicons name="calendar-outline" size={20} color={theme.accent} />
                             <Text style={[styles.dateInputText, { color: theme.text }]}>
-                                {formatDate(selectedDate.getTime(), tr.labels.localeDate, {
+                                {formatDate(selectedDate, tr.labels.localeDate, {
                                     day: "numeric",
                                     month: "long",
                                     year: "numeric",

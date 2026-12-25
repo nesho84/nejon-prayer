@@ -34,10 +34,10 @@ export const formatDateKey = (dateKey: string): string => {
 };
 
 // ------------------------------------------------------------
-// Formats a timestamp as a date in the given locale (e.g. "23 November 2026"; no options: "23/11/2026" in en-GB)
+// Formats a date or timestamp in the given locale (e.g. "23 November 2026"; no options: "23/11/2026" in en-GB)
 // ------------------------------------------------------------
-export const formatDate = (time: number, locale: string, options?: Intl.DateTimeFormatOptions): string => {
-  return new Date(time).toLocaleDateString(locale, options);
+export const formatDate = (date: Date | number, locale: string, options?: Intl.DateTimeFormatOptions): string => {
+  return new Date(date).toLocaleDateString(locale, options);
 };
 
 // ------------------------------------------------------------
@@ -45,18 +45,29 @@ export const formatDate = (time: number, locale: string, options?: Intl.DateTime
 // Words are capitalized, but not the Macedonian year mark ("2027 г.")
 // ------------------------------------------------------------
 export const formatDateKeyLong = (dateKey: string, locale: string): string => {
-  return formatDate(keyToDate(dateKey).getTime(), locale, { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })
+  return formatDate(keyToDate(dateKey), locale, { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })
     .replace(/^\p{L}|\s\p{L}(?!\.)/gu, c => c.toUpperCase());
 };
 
 // ------------------------------------------------------------
-// Formats a timestamp as an en-GB date and time (e.g. "07/12/2026, 21:28:02"); null stays null
+// Formats a timestamp as date and time with dots, the same in every language (e.g. "07.12.2026, 21:28:02"); null stays null
 // ------------------------------------------------------------
 // Overloads (types only, one body): a number gives a string, only a null input gives null
 export function formatDateAndTime(time: number): string;
 export function formatDateAndTime(time: number | null): string | null;
 export function formatDateAndTime(time: number | null): string | null {
-  return time === null ? null : new Date(time).toLocaleString('en-GB');
+  if (time === null) {
+    return null;
+  }
+  // de-DE gives dots and 24 h
+  return new Date(time).toLocaleString('de-DE', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
 }
 
 // ------------------------------------------------------------

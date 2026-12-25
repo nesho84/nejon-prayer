@@ -20,6 +20,7 @@ import { useThemeStore } from "@/store/themeStore";
 import { Language, LANGUAGES } from "@/types/language.types";
 import { SpecialType } from "@/types/notification.types";
 import { SURFACE_THEMES, SurfaceId, Theme, THEMES } from "@/types/theme.types";
+import { formatDateAndTime } from "@/utils/datetime";
 import { openAlarmPermissionSettings, openBatteryOptimizationSettings, openNotificationSettings } from "@/utils/system";
 import Slider from '@react-native-community/slider';
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
@@ -73,7 +74,7 @@ export default function SettingsScreen() {
     const locationReady = useLocationStore((state) => state.isReady);
     const prayerTimes = usePrayersStore((state) => state.prayerTimes);
     const prayersError = usePrayersStore((state) => state.prayersError);
-    const lastFetchedDate = usePrayersStore((state) => state.lastFetchedDate);
+    const lastFetchedAt = usePrayersStore((state) => state.lastFetchedAt);
     const prayersLoading = usePrayersStore((state) => state.isLoading);
     const notifSettings = useNotificationsStore((state) => state.notifSettings);
     const notifReady = useNotificationsStore((state) => state.isReady);
@@ -620,10 +621,10 @@ export default function SettingsScreen() {
                         <Text style={[styles.statusText, { color: theme.text2 }]}>
                             {prayerTimes && !forceNoPrayerTimes ? (tr.labels.loaded) : (tr.labels.notLoaded)}
                         </Text>
-                        {/* lastFetchedDate */}
-                        {lastFetchedDate && (
+                        {/* Last download */}
+                        {lastFetchedAt !== null && (
                             <Text style={[styles.fetchedDateText, { color: theme.placeholder }]}>
-                                {lastFetchedDate || (tr.labels.loading)}
+                                {formatDateAndTime(lastFetchedAt)}
                             </Text>
                         )}
                         {/* Prayers loading icon */}

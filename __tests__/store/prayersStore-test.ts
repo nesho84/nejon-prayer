@@ -71,7 +71,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   usePrayersStore.setState({
     prayerTimes: null, prayerTimesDate: null, prayersError: null,
-    prayersOutdated: false, showOutdatedWarning: false, lastFetchedDate: null, lastFetchedAt: null, isLoading: false,
+    prayersOutdated: false, showOutdatedWarning: false, lastFetchedAt: null, isLoading: false,
     isReady: false, yearlyPrayerTimes: null, fetchedYear: null, fetchedCountry: null,
     // Saved times belong to the place most tests use, calculated with the current rules
     fetchedLocation: { latitude: 48.2, longitude: 16.3 }, fetchedRulesVersion: 2,
