@@ -1,5 +1,6 @@
 import { SOUNDS } from "@/constants/sounds";
 import { getVibrationChannelId } from "@/services/notificationsService";
+import { useNotificationsStore } from "@/store/notificationsStore";
 import { Cords } from "@/types/location.types";
 import { NotifSettings } from "@/types/notification.types";
 import { formatDate, formatDateAndTime } from "@/utils/datetime";
@@ -472,6 +473,7 @@ export async function getScheduledNData(): Promise<object> {
     const scheduled = await notifee.getTriggerNotifications();
     const settings = await notifee.getNotificationSettings();
     return {
+        lastReschedule: useNotificationsStore.getState().lastReschedule,
         channels: channels.map(c => ({
             id: c.id,
             name: c.name,
@@ -497,6 +499,7 @@ export async function logScheduledN() {
             vibrationPattern: c.vibrationPattern?.join(', '), // one line instead of one per number
             importance: c.importance
         }));
+        console.log('🔁 Last reschedule:', useNotificationsStore.getState().lastReschedule);
         console.log('📡 All channels:', channelsObj);
 
         const scheduled = await notifee.getTriggerNotifications();
