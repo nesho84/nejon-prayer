@@ -196,7 +196,7 @@ const readyPrayers = {
   isLoading: false,
   prayerTimes: null,
   prayersError: null,
-  lastFetchedDate: null,
+  lastFetchedAt: null,
   prayersOutdated: false,
 };
 const readyNotifications = {
@@ -421,13 +421,13 @@ describe('SettingsScreen — one problem at a time', () => {
   });
 
   it('is "not downloaded" only without any times; outdated times keep their date', () => {
-    usePrayersStore.setState({ prayerTimes: { Fajr: '05:00' }, lastFetchedDate: '01/01/2026, 12:00:00' } as any);
+    usePrayersStore.setState({ prayerTimes: { Fajr: '05:00' }, lastFetchedAt: new Date(2026, 0, 1, 12, 0, 0).getTime() } as any);
     render(<SettingsScreen />);
     expect(screen.getByText('Loaded')).toBeTruthy();
 
     act(() => usePrayersStore.setState({ prayersOutdated: true }));
     expect(screen.getByText('Loaded')).toBeTruthy();
-    expect(screen.getByText('01/01/2026, 12:00:00')).toBeTruthy();
+    expect(screen.getByText('01.01.2026, 12:00:00')).toBeTruthy();
 
     act(() => usePrayersStore.setState({ prayerTimes: null }));
     expect(screen.getByText('Not Loaded')).toBeTruthy();

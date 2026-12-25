@@ -120,7 +120,7 @@ describe('prayersTrackingStore — mark metadata', () => {
     await usePrayersTrackingStore.getState().markPrayed('Fajr', '2026-01-01', 'notif-bg');
     const mark = usePrayersTrackingStore.getState().tracking['2026-01-01']?.Fajr;
     expect(mark?.source).toBe('notif-bg');
-    expect(mark?.markedAt).toEqual(expect.any(String));
+    expect(mark?.markedAt).toEqual(expect.any(Number));
     expect(mark?.unmarkedAt).toBeNull();
     expect(mark?.toggles).toBe(1);
   });
@@ -136,7 +136,7 @@ describe('prayersTrackingStore — mark metadata', () => {
     usePrayersTrackingStore.getState().unmarkPrayed('Fajr', TODAY, 'home');
     const mark = usePrayersTrackingStore.getState().tracking[TODAY]?.Fajr;
     expect(mark?.status).toBeNull();
-    expect(mark?.unmarkedAt).toEqual(expect.any(String));
+    expect(mark?.unmarkedAt).toEqual(expect.any(Number));
     expect(mark?.markedAt).toBe(markedAt); // prior mark timestamp preserved
     expect(mark?.toggles).toBe(2);
   });

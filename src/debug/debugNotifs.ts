@@ -3,7 +3,7 @@ import { getVibrationChannelId } from "@/services/notificationsService";
 import { useNotificationsStore } from "@/store/notificationsStore";
 import { Cords } from "@/types/location.types";
 import { NotifSettings } from "@/types/notification.types";
-import { formatDate, formatDateAndTime } from "@/utils/datetime";
+import { formatDateAndTime, toDateKey } from "@/utils/datetime";
 import { Alert, Platform } from "react-native";
 import notifee, {
     AndroidCategory,
@@ -87,7 +87,7 @@ export async function debugPrayerN({ options, notifSettings, seconds = 10 }: Deb
                 data: {
                     type: "prayer",
                     prayerName: 'Fajr',
-                    prayerDate: formatDate(triggerTime, 'en-GB'),
+                    prayerDate: toDateKey(new Date(triggerTime)),
                     prayerTime: '06:49',
                     offset: 0,
                     sound: sound,
@@ -170,7 +170,7 @@ export async function debugEventN({ options, notifSettings, seconds = 10 }: Debu
                 data: {
                     type: "prayer-event",
                     eventName: 'Imsak',
-                    eventDate: formatDate(triggerTime, 'en-GB'),
+                    eventDate: toDateKey(new Date(triggerTime)),
                     eventTime: '04:52',
                     offset: 0,
                     sound: sound,
@@ -442,7 +442,7 @@ function toScheduledEntry(n: TriggerNotification) {
             channelId: n.notification.android?.channelId,
             repeat: 'none',
             repeatScheduled: 'none',
-            timestamp: timestamp,
+            timestamp: formatDateAndTime(timestamp),
             data: sortData(n.notification.data),
         };
     }
@@ -460,9 +460,17 @@ function toScheduledEntry(n: TriggerNotification) {
         channelId: n.notification.android?.channelId,
         repeat: repeat.name,
         repeatScheduled: formatDateAndTime(repeatScheduled.getTime()),
-        timestamp: timestamp,
+        timestamp: formatDateAndTime(timestamp),
         data: sortData(n.notification.data),
     };
+}
+
+// ------------------------------------------------------------
+// The last reschedule with its time readable (saved as text before Dec 26 2026, until the next one)
+// ------------------------------------------------------------
+function formatLastReschedule() {
+    const { lastReschedule } = useNotificationsStore.getState();
+    return lastReschedule && { ...lastReschedule, at: typeof lastReschedule.at === 'number' ? formatDateAndTime(lastReschedule.at) : lastReschedule.at };
 }
 
 // ------------------------------------------------------------
@@ -473,7 +481,7 @@ export async function getScheduledNData(): Promise<object> {
     const scheduled = await notifee.getTriggerNotifications();
     const settings = await notifee.getNotificationSettings();
     return {
-        lastReschedule: useNotificationsStore.getState().lastReschedule,
+        lastReschedule: formatLastReschedule(),
         channels: channels.map(c => ({
             id: c.id,
             name: c.name,
@@ -499,7 +507,7 @@ export async function logScheduledN() {
             vibrationPattern: c.vibrationPattern?.join(', '), // one line instead of one per number
             importance: c.importance
         }));
-        console.log('🔁 Last reschedule:', useNotificationsStore.getState().lastReschedule);
+        console.log('🔁 Last reschedule:', formatLastReschedule());
         console.log('📡 All channels:', channelsObj);
 
         const scheduled = await notifee.getTriggerNotifications();

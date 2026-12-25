@@ -51,7 +51,7 @@ const PrayerProgressCard = React.memo(({ empty = false }: Props) => {
   // ------------------------------------------------------------
   // Formatted month (e.g. "June 2026"), the viewed month in month view
   // ------------------------------------------------------------
-  const formattedMonth = formatDate((progressView === 'month' ? viewedMonth : todayDate).getTime(), tr.labels.localeDate, { month: 'long', year: 'numeric' })
+  const formattedMonth = formatDate(progressView === 'month' ? viewedMonth : todayDate, tr.labels.localeDate, { month: 'long', year: 'numeric' })
     .replace(/^\p{L}/gu, c => c.toUpperCase());
 
   // ------------------------------------------------------------

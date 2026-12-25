@@ -12,7 +12,7 @@ import {
   SpecialSettings,
   SpecialType
 } from '@/types/notification.types';
-import { formatDateAndTime, toDateKey } from '@/utils/datetime';
+import { toDateKey } from '@/utils/datetime';
 import * as Sentry from '@sentry/react-native';
 import { AppState, Platform } from 'react-native';
 import notifee, { AuthorizationStatus } from 'react-native-notify-kit';
@@ -23,7 +23,7 @@ import { useHolidaysStore } from './holidaysStore';
 type SyncResult = 'rescheduled' | 'skipped' | 'failed';
 
 // Debug JSON only: when the last replan ran, where, and which parts of the plan changed
-type LastReschedule = { at: string; appState: string; changed: string[] };
+type LastReschedule = { at: number; appState: string; changed: string[] };
 
 // Coalescing mutex — one sync at a time; calls during an active sync queue exactly one re-run
 let syncInProgress: Promise<SyncResult> | null = null;
@@ -177,7 +177,7 @@ export const useNotificationsStore = create<NotificationsState>()(
               // 4. Save hash after successful scheduling
               set({
                 lastScheduledHash: currentHash,
-                lastReschedule: { at: formatDateAndTime(Date.now()), appState: AppState.currentState ?? 'unknown', changed: changed },
+                lastReschedule: { at: Date.now(), appState: AppState.currentState ?? 'unknown', changed: changed },
               });
               plannedThisStart = true;
               return 'rescheduled';

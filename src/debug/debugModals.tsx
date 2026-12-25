@@ -27,8 +27,8 @@ import { Alert, Platform, StyleSheet, Text, View } from "react-native";
 import { getScheduledNData } from "./debugNotifs";
 import { showJsonViewerModal } from "./debugUi";
 
-// The OTA badge: "02/12, 08:03"
-const SHORT_DATE: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" };
+// The OTA badge: "02.12.2026, 08:03"
+const SHORT_DATE: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" };
 
 // ------------------------------------------------------------
 // Debug utility: preview a prayer-complete celebration (random localized)
@@ -187,12 +187,21 @@ export function previewHolidayInfoModal() {
 // JSON viewers: saved data of one feature each
 // ------------------------------------------------------------
 export function showPrayerTimesJsonModal() {
-  const { prayerTimes, prayerTimesDate, fetchedYear, lastFetchedDate, prayersOutdated, prayersError } = usePrayersStore.getState();
-  showJsonViewerModal("Prayer Times", { fetchedYear, prayerTimesDate, lastFetchedDate, prayersError, prayersOutdated, prayerTimes });
+  const { prayerTimes, prayerTimesDate, fetchedYear, lastFetchedAt, prayersOutdated, prayersError } = usePrayersStore.getState();
+  showJsonViewerModal("Prayer Times", { fetchedYear, prayerTimesDate, lastFetchedAt: formatDateAndTime(lastFetchedAt), prayersError, prayersOutdated, prayerTimes });
 }
 
 export function showPrayerTrackingJsonModal() {
-  showJsonViewerModal("Prayer Tracking", usePrayersTrackingStore.getState().tracking);
+  // Marks save a number; older marks kept their text
+  const formatMarkTime = (time: number | string | null) => typeof time === "number" ? formatDateAndTime(time) : time;
+  const tracking = Object.entries(usePrayersTrackingStore.getState().tracking).map(([day, marks]) => [
+    day,
+    Object.fromEntries(Object.entries(marks).map(([prayer, mark]) => [
+      prayer,
+      { ...mark, markedAt: formatMarkTime(mark?.markedAt ?? null), unmarkedAt: formatMarkTime(mark?.unmarkedAt ?? null) },
+    ])),
+  ]);
+  showJsonViewerModal("Prayer Tracking", Object.fromEntries(tracking));
 }
 
 export function showQuranJsonModal() {
@@ -251,7 +260,7 @@ export function getRunningUpdateLabel(running: CurrentlyRunningInfo) {
   if (running.isEmbeddedLaunch || !running.createdAt) {
     return "Store build";
   }
-  return `OTA ${running.createdAt.toLocaleString("en-GB", SHORT_DATE)}`;
+  return `OTA ${running.createdAt.toLocaleString("de-DE", SHORT_DATE)}`;
 }
 
 // The update a later start brings: downloaded (applies on the next start), being downloaded, or found

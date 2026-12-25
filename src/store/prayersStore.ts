@@ -6,7 +6,7 @@ import { useLocationStore } from '@/store/locationStore';
 import { mmkvStorage } from '@/store/storage';
 import { Cords } from '@/types/location.types';
 import { PrayersError, PrayerTimes, YearlyPrayerTimes } from '@/types/prayer.types';
-import { formatDateAndTime, toDateKey } from '@/utils/datetime';
+import { toDateKey } from '@/utils/datetime';
 import * as Sentry from '@sentry/react-native';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
@@ -18,7 +18,6 @@ interface PrayersState {
   prayersError: PrayersError | null;
   prayersOutdated: boolean;
   showOutdatedWarning: boolean;    // last fetch over 30 days ago — Settings shows its outdated warning
-  lastFetchedDate: string | null;  // display text, en-GB
   lastFetchedAt: number | null;    // ms epoch of the last API fetch
   isLoading: boolean;
   isReady: boolean;
@@ -46,7 +45,6 @@ export const usePrayersStore = create<PrayersState>()(
       prayersError: null,
       prayersOutdated: false,
       showOutdatedWarning: false,
-      lastFetchedDate: null,
       lastFetchedAt: null,
       isLoading: false,
       isReady: false,
@@ -133,7 +131,6 @@ export const usePrayersStore = create<PrayersState>()(
                 fetchedRulesVersion: PRAYER_RULES_VERSION,
                 prayerTimes: yearly[todayKey] ?? null,
                 prayerTimesDate: todayKey,
-                lastFetchedDate: formatDateAndTime(Date.now()),
                 lastFetchedAt: Date.now(),
                 prayersOutdated: false,
                 showOutdatedWarning: false,
@@ -250,7 +247,6 @@ export const usePrayersStore = create<PrayersState>()(
         prayerTimes: state.prayerTimes,
         prayerTimesDate: state.prayerTimesDate,
         prayersOutdated: state.prayersOutdated,
-        lastFetchedDate: state.lastFetchedDate,
         lastFetchedAt: state.lastFetchedAt,
         yearlyPrayerTimes: state.yearlyPrayerTimes,
         fetchedYear: state.fetchedYear,

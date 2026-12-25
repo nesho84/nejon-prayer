@@ -441,21 +441,21 @@ describe('scheduleNotificationsService — text time follows the alarm day', () 
     await schedule();
     const asr = callFor('prayer-asr');
     expect(asr.body).toBe('Time for prayer (15:46)');
-    expect(asr.data).toMatchObject({ prayerDate: '17/06/2026', prayerTime: '15:46', offset: 0 });
+    expect(asr.data).toMatchObject({ prayerDate: '2026-06-17', prayerTime: '15:46', offset: 0 });
   });
 
   it('a prayer still ahead shows today\'s time, before its offset', async () => {
     await schedule();
     const isha = callFor('prayer-isha');
     expect(isha.body).toBe('Time for prayer (19:45)');
-    expect(isha.data).toMatchObject({ prayerDate: '16/06/2026', prayerTime: '19:45', offset: -10 });
+    expect(isha.data).toMatchObject({ prayerDate: '2026-06-16', prayerTime: '19:45', offset: -10 });
   });
 
   it('a passed event shows tomorrow\'s time in its text and data', async () => {
     await schedule();
     const sunrise = callFor('prayer-event-sunrise');
     expect(sunrise.body).toContain('(06:21)');
-    expect(sunrise.data).toMatchObject({ eventName: 'Sunrise', eventDate: '17/06/2026', eventTime: '06:21', offset: 0 });
+    expect(sunrise.data).toMatchObject({ eventName: 'Sunrise', eventDate: '2026-06-17', eventTime: '06:21', offset: 0 });
   });
 });
 

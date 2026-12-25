@@ -60,9 +60,9 @@ describe('formatDate', () => {
 });
 
 describe('formatDateAndTime', () => {
-  it('formats a timestamp as en-GB date and time', () => {
+  it('formats a timestamp as date and time with dots', () => {
     const time = new Date(2026, 11, 7, 21, 28, 2).getTime();
-    expect(formatDateAndTime(time)).toBe('07/12/2026, 21:28:02');
+    expect(formatDateAndTime(time)).toBe('07.12.2026, 21:28:02');
   });
 
   it('returns null for null', () => {

@@ -1,6 +1,6 @@
 import { mmkvStorage } from '@/store/storage';
 import { MAIN_PRAYERS, PrayerName } from '@/types/prayer.types';
-import { formatDateAndTime, toDateKey } from '@/utils/datetime';
+import { toDateKey } from '@/utils/datetime';
 import { countCompleteDaysTo } from '@/utils/tracking';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
@@ -11,8 +11,8 @@ type MarkSource = 'home' | 'calendar' | 'notif-fg' | 'notif-bg' | 'unknown';
 // Per-prayer entry: status plus trace metadata (absent key = never touched)
 interface PrayerMark {
   status: 'prayed' | null;    // null = unmarked
-  markedAt: string | null;    // en-GB formatted timestamp of last mark
-  unmarkedAt: string | null;  // en-GB formatted timestamp of last unmark (kept after re-mark)
+  markedAt: number | string | null;    // time of last mark (marks saved before Dec 2026 keep their en-GB text)
+  unmarkedAt: number | string | null;  // time of last unmark, kept after re-mark (same)
   source: MarkSource;         // origin of the last action
   toggles: number;            // count of mark+unmark actions on this prayer/day
 }
@@ -72,7 +72,7 @@ export const usePrayersTrackingStore = create<PrayersTrackingState>()(
           const prev = state.tracking[key]?.[prayer];
           const mark: PrayerMark = {
             status: 'prayed',
-            markedAt: formatDateAndTime(Date.now()),
+            markedAt: Date.now(),
             unmarkedAt: prev?.unmarkedAt ?? null,
             source,
             toggles: (prev?.toggles ?? 0) + 1,
@@ -94,7 +94,7 @@ export const usePrayersTrackingStore = create<PrayersTrackingState>()(
           const mark: PrayerMark = {
             status: null,
             markedAt: prev?.markedAt ?? null,
-            unmarkedAt: formatDateAndTime(Date.now()),
+            unmarkedAt: Date.now(),
             source,
             toggles: (prev?.toggles ?? 0) + 1,
           };
