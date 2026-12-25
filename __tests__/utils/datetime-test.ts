@@ -1,4 +1,4 @@
-import { formatDate, formatDateAndTime, formatDateKeyLong, formatHoursMinutes, getMinutesUntil, isTimePast, keyToDate, shiftDateKey, toDateKey } from '@/utils/datetime';
+import { formatDate, formatDateAndTime, formatDateKeyLong, formatHoursMinutes, getMinutesUntil, isTimePast, keyToDate, parseTime, shiftDateKey, toDateKey } from '@/utils/datetime';
 
 describe('toDateKey', () => {
   it('formats a date correctly', () => {
@@ -24,6 +24,24 @@ describe('keyToDate', () => {
     expect(date.getFullYear()).toBe(2024);
     expect(date.getMonth()).toBe(0); // January
     expect(date.getDate()).toBe(5);
+  });
+});
+
+describe('parseTime', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('puts the time on today by default, with no seconds', () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date(2026, 11, 26, 14, 30, 45));
+    expect(parseTime('05:49')).toEqual(new Date(2026, 11, 26, 5, 49, 0, 0));
+  });
+
+  it('puts the time on the given day, without changing that day', () => {
+    const day = new Date(2027, 0, 1, 23, 10);
+    expect(parseTime('17:53', day)).toEqual(new Date(2027, 0, 1, 17, 53, 0, 0));
+    expect(day).toEqual(new Date(2027, 0, 1, 23, 10));
   });
 });
 

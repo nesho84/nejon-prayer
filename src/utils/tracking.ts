@@ -1,5 +1,5 @@
 import { MAIN_PRAYERS, PrayerName } from '@/types/prayer.types';
-import { keyToDate, toDateKey } from '@/utils/datetime';
+import { keyToDate, parseTime, toDateKey } from '@/utils/datetime';
 
 // This counter only needs each prayer's status
 type PrayerStatus = { status: 'prayed' | null };
@@ -18,9 +18,7 @@ export function resolveTrackingDate(prayerName: PrayerName, fajrTime: string | u
 
   // Before Fajr, the only Isha that can have been prayed is last night's.
   if (prayerName === 'Isha' && fajrTime) {
-    const [fh, fm] = fajrTime.split(':').map(Number);
-    const beforeFajr = now.getHours() * 60 + now.getMinutes() < fh * 60 + fm;
-    if (beforeFajr) {
+    if (now < parseTime(fajrTime, now)) {
       const yesterday = new Date(now);
       yesterday.setDate(yesterday.getDate() - 1);
       return toDateKey(yesterday);

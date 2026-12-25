@@ -71,24 +71,27 @@ export function formatDateAndTime(time: number | null): string | null {
 }
 
 // ------------------------------------------------------------
+// Reads a "HH:mm" time as a moment on the given day (defaults to today)
+// ------------------------------------------------------------
+export const parseTime = (time: string, day: Date = new Date()): Date => {
+  const [hours, minutes] = time.split(':').map(Number);
+  const date = new Date(day);
+  date.setHours(hours, minutes, 0, 0);
+  return date;
+};
+
+// ------------------------------------------------------------
 // Checks if a given prayer time (in "HH:mm" format) has already passed today
 // ------------------------------------------------------------
 export const isTimePast = (prayerTime: string): boolean => {
-  const [hours, minutes] = prayerTime.split(':').map(Number);
-  const now = new Date();
-  const prayer = new Date();
-  prayer.setHours(hours, minutes, 0, 0);
-  return now > prayer;
+  return new Date() > parseTime(prayerTime);
 };
 
 // ------------------------------------------------------------
 // Minutes until a "HH:mm" time today, rounded up; 0 or less once it has passed
 // ------------------------------------------------------------
 export const getMinutesUntil = (time: string): number => {
-  const [hours, minutes] = time.split(':').map(Number);
-  const target = new Date();
-  target.setHours(hours, minutes, 0, 0);
-  return Math.ceil((target.getTime() - Date.now()) / 60000);
+  return Math.ceil((parseTime(time).getTime() - Date.now()) / 60000);
 };
 
 // ------------------------------------------------------------
