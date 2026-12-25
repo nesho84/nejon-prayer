@@ -87,6 +87,10 @@ export const HOLIDAY_CONFIG: Record<HolidayName, HolidayConfig> = {
   eid_adha: { showFromDays: 7, reminderDaysBefore: 2 },
 };
 
+// Time of day for holiday reminders (reminderDaysBefore days before, at this time)
+export const HOLIDAY_REMINDER_HOUR = 9;
+export const HOLIDAY_REMINDER_MINUTE = 0;
+
 // Icon, size and accent color per holiday
 export const HOLIDAY_META: Record<HolidayName, HolidayMeta> = {
   hijri_new_year: { icon: 'calendar-star', size: 30, color: 'orange' },

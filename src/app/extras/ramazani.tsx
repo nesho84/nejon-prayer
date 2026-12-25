@@ -4,11 +4,14 @@ import { globalStyles, HIT_SLOP_8, LINE_1PX } from "@/constants/styles";
 import { HOLIDAYS_TR } from "@/constants/translations/holidays.tr";
 import { RAMAZANI_TR } from "@/constants/translations/ramazani.tr";
 import { getRamadanStatus } from "@/services/holidaysService";
+import { useDeviceSettingsStore } from "@/store/deviceSettingsStore";
 import { useHolidaysStore } from "@/store/holidaysStore";
 import { useLanguageStore } from "@/store/languageStore";
+import { useNotificationsStore } from "@/store/notificationsStore";
 import { usePrayersStore } from "@/store/prayersStore";
 import { useThemeStore } from "@/store/themeStore";
-import { formatDateKeyLong, toDateKey } from "@/utils/datetime";
+import { HOLIDAY_CONFIG, HOLIDAY_REMINDER_HOUR, HOLIDAY_REMINDER_MINUTE, HolidayName } from "@/types/holiday.types";
+import { formatDateKeyLong, keyToDate, shiftDateKey, toDateKey } from "@/utils/datetime";
 import { copyText, shareText } from "@/utils/system";
 import { Feather } from "@react-native-vector-icons/feather/static";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
@@ -42,7 +45,10 @@ interface CountdownContent {
     value: string | null;
     unit: string;
     footer: string;
+    reminder: { name: HolidayName; date: string } | null;  // the holiday whose reminder comes next
 }
+
+const BELL_ICON_SIZE = 18;
 
 export default function RamadanScreen() {
     // Stores
@@ -52,6 +58,8 @@ export default function RamadanScreen() {
     const yearlyHolidays = useHolidaysStore((state) => state.yearlyHolidays);
     const ramazaniTr = RAMAZANI_TR[language] ?? RAMAZANI_TR.en;
     const holidaysTr = HOLIDAYS_TR[language] ?? HOLIDAYS_TR.en;
+    const holidaysNotif = useNotificationsStore((state) => state.specials.Holidays);
+    const notificationPermission = useDeviceSettingsStore((state) => state.notificationPermission);
 
     // Prayers store (keeps today in sync after midnight)
     const prayerTimesDate = usePrayersStore((state) => state.prayerTimesDate);
@@ -125,6 +133,7 @@ export default function RamadanScreen() {
                 value: String(status.daysUntil),
                 unit: tr.labels.days,
                 footer: `${ramazaniTr.startsOn}: ${formatDateKeyLong(status.startDate, tr.labels.localeDate)}`,
+                reminder: { name: "ramadan_start", date: status.startDate },
             };
         }
         if (status?.phase === "during") {
@@ -133,10 +142,27 @@ export default function RamadanScreen() {
                 value: `${ramazaniTr.ramadanDay} ${status.day}`,
                 unit: `/ ${status.length}`,
                 footer: `${ramazaniTr.eidOn}: ${formatDateKeyLong(status.eidDate, tr.labels.localeDate)}`,
+                reminder: { name: "eid_fitr", date: status.eidDate },
             };
         }
-        return { label: ramazaniTr.headerTitle, value: null, unit: "", footer: ramazaniTr.headerSubtitle };
+        return { label: ramazaniTr.headerTitle, value: null, unit: "", footer: ramazaniTr.headerSubtitle, reminder: null };
     }, [yearlyHolidays, prayerTimesDate, ramazaniTr, tr]);
+
+    // ------------------------------------------------------------
+    // Reminder bell — off, already rung (check), or on; at the right edge
+    // ------------------------------------------------------------
+    const renderBell = (reminder: { name: HolidayName; date: string }) => {
+        if (!notificationPermission || !holidaysNotif?.enabled) {
+            return <MaterialDesignIcons name="bell-off-outline" size={BELL_ICON_SIZE} color={theme.text2} style={{ opacity: 0.3 }} />;
+        }
+        // Rings N days before the holiday at HOLIDAY_REMINDER_HOUR
+        const reminderTime = keyToDate(shiftDateKey(reminder.date, -HOLIDAY_CONFIG[reminder.name].reminderDaysBefore));
+        reminderTime.setHours(HOLIDAY_REMINDER_HOUR, HOLIDAY_REMINDER_MINUTE);
+        if (new Date() >= reminderTime) {
+            return <MaterialDesignIcons name="bell-check-outline" size={BELL_ICON_SIZE} color={theme.placeholder} />;
+        }
+        return <MaterialDesignIcons name="bell-outline" size={BELL_ICON_SIZE} color={theme.green} />;
+    };
 
     // ------------------------------------------------------------
     // Toggle tip accordion
@@ -262,7 +288,10 @@ export default function RamadanScreen() {
                     {countdown.value && (
                         <>
                             <View style={[globalStyles.headerDivider, { backgroundColor: theme.divider2 }]} />
-                            <Text style={[styles.countdownFooter, { color: theme.textSecondary }]}>{countdown.footer}</Text>
+                            <View style={styles.footerRow}>
+                                <Text style={[styles.countdownFooter, { color: theme.textSecondary }]}>{countdown.footer}</Text>
+                                {countdown.reminder && renderBell(countdown.reminder)}
+                            </View>
                         </>
                     )}
                 </AppCard>
@@ -399,7 +428,13 @@ const styles = StyleSheet.create({
         fontSize: 16,
         letterSpacing: 0,
     },
+    footerRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
+    },
     countdownFooter: {
+        flex: 1,
         fontSize: 14,
     },
 

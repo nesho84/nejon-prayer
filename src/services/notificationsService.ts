@@ -6,7 +6,7 @@ import { QUOTES_TR } from "@/constants/translations/quotes.tr";
 import { getHolidayDate } from "@/services/holidaysService";
 import { pausePlayback } from "@/services/quranAudioService";
 import { startSound, stopSound } from "@/services/soundService";
-import { HOLIDAY_CONFIG, UPCOMING_HOLIDAYS, YearlyHolidays } from "@/types/holiday.types";
+import { HOLIDAY_CONFIG, HOLIDAY_REMINDER_HOUR, HOLIDAY_REMINDER_MINUTE, UPCOMING_HOLIDAYS, YearlyHolidays } from "@/types/holiday.types";
 import { Language, Translations } from '@/types/language.types';
 import { EventSettings, NotifSettings, PrayerEventType, PrayerSettings, PrayerType, SpecialSettings, SpecialType } from '@/types/notification.types';
 import { MAIN_PRAYERS, PRAYER_EVENTS, PrayerTimes } from "@/types/prayer.types";
@@ -525,10 +525,6 @@ async function scheduleSpecialNotifications(params: ScheduleParams): Promise<str
 
   // --- Special 2: Islamic Holidays Reminders (Olny 4 Holidays: Most important ones!) ---
   if (config.specials.Holidays?.enabled && yearlyHolidays) {
-    // Morning time for holiday reminders (scheduled N days before, at this time)
-    const HOLIDAY_HOUR = 9;
-    const HOLIDAY_MINUTE = 0;
-
     // Loop only the surfaced holidays (Ramadan, Laylat al-Qadr, 2 Eids)
     for (const name of UPCOMING_HOLIDAYS) {
       // Display/notification behavior (showFromDays, reminderDaysBefore)
@@ -546,9 +542,9 @@ async function scheduleSpecialNotifications(params: ScheduleParams): Promise<str
         continue;
       }
 
-      // Build trigger date — N days before holiday at HOLIDAY_HOUR ----
+      // Build trigger date — N days before holiday at HOLIDAY_REMINDER_HOUR ----
       const [y, m, d] = gregorianDate.split("-");
-      const triggerTime = new Date(Number(y), Number(m) - 1, Number(d), HOLIDAY_HOUR, HOLIDAY_MINUTE, 0, 0);
+      const triggerTime = new Date(Number(y), Number(m) - 1, Number(d), HOLIDAY_REMINDER_HOUR, HOLIDAY_REMINDER_MINUTE, 0, 0);
       triggerTime.setDate(triggerTime.getDate() - holidayConfig.reminderDaysBefore);
 
       // Skip if reminder time already passed (notifee rejects a past timestamp) ----

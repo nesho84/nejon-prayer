@@ -1,6 +1,7 @@
 import RamadanScreen from '@/app/extras/ramazani';
 import { useHolidaysStore } from '@/store/holidaysStore';
 import { useLanguageStore } from '@/store/languageStore';
+import { useNotificationsStore } from '@/store/notificationsStore';
 import { usePrayersStore } from '@/store/prayersStore';
 import { useThemeStore } from '@/store/themeStore';
 import { act, render, screen } from '@testing-library/react-native';
@@ -18,9 +19,15 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 jest.mock('react-native-notify-kit', () => ({ __esModule: true, default: {} }));
 // holidaysStore → deviceSettingsStore → react-native-notify-kit (native, unavailable in jest).
-jest.mock('@/store/deviceSettingsStore', () => ({
-  useDeviceSettingsStore: { getState: jest.fn(() => ({ internetConnection: true })) },
-}));
+jest.mock('@/store/deviceSettingsStore', () => {
+  const getState = () => ({ internetConnection: true, notificationPermission: true });
+  const useDeviceSettingsStore = (selector: (state: any) => any) => selector(getState());
+  useDeviceSettingsStore.getState = getState;
+  return { useDeviceSettingsStore };
+});
+// The reminder line loads notificationsStore → notificationsService → audio (native)
+jest.mock('react-native-sound', () => ({ __esModule: true, default: function () { } }));
+jest.mock('@/services/quranAudioService', () => ({ pausePlayback: jest.fn() }));
 jest.mock('@sentry/react-native', () => ({
   captureException: jest.fn(),
   captureMessage: jest.fn(),
@@ -70,6 +77,7 @@ beforeEach(() => {
   useLanguageStore.setState({ tr: mockTr, language: 'en' as any });
   useHolidaysStore.setState({ yearlyHolidays: null });
   usePrayersStore.setState({ prayerTimesDate: null });
+  useNotificationsStore.setState({ specials: { Friday: { enabled: true }, Holidays: { enabled: true }, DailyQuote: { enabled: true } } });
   jest.clearAllMocks();
 });
 
@@ -86,5 +94,32 @@ describe('RamadanScreen', () => {
     expect(screen.getByText(/^66/)).toBeTruthy();
     act(() => usePrayersStore.setState({ prayerTimesDate: '2026-12-05' }));
     expect(screen.getByText(/^65/)).toBeTruthy();
+  });
+
+  it("shows Ramadan's reminder bell before Ramadan, with the check from 09:00 three days before", () => {
+    useHolidaysStore.setState({ yearlyHolidays: { ramadan_start: ['2027-02-08'], eid_fitr: ['2027-03-09'] } });
+    usePrayersStore.setState({ prayerTimesDate: '2027-02-05' });
+    jest.setSystemTime(new Date(2027, 1, 5, 8, 59));
+    const { unmount } = render(<RamadanScreen />);
+    expect(screen.getByTestId('mci-bell-outline')).toBeTruthy();
+    unmount();
+
+    jest.setSystemTime(new Date(2027, 1, 5, 9, 0));
+    render(<RamadanScreen />);
+    expect(screen.getByTestId('mci-bell-check-outline')).toBeTruthy();
+  });
+
+  it("shows Eid al-Fitr's reminder bell during Ramadan", () => {
+    // Eid 9 March, reminder 7 March 09:00
+    useHolidaysStore.setState({ yearlyHolidays: { ramadan_start: ['2027-02-08'], eid_fitr: ['2027-03-09'] } });
+    usePrayersStore.setState({ prayerTimesDate: '2027-03-07' });
+    jest.setSystemTime(new Date(2027, 2, 7, 8, 59));
+    const { unmount } = render(<RamadanScreen />);
+    expect(screen.getByTestId('mci-bell-outline')).toBeTruthy();
+    unmount();
+
+    jest.setSystemTime(new Date(2027, 2, 7, 9, 0));
+    render(<RamadanScreen />);
+    expect(screen.getByTestId('mci-bell-check-outline')).toBeTruthy();
   });
 });

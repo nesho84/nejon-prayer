@@ -2,14 +2,16 @@ import { globalStyles, HIT_SLOP_8 } from "@/constants/styles";
 import { HOLIDAYS_TR } from "@/constants/translations/holidays.tr";
 import { useDebugStore } from "@/debug/debugStore";
 import { getNextHoliday } from "@/services/holidaysService";
+import { useDeviceSettingsStore } from "@/store/deviceSettingsStore";
 import { useHolidaysStore } from "@/store/holidaysStore";
 import { useLanguageStore } from "@/store/languageStore";
 import { useModalStore } from "@/store/modalStore";
+import { useNotificationsStore } from "@/store/notificationsStore";
 import { usePrayersStore } from "@/store/prayersStore";
 import { useThemeStore } from "@/store/themeStore";
-import { HOLIDAY_META, HolidayName, UpcomingHoliday } from "@/types/holiday.types";
+import { HOLIDAY_CONFIG, HOLIDAY_META, HOLIDAY_REMINDER_HOUR, HOLIDAY_REMINDER_MINUTE, HolidayName, UPCOMING_HOLIDAYS, UpcomingHoliday } from "@/types/holiday.types";
 import { ThemeColors } from "@/types/theme.types";
-import { formatDateKey, toDateKey } from "@/utils/datetime";
+import { formatDateKey, keyToDate, shiftDateKey, toDateKey } from "@/utils/datetime";
 import { shareText } from "@/utils/system";
 import { Feather } from "@react-native-vector-icons/feather/static";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons/static";
@@ -26,6 +28,8 @@ interface Props {
   testID?: string;
 }
 
+const BELL_ICON_SIZE = 15;
+
 const HolidaysCard = React.memo(({ holiday, style, dimmed, testID }: Props) => {
   // Stores
   const theme = useThemeStore((state) => state.theme);
@@ -33,6 +37,8 @@ const HolidaysCard = React.memo(({ holiday, style, dimmed, testID }: Props) => {
   const language = useLanguageStore((state) => state.language);
   const yearlyHolidays = useHolidaysStore((state) => state.yearlyHolidays);
   const holidaysTr = HOLIDAYS_TR[language] ?? HOLIDAYS_TR.en;
+  const holidaysNotif = useNotificationsStore((state) => state.specials.Holidays);
+  const notificationPermission = useDeviceSettingsStore((state) => state.notificationPermission);
 
   // Prayers store (keeps today in sync after midnight)
   const prayerTimesDate = usePrayersStore((state) => state.prayerTimesDate);
@@ -99,6 +105,22 @@ const HolidaysCard = React.memo(({ holiday, style, dimmed, testID }: Props) => {
   };
 
   // ------------------------------------------------------------
+  // Reminder bell — off, already rung (check), or on
+  // ------------------------------------------------------------
+  const renderBell = () => {
+    if (!notificationPermission || !holidaysNotif?.enabled) {
+      return <MaterialDesignIcons name="bell-off-outline" size={BELL_ICON_SIZE} color={theme.text2} style={{ opacity: 0.3 }} />;
+    }
+    // Rings N days before the holiday at HOLIDAY_REMINDER_HOUR
+    const reminderTime = keyToDate(shiftDateKey(target.gregorianDate, -HOLIDAY_CONFIG[target.name].reminderDaysBefore));
+    reminderTime.setHours(HOLIDAY_REMINDER_HOUR, HOLIDAY_REMINDER_MINUTE);
+    if (new Date() >= reminderTime) {
+      return <MaterialDesignIcons name="bell-check-outline" size={BELL_ICON_SIZE} color={theme.placeholder} />;
+    }
+    return <MaterialDesignIcons name="bell-outline" size={BELL_ICON_SIZE} color={theme.green} />;
+  };
+
+  // ------------------------------------------------------------
   // Share — name, description and date
   // ------------------------------------------------------------
   const handleShare = async () => {
@@ -115,7 +137,10 @@ const HolidaysCard = React.memo(({ holiday, style, dimmed, testID }: Props) => {
 
       {/* Middle — name, desc. and date */}
       <View style={styles.middleRow}>
-        <Text style={[styles.name, { color: theme[meta.color as ThemeKey] }]}>{holidayTr.name}</Text>
+        <View style={styles.nameRow}>
+          <Text style={[styles.name, { color: theme[meta.color as ThemeKey] }]}>{holidayTr.name}</Text>
+          {holiday && UPCOMING_HOLIDAYS.includes(target.name) && renderBell()}
+        </View>
         <Text style={[styles.desc, { color: theme.textMuted }]}>{holidayTr.description}</Text>
         <Text style={[styles.date, { color: theme.placeholder, opacity: 0.8 }]}>
           {formattedDate}
@@ -226,7 +251,13 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 4,
   },
+  nameRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
   name: {
+    flexShrink: 1,
     fontSize: 16,
     fontWeight: "700",
     includeFontPadding: false,
