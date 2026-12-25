@@ -157,8 +157,10 @@ export const useNotificationsStore = create<NotificationsState>()(
               return 'skipped';
             }
 
+            // Debug JSON only: what changed since the last plan, read before it is forgotten below
+            const changed = getChangedParts(get().lastScheduledHash, currentHash);
+
             // Forget the old plan: a run that stops halfway must not be skipped next time
-            const previousHash = get().lastScheduledHash;
             set({ isLoading: true, lastScheduledHash: null });
 
             try {
@@ -175,7 +177,7 @@ export const useNotificationsStore = create<NotificationsState>()(
               // 4. Save hash after successful scheduling
               set({
                 lastScheduledHash: currentHash,
-                lastReschedule: { at: formatDateAndTime(Date.now()), appState: AppState.currentState ?? 'unknown', changed: getChangedParts(previousHash, currentHash) },
+                lastReschedule: { at: formatDateAndTime(Date.now()), appState: AppState.currentState ?? 'unknown', changed: changed },
               });
               plannedThisStart = true;
               return 'rescheduled';
